@@ -234,10 +234,12 @@ function readField(base, path, row) {
     let group;
     try { group = await z.open.v3(root.resolve(path), {kind: "group"}); } catch (error) { if (absent(error)) return null; throw error; }
     if (group.attrs.fidopt?.date !== row.date) return null;
-    const {scale, translation: start} = steps(group.attrs.ome.multiscales[0].datasets[0]);
-    const field = await z.get(await z.open.v3(root.resolve(`${path}/0`), {kind: "array"}));
-    const n = field.shape.length - 1;  // [z, y, x, d] or [y, x, d]
-    return {u: Float32Array.from(field.data), size: field.shape.slice(0, n).reverse(), step: scale.slice(0, n).reverse(), low: start.slice(0, n).reverse()};
+    const level = group.attrs.ome.multiscales[0].datasets[0], {scale, translation: start} = steps(level);
+    const field = await z.get(await z.open.v3(root.resolve(`${path}/${level.path}`), {kind: "array"}));
+    // [d, z, y, x] or [d, y, x], as KonfAI writes a field: one plane a component (u_z, u_y, u_x), interleaved here
+    const n = field.shape.length - 1, count = field.data.length / n, u = new Float32Array(field.data.length);
+    for (let c = 0; c < n; c++) for (let i = 0; i < count; i++) u[i * n + c] = field.data[c * count + i];
+    return {u, size: field.shape.slice(1).reverse(), step: scale.slice(1).reverse(), low: start.slice(1).reverse()};
   });
 }
 

@@ -2140,9 +2140,10 @@ def test_lines_a_paired_test_cannot_tell_apart_are_tied():
     assert [k[0] for k, _ in tables.ranked(lines)] == ["b", "a"]
 
 
-def test_a_result_image_is_the_field_as_rfc5_displacements_and_a_map_with_its_row(monkeypatch, tmp_path):
-    """docs/results-format.md: the field on a world-aligned grid over the fixed box, at most 128 a side, float16, its
-    components in array order (u_z, u_y, u_x); a label map whole, as a multiscale store; both carry their row."""
+def test_a_result_image_is_the_field_as_konfai_writes_one_and_a_map_with_its_row(monkeypatch, tmp_path):
+    """docs/results-format.md: the field as KonfAI writes one, on a world-aligned grid over the fixed box, at most 128 a
+    side, float16, its components first in the axes' order (u_z, u_y, u_x); a label map whole, as a multiscale store;
+    both carry their row."""
     hub(monkeypatch, tmp_path / "hub", {"Pairs": {"anatomy": "brain", "modalities": ["mr", "mr"]}})
     import zarr
     from fidopt import previews
@@ -2164,11 +2165,15 @@ def test_a_result_image_is_the_field_as_rfc5_displacements_and_a_map_with_its_ro
     previews.result(row, case, "m", "Pairs", "box", root / "DVF.nii.gz")
     previews.result(row, case, "s", "Pairs", "box", root / "SEG.nii.gz")
     previews.result({**row, "error": "x"}, case, "e", "Pairs", "box", root / "DVF.nii.gz")
-    group = zarr.open_group(str(root / "out/box/m/Pairs/a__b/field.ome.zarr"), mode="r")
-    u, ome = group["0"][:], group.attrs["ome"]
-    assert u.dtype == np.float16 and u.ndim == 4 and u.shape[-1] == 3 and max(u.shape[:3]) == 128, u.shape
-    assert np.allclose(u[64, 64, 64], [4.0, -2.0, 1.5]), u[64, 64, 64]  # u_z, u_y, u_x
-    assert ome["version"] == "0.6.dev4" and ome["coordinateTransformations"][0]["input"] == "fixed"
+    from konfai.utils.ome_zarr import is_displacement_field
+    path = str(root / "out/box/m/Pairs/a__b/field.ome.zarr")
+    group = zarr.open_group(path, mode="r")
+    ome = group.attrs["ome"]
+    u = group[ome["multiscales"][0]["datasets"][0]["path"]][:]
+    assert u.dtype == np.float16 and u.ndim == 4 and u.shape[0] == 3 and max(u.shape[1:]) == 128, u.shape
+    assert np.allclose(u[:, 64, 64, 64], [4.0, -2.0, 1.5]), u[:, 64, 64, 64]  # u_z, u_y, u_x: the axes' order (RFC-5)
+    assert group[ome["multiscales"][0]["datasets"][0]["path"]].chunks == u.shape  # read whole, in one request
+    assert ome["version"] == "0.6" and is_displacement_field(path) and "konfai" not in group.attrs  # KonfAI reads it as a field
     assert group.attrs["fidopt"]["built"] == "0123abcd" and group.attrs["fidopt"]["machine"] == "box"
     seg = zarr.open_group(str(root / "out/box/s/Pairs/a__b/labels.ome.zarr"), mode="r")
     assert seg.attrs["fidopt"]["case"] == "a/b" and seg["0"].shape == (90, 200, 300) and 3 in np.unique(seg["0"][:])  # whole
