@@ -697,7 +697,7 @@ async function edgeScore(box) {
     box.said("Evaluating...", undefined);
     const {files} = await score.run(), name = Object.keys(files).find(file => file.endsWith("Metric_TRAIN.json"));
     const means = Object.entries(JSON.parse(await files[name].text()).aggregates).filter(([key]) => !/:\d+$/.test(key));
-    line.innerHTML = means.map(([key, {mean}]) => `<b>${esc(key.split(":").at(-1))} ${mean.toFixed(3)}</b>`).join(" · ") + ` against ${esc(box.given.truth.name === "truth.nii" ? "the case's truth" : box.given.truth.name)}, by the app's own evaluation: a leaderboard's has its dataset's mask and scale`;
+    line.innerHTML = means.map(([key, {mean}]) => `<b>${esc(key.split(":").at(-1))} ${mean.toFixed(3)}</b>`).join(" · ") + ` against ${esc(box.given.truth.name === "truth.nii" ? "the case's truth" : box.given.truth.name)}, by the app's own evaluation, not the leaderboard's`;
     box.said("Evaluated.", null);
   } catch (error) {
     box.said(failed(error), null);

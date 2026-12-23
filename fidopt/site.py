@@ -461,7 +461,8 @@ def build(out: Path) -> Path:
     # home drawn in the page, so that it shows before the data comes; the plain pages listed where no script runs
     page = (WEB / "index.html").read_text().replace("/*STYLE*/", (WEB / "style.css").read_text())
     page = page.replace("__INDEX__", pages["home"] + f"<noscript>{index(content, sections, 2)}</noscript>")
-    for key, value in ({**files, "__FOOT__": f"fidopt {content['version']}. Generated on {content['generated']} from the repository's results."}).items():
+    for key, value in (("__DATAFILE__", files["__DATAFILE__"]), ("__APPFILE__", files["__APPFILE__"]),
+                       ("__FOOT__", f"fidopt {content['version']}. Generated on {content['generated']} from the repository's results.")):
         page = page.replace(key, value)
     footer = re.search(r'<footer class="end">.*?</footer>', page, re.S)[0]
     (out / "index.html").write_text(page)

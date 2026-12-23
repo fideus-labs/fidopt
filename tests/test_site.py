@@ -910,6 +910,7 @@ def test_the_home_page_s_headings_go_down_one_level_at_a_time(sample_site):
     """One h1, the home page's title, and no heading more than one level below the one before it, the list a reader
     without scripts reads (noscript) included: an outline an agent can follow."""
     main = (sample_site / "index.html").read_text().split('<main id="page">')[1].split("</main>")[0]
+    assert ".json" not in re.sub(r"<[^>]*>", "", main)  # its files' names replace no word of it
     levels = [int(h) for h in re.findall(r"<h([1-6])\b", main)]
     assert levels[0] == 1 and levels.count(1) == 1 and len(levels) > 5
     assert all(b <= a + 1 for a, b in zip(levels, levels[1:])), levels
