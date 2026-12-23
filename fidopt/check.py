@@ -251,7 +251,8 @@ def check_prompted_on(method: str, case: Case, gpu: str = "cpu") -> bool:
         prompted.close()
         print(f"{method} on {case.dataset}/{case.name}, {protocol}: Dice by step {row.get('dice_steps')}, {row.get('targets', 0)} lesions")
         ok = row.get("targets", 0) > 0 and "error" not in row and "step_errors" not in row and row["dice"] > 0
-        print("OK" if ok else f"FAILED {row.get('error') or row.get('step_errors') or ''}")
+        why = row.get("error") or row.get("step_errors") or ("no mask overlaps its lesion" if row.get("targets") else "the case has no lesion to segment: check it on another")
+        print("OK" if ok else f"FAILED {why}")
         passed &= ok
     return passed
 
