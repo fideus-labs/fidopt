@@ -48,7 +48,14 @@ def read(path, fixed, coarse: bool = False) -> sitk.Image:
                              f"centre without a nearest voxel in the field).")
     elif off := off_grid(field, fixed, str(path)):
         raise ValueError(off)
-    return sitk.Cast(field, sitk.sitkVectorFloat32)
+    return _held(sitk.Cast(field, sitk.sitkVectorFloat32))
+
+
+def _held(field: sitk.Image) -> sitk.Image:
+    """``field``, refused when it holds what float32 cannot, an infinity once in it."""
+    if not np.isfinite(sitk.GetArrayViewFromImage(field)).all():
+        raise ValueError("the field holds non-finite values")
+    return field
 
 
 def zero(fixed: sitk.Image) -> sitk.Image:
@@ -65,7 +72,7 @@ def from_voxels(displacement: np.ndarray, fixed: sitk.Image) -> sitk.Image:
     array = np.ascontiguousarray(np.transpose(displacement, (*reversed(range(n)), n)) @ to_world.T, dtype=np.float32)
     field = sitk.GetImageFromArray(array, isVector=True)
     field.CopyInformation(fixed)
-    return field
+    return _held(field)
 
 
 def grey(image: sitk.Image) -> sitk.Image:

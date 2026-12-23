@@ -99,6 +99,10 @@ def test_a_learn2reg_file_is_read_as_the_same_field(monkeypatch, tmp_path):
     row, read = run.submitted(Case("x", "a", tmp_path), tmp_path, voxels=True)
     assert not row and np.allclose(sitk.GetArrayFromImage(read), sitk.GetArrayFromImage(field), atol=1e-4)
     assert "error" in run.submitted(Case("x", "missing", tmp_path), tmp_path, voxels=True)[0]
+    huge = sitk.GetImageFromArray(sitk.GetArrayFromImage(field).astype(float) * 1e40, isVector=True)  # infinities once in float32
+    huge.CopyInformation(fixed)
+    sitk.WriteImage(huge, f"{tmp_path}/a.nii.gz")
+    assert all("non-finite" in run.submitted(Case("x", "a", tmp_path), tmp_path, voxels=voxels)[0]["error"] for voxels in (True, False))
 
 
 def test_the_corpus_rigid_moves_image_labels_and_landmarks_together(monkeypatch, tmp_path):
