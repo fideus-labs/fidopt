@@ -1,10 +1,12 @@
 """The contracts a change can break, without the corpus and without a GPU: `python -m pytest tests/test_contracts.py`."""
 import contextlib
+import gzip
 import io
 import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import types
@@ -494,6 +496,16 @@ def test_a_result_computed_elsewhere_is_read_whatever_the_task(monkeypatch, tmp_
     sitk.WriteImage(holed, str(out / "pair__side.nii.gz"))
     for task in ("synthesis", "segmentation"):
         monkeypatch.setattr(run, "descriptor", lambda dataset, task=task: {"task": task})
+        assert "non-finite" in run.submitted(case, out, False)[0]["error"]
+    huge = sitk.Cast(image, sitk.sitkFloat64)
+    huge[1, 1, 1] = 1e40  # an infinity once in float32, the type an image is scored in
+    sitk.WriteImage(huge, str(out / "pair__side.nii.gz"))
+    monkeypatch.setattr(run, "descriptor", lambda dataset: {"task": "synthesis"})
+    assert "non-finite" in run.submitted(case, out, False)[0]["error"]
+    header = bytearray(gzip.decompress((out / "pair__side.nii.gz").read_bytes()))
+    for start in (float("inf"), 0.0):  # where the voxels start, which ITK takes as after the header
+        header[108:112] = struct.pack("<f", start)
+        (out / "pair__side.nii.gz").write_bytes(gzip.compress(bytes(header)))
         assert "non-finite" in run.submitted(case, out, False)[0]["error"]
     (out / "pair__side.nii.gz").write_bytes(b"not an image")  # a failed case, not a failed scoring run
     assert "error" in run.submitted(case, out, False)[0]

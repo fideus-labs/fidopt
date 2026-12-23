@@ -125,7 +125,7 @@ function gallery(task, datasets, words) {
   return !datasets.length ? `<section><p class="small">No dataset matches this choice.</p></section>`
     : (favorites.length ? `<section><h2>Your favorites</h2>${cards(favorites)}</section>` : "")
     + (main.length ? `<section><h2>Ranked challenges</h2><p class="small">A card shows the main measure; its order averages the ranks on every measure.</p>${cards(main)}</section>` : "")
-    + (apart.length ? `<section><h2>Ranked apart</h2><p class="small">Annotations a program made, a known deformation, or too little of the body annotated: never mixed with the others.</p>${cards(apart)}</section>` : "")
+    + (apart.length ? `<section><h2>Ranked apart</h2><p class="small">Annotations a program made or nobody is said to have checked, a known deformation, an alignment its provider estimated, or too little of the body annotated: never mixed with the others.</p>${cards(apart)}</section>` : "")
     + (waiting.length ? `<section><h2>Waiting for a first method</h2><p class="small"><a href="#/contribute">Bring a method</a>.</p>${cards(waiting, " waiting")}</section>` : "")
     + (kinds.length ? `<section><h2>Leaderboards over several datasets</h2><p class="small">Datasets that pose the same problem, ranked together. A method enters once it has a result on each.</p><ul class="kinds">${kinds.map(kind).join("")}</ul></section>` : "");
 }

@@ -189,8 +189,8 @@ scratch folder written `$WORK`, the one a synthesis's real organs are staged in 
 
 A method is proposed as a pull request on the apps repository of its task on Hugging Face
 (`fideus-labs/fidopt-registration`, `fidopt-segmentation` or `fidopt-synthesis`), never on this repository. It takes a
-free Hugging Face account. `konfai-apps` is the one `fidopt setup` names at its end: another installs the app's
-packages beside it, in fidopt's own environment when it is fidopt's.
+free Hugging Face account. `konfai-apps` is the one `fidopt setup` names at its end, in the apps' own
+environment: the one `pip` installed with fidopt would put the app's packages among fidopt's.
 
 ```bash
 # the app as one folder: one --support-file for each Python file it imports (baselines.py when it calls a tool),

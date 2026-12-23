@@ -106,7 +106,7 @@ A registration pair is already aligned: run only the deformable stage, no search
 are on the test cases, so on the development board you stand beside what was run here: run a published method there too.
 
 ```bash
-# a published method, to compare with
+# a published method of the dataset's task, to compare with (fidopt table <dataset> names them); of a registration, say
 fidopt run fideus-labs/fidopt-registration:Demons <dataset> --dev
 # runs and scores every development case, then prints their board
 fidopt run <method> <dataset> --dev

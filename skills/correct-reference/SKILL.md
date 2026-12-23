@@ -24,6 +24,7 @@ label map against the one it replaces, which must say no other change than yours
 
 ```python
 from fidopt.corrections import against
+# "labels" for a segmentation; "fixed_labels" or "moving_labels" for a registration
 print("\n".join(against("corrected.nii.gz", "<dataset>", "<case>", "labels")))
 ```
 

@@ -606,6 +606,8 @@ const bytes = async commit => ({...commit, files: await Promise.all(commit.files
   vm.runInThisContext('SETS.Set = {task: "registration", truth: {}, cases: ["c1"]}');
   const checks = [await pair("1,2,3\n4,5,6\n", "1,2,3\nnan,nan,nan\n"), await pair("x,y,z\n1,2,3", "1,2,3"), await pair("1,2,3", "1,2,3\n4,5,6"),
                   await checked("Set", "c1", "landmarks", [points("fixed_landmarks.csv", "1,2,3")]), await checked("Set", "c1", "labels", [points("labels.mha", "x")])];
+  vm.runInThisContext('SETS.Half = {task: "segmentation", from: {dataset: "Set", images: ["fixed"]}, truth: {}, cases: ["c1"]}');  // made of the fixed images alone
+  const concerned = [["Set", "fixed_labels"], ["Set", "moving_labels"], ["Set", "landmarks"], ["Half", "labels"]].map(([dataset, what]) => ["Half", "Set"].filter(d => concerns({dataset, what, case: "c1"}, d)));
   const slice = data => ({data: Float32Array.from(data), dims: [2, 1], spacing: [1, 1], origin: [0, 0], direction: [1, 0, 0, 1]});
   globalThis.readWhole = async () => slice([1, 0]);  // the reference, then the reader's: interpolated, then whole values
   for (const made of [[0.5, 0], [1, 1]]) { globalThis.readMade = async () => slice(made); checks.push(await checked("Set", "c1", "labels", [points("labels.nii.gz", "x")])); }
@@ -614,7 +616,7 @@ const bytes = async commit => ({...commit, files: await Promise.all(commit.files
   globalThis.fetch = async (address, options) => String(address).includes("/fidopt-restrictive/") ? {ok: false, status: 503} : reads(address, options);
   const partial = await corrections();
   vm.runInThisContext("made = null"); globalThis.fetch = async () => ({ok: false, status: 401});
-  console.log(JSON.stringify({opened: await Promise.all(opened.map(bytes)), urls, list, table, hand, named, checks, asked, unread: correctionsTable(await corrections()),
+  console.log(JSON.stringify({opened: await Promise.all(opened.map(bytes)), urls, list, table, hand, named, checks, concerned, asked, unread: correctionsTable(await corrections()),
                                 partial: {datasets: partial.map(c => c.dataset), unread: partial.unread}}));
 })();
 }
@@ -673,6 +675,8 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     assert [(c["pr"], c["dataset"], c["slug"], c["status"], c["by"]) for c in seen["list"]] == [
         (9, "Set", "c1", "merged", "jdoe"), (8, "Set", "c2", "open", "ann"), (7, "Other", "c9", "closed", "jdoe"), (5, "Closed", "c3", "open", "kim")]
     assert seen["list"][-1]["url"] == "https://huggingface.co/datasets/fideus-labs/fidopt-restrictive/discussions/5"
+    # a correction counts for the datasets on the file it replaces, and for no other
+    assert seen["concerned"] == [["Half", "Set"], ["Set"], ["Set"], ["Half", "Set"]]
     table = seen["table"]
     assert ">accepted<" in table and ">open<" in table and "<td>labels</td>" in table and ">not accepted<" not in table and "Other" not in table
     assert 'href="https://huggingface.co/datasets/fideus-labs/fidopt/discussions/9"' in table and "the &lt;b&gt;liver&lt;/b&gt;" in table

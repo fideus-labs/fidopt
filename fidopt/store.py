@@ -27,22 +27,24 @@ def stored(path) -> bool:
 
 
 def finite(path) -> bool:
-    """Whether the values of a .nii.gz are all finite, read from the file itself: ITK gives a NaN or an infinity as 0.
-    True for a file that is broken, which ITK refuses."""
-    with open(path, "rb") as raw, (gzip.open(raw) if raw.peek(2)[:2] == b"\x1f\x8b" else raw) as file:
-        try:
+    """Whether the values of a .nii.gz are all finite, as float32, the type a result is scored in. Read from the file
+    itself: ITK gives a NaN or an infinity as 0. True for a file that is broken, which ITK refuses."""
+    try:
+        with open(path, "rb") as raw, (gzip.open(raw) if raw.peek(2)[:2] == b"\x1f\x8b" else raw) as file:
             header = file.read(348)
             order = "<" if header[:1] == b"\x5c" else ">"  # the header opens on its own size, 348
             kind, start = struct.unpack_from(f"{order}h", header, 70)[0], struct.unpack_from(f"{order}f", header, 108)[0]
             if kind not in (16, 64):  # whole numbers
                 return True
-            file.read(int(start) - 348)
+            file.read(max(int(start) - 348, 0))  # ITK reads on from the header when the start is within it
             values = np.dtype(order + {16: "f4", 64: "f8"}[kind])
             while block := file.read(1 << 24):
-                if not np.isfinite(np.frombuffer(block, values, len(block) // values.itemsize)).all():
+                if not (np.abs(np.frombuffer(block, values, len(block) // values.itemsize)) <= np.finfo(np.float32).max).all():
                     return False
-        except (OSError, EOFError, struct.error, zlib.error):
-            pass
+    except (OverflowError, ValueError):  # the start itself: ITK reads the voxels all the same
+        return False
+    except (OSError, EOFError, struct.error, zlib.error):
+        pass
     return True
 
 

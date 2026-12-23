@@ -90,11 +90,11 @@ def changed(new: np.ndarray, old: np.ndarray, names: dict) -> list[str]:
 
 def against(path, dataset: str, name: str, what: str) -> list[str] | None:
     """What the corrected label map at ``path`` changes of the reference it replaces, or why it cannot replace it, the case
-    on this machine (fidopt get DATASET --test); None for landmarks, a mask, a target or an archive, which it does not read."""
+    on this machine (fidopt get DATASET --test); None for landmarks, a mask or a target, which it does not read."""
     from . import fields, store
     case = present(dataset, [name])[0]
     reference = {"labels": case.truth_labels, **dict(zip(("fixed_labels", "moving_labels"), case.labels or ()))}.get(what)
-    if not reference or str(path).endswith(".zip"):
+    if not reference:
         return None
     try:
         new, old = store.read(path, None), store.read(reference, None)
@@ -127,6 +127,6 @@ def compare(address: str) -> list[str]:
         said = json.loads(fetch(f"{folder}/correction.json").read_text())
         out.append(f"{said['dataset']}, case {said['case']}, {said['what']}: {said.get('note', '')}")
         for name in said["files"]:
-            lines = against(fetch(f"{folder}/{PurePosixPath(name).name}"), said["dataset"], said["case"], said["what"])
+            lines = None if name.endswith(".zip") else against(fetch(f"{folder}/{PurePosixPath(name).name}"), said["dataset"], said["case"], said["what"])
             out += [f"  to look at: {name}"] if lines is None else [f"  {line}" for line in lines]
     return out

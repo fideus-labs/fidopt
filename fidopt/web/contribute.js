@@ -299,7 +299,7 @@ async function drawCorrections() {
   const host = pick("corrections");
   if (!host) return;
   const {dataset} = host.dataset, list = await corrections();
-  const shown = !list || list.unread.includes(corpusOf(dataset)) ? null : list.filter(c => [dataset, ...sharing(dataset)].includes(c.dataset));  // a dataset's page needs its own corpus repository read
+  const shown = !list || list.unread.includes(corpusOf(dataset)) ? null : list.filter(c => concerns(c, dataset));  // a dataset's page needs its own corpus repository read
   if (pick("corrections") === host) host.innerHTML = correctionsTable(shown);
 }
 
@@ -307,6 +307,12 @@ async function drawCorrections() {
 const sharing = dataset => { const set = SETS[dataset], source = set.from?.dataset ?? dataset;
   return Object.keys(SETS).filter(d => d !== dataset && (SETS[d].task === "synthesis") === (set.task === "synthesis") && (d === source || SETS[d].from?.dataset === source) && SETS[d].from?.labels === set.from?.labels
     && (SETS[d].from?.images ?? ["fixed", "moving"]).some(side => (set.from?.images ?? ["fixed", "moving"]).includes(side))); };
+// Whether a correction changes this dataset's ground truth: its own, or on the files it shares, those of the images it takes.
+const concerns = (c, dataset) => { if (c.dataset === dataset) return true;
+  if (!sharing(dataset).includes(c.dataset)) return false;
+  if (SETS[c.dataset].task === SETS[dataset].task && c.what !== "labels") return true;
+  const side = /^(fixed|moving)_/.exec(c.what)?.[1] ?? /\/(fixed|moving)$/.exec(c.case ?? "")?.[1];
+  return /labels/.test(c.what) && (!side || (SETS[dataset].from?.images ?? ["fixed", "moving"]).includes(side)); };
 // A correction of one of a dataset's cases: the case chosen (app.js draws this again in place, with the note already
 // written), then the form: the case's files to take, what is wrong, the corrected file.
 function correcting(dataset, part, note = "") {
@@ -449,9 +455,10 @@ async function sendCorrection(form) {
   form.dataset.sending = "1";
   state.textContent = "Opening the pull request…";
   try {
-    state.innerHTML = opened(await openCorrection(said, files, changes));
+    const done = opened(await openCorrection(said, files, changes));
     form.reset();
     checkCorrection(form);
+    state.innerHTML = done;  // after the check, which clears what was said of the former file
     drawCorrections();
   } catch (error) { state.textContent = `Not opened: ${failed(error)}.`; }
   delete form.dataset.sending;
