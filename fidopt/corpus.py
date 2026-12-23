@@ -284,18 +284,18 @@ def download(dataset: str, split: str) -> list[str]:
     if here in _FETCHED:  # a local copy (FIDOPT_DATASETS) has its cases built, not downloaded
         repo, revision = _FETCHED[here], here.name  # the split's folder listed alone: the whole repository is 100 000 files
         try:
-            files = [e.path for e in HfApi().list_repo_tree(repo, f"{dataset}/{split}", repo_type="dataset", revision=revision,
-                                                            recursive=True) if not isinstance(e, RepoFolder)]
+            files = {e.path: e.size for e in HfApi().list_repo_tree(repo, f"{dataset}/{split}", repo_type="dataset", revision=revision,
+                                                                    recursive=True) if not isinstance(e, RepoFolder)}
         except EntryNotFoundError:  # no case of that split on the hub
-            files = []
+            files = {}
         except Exception as error:  # the network (huggingface_hub 2 raises httpx2 errors, not OSError), offline mode
             print(f"{repo} could not be listed ({type(error).__name__}): {dataset}/{split} as it is here", file=sys.stderr)
-            files = []
+            files = {}
         if files:
             (root() / dataset / split).mkdir(parents=True, exist_ok=True)
             (part := root() / dataset / split / PARTIAL).touch()  # present() refuses its cases until the end
             thread_map(lambda path: hf_hub_download(repo, path, repo_type="dataset", revision=revision, local_dir=root()), files,
-                       max_workers=8, desc=f"{dataset}/{split}: {len(files)} files")
+                       max_workers=8, desc=f"{dataset}/{split}: {len(files)} files, {weight(sum(files.values()))}")
             part.unlink(missing_ok=True)  # another get of the split may have ended first
     got = root() / dataset / split
     return sorted(p.name for p in got.iterdir() if p.is_dir() and not p.name.startswith(".")) if got.is_dir() else []
@@ -321,6 +321,17 @@ def results() -> Path:
 
 def datasets() -> list[str]:
     return sorted(_index())
+
+
+def weight(size: int) -> str:
+    return f"{size / 1e9:.1f} GB" if size >= 1e9 else f"{size / 1e6:.0f} MB"
+
+
+def sizes() -> dict[str, int]:
+    """The bytes ``fidopt get`` downloads of each dataset, its test and development cases together, as the partitions.json
+    of its corpus repository says (hf_card.py): nothing for a dataset whose cases no repository holds."""
+    return {name: d["bytes"] for f in reversed(folders()) if (path := f / "partitions.json").exists()
+            for name, d in json.loads(path.read_text())["datasets"].items() if d.get("bytes")}
 
 
 def descriptor(dataset: str) -> dict:

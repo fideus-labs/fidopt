@@ -273,7 +273,7 @@ says `"use": "open"`, `fideus-labs/fidopt-restrictive` those that say `"non-comm
 uploaded, each user builds them. Each dataset is a folder `<name>/`: `dataset.json`, `LICENSE.md`, `prepare.py`, `checksums.json`,
 `checksums_development.json`, `alignment/`, `transforms/` (how a synthesis target was registered to its source),
 `provenance/`, `thumb.webp`, and its cases, `test/<case>/` and `development/<case>/`; a `PENDING.md` marks a split not
-uploaded. At the root of each repository are its card and `partitions.json`, written from the descriptors after a merge (`hf_card.py`), never by hand; at the
+uploaded. At the root of each repository are its card and `partitions.json` (each dataset's test and development cases, and the bytes they take, which `fidopt datasets` shows), written after a merge (`hf_card.py`), never by hand; at the
 root of `fideus-labs/fidopt`, the maintainers' surveys too (the screening lists, `truth_tools.json`) and the vocabulary of structures
 (`structures.json`). fidopt reads the
 descriptors from there, without the cases, and `fidopt get` the built cases.

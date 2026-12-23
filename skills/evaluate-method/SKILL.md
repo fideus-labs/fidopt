@@ -31,7 +31,7 @@ export FIDOPT_DATA=/path/to/corpus FIDOPT_WORK=/path/to/scratch
 ## 1. Choose the datasets
 
 ```bash
-# name, task, region and modalities, test and development cases, licence, title
+# name, task, region and modalities, test and development cases, size of both, licence, title
 fidopt datasets --task segmentation
 # those whose labels hold a structure
 fidopt datasets --task segmentation --structure spleen

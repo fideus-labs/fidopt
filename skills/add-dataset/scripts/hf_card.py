@@ -1,12 +1,14 @@
 """Rewrite the card of each corpus repository (corpus.CORPORA: one a licence) from the descriptors and what it holds:
 python skills/add-dataset/scripts/hf_card.py. Run it after a dataset is merged, so that the counts shown are
-the committed partitions; its partition manifest (partitions.json) is written in the same commit.
+the committed partitions; its partition manifest (partitions.json, which also says what each dataset weighs) is written in
+the same commit.
 """
 
 import json
 
 from huggingface_hub import CommitOperationAdd, HfApi
 from huggingface_hub.hf_api import RepoFile, RepoFolder
+from huggingface_hub.utils import build_hf_headers, http_backoff
 
 from fidopt import corpus
 
@@ -81,6 +83,13 @@ def held(api: HfApi, repo: str, folder: str) -> int | None:
     return sum(isinstance(e, RepoFolder) for e in entries) or None
 
 
+def size(api: HfApi, repo: str, name: str) -> int:
+    """The bytes the dataset's folder takes in the repository."""
+    answer = http_backoff("GET", f"{api.endpoint}/api/datasets/{repo}/treesize/main/{name}", headers=build_hf_headers())
+    answer.raise_for_status()
+    return answer.json()["size"]
+
+
 def manifest(names: list[str]) -> dict:
     """partitions.json: the public test and development case lists of the datasets named, resolved through the corpus's
     descriptors so that a derived dataset takes its source's partition."""
@@ -113,18 +122,22 @@ def card(repo: str, names: list[str]) -> None:
     present = {e.path for e in api.list_repo_tree(repo, repo_type="dataset") if isinstance(e, RepoFolder)}
     rows = {t: [] for t in UNIT}
     total = {t: [0, 0] for t in UNIT}
+    partitions = manifest(names)
     for name in names:
         info = corpus.descriptor(name)
         task = corpus.task(info)
         test, dev = len(info["cases"]), len(info.get("development", []))
         total[task][0] += test
         total[task][1] += dev
+        source = info["from"]["dataset"] if "from" in info else name  # whose cases fidopt get downloads
+        got = [held(api, repo, f"{source}/{split}") for split in ("test", "development")] if source in present else []
+        if any(got):
+            partitions["datasets"][name]["bytes"] = size(api, repo, source)
         if "from" in info:
             here = f"in `{info['from']['dataset']}`"
         elif name not in present:
             here = "reference machine"
         else:
-            got = [held(api, repo, f"{name}/{split}") for split in ("test", "development")]
             here = " / ".join("–" if n == 0 else "yes" if g == n else "no" if g is None else f"{g} of {n}"
                               for g, n in zip(got, (test, dev)))
         licence = str(info.get("licence", "see the source")).replace("|", "/")
@@ -135,10 +148,9 @@ def card(repo: str, names: list[str]) -> None:
                  f"development {unit}\n\n| dataset | title | test | development | here | licence | use |\n"
                  "|---|---|---|---|---|---|---|\n" + "\n".join(rows[task]) + "\n"]
     head = HEAD.replace("{dataset}", next((n for n in names if n in present), "<dataset>"))  # its example: a dataset it holds
-    partitions = json.dumps(manifest(names), indent=1, ensure_ascii=False) + "\n"
     api.create_commit(repo, repo_type="dataset", commit_message="Card: " + ", ".join(f"{len(rows[t])} {t}" for t in UNIT),
                       operations=[CommitOperationAdd("README.md", (head + "".join(body)).encode()),
-                                  CommitOperationAdd("partitions.json", partitions.encode())])
+                                  CommitOperationAdd("partitions.json", (json.dumps(partitions, indent=1, ensure_ascii=False) + "\n").encode())])
     print(repo, {t: (len(rows[t]), *total[t]) for t in UNIT})
 
 

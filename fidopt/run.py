@@ -743,7 +743,7 @@ def work_folder(machine: str, method: str, dataset: str, configuration: dict) ->
 
 
 def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float,
-        source: Path | None = None, voxels: bool = False, again: bool = False, protocol: str | None = None) -> Path:
+        source: Path | None = None, voxels: bool = False, again: bool = False, protocol: str | None = None) -> tuple[Path, str]:
     """Append the missing cases to results/<machine>/<method>/<dataset>.json (the method by its folder's name,
     corpus.slug), and run again a case whose row comes
     from another build of it (``built``) or another configuration (``configured``). The fields are computed (or, with
@@ -753,7 +753,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     image and the scores of a result then come from one run.
     With ``again``, every case asked for runs again, its row and what an interrupted run kept of it dropped: the method
     may have changed since. A prompted method runs under one ``protocol`` of its own (prompted.py), its rows in
-    ``<dataset>.<protocol>.json``."""
+    ``<dataset>.<protocol>.json``. Returns where the rows are, and which cases asked for failed, in words ("" when none did)."""
     if protocol not in ([None] if source or not described(method) else prompted.protocols(method) or [None]):
         raise SystemExit(f"{method} runs under {', '.join(prompted.protocols(method)) or 'no protocol'}, not {protocol}")
     if protocol and container():
@@ -881,4 +881,5 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     shutil.rmtree(kept, ignore_errors=True)
     if failed:
         raise NothingRecorded(f"failed on every case, nothing recorded: {mine[-1]['error']}")  # this run's, the last merged
-    return path
+    lost = [r["case"] for r in mine if "error" in r or "step_errors" in r]
+    return path, f"{len(lost)} of {len(mine)} cases failed: {', '.join(lost[:5])}{' ...' * (len(lost) > 5)}" if lost else ""
