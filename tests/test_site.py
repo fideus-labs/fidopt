@@ -19,10 +19,6 @@ from fidopt.corpus import slug
 from fidopt.site import SCRIPTS, WEB
 
 DRAW = r"""
-const fs = require("fs"), vm = require("vm");
-const [data, ...scripts] = process.argv.slice(1);
-globalThis.FIDOPT_DATA = fs.readFileSync(data, "utf8");
-for (const file of scripts) vm.runInThisContext(fs.readFileSync(file, "utf8"), {filename: file});
 const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+3+ct+lung+open+name"],
   ["contribute"], ["contribute", "audit"], ["about"], ["contact"], ["privacy"],
   ...Object.keys(TASKS).map(t => [t]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+ct+thorax+people"], ["registration", "filter", "all+cbct+thorax+all"],
@@ -38,7 +34,6 @@ drawAll("official"); vm.runInThisContext("RESEARCH = true"); drawAll("research")
 for (const task of Object.keys(TASKS))  // no ranking mixes two kinds of problem: a task shows its featured problem's alone
   for (const table of pages[task]().split('class="places"').slice(1).map(t => t.split("</table>")[0]))
     if (new Set([...table.matchAll(/#\/dataset\/([^"]+)"/g)].map(m => trackOf(m[1]))).size > 1) throw new Error(`${task}: a ranking across its problems`);
-console.log(calls.length);
 """
 
 
@@ -299,7 +294,8 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     ordered, said, table = (board.index(s) for s in ("Ordered by the mean of each method's ranks on TRE and SDlogJ: accuracy, and a smooth deformation.",
                                                        "<b>alpha</b> comes first, over 2 pairs: too few for the test to tell any two methods apart.", "<table"))
     content["datasets"]["SetA"]["board"].append(line("me/Reg@0a1b:New#one", 8.0))  # run at a revision of its repository: run all the same
-    assert "settings" not in value(json.dumps(content), 'notRunYet("SetA")')
+    waiting = value(json.dumps(content), 'notRunYet("SetA")')
+    assert ">me/Reg:New</a>." in waiting and "settings" not in waiting  # its other preset still is
     content["datasets"]["SetA"]["cases"] = [f"p{i}" for i in range(6)]  # enough for the test to tell two methods apart
     assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test cannot tell them apart." in value(json.dumps(content), 'answer(SETS.SetA.board, "SetA")')
     tie = board.index("1–2: the places a method could hold. The test does not tell it from the methods there.")
@@ -605,17 +601,22 @@ const bytes = async commit => ({...commit, files: await Promise.all(commit.files
   vm.runInThisContext('SETS.Closed = {use: "non-commercial"}');  // a dataset under non-commercial terms
   urls.push(await openCorrection({dataset: "Closed", case: "c3", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nc"])}));
   const list = await corrections(), table = correctionsTable(list.filter(c => c.dataset === "Set"));
-  const hand = byHand({dataset: "Set", case: "c2", what: "landmarks", note: "wrong"}, {"labels.nii.gz": new Blob(["x"])});
+  const hand = byHand({dataset: "Set", case: "c2", what: "landmarks", note: "wrong"}, {"labels.nii.gz": new Blob(["x"]), "liver_1_.nii.gz": new File(["x"], "liver (1).nii.gz")});
   const points = (name, text) => new File([text], name), pair = (a, b) => checked("Set", "c1", "landmarks", [points("moving_landmarks.csv", b), points("fixed_landmarks.csv", a)]);
   vm.runInThisContext('SETS.Set = {task: "registration", truth: {}, cases: ["c1"]}');
   const checks = [await pair("1,2,3\n4,5,6\n", "1,2,3\nnan,nan,nan\n"), await pair("x,y,z\n1,2,3", "1,2,3"), await pair("1,2,3", "1,2,3\n4,5,6"),
                   await checked("Set", "c1", "landmarks", [points("fixed_landmarks.csv", "1,2,3")]), await checked("Set", "c1", "labels", [points("labels.mha", "x")])];
+  vm.runInThisContext('SETS.Half = {task: "segmentation", from: {dataset: "Set", images: ["fixed"]}, truth: {}, cases: ["c1"]}');  // made of the fixed images alone
+  const concerned = [["Set", "fixed_labels"], ["Set", "moving_labels"], ["Set", "landmarks"], ["Half", "labels"]].map(([dataset, what]) => ["Half", "Set"].filter(d => concerns({dataset, what, case: "c1"}, d)));
+  const slice = data => ({data: Float32Array.from(data), dims: [2, 1], spacing: [1, 1], origin: [0, 0], direction: [1, 0, 0, 1]});
+  globalThis.readWhole = async () => slice([1, 0]);  // the reference, then the reader's: interpolated, then whole values
+  for (const made of [[0.5, 0], [1, 1]]) { globalThis.readMade = async () => slice(made); checks.push(await checked("Set", "c1", "labels", [points("labels.nii.gz", "x")])); }
   const named = ["correction.json", "../my labels.nii.gz", ".hidden"].map(packaged);
   vm.runInThisContext("made = null"); const reads = globalThis.fetch;  // the restrictive corpus unread: the open one's still listed
   globalThis.fetch = async (address, options) => String(address).includes("/fidopt-restrictive/") ? {ok: false, status: 503} : reads(address, options);
   const partial = await corrections();
   vm.runInThisContext("made = null"); globalThis.fetch = async () => ({ok: false, status: 401});
-  console.log(JSON.stringify({opened: await Promise.all(opened.map(bytes)), urls, list, table, hand, named, checks, asked, unread: correctionsTable(await corrections()),
+  console.log(JSON.stringify({opened: await Promise.all(opened.map(bytes)), urls, list, table, hand, named, checks, concerned, asked, unread: correctionsTable(await corrections()),
                                 partial: {datasets: partial.map(c => c.dataset), unread: partial.unread}}));
 })();
 }
@@ -674,6 +675,8 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     assert [(c["pr"], c["dataset"], c["slug"], c["status"], c["by"]) for c in seen["list"]] == [
         (9, "Set", "c1", "merged", "jdoe"), (8, "Set", "c2", "open", "ann"), (7, "Other", "c9", "closed", "jdoe"), (5, "Closed", "c3", "open", "kim")]
     assert seen["list"][-1]["url"] == "https://huggingface.co/datasets/fideus-labs/fidopt-restrictive/discussions/5"
+    # a correction counts for the datasets on the file it replaces, and for no other
+    assert seen["concerned"] == [["Half", "Set"], ["Set"], ["Set"], ["Half", "Set"]]
     table = seen["table"]
     assert ">accepted<" in table and ">open<" in table and "<td>labels</td>" in table and ">not accepted<" not in table and "Other" not in table
     assert 'href="https://huggingface.co/datasets/fideus-labs/fidopt/discussions/9"' in table and "the &lt;b&gt;liver&lt;/b&gt;" in table
@@ -689,10 +692,12 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     hand = seen["hand"]
     assert re.search(r'href="https://huggingface.co/datasets/fideus-labs/fidopt/upload/main/corrections/Set/c2/\d{14}-reader"', hand)
     said = json.loads(unquote(re.search(r'download="correction.json" href="data:application/json,([^"]+)"', hand)[1]))
-    assert said == {"dataset": "Set", "case": "c2", "what": "landmarks", "note": "wrong", "files": ["labels.nii.gz"]}
-    assert "beside your file, named <code>labels.nii.gz</code>" in hand and "Correct the reference of Set, case c2" in hand
+    assert said == {"dataset": "Set", "case": "c2", "what": "landmarks", "note": "wrong", "files": ["labels.nii.gz", "liver_1_.nii.gz"]}
+    assert "beside your files: <code>labels.nii.gz</code> and <code>liver (1).nii.gz</code>, renamed <code>liver_1_.nii.gz</code>." in hand and "Correct the reference of Set, case c2" in hand
     # a file is read before it is sent: what it holds, or why it cannot go
-    assert [next(iter(c.items())) for c in seen["checks"]] == [
+    *others, between, whole = seen["checks"]
+    assert between == {"wrong": "it holds 0.5, between two labels: it was interpolated. Resample a label map with the nearest neighbour"} and whole["changes"] == "1 voxel: 1 (+1)"
+    assert [next(iter(c.items())) for c in others] == [
         ("said", "2 points in each image."), ("wrong", "fixed_landmarks.csv, row 1: a row is x,y,z, numbers alone, with no header"),
         ("wrong", "the fixed image has 1 points, the moving one 2: a row is the same point in both"),
         ("wrong", "choose the two files together, fixed_landmarks.csv and moving_landmarks.csv"), ("wrong", "save it as a .nii.gz file")]
@@ -763,7 +768,7 @@ def test_the_top_bar_names_five_sections_and_the_documentation():
     assert "Sign in" not in header and "docs.fidopt.io" not in header
 
 
-def test_every_page_draws_for_every_task(tmp_path, fidlab, drawn_data):
+def test_every_page_draws_for_every_task(fidlab, drawn_data):
     content = json.loads(drawn_data)
     content["fidlab"] = site.fidlab()
     # a result of each kind, so that the segmentation and synthesis columns are drawn before the first campaign lands
@@ -772,11 +777,7 @@ def test_every_page_draws_for_every_task(tmp_path, fidlab, drawn_data):
         method = next(m for m, info in content["methods"].items() if info.get("task") == task)
         dataset["board"].append({"method": method, "machine": "m", "cases": len(dataset["cases"]), "of": len(dataset["cases"]), "failed": 0,
                                  "rank": 1.0, "seconds": 1.0, "notes": [], "rows": {c: scores for c in dataset["cases"]}, **scores})
-    (tmp_path / "data.json").write_text(json.dumps(content))
-    scripts = [str(WEB / name) for name in SCRIPTS if name != "app.js"]  # app.js wires the document: it needs a browser
-    drawn = subprocess.run(["node", "-e", DRAW, "--", str(tmp_path / "data.json"), *scripts], capture_output=True, text=True)
-    assert drawn.returncode == 0, drawn.stderr
-    assert int(drawn.stdout) > len(content["datasets"]) + len(content["tracks"])
+    assert value(json.dumps(content), "calls.length", DRAW) > len(content["datasets"]) + len(content["tracks"])
 
 
 def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsys):

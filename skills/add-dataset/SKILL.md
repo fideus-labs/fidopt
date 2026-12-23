@@ -27,10 +27,13 @@ descriptor key.
    stricter; between holders (the dataset's authors, each collection it was taken from, a challenge run by others),
    the most restrictive wins. Record it as `licence` (words, naming the statements kept and their dates), `spdx` (as
    `docs/add-dataset.md` writes it) and `use`: `open` (every statement allows redistribution and commercial use),
-   `non-commercial` (one forbids commercial use, none redistribution), or `ask` (one forbids derivatives or redistribution, requires an account, a registration or a signed agreement, or
-   limits use to research without granting a licence; or none is stated, or the data is GPL). When only some cases
-   come from a narrower source, those cases are dropped, not the dataset. Which board ranks the dataset and which
-   repository holds it follow from its `use` (PROTOCOL.md, "Two boards"; `docs/add-dataset.md`, "On Hugging Face").
+   `non-commercial` (one forbids commercial use, none redistribution), or `ask` (one forbids derivatives or
+   redistribution, requires an account, a registration or a signed agreement, or limits use to research without
+   granting a licence; or none is stated, or the data is GPL). When only some cases come from a narrower source, those
+   cases are dropped, not the dataset. A deposit whose files name patients (file names, headers, logs, text burnt into
+   images) is left out whatever its licence, and nothing of it is kept or sent. Which board ranks the dataset and
+   which repository holds it follow from its `use` (PROTOCOL.md, "Two boards"; `docs/add-dataset.md`, "On Hugging
+   Face").
 2. **No account, no form, no click-through.** If the data needs one, mark the row `needs an account` or
    `needs a request`, give the link, and stop.
 3. **Truth.** The bar for a main board is PROTOCOL.md's "What a main leaderboard needs". A dataset that misses it is
@@ -42,8 +45,8 @@ descriptor key.
    the same images, derive the dataset (`"from"`). Settle identity from metadata first (ids, demographics, headers).
    An image-based duplicate check counts only after it finds a known duplicate pair: report both numbers.
 5. **Split.** The rule is PROTOCOL.md's "The split". Draw with `fidopt draw` (seed 2026, strata when the data has
-   several sources), one case a subject, and name every case left out of the pool in `draw.held_out`, the reason in
-   `split`.
+   several sources), one case a subject (a provider that numbers no patient is taken, a note saying so), and name
+   every case left out of the pool in `draw.held_out`, the reason in `split`.
 6. **Native images.** Nothing is resampled. A registration pair gets the least start that works, as PROTOCOL.md's
    "Alignment" says (the descriptor's values: `docs/add-dataset.md`). Look at the overlay of each choice, and at how
    many starts the build redid from the truth (`alignment/checked.json`). A synthesis target lies
@@ -69,18 +72,17 @@ descriptor key.
 2. **Before downloading:** licence, access, truth, duplicates (rules 1 to 4). Write down each answer; stop if one fails.
 3. **Download only the drawn cases** to a scratch folder (`FIDOPT_WORK`, not `/tmp`). Keep 60 GB free. One or two
    streams to a host at a time; never retry a 403.
-4. **Verify** misses a case folder that is not there: check every case has its folder.
-5. **Look**, further than the page asks: one grid for image, mask and truth, plausible spacing, label values against the
+4. **Look**, further than the page asks: one grid for image, mask and truth, plausible spacing, label values against the
    descriptor and named as in `fidopt/structures.json`, landmarks inside the images; render one overlay and look at it.
    A baseline worse than doing nothing is a fault to explain.
-6. **Review.** A reviewer who did not build the dataset checks it with `review.md`. Admit only READY or
+5. **Review.** A reviewer who did not build the dataset checks it with `review.md`. Admit only READY or
    FIXED-AND-READY.
-7. **Leaderboards.** A dataset taken from a challenge whose leaderboard is public keeps it:
+6. **Leaderboards.** A dataset taken from a challenge whose leaderboard is public keeps it:
    `python skills/add-dataset/scripts/leaderboard.py <Name> <leaderboard URL>` writes `<Name>/leaderboards.json` (a
    Grand Challenge page; a board of another kind is written by hand in the same form, as `PROTOCOL.md` says).
-8. **Pull request.** A change to the shared lists goes in one on `fideus-labs/fidopt`. Once merged, a maintainer
+7. **Pull request.** A change to the shared lists goes in one on `fideus-labs/fidopt`. Once merged, a maintainer
    refreshes the cards with `python skills/add-dataset/scripts/hf_card.py`, which commits them to both corpus repositories.
-9. **Clean up** the downloads and prepared cases once verified.
+8. **Clean up** the downloads and prepared cases once verified.
 
 ## Heavy steps
 

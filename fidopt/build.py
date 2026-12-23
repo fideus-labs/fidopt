@@ -165,15 +165,16 @@ def _known(dataset: str, case: Path, file: str) -> Path:
     return written if written.exists() or not (published := folder(dataset) / "alignment" / file).exists() else published
 
 
-def alignment(dataset: str, name: str, folder: Path, how: str, images: list[sitk.Image] | None = None) -> sitk.Transform:
-    """The case's transform, fixed point -> moving point; computed from the case as built on its own grids, or from
-    ``images`` (fixed, moving) when given, and written when it is not there yet (_kept)."""
+def alignment(dataset: str, name: str, folder: Path, how: str) -> sitk.Transform:
+    """The case's transform, fixed point -> moving point; computed from the case as built on its own grids (a large
+    dataset's images at their level within large.MAX_VOXELS), and written when it is not there yet (_kept)."""
+    from . import large
     info = descriptor(dataset)
     path = _known(dataset, folder, f"{name}.tfm")
     if not path.exists():
         path.parent.mkdir(exist_ok=True)
-        if images is None:
-            images = [store.read(folder / f"{side}{store.SUFFIX}") for side in ("fixed", "moving")]
+        stores = [folder / f"{side}{store.SUFFIX}" for side in ("fixed", "moving")]
+        images = [large.read(p, large.level(p, large.MAX_VOXELS) if info.get("large") else 0) for p in stores]
         if how == "image-centres":  # the two images' geometric centres together, nothing optimised
             sitk.WriteTransform(sitk.TranslationTransform(images[0].GetDimension(), (_centre(images[1]) - _centre(images[0])).tolist()), str(path))
         elif how.startswith("elastix"):
@@ -785,10 +786,10 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
     training set, laid out otherwise), each image as its OME-Zarr store. With
     ``record``, their checksums go beside the descriptor: checksums.json, or checksums_development.json."""
     info = descriptor(dataset)
-    build_one, align_one, warp_one = build_case, align, warp
+    build_one, warp_one = build_case, warp
     if info.get("large"):  # images too large for memory: OME-Zarr, written block by block
         from . import large
-        build_one, align_one, warp_one = large.build_case, large.align, large.warp
+        build_one, warp_one = large.build_case, large.warp
     if "from" in info:
         print(f"{dataset} takes its cases from {info['from']['dataset']}: nothing to build")
         return
@@ -812,7 +813,7 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
         try:
             build_one(layout or info["source"]["layout"], source / name, here)
             if task(info) == "registration" and not info["aligned"]:  # a pair alone is aligned here
-                align_one(dataset, name, here, info["alignment"])
+                align(dataset, name, here, info["alignment"])
             if info.get("warp"):
                 warp_one(dataset, name, here, info["warp"], secret)
             if task(info) == "registration" and not info["aligned"]:  # on the case as kept, as on one built before the check
@@ -857,5 +858,7 @@ def verify(dataset: str, dev: bool = False) -> bool:
         counts = collections.Counter(said.values())
         print(f"{dataset}: of {len(expected)} files, " + ", ".join(f"{n} {kind}" for kind, n in counts.items()), flush=True)
         if missing:
-            print(f"{dataset}: fidopt get {dataset}{'' if dev else ' --test'} brings the missing cases", flush=True)
+            from .corpus import _FETCHED
+            print(f"{dataset}: " + (f"fidopt build {dataset} --from OUT makes the missing cases" if not dev and folder(dataset).parent not in _FETCHED
+                                    else f"fidopt get {dataset}{'' if dev else ' --test'} brings the missing cases"), flush=True)
     return not set(wrong) - close

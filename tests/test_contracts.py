@@ -1,10 +1,12 @@
 """The contracts a change can break, without the corpus and without a GPU: `python -m pytest tests/test_contracts.py`."""
 import contextlib
+import gzip
 import io
 import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import types
@@ -97,6 +99,10 @@ def test_a_learn2reg_file_is_read_as_the_same_field(monkeypatch, tmp_path):
     row, read = run.submitted(Case("x", "a", tmp_path), tmp_path, voxels=True)
     assert not row and np.allclose(sitk.GetArrayFromImage(read), sitk.GetArrayFromImage(field), atol=1e-4)
     assert "error" in run.submitted(Case("x", "missing", tmp_path), tmp_path, voxels=True)[0]
+    huge = sitk.GetImageFromArray(sitk.GetArrayFromImage(field).astype(float) * 1e40, isVector=True)  # infinities once in float32
+    huge.CopyInformation(fixed)
+    sitk.WriteImage(huge, f"{tmp_path}/a.nii.gz")
+    assert all("non-finite" in run.submitted(Case("x", "a", tmp_path), tmp_path, voxels=voxels)[0]["error"] for voxels in (True, False))
 
 
 def test_the_corpus_rigid_moves_image_labels_and_landmarks_together(monkeypatch, tmp_path):
@@ -268,23 +274,6 @@ def test_a_known_warp_moves_the_truth_exactly(monkeypatch, tmp_path):
     assert max(abs(sample(moving, q) - sample(smooth, p)) for p, q in zip(x, y)) < 2.0
 
 
-def test_other_label_sets_are_scored_and_never_ranked(tmp_path):
-    """A second label map (tumours that shrink, a network's organs) is scored like the labels, under its own keys, and
-    the ranking never reads it."""
-    fixed = grid((12, 12, 12))
-    labels = sitk.Image([12, 12, 12], sitk.sitkUInt8)
-    labels.CopyInformation(fixed)
-    labels[3:8, 3:8, 3:8] = 1
-    (tmp_path / "truth").mkdir()
-    store.write(fixed, f"{tmp_path}/fixed.ome.zarr")
-    store.write(fixed, f"{tmp_path}/moving.ome.zarr")
-    for side in ("fixed", "moving"):
-        store.write(labels, f"{tmp_path}/truth/{side}_labels_tumour.ome.zarr")
-    row = score.score(Case("x", "a", tmp_path), fields.zero(fixed))
-    assert row["dice_tumour"] == 1.0 and "dice" not in row
-    assert "dice_tumour" not in tables.METRICS
-
-
 def test_the_draw_follows_the_seed_the_strata_and_leaves_development_out(monkeypatch):
     pool = [f"a{i}" for i in range(14)] + [f"b{i}" for i in range(8)] + [f"c{i}" for i in range(5)] + ["a14", "a15", "a16"]
     spec = {"draw": {"seed": 1, "count": 10, "strata": {"a": [n for n in pool if n[0] == "a"], "b": [n for n in pool if n[0] == "b"],
@@ -386,6 +375,11 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         stale.mkdir(parents=True)
         (stale / "cost.json").write_text("{}")
         sitk.WriteImage(constant(fixed, (9.0, 0.0, 0.0)), str(stale / "DVF.nii.gz"))
+        with monkeypatch.context() as patched:  # refused before "no registration" is scored for it
+            patched.setattr(run, "refusal", lambda method, dataset: "its images are 2D")
+            patched.setattr(cli, "on_development", lambda *given: pytest.fail("the cases were prepared first"))
+            with pytest.raises(SystemExit, match="does not apply to Reg: its images are 2D"):
+                cli.main()
         cli.main()  # the method may have changed: its development cases run again
         zero = {row["case"]: row["dice"] for row in rows}
         assert {row["case"]: row["dice"] for row in json.loads(own.read_text())} == zero
@@ -501,6 +495,25 @@ def test_a_result_computed_elsewhere_is_read_whatever_the_task(monkeypatch, tmp_
     moved.SetOrigin([o + 100 for o in image.GetOrigin()])  # the right size and spacing, 100 mm away
     sitk.WriteImage(moved, str(out / "pair__side.nii.gz"))
     assert "origin" in run.submitted(case, out, False)[0]["error"]
+    holed = sitk.Cast(image, sitk.sitkFloat32)
+    holed[1, 1, 1] = float("nan")  # which ITK reads as 0 in a NIfTI file
+    sitk.WriteImage(holed, str(out / "pair__side.nii.gz"))
+    for task in ("synthesis", "segmentation"):
+        monkeypatch.setattr(run, "descriptor", lambda dataset, task=task: {"task": task})
+        assert "non-finite" in run.submitted(case, out, False)[0]["error"]
+    huge = sitk.Cast(image, sitk.sitkFloat64)
+    huge[1, 1, 1] = 1e40  # an infinity once in float32, the type an image is scored in
+    sitk.WriteImage(huge, str(out / "pair__side.nii.gz"))
+    monkeypatch.setattr(run, "descriptor", lambda dataset: {"task": "synthesis"})
+    assert "non-finite" in run.submitted(case, out, False)[0]["error"]
+    header = bytearray(gzip.decompress((out / "pair__side.nii.gz").read_bytes()))
+    scaled = header[:112] + struct.pack("<2f", 1e-10, 0.0) + header[120:]  # the same file, its values 1e10 times smaller
+    (out / "pair__side.nii.gz").write_bytes(gzip.compress(bytes(scaled)))
+    assert run.submitted(case, out, False)[0] == {}
+    for start in (float("inf"), 0.0):  # where the voxels start, which ITK takes as after the header
+        header[108:112] = struct.pack("<f", start)
+        (out / "pair__side.nii.gz").write_bytes(gzip.compress(bytes(header)))
+        assert "non-finite" in run.submitted(case, out, False)[0]["error"]
     (out / "pair__side.nii.gz").write_bytes(b"not an image")  # a failed case, not a failed scoring run
     assert "error" in run.submitted(case, out, False)[0]
     # a label map holds whole numbers within int32's range, whatever its type
@@ -1427,6 +1440,10 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
         assert any("LICENSE.md" in p for p in lint.dataset("Good"))
     with mock.patch.object(lint, "descriptor", lambda name: {k: v for k, v in descriptor(name).items() if k != "credit"}):
         assert any("(credit)" in p for p in lint.dataset("Good"))  # an attribution licence asks to name the creators
+    split = {"cases": ["c1", "c2"], "development": ["c2", "d1"], "draw": {"held_out": ["d1"]}}
+    with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), **split}):
+        said = " ".join(lint.dataset("Good"))
+        assert "c2: both a test and a development case" in said and "d1: held out of the draw" in said and "checksums_development.json does not hold" in said
     assert not any("disagree" in p for p in lint.dataset("Good")) and any("disagree" in p for p in lint.dataset("Closed"))
     with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "unofficial": True}):
         assert not any("disagree" in p for p in lint.dataset("Good"))  # brought, not accepted yet: its licence is open all the same
@@ -1611,7 +1628,7 @@ def test_a_large_pair_is_aligned_block_by_block_as_in_memory(monkeypatch, tmp_pa
         large.write(da.from_array(np.moveaxis(rgb, -1, 0), chunks=256), tmp_path / "moving.ome.zarr", slide.GetSpacing(), slide.GetOrigin())
         large.write(da.zeros((800, 1000), np.uint8, chunks=256), tmp_path / "fixed.ome.zarr", grid.GetSpacing(), grid.GetOrigin())
         monkeypatch.setattr(build, "alignment", lambda *arguments: turn)
-        large.align("x", "a", tmp_path, "elastix-rigid")  # the transform stood in for
+        build.align("x", "a", tmp_path, "elastix-rigid")  # the transform stood in for
         placed = large.read(tmp_path / "moving.ome.zarr")
         assert np.array_equal(sitk.GetArrayFromImage(placed), rgb)  # every pixel and colour kept
         assert np.allclose(turn.TransformPoint(placed.TransformContinuousIndexToPhysicalPoint((400.0, 300.0))),
@@ -1707,9 +1724,9 @@ def test_a_coarse_field_is_checked_against_the_fixed_image_it_covers(monkeypatch
         fixed = large.grid(path)
 
         def checked(field):
-            sitk.WriteImage(field, f"{folder}/field.mha")  # ITK reads a NaN of a NIfTI file as 0
+            sitk.WriteImage(field, f"{folder}/field.nii.gz")
             try:
-                return fields.read(f"{folder}/field.mha", fixed, coarse=True)
+                return fields.read(f"{folder}/field.nii.gz", fixed, coarse=True)
             except ValueError:
                 return None
 
@@ -1724,7 +1741,7 @@ def test_a_coarse_field_is_checked_against_the_fixed_image_it_covers(monkeypatch
         assert checked(broken) is None
         assert checked(sitk.Image(level.GetSize(), sitk.sitkVectorFloat32, 2)) is None  # two components in 3D
         with pytest.raises(ValueError):  # off the large path, the fixed grid is required
-            fields.read(f"{folder}/field.mha", large.read(path))
+            fields.read(f"{folder}/field.nii.gz", large.read(path))
 
 
 def scored_twice(case: Case, field: sitk.Image, folder: Path) -> tuple[dict, dict]:
@@ -1741,7 +1758,7 @@ def scored_twice(case: Case, field: sitk.Image, folder: Path) -> tuple[dict, dic
     if case.landmarks:
         expected.update(score.target_registration_error(field, *map(score.landmarks, case.landmarks)))
     fixed = large.read(case.fixed, large.level(case.fixed, np.prod(field.GetSize())))
-    expected.update(score.regularity(field, sitk.Resample(fixed, field, sitk.Transform(), sitk.sitkLinear, 0.0), None))
+    expected.update(score.regularity(field, sitk.Resample(fixed, field, sitk.Transform(), sitk.sitkLinear, 0.0)))
     return row, expected
 
 

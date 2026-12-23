@@ -170,7 +170,7 @@ const measure = d => `${esc(label(mainMetric(d), d))} ${arrow(METRIC[mainMetric(
 function glance(d) {
   const n = ranked(d).length;
   // its title an h2: the window follows the page's h1, and a heading's level says its place, not its size
-  return `<article class="card linked"><header><h2><a href="#/dataset/${esc(d)}">${esc(SETS[d].title)}</a></h2><span>${kind(d)} · ${measure(d)}</span></header>${podium(d, 5)}`
+  return `<article class="card"><header><h2><a href="#/dataset/${esc(d)}">${esc(SETS[d].title)}</a></h2><span>${kind(d)} · ${measure(d)}</span></header>${podium(d, 5)}`
     + `<footer><span>${n > 5 ? `${n - 5} more ranked` : ""}</span><span class="go">Full leaderboard</span></footer></article>`;
 }
 // A challenge, as a card on its task's page: its picture, what it is, and its first three lines under how many are

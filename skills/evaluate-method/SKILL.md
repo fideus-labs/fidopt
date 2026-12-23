@@ -102,7 +102,12 @@ not that a port gives its authors' result: `konfai-apps compare` holds one to th
 
 ## 4. Iterate on the development cases
 
+A registration pair is already aligned: run only the deformable stage, no search for the position. The published scores
+are on the test cases, so on the development board you stand beside what was run here: run a published method there too.
+
 ```bash
+# a published method of the dataset's task, to compare with (fidopt table <dataset> names them); of a registration, say
+fidopt run fideus-labs/fidopt-registration:Demons <dataset> --dev
 # runs and scores every development case, then prints their board
 fidopt run <method> <dataset> --dev
 # a preset of the app: its own settings ("presets" in app.json)
@@ -121,7 +126,7 @@ Each `--dev` run runs its cases again, so a changed method is scored as it is no
 rows go; delete a method's file there to take it off the board, with the line of each of its settings. The first run also scores "no registration", or the source as
 given, the line every other is read against. A rank is among the lines of the board, so a new line can move the others. To compare settings,
 run each one with `--set NAME=VALUE`, a parameter of its model or a key of its config by its dotted path
-(`konfai-apps show <app>` lists them with their defaults), then read the
+(`konfai-apps show <app>` lists them with their defaults; an app of `FIDOPT_APPS` by its folder), then read the
 development board, where every line is ranked.
 
 ## 5. Bring it and read where it stands

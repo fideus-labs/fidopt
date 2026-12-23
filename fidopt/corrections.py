@@ -74,6 +74,8 @@ def listed() -> list[dict]:
 def changed(new: np.ndarray, old: np.ndarray, names: dict) -> list[str]:
     """What a corrected label map changes of the reference: for each structure (``names``, id to name) its voxels gained and
     lost, and the slices it leaves altogether, which a tool that exports badly empties without a word."""
+    if (between := new[new % 1 != 0]).size:
+        return [f"it holds {between[0]:.10g}, between two labels: it was interpolated, and is no label map"]
     said = []
     for value in sorted({*np.unique(new), *np.unique(old)} - {0}):
         now, was = new == value, old == value
@@ -86,29 +88,45 @@ def changed(new: np.ndarray, old: np.ndarray, names: dict) -> list[str]:
     return said or ["no voxel differs from the reference"]
 
 
+def against(path, dataset: str, name: str, what: str) -> list[str] | None:
+    """What the corrected label map at ``path`` changes of the reference it replaces, or why it cannot replace it, the case
+    on this machine (fidopt get DATASET --test); None for landmarks, a mask or a target, which it does not read."""
+    from . import fields, store
+    case = present(dataset, [name])[0]
+    reference = {"labels": case.truth_labels, **dict(zip(("fixed_labels", "moving_labels"), case.labels or ()))}.get(what)
+    if not reference:
+        return None
+    try:
+        new, old = store.read(path, None), store.read(reference, None)
+    except ValueError as error:
+        return [str(error)]
+    except RuntimeError:
+        return [f"{Path(path).name} cannot be read as an image"]
+    if new.GetDimension() == 3:  # the same voxels whatever way a tool stores its axes, as the site takes them
+        new = sitk.DICOMOrient(new, sitk.DICOMOrientImageFilter.GetOrientationFromDirectionCosines(old.GetDirection()))
+    return [off] if (off := fields.off_grid(new, old, Path(path).name)) else changed(
+        *(sitk.GetArrayFromImage(image) for image in (new, old)), descriptor(dataset)["truth"]["labels"])
+
+
 def compare(address: str) -> list[str]:
     """What each correction of this pull request changes, its files read at the pull request's head, beside the case on
     this machine (fidopt get DATASET --test). Landmarks, a mask, a target and an archive are for its reviewer's eyes."""
     from huggingface_hub import hf_hub_download
-    from . import fields, store
     if not (found := re.fullmatch(r"(?:https://huggingface\.co/datasets/)?([\w.-]+/[\w.-]+)/discussions/(\d+)/?", address)):
         raise SystemExit(f"{address}: not the address of a pull request, https://huggingface.co/datasets/<repository>/discussions/<number>")
     repository, number = found[1], int(found[2])
     fetch = lambda path: Path(hf_hub_download(repository, path, repo_type="dataset", revision=f"refs/pr/{number}"))
+    try:
+        added = folders(_diff(repository, number))
+    except Exception as error:  # no such pull request, the network: huggingface_hub 2 raises httpx2 errors, not OSError
+        raise SystemExit(f"{address} could not be read: {error}") from None
+    if not added:
+        raise SystemExit(f"{address} adds no correction")
     out = []
-    for folder in folders(_diff(repository, number)):
+    for folder in added:
         said = json.loads(fetch(f"{folder}/correction.json").read_text())
-        case, what = present(said["dataset"], [said["case"]])[0], said["what"]
-        reference = {"labels": case.truth_labels, **dict(zip(("fixed_labels", "moving_labels"), case.labels or ()))}.get(what)
-        out.append(f"{said['dataset']}, case {said['case']}, {what}: {said.get('note', '')}")
-        read = [name for name in said["files"] if reference and not name.endswith(".zip")]
-        for name in read:
-            new, old = store.read(fetch(f"{folder}/{PurePosixPath(name).name}"), None), store.read(reference, None)
-            if new.GetDimension() == 3:  # the same voxels whatever way a tool stores its axes, as the site takes them
-                new = sitk.DICOMOrient(new, sitk.DICOMOrientImageFilter.GetOrientationFromDirectionCosines(old.GetDirection()))
-            lines = [off] if (off := fields.off_grid(new, old, name)) else changed(
-                *(sitk.GetArrayFromImage(image) for image in (new, old)), descriptor(said["dataset"])["truth"]["labels"])
-            out += [f"  {line}" for line in lines]
-        if by_eye := [str(name) for name in said["files"] if name not in read]:
-            out.append(f"  to look at: {', '.join(by_eye)}")
+        out.append(f"{said['dataset']}, case {said['case']}, {said['what']}: {said.get('note', '')}")
+        for name in said["files"]:
+            lines = None if name.endswith(".zip") or "labels" not in said["what"] else against(fetch(f"{folder}/{PurePosixPath(name).name}"), said["dataset"], said["case"], said["what"])
+            out += [f"  to look at: {name}"] if lines is None else [f"  {line}" for line in lines]
     return out

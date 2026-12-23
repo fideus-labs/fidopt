@@ -9,6 +9,8 @@ errors in that unit.
 import numpy as np
 import SimpleITK as sitk
 
+from . import store
+
 
 def covers(field: sitk.Image, fixed) -> bool:
     """Does every voxel centre of ``fixed`` (an image, or its geometry read the same way) have a nearest voxel in
@@ -36,7 +38,7 @@ def read(path, fixed, coarse: bool = False) -> sitk.Image:
     """The field at ``path``, checked against the fixed image it must be defined on: its grid, or with ``coarse`` (an
     image too large for memory, large.py) a grid of the method's choice, coarser, along its axes, that covers it.
     ``fixed`` is the image, or its geometry read the same way."""
-    field, n = sitk.ReadImage(str(path)), fixed.GetDimension()
+    field, n = store.read(path), fixed.GetDimension()
     if field.GetNumberOfComponentsPerPixel() != n or field.GetDimension() != n or (field.GetSize() != fixed.GetSize() and not coarse):
         raise ValueError(f"{path}: a field of {n} components on the fixed grid {fixed.GetSize()} is expected, got "
                          f"{field.GetNumberOfComponentsPerPixel()} component(s) on {field.GetSize()}.")
@@ -46,9 +48,14 @@ def read(path, fixed, coarse: bool = False) -> sitk.Image:
                              f"centre without a nearest voxel in the field).")
     elif off := off_grid(field, fixed, str(path)):
         raise ValueError(off)
+    return _held(sitk.Cast(field, sitk.sitkVectorFloat32))
+
+
+def _held(field: sitk.Image) -> sitk.Image:
+    """``field``, refused when it holds what float32 cannot, an infinity once in it."""
     if not np.isfinite(sitk.GetArrayViewFromImage(field)).all():
-        raise ValueError(f"{path}: the field holds non-finite values.")
-    return sitk.Cast(field, sitk.sitkVectorFloat32)
+        raise ValueError("the field holds non-finite values")
+    return field
 
 
 def zero(fixed: sitk.Image) -> sitk.Image:
@@ -65,7 +72,7 @@ def from_voxels(displacement: np.ndarray, fixed: sitk.Image) -> sitk.Image:
     array = np.ascontiguousarray(np.transpose(displacement, (*reversed(range(n)), n)) @ to_world.T, dtype=np.float32)
     field = sitk.GetImageFromArray(array, isVector=True)
     field.CopyInformation(fixed)
-    return field
+    return _held(field)
 
 
 def grey(image: sitk.Image) -> sitk.Image:

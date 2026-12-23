@@ -90,23 +90,17 @@ def target_registration_error(field: sitk.Image, fixed_points: np.ndarray, movin
             "tre_p95": float(np.percentile(after, 95)), "landmarks": len(after)}
 
 
-def regularity(field: sitk.Image, fixed: sitk.Image, mask: sitk.Image | None) -> dict:
+def regularity(field: sitk.Image, fixed: sitk.Image) -> dict:
     """Folds over the whole field and inside the fixed image's body (its Otsu foreground: a fold in the air around the
     body, or past a CBCT's field of view, moves no anatomy). SDlogJ is exactly Learn2Reg's: the standard deviation of
-    log(clip(det J + 3, 1e-9, 1e9)) with 2 voxels cropped on every side (the "+3" is theirs); sdlogj_mask is the same
-    inside the fixed mask, what their masked tasks report."""
+    log(clip(det J + 3, 1e-9, 1e9)) with 2 voxels cropped on every side (the "+3" is theirs)."""
     determinant = jacobian(field)
     body = sitk.GetArrayFromImage(sitk.OtsuThreshold(sitk.Cast(fields.grey(fixed), sitk.sitkFloat32), 0, 1)) > 0
     core = (slice(2, -2) if min(determinant.shape) > 4 else slice(None),) * determinant.ndim
     log, inner = np.log(np.clip(determinant[core] + 3, 1e-9, 1e9)), body[core]
-    out = {"folds": float((determinant <= 0).mean()),
-           "folds_body": float((determinant[body] <= 0).mean()) if body.any() else float("nan"),
-           "sdlogj": float(log.std()), "sdlogj_body": float(log[inner].std()) if inner.any() else float("nan")}
-    if mask is not None:
-        inside = sitk.GetArrayFromImage(mask)[core] > 0
-        if inside.any():
-            out["sdlogj_mask"] = float(log[inside].std())
-    return out
+    return {"folds": float((determinant <= 0).mean()),
+            "folds_body": float((determinant[body] <= 0).mean()) if body.any() else float("nan"),
+            "sdlogj": float(log.std()), "sdlogj_body": float(log[inner].std()) if inner.any() else float("nan")}
 
 
 def label_metrics(fixed_path, moving_path, fixed: sitk.Image, field: sitk.Image, zero: sitk.Image) -> dict:
@@ -130,11 +124,7 @@ def score(case: Case, field: sitk.Image) -> dict:
     row: dict = {"spacing": [round(s, 6) for s in fixed.GetSpacing()]}
     if case.landmarks:
         row.update(target_registration_error(field, *map(landmarks, case.landmarks)))
-    zero = fields.zero(fixed) if case.labels or case.other_labels else None  # one for every label set: it is large
     if case.labels:
-        row.update(label_metrics(*case.labels, fixed, field, zero))
-    for name, pair in case.other_labels.items():  # shown, never ranked: the keys carry the set's name
-        row.update({f"{key}_{name}": value for key, value in label_metrics(*pair, fixed, field, zero).items()})
-    mask = store.read(case.fixed_mask) if case.fixed_mask else None
-    row.update(regularity(field, fixed, mask))
+        row.update(label_metrics(*case.labels, fixed, field, fields.zero(fixed)))
+    row.update(regularity(field, fixed))
     return row

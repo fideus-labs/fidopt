@@ -43,7 +43,7 @@ import psutil
 import SimpleITK as sitk
 
 from . import __version__, fields, large, previews, prompted, published, store, truth
-from .corpus import RESULTS, Case, builds, descriptor, development_results, folder, label_map_flaw, present, results, settings, slug, task
+from .corpus import RESULTS, Case, builds, dataset_file, descriptor, development_results, label_map_flaw, present, results, settings, slug, task
 from .corpus import task as task_of  # run() names its task object `task`
 
 #: The Hugging Face repository of each task's apps, an app a folder (<App>/app.json); its apps.json names the apps of
@@ -260,7 +260,9 @@ def method_info(method: str) -> dict:
     if not (path := _manifest(method)):
         import difflib
         app = method.rpartition(":")[2].lower()  # a bare app name (Demons) finds its repository's
-        near = [m for m in methods() if m.rpartition(":")[2].lower() == app] or difflib.get_close_matches(method, methods(), 5, 0.5)
+        apps = {m.rpartition(":")[2].lower(): m for m in methods()}
+        near = ([m for m in methods() if m.rpartition(":")[2].lower() == app] or difflib.get_close_matches(method, methods(), 5, 0.5)
+                or [apps[name] for name in difflib.get_close_matches(app, apps, 5)])  # the app's name alone, whatever the repository typed
         if (path := os.environ.get("FIDOPT_APPS")) and (typed := method.rpartition(":")[0]):  # an app of that folder, under the name typed
             mine = {p.parent.name for p in Path(path).glob("*/app.json")}
             near = [f"{typed}:{entry}" if (entry := m.rpartition(":")[2]) in mine else m for m in near]
@@ -288,7 +290,7 @@ def undeclared(method: str) -> bool:
 
 def _has_masks(dataset: str) -> bool:
     """Do the dataset's cases come with a fixed image mask? Read from its checksums, so without the corpus."""
-    sums = folder(dataset) / "checksums.json"
+    sums = dataset_file(dataset, "checksums.json")
     return sums.exists() and any(key.endswith("/fixed_mask.ome.zarr") for key in json.loads(sums.read_text()))
 
 
@@ -620,7 +622,7 @@ def _on_image(method: str, case: Case, work: Path, gpu: str, timeout: float, mod
     labels = output == "SEG.nii.gz"
     try:
         result = store.read(work / output, None if labels else sitk.sitkFloat32)
-    except RuntimeError as error:  # a file SimpleITK cannot read
+    except (ValueError, RuntimeError) as error:  # RuntimeError: a file SimpleITK cannot read
         return {**cost, "error": str(error)[-300:]}, None
     error = _unfit(result, case, output, labels)
     return ({**cost, "error": error}, None) if error else (cost, result)
@@ -657,7 +659,7 @@ def synthesize(method: str, case: Case, work: Path, gpu: str, timeout: float) ->
 
 def _unfit(result: sitk.Image, case: Case, name: str, labels: bool = False) -> str | None:
     """Why a label map (``labels``) or a synthetic image cannot be scored: off the case image's grid; for a label map,
-    a value that is not a label (label_map_flaw), for an image one that is not finite."""
+    a value that is not a label (label_map_flaw), for an image one that float32 cannot hold."""
     if error := fields.off_grid(result, store.read(case.image), name):
         return error
     values = sitk.GetArrayViewFromImage(result)
@@ -688,8 +690,8 @@ def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image 
         image = store.read(path)
         array = sitk.GetArrayFromImage(image)  # (3, k, j, i) for a 4D file, (k, j, i, 3) for a vector image
         array = array.transpose(3, 2, 1, 0) if image.GetDimension() == 4 else array.transpose(2, 1, 0, 3)
-        if array.shape != (*fixed.GetSize(), 3) or not np.isfinite(array).all():
-            raise ValueError(f"{path}: a finite displacement of shape {(*fixed.GetSize(), 3)} is expected, got {array.shape}.")
+        if array.shape != (*fixed.GetSize(), 3):
+            raise ValueError(f"{path}: a displacement of shape {(*fixed.GetSize(), 3)} is expected, got {array.shape}.")
         return {}, fields.from_voxels(array, fixed)
     except (ValueError, RuntimeError) as error:
         return {"error": str(error)[-300:]}, None
@@ -816,11 +818,11 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         log = kept / f"{case.slug}.log"
         if "error" in cost and log.exists():  # a failure is what has to be read
             (scratch / "fidopt-logs").mkdir(exist_ok=True)
-            log.replace(scratch / "fidopt-logs" / f"{slug(method)}__{dataset}__{case.slug}.log")
+            log = log.replace(scratch / "fidopt-logs" / f"{slug(method)}__{dataset}__{case.slug}.log")
         (work / "cost.json").write_text(json.dumps({**cost, "_built": now[case.name], "_defined": defined}))
         costs[case.name] = cost
         if through and not source:  # a run of an hour says where it is
-            print(f"{number}/{len(pending)} {case.name}: " + (f"FAILED {cost['error']}" if "error" in cost else f"{cost.get('seconds', 0):.0f} s"), flush=True)
+            print(f"{number}/{len(pending)} {case.name}: " + (f"FAILED {cost['error']}" + (f" (its log: {log})" if log.exists() else "") if "error" in cost else f"{cost.get('seconds', 0):.0f} s"), flush=True)
         errors = [c.get("error") for c in costs.values()]
         refused = errors[0] and "--set" in errors[0]  # konfai-apps refuses a setting the app does not have: on every case
         if again and not source and (refused or (len(errors) == 3 and None not in errors and len(set(errors)) == 1)):

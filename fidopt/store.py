@@ -4,7 +4,10 @@ The corpus stores every image, mask and label map as OME-Zarr (large.py says how
 the image it was written from, voxel for voxel, with its type, its channels and its geometry; ``write`` is its
 inverse; ``geometry`` gives the grid alone, without the voxels.
 """
+import gzip
 import shutil
+import struct
+import zlib
 from pathlib import Path
 
 import dask.array as da
@@ -23,9 +26,34 @@ def stored(path) -> bool:
     return str(path).endswith(SUFFIX)
 
 
+def finite(path) -> bool:
+    """Whether the values of a .nii.gz are all finite, read from the file itself: ITK gives a NaN or an infinity as 0.
+    True for a file that is broken, which ITK refuses."""
+    try:
+        with open(path, "rb") as raw, (gzip.open(raw) if raw.peek(2)[:2] == b"\x1f\x8b" else raw) as file:
+            header = file.read(348)
+            order = "<" if header[:1] == b"\x5c" else ">"  # the header opens on its own size, 348
+            kind, start = struct.unpack_from(f"{order}h", header, 70)[0], struct.unpack_from(f"{order}f", header, 108)[0]
+            if kind not in (16, 64):  # whole numbers
+                return True
+            file.read(max(int(start) - 348, 0))  # ITK reads on from the header when the start is within it
+            values = np.dtype(order + {16: "f4", 64: "f8"}[kind])
+            while block := file.read(1 << 24):
+                if not np.isfinite(np.frombuffer(block, values, len(block) // values.itemsize)).all():
+                    return False
+    except (OverflowError, ValueError):  # the start itself: ITK reads the voxels all the same
+        return False
+    except (OSError, EOFError, struct.error, zlib.error):
+        pass
+    return True
+
+
 def read(path, pixel: int | None = None) -> sitk.Image:
-    """The image at ``path``, cast to ``pixel`` (a SimpleITK pixel id) when one is asked for."""
+    """The image at ``path``, cast to ``pixel`` (a SimpleITK pixel id) when one is asked for. A .nii.gz whose values are
+    not all finite is refused."""
     if not stored(path):
+        if str(path).endswith(".nii.gz") and not finite(path):
+            raise ValueError(f"{Path(path).name} holds non-finite values")
         return sitk.ReadImage(str(path)) if pixel is None else sitk.ReadImage(str(path), pixel)
     from . import large
     image = large.read(path)
