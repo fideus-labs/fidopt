@@ -60,9 +60,17 @@ def python() -> str:
 
 
 def ready(arguments: list[str]) -> None:
-    """Refuse a run whose Python is not there, before it starts."""
+    """Refuse a run whose Python is not there, or is fidopt setup's from before an upgrade of KonfAI, before it starts."""
     if not shutil.which(arguments[0]):
         raise SystemExit(f"no Python of the apps at {arguments[0]}: run fidopt setup (or name one with FIDOPT_APP_PYTHON)")
+    if arguments[0] == str(RUNNER / "venv" / "bin" / "python"):
+        from importlib.metadata import distributions, version
+        there = [str(p) for p in (RUNNER / "venv").glob("lib/python*/site-packages")]
+        for package in ("konfai", "konfai-apps"):
+            found = next((d.version for d in distributions(name=package, path=there)), "none")
+            if found != version(package):
+                raise SystemExit(f"the apps' environment ({RUNNER / 'venv'}) holds {package} {found}, fidopt {version(package)}: "
+                                 "run fidopt setup again")
 
 
 def _fetched_at(app: str) -> Path:
