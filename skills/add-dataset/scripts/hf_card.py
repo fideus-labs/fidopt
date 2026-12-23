@@ -117,8 +117,11 @@ def manifest(names: list[str]) -> dict:
 def main() -> None:
     argparse.ArgumentParser(description=__doc__).parse_args()
     os.environ.pop("FIDOPT_DATASETS", None)
+    tracks = corpus.tracks()
+    if corpus.UNREAD:  # its card would say it holds nothing
+        raise SystemExit(f"{', '.join(sorted(corpus.UNREAD))} could not be read: no card written")
     for repo in corpus.CORPORA.values():
-        card(repo, sorted({n for t in corpus.tracks().values() for n in t["datasets"] if corpus.corpus_of(corpus.descriptor(n).get("use", "ask")) == repo}))
+        card(repo, sorted({n for t in tracks.values() for n in t["datasets"] if corpus.corpus_of(corpus.descriptor(n).get("use", "ask")) == repo}))
 
 
 def card(repo: str, names: list[str]) -> None:

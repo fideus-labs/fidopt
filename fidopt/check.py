@@ -53,10 +53,10 @@ def declared(method: str) -> bool:
     """Does the app.json hold what docs/add-method.md requires: a licence, the device, and the datasets its weights
     saw, where it is never run? A name the corpus does not hold is told: misspelt, it would stop no run."""
     info = method_info(method)
-    seen = info.get("trained_on", [])
+    seen, asked = info.get("trained_on", []), info.get("protocols", [])
     lacks = [key for key, said in (("license", info.get("licence")), ("device", info.get("device") in ("cpu", "gpu")),
                                    ("trained_on, an empty list when none", not undeclared(method) and isinstance(seen, list)),
-                                   (f"protocols among {', '.join(prompted.PROTOCOLS)}", set(info.get("protocols", [])) <= set(prompted.PROTOCOLS)),
+                                   (f"protocols among {', '.join(prompted.PROTOCOLS)}", isinstance(asked, list) and all(p in prompted.PROTOCOLS for p in asked)),
                                    ("box, volume or slice", info.get("box") in (None, "volume", "slice"))) if not said]
     if lacks:
         print(f"{method}: FAILED, its app.json does not say its {'; its '.join(lacks)} (docs/add-method.md)")

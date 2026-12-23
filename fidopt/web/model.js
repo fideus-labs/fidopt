@@ -181,7 +181,7 @@ function appOf(method) {
   const info = presetOf(method) ?? METHODS[base(method)], ref = base(method), [repo, folder] = ref.split(":");
   // a setting the benchmark fills per pair ({fixed_modality}, {registration}) is left to the app's default
   const set = (info.set ?? []).filter(x => !x.includes("{")), gpu = info.device === "gpu";
-  const files = (info.task ?? "registration") !== "registration" ? ["image.nii.gz", ...(info.protocols ? ["points.fcsv"] : [])]
+  const files = (info.task ?? "registration") !== "registration" ? ["image.nii.gz", ...(info.protocols?.length ? ["points.fcsv"] : [])]
     : ["fixed.nii.gz", "moving.nii.gz", ...(info.masks === "required" ? ["fixed_mask.nii.gz", "moving_mask.nii.gz"] : [])];
   return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`,
           command: `konfai-apps infer ${method} ${files.map(f => `-i ${f}`).join(" ")} -o out${gpu ? " --gpu 0" : ""}${set.map(x => ` --set=${x}`).join("")}`,
