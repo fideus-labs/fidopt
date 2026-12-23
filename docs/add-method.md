@@ -48,7 +48,6 @@ without an app, see [Evaluate your method](evaluate.md).
 |---|---|
 | `model.py` | the network, or the engine that calls a tool and the KonfAI model that hands it the inputs (`RegistrationNet`, `SegmentationNet` or `SynthesisNet`) |
 | the weights | a port's, converted once to a `.safetensors` file |
-| `baselines.py` | for an app that calls a tool: the helpers those apps share, copied as they are from the templates, never edited |
 | `Prediction.yml` | KonfAI's prediction config: the model, the steps before and after it, the method's settings |
 | `app.json` | what the app is and how to cite it; a segmentation's `terminology` names its labels |
 | `requirements.txt` | the packages it needs, pinned: konfai-apps installs them on first use into the environment they run in: the apps' own, with `fidopt run` and with the `konfai-apps` that `fidopt setup` names at its end |
@@ -56,7 +55,7 @@ without an app, see [Evaluate your method](evaluate.md).
 
 The templates of an app that calls a tool are in the repository, under
 [skills/wrap-method/templates](https://github.com/fideus-labs/fidopt/tree/main/skills/wrap-method/templates), a folder a
-task, with `baselines.py` and `requirements.txt` beside them. The published apps are the examples:
+task, with `requirements.txt` beside them. The published apps are the examples:
 [fidopt-registration](https://huggingface.co/fideus-labs/fidopt-registration) (`ANTs_SyN` runs release binaries
 fetched by hash, `NiftyReg` builds with cmake, `Deeds` with make, `Demons` imports a Python package, `UniGradICON`
 runs the authors' command, `BrainMorph` builds its own torch environment with uv),
@@ -64,8 +63,6 @@ runs the authors' command, `BrainMorph` builds its own torch environment with uv
 [fidopt-synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis), and Valentin Boussot's own apps
 ([VBoussot/TotalSegmentator-KonfAI](https://huggingface.co/VBoussot/TotalSegmentator-KonfAI),
 `VBoussot/ImpactSynth`: the same `app.json` and output conventions).
-
-An agent can do this for you: [the skills](skills.md).
 
 ## What the app says to the benchmark
 
@@ -102,6 +99,7 @@ Most apps need no more than these. Every key:
 | `edge` | The KonfAI Edge element that runs it in the browser with no graph (`"impact-reg"`), read on the repository's main branch, which a browser runs; an app whose folder holds the graph that `konfai-apps bundle --onnx` writes needs none. |
 | `device` | Required. `"gpu"` or `"cpu"`: what it is run on. An app of the repository that does not say it is not a method of the benchmark. |
 | `source`, `version`, `paper` | The authors' code, the version of it the app runs, and what to cite. |
+| `original` | What `konfai-apps compare` found beside the authors' own tool, a sentence each, on the same cases and the same machine: `{"result": "The same labels on 3 cases, voxel for voxel.", "time": "44 s a case, 61 s with the authors' code, on the CPU.", "memory": "3.1 GB of RAM, 10.9 GB with the authors' code."}`. The method's page shows them; one not measured is left out. |
 | `training_licence` | The licence of the data its weights learnt from, an SPDX expression, its parts joined by `AND` (`CC-BY-NC-4.0`), marked beside its results where it is not open ([the protocol](protocol.md), section 5). |
 | `set` | Settings the benchmark gives the app at every run, as `konfai-apps` takes them (`["masks=true"]`). `{registration}`, `{fixed_modality}` and `{moving_modality}` stand for the pair's. |
 | `modalities` | The modalities it takes (`["ct", "mr"]`); for a synthesis, its source and its target (`["mr", "ct"]`). It runs on the datasets of those. |
@@ -150,9 +148,6 @@ Settings chosen for a task, by a challenge's organisers or by the authors for th
 with `"tier": 2`, its source and the datasets it was configured for (`"datasets"`): [the protocol](protocol.md), "Two
 tiers".
 
-Tune your own settings on the development pairs, never on the test pairs: `fidopt get <dataset>` brings them into
-`$FIDOPT_DATA/<dataset>/development` ([Evaluate your method](evaluate.md)).
-
 ## Check and run
 
 Check the method and run it, with `FIDOPT_APPS=/path/to/apps` (a folder named like the app inside, as
@@ -194,10 +189,10 @@ free Hugging Face account. `konfai-apps` is the one `fidopt setup` names at its 
 environment: the one `pip` installed with fidopt would put the app's packages among fidopt's.
 
 ```bash
-# the app as one folder: one --support-file for each Python file it imports (baselines.py when it calls a tool),
+# the app as one folder: one --support-file for each Python file of yours,
 # and --checkpoint net.safetensors when it has weights
 konfai-apps bundle MyMethod --out bundled --app-json app.json --config Prediction.yml --requirements requirements.txt \
-  --support-root . --support-file model.py=model.py --support-file baselines.py=baselines.py
+  --support-root . --support-file model.py=model.py
 konfai-apps check bundled/MyMethod
 hf auth login
 # the list of the published methods looked at: add its row, with the keys of the others, when it has none

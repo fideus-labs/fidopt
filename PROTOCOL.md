@@ -75,7 +75,7 @@ only (the test cases it brings come built from the corpus repository), so that n
 the end, and never chooses anything on them.
 
 **One subject, one side.** A subject may be in several datasets, across the three tasks, and keeps the same side in all of
-them: never a test case in one and a development case in another, nor both in the same dataset. Each descriptor names the
+them: never a test case in one and a development case in another, nor both in the same dataset, whatever the task. Each descriptor names the
 subjects it shares with others (`"shared_subjects"`). When another task needs the same images, the dataset is derived (`"from"`) instead of copied: it takes its
 source's cases and split. An overlap kept on purpose, such as a challenge's pairs kept beside the dataset they were
 taken from, is named in the descriptor (`"copy_of"`), and a track ranks one of the two only.
@@ -247,10 +247,6 @@ official board until then. The research board ranks every dataset, each shown wi
 those under non-commercial, no-derivatives or research-only terms or with no licence stated: their ground truth is no
 weaker, their terms are.
 
-**The partition follows the image.** One image may serve several tasks (a segmentation or a synthesis dataset takes
-its cases from a registration dataset's pairs); an image of a test pair is a test case in every task, an image of a
-development pair a development case, never the reverse.
-
 **A segmentation is scored by structure, by name.** The dataset names its labels; the method writes its own
 labels and their names; the two meet through
 the [vocabulary](https://huggingface.co/datasets/fideus-labs/fidopt/blob/main/structures.json) (one name for `oesophagus` and
@@ -378,9 +374,7 @@ by `--machine`, else `$FIDOPT_MACHINE`, else the hostname. A method that runs ou
 GPU memory fails the case, never falls back to the CPU.
 
 **Held to the authors' own configuration.** A method is compared with its authors' published script, not with a
-description of it. What a method is (its version, its licence, its device, a summary of its settings, its presets and
-their sources) is in the `app.json` of its app on Hugging Face, the method's name being the app's
-(`<repository>:<App>`, `#<preset>` for one of its presets); its page on the site shows it.
+description of it. What a method is, its `app.json` says.
 
 ## 5. Leaderboards
 
@@ -433,4 +427,4 @@ their sources) is in the `app.json` of its app on Hugging Face, the method's nam
 - **Notes** (`notes.json`, at the root of `fideus-labs/fidopt-results`) flag a result that needs a look, or remove a metric from a line when its
   ground truth is the method's own output.
 - **Time is not ranked.** A line's time and memory are those of the machine it ran on, which the board names: they
-  compare between lines of one machine only. A timing table would need every method on one idle reference machine.
+  compare between lines of one machine only.

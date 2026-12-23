@@ -1,9 +1,7 @@
 // What the page knows: the data the generator wrote beside it (index.html fetches it), and the few values every part derives from it.
 const D = JSON.parse(globalThis.FIDOPT_DATA);  // index.html fetched it; node hands it over
-// the screening comes after the rest, its file named in its place (app.js fetches it); none until then
-const SCREENING = typeof D.screening === "string" ? D.screening : null;
-if (SCREENING) D.screening = [];
-// so do the rows of the challenges' own leaderboards, which a dataset's page alone shows: a board without its rows waits
+// the rows of the challenges' own leaderboards, which a dataset's page alone shows, come after the rest, their file named in
+// their place (app.js fetches it): a board without its rows waits
 const THEIRS = typeof D.leaderboards === "string" ? D.leaderboards : null;
 const SETS = D.datasets, TRACKS = D.tracks, METHODS = D.methods;
 // Where the rest of the project is: the code, the corpus, the documentation on its own host.

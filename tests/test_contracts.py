@@ -295,6 +295,12 @@ def test_the_draw_follows_the_seed_the_strata_and_leaves_development_out(monkeyp
     assert [sum(n[0] == k for n in drawn) for k in "abc"] == [5, 3, 2]  # 14, 8 and 5 of 27: 5.2, 3.0 and 1.9
     assert drawn == corpus.draw("x", pool[::-1])                        # the order the pool comes in does not matter
     assert drawn != corpus.draw("y", pool)                              # each dataset has its own draw
+    spec["draw"]["strata"] = {"a": ["a*"], "b": ["b*"], "c": spec["draw"]["strata"]["c"]}
+    assert corpus.draw("x", pool) == drawn  # a stratum by the beginning of its names, or one by one
+    spec["draw"]["strata"]["c"] = ["c*", "b1"]
+    with pytest.raises(SystemExit, match="not in one stratum exactly: b1$"):  # a case of two strata would be drawn twice
+        corpus.draw("x", pool)
+    spec["draw"]["strata"]["c"] = ["c*"]
     # development cases since taken from another split: held out, the draw replays from the descriptor alone
     spec["draw"]["held_out"], spec["development"] = spec["development"], ["t0", "t1"]
     assert corpus.draw("x", pool) == drawn
@@ -1562,7 +1568,7 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     source's licence, a track defined two ways, subjects shared one way (with a dataset on the hub), a method without a device, a note on no dataset
     fail. --fix writes the LICENSE.md its descriptor gives, and a licence changed makes it stale."""
     good = {"title": "t", "anatomy": "lung", "setting": "same patient", "modalities": ["ct", "ct"], "aligned": True, "origin": [],
-            "truth": {"labels": {"1": "lung"}}, "cases": ["c1", "c2"], "spdx": "CC-BY-4.0", "use": "open", "access": "open",
+            "truth": {"labels": {"1": "lung"}}, "cases": ["c1", "c2"], "spdx": "CC-BY-4.0", "use": "open",
             "tracks": {"lung": {"title": "Lung CT"}}, "credit": "A. Author et al., A lung set, Sci Data 2020"}
     hub(monkeypatch, tmp_path, {
         "Good": good, "Bare": {"cases": ["c1"], "spdx": "CC-BY-4.0", "use": "open"},
@@ -1593,7 +1599,7 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     assert not any("disagree" in p for p in lint.dataset("Good")) and any("disagree" in p for p in lint.dataset("Closed"))
     with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "unofficial": True}):
         assert not any("disagree" in p for p in lint.dataset("Good"))  # brought, not accepted yet: its licence is open all the same
-    assert any("lacks" in p and "access" in p for p in lint.dataset("Bare")) and not any("lacks" in p for p in lint.dataset("Elsewhere")) and any("prepare.py" in p for p in lint.dataset("Bare"))
+    assert any("lacks" in p and "origin" in p for p in lint.dataset("Bare")) and not any("lacks" in p for p in lint.dataset("Elsewhere")) and any("prepare.py" in p for p in lint.dataset("Bare"))
     with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "task": "synthesis"}):
         assert any("is a registration track" in p for p in lint.dataset("Twice"))  # a track without a task is a registration's
     assert any("beside its source" in p for p in lint.dataset("Elsewhere"))

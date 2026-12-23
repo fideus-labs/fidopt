@@ -67,7 +67,6 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
   "dimension": 2,
   "unit": "px",
   "origin": ["https://zenodo.org/records/8231412", "https://doi.org/10.1002/mp.16812"],
-  "access": "open",
   "licence": "CC BY 4.0 (the Zenodo record)",
   "spdx": "CC-BY-4.0",
   "use": "open",
@@ -80,9 +79,9 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
     "tolerance_mm": 2,
     "quality": {"labels": "expert"}
   },
-  "source": {"prepare": "prepare.py", "layout": {"image": "image.nii.gz", "labels": "labels.nii.gz"}},
+  "source": {"layout": {"image": "image.nii.gz", "labels": "labels.nii.gz"}},
   "notes": ["Patients. One image a patient, its first view."],
-  "tracks": {"seg-breast-tumour-us-2d": {"title": "Breast tumours on ultrasound, 2D segmentation", "task": "segmentation"}},
+  "tracks": {"seg-breast-tumour-us-2d": {"title": "Breast tumours on ultrasound, 2D segmentation"}},
   "unofficial": true
 }
 ```
@@ -96,15 +95,14 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
 | `modalities`, `anatomy` | `["ct", "ct"]`, `"lung"`; for synthesis, the source then the target ([the codes](contract.md)) |
 | `setting` | for a registration: `same patient`, `inter-patient`, `atlas to subject` |
 | `origin` | the dataset's own pages, papers and code |
-| `access` | `open`: anyone downloads it, without an account |
 | `licence`, `spdx`, `use` | the licence in words, as an SPDX expression, and `open`, `non-commercial` or `ask` |
 | `licence_note` | what the statements of terms say, where they differ or leave a doubt |
 | `credit` | the creators and the citation the provider asks for, as its LICENSE.md gives them (an attribution licence asks it) |
 | `cases`, `development` | the test and development case names |
-| `draw` | how they were drawn: `seed`, `count` (a tenth of the subjects, rounded, 10 to 30), `strata` (`{"site_a": ["p1", "p2"], ...}`: each source's cases, drawn in proportion), `held_out` (the names left out of the pool, the reason in `split`), and `name` when the draw was made under another dataset name |
+| `draw` | how they were drawn: `seed`, `count` (a tenth of the subjects, rounded, 10 to 30), `strata` (`{"site_a": ["a_*"], "site_b": ["p1", "p2"]}`: each source's cases, drawn in proportion: one by one, or by the beginning of their names where every case the provider has under it belongs there), `held_out` (the names left out of the pool, the reason in `split`), and `name` when the draw was made under another dataset name |
 | `split` | two or three sentences on how the cases were chosen |
 | `truth` | what results are checked against (below) and its `quality`: `expert`, `semi-automatic`, `automatic`, `synthetic` or `provider` |
-| `source` | `prepare` (the script) and `layout`: which file of a case folder is which image |
+| `source` | `layout`: which file of a case folder is which image |
 | `notes` | short facts a reader needs: where the ground truth falls short, how aligned the pairs start |
 | `unofficial` | `true` while the maintainers have not accepted the dataset: it is shown tagged unofficial and ranked on the research board only. It leaves the descriptor when the pull request is merged ([Contributing](contributing.md)) |
 
@@ -147,7 +145,7 @@ Optional keys:
 - **Derived datasets.** `"from": {"dataset": "AMOS_CTCT", "images": ["fixed", "moving"]}` makes each image of a
   registration pair a segmentation case, named `<pair>/<side>`, with no file copied; `"labels": "<set>"` takes the
   source's other label set. `"from": {"dataset": ..., "source": "moving", "target": "fixed"}` makes each pair a
-  synthesis case. Cases, development cases, labels and licence follow the source unless the descriptor says otherwise.
+  synthesis case. Cases, development cases, labels, licence and `origin` follow the source unless the descriptor says otherwise.
   A derived dataset's folder holds its descriptor and its `LICENSE.md` alone, in the repository of its source.
 - **Several images of one modality** (BraTS's T1, T1Gd, T2 and FLAIR): one vector image from `prepare.py`, its
   components named in `"channels"` from `t1`, `t1c`, `t1ir`, `t2`, `flair`, `pd`, `dwi`, `adc`. A method runs on it
@@ -163,8 +161,7 @@ Optional keys:
 - **Measures shown and not ranked:** `"unranked": ["hd95"]`.
 - **A known deformation** applied to the moving image: `"warp"` ([the protocol](protocol.md)).
 - **Development cases taken from elsewhere:** `"development_source"` (below, "Build").
-- **For the maintainers:** `"official"`, a challenge's own way to score; `"showcase"`, a place among the home page's pictures;
-  `"other_tasks"`, what else its images could serve.
+- **For the maintainers:** `"official"`, a challenge's own way to score; `"showcase"`, a place among the home page's pictures.
 - **Images too large for memory** (whole slides, light-sheet volumes): `"large": true`. They are built block by
   block from a MetaImage, an uncompressed NIfTI or an OME-Zarr store, their axes the world axes.
 
@@ -186,10 +183,22 @@ python prepare.py --pool OUT
 ```
 
 `RAW` is a folder the script keeps what it downloads in, and reads what a provider only gives by hand; `OUT` receives
-one folder a case. It reads its sources through `fidopt.fetch` (`from fidopt.fetch import open_zip`: a zip or a tar at an address, of which
-only the files asked for are downloaded; TCIA series; Imaging Data Commons files). It fetches the cases it is given and no more, and builds any case its pool lists, not only the
+one folder a case. `fidopt.fetch` holds what every script needs: `pool(cases)` answers `--pool` and ends, `wanted()` gives each
+case asked for with its folder in `OUT`, and the sources are read by `open_zip` (a zip at an address, of which only the files
+asked for are downloaded, refused when it is not of the `size` pinned), `open_tar`, `tcia_series`, `idc_file` and
+`download_file`:
+
+```python
+cases = {...}  # all the provider holds
+pool(cases)
+for case, folder in wanted():
+    ...  # write the case's files in folder
+```
+
+It fetches the cases it is given and no more, and builds any case its pool lists, not only the
 descriptor's: `--count` and `--train` ask for others. A dataset that shares another's code has its own `prepare.py`,
-which runs that code on itself (found with `fidopt.corpus.folder("<name>") / "prepare.py"`). `"fetch": "RAW OUT"`,
+which runs that code on itself (`fidopt.corpus.sibling("<name>")`); the script it reuses keeps its call of `pool` and its
+loop under `if __name__ == "__main__":`. `"fetch": "RAW OUT"`,
 under the descriptor's `source`, says that the script downloads its data itself, without an account.
 `fidopt get <dataset>` then downloads, prepares and builds the dataset's development cases in one command; it never
 builds a test case. Declare `"fetch"` once `fidopt get <dataset> && fidopt verify --dev <dataset>` passes on a clean machine.
@@ -201,8 +210,7 @@ the cases already in `OUT`, and `fidopt get` runs it.
 
 ## Build
 
-Work in a local copy of the dataset's folder: `FIDOPT_DATASETS` names the folders that hold such copies
-(`<folder>/<name>/dataset.json`, `prepare.py`), which win over the corpus on Hugging Face. `fidopt draw` writes the
+The local copy that `FIDOPT_DATASETS` names wins over the corpus on Hugging Face. `fidopt draw` writes the
 cases into that descriptor, `fidopt build --record` the checksums beside it, and `fidopt build` the pairs' starts into
 its `alignment/`. Then:
 

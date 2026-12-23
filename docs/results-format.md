@@ -23,8 +23,7 @@ an error in its row has no folder. A new run of the case replaces its folder.
 
 ## What every store holds
 
-- Zarr v3, compressed with zstd. A field is a preview, one array in one chunk, small enough to read whole; a label map or
-  an image is the whole result, a pyramid in sharded chunks.
+- Zarr v3, compressed with zstd. A field is a preview, one array in one chunk, small enough to read whole.
 - The world frame is the case images' physical space as fidopt reads them: ITK's LPS axes, in the dataset's unit
   (millimetres, or the `unit` of a 2D dataset).
 - The group's attributes include `fidopt`, the row the store belongs to:
@@ -48,9 +47,8 @@ an error in its row has no folder. A new run of the case replaces its folder.
 ## Segmentation and synthesis
 
 `labels.ome.zarr` is the method's label map, in the dataset's label values. `image.ome.zarr` is the synthetic image,
-in its own values. Each is the method's output whole, on its own grid, written with `fidopt.store.write`, the corpus's
-own format (OME-NGFF 0.6, the direction in its transformation to the world): a multiscale pyramid in sharded chunks, its
-levels made by the most frequent label for a label map and by the mean for an image. Kept whole, a result can be looked
+in its own values. Each is the method's output whole, on its own grid, in the corpus's own format (`fidopt.store.write`:
+OME-NGFF 0.6, a pyramid in sharded chunks, its levels made by the most frequent label or by the mean): it can be looked
 at down to its full resolution, and scored again without running the method.
 
 ## Segmentation from prompts

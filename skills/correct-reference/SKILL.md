@@ -30,9 +30,8 @@ print("\n".join(against("corrected.nii.gz", "<dataset>", "<case>", "labels")))
 
 ## 3. Open the pull request
 
-One commit, as a pull request, never on `main`, that adds `corrections/<dataset>/<case>/<id>/`: the case's name with
-`/` written `__`, the id the UTC time `YYYYMMDDHHMMSS` and your Hugging Face name. `what` is a name of the page's table;
-landmarks go as their two files.
+One commit, as a pull request, never on `main`; the page says what its folder holds. `what` is a name of the page's
+table; landmarks go as their two files.
 
 ```python
 import json, time

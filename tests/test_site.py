@@ -20,7 +20,7 @@ from fidopt.site import SCRIPTS, WEB
 
 DRAW = r"""
 const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+3+ct+lung+open+name"],
-  ["contribute"], ["contribute", "audit"], ["about"], ["contact"], ["privacy"],
+  ["contribute"], ["about"], ["contact"], ["privacy"],
   ...Object.keys(TASKS).map(t => [t]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+ct+thorax+people"], ["registration", "filter", "all+cbct+thorax+all"],
   ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+mr+head+program"], [t, "filter", "all+nothing+all+all"],
     [t, "together", [...Object.keys(SETS).filter(d => SETS[d].task === t).slice(0, 3), "Nope", Object.keys(SETS)[0]].join("+")], [t, "together"]]),
@@ -331,7 +331,7 @@ def test_the_about_page_leaves_the_rules_to_the_documentation(drawn_data):
 def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
     """The filter stands before the gallery, in sight (beside it on a wide screen): a search by name and a row of chips
     a facet, the address keeping both. A card the name leaves out is hidden (to come back as the search changes), and the count and the filter's own
-    link follow. Each card has a Compare box beside its star; "Select all shown" ticks the cards shown, and a bar at the
+    link follow. Each card has a Compare box beside its star, and a bar at the
     bottom of the screen says how many are ticked and, from two of them, ranks them together on the together page."""
     text = three_a_task(json.loads(drawn_data))
     pages = site.drawn(text, ["registration", "registration/filter/all+all+all+all/registration1", "registration/filter/intra+all+all+all/registration",
@@ -361,12 +361,11 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
     evil = site.drawn(text, ['registration/filter/all+all+all+all/x"style="position:fixed"onmouseover="alert(1)'])
     evil = next(iter(evil.values()))
     assert 'onmouseover="' not in evil and 'style="position' not in evil and '"style=' not in evil
-    # a Compare box a card, distinct from its star; Select all shown; the bar at the bottom hidden while nothing is ticked
+    # a Compare box a card, distinct from its star; the bar at the bottom hidden while nothing is ticked
     card = every.split('data-dataset="registration0">')[1].split("</article>")[0]
     assert '<label class="compare" data-script><input type="checkbox" name="compare" value="registration0">Compare</label>' in card and '<button class="star"' in card
-    assert '<button class="link" type="button" id="select-shown" data-script>Select all shown</button>' in every
     assert '<aside class="tray" id="tray" aria-label="Challenges ticked" data-script hidden>' in every
-    # ticked, by their boxes or by Select all shown over a name: the bar says how many and ranks them together from two
+    # ticked, the bar says how many and ranks them together from two
     drawn = value(text, '{one, ticked: pages.registration()}',
                   'PICKED.add("registration0"); PICKED.add("segmentation0"); const one = tray("registration"); PICKED.add("registration2");')
     assert '<p><b>1</b> selected</p><a class="btn primary" role="link" aria-disabled="true">Rank them together</a>' in drawn["one"]
@@ -383,21 +382,16 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
 
 def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     """No page of its own: a dataset's page ends with its truth, its versions and the case to correct; a case named in
-    the address opens its correction form. Contribute lists the truths to audit, the challenges' datasets. No page names
-    KonfAI Scout."""
+    the address opens its correction form. No page names KonfAI Scout."""
     content = json.loads(drawn_data)
     d1, s1 = next((k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and len(s["cases"]) > 1)
     method = next(m for m, info in content["methods"].items() if info.get("task") == "segmentation")
     case = s1["cases"][0].replace("/", "__")
-    content["datasets"][d1]["leaderboards"] = [{"title": "Its challenge", "url": "https://example.org/board", "columns": [], "rows": []}]
     pages = site.drawn(json.dumps(content), [f"dataset/{d1}", f"dataset/{d1}/truth/{case}", "contribute", f"method/{slug(method)}", "about"])
     truth = pages[f"dataset/{d1}"].split('<section id="truth">')[1]
     assert 'id="truth-case"' in truth and 'id="correction"' not in truth
     assert "One version so far: the ground truth as its provider released it." in truth
     assert 'id="correction"' in pages[f"dataset/{d1}/truth/{case}"] and f'value="{case}" selected' in pages[f"dataset/{d1}/truth/{case}"]
-    audit = pages["contribute"].split('id="audit"')[1].split("</section>")[0]
-    challenges = [d for d, s in content["datasets"].items() if s.get("leaderboards")]
-    assert challenges and all(f'href="#/dataset/{d}/truth"' in audit for d in challenges)
     assert not [page for page, drawn in pages.items() if "scout" in drawn.lower()]
 
 
@@ -413,17 +407,6 @@ def test_a_truth_s_versions_are_shown_and_the_one_ranked_is_said(drawn_data):
     truth = site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"].split('<section id="truth">')[1]
     assert truth.index(second) < truth.index(first) and '>#7</a>' in truth
     assert "The leaderboard ranks an older version" in truth
-
-
-def test_screening_status_says_ground_truth(drawn_data):
-    """The screening lists' status "truth to make" is shown as "ground truth to make", still marked as a warning; the
-    other statuses are shown as the lists say them."""
-    content = json.loads(drawn_data)
-    content["screening"] = [{"domain": "brain", "name": "Unmade", "problem": "MR to MR", "status": "truth to make"},
-                            {"domain": "brain", "name": "Sorted", "problem": "MR to MR", "status": "left out"}]
-    page = site.drawn(json.dumps(content), ["datasets"])["datasets"]
-    assert '<span class="tag warn">ground truth to make</span>' in page and '<span class="tag ">left out</span>' in page
-    assert ">truth to make<" not in page
 
 
 # A reader's browser under node, signed in with Hugging Face (its token held for the tab), @huggingface/hub and Hugging
@@ -686,14 +669,14 @@ def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     for page in (site.build(out), out / "404.html"):  # the one page, and a plain one
         for name in re.findall(r'(?:src|href)="/?([\w.-]+\.(?:svg|css))"', page.read_text()):
             assert (out / name).is_file(), f"{page.name} names {name}, which the build did not write"
-    # the page draws at once: home in it, no data; the data, the screening and the scripts named by their content,
+    # the page draws at once: home in it, no data; the data and the scripts named by their content,
     # each kept for good, and none of a former build's left behind
     index = (out / "index.html").read_text()
     data, app = re.search(r'href="(data\.\w{12}\.json)"', index)[1], re.search(r'href="(app\.\w{12}\.js)"', index)[1]
     assert "<h1" in index.split('<main id="page">')[1] and '"datasets":' not in index
-    screening, theirs = (json.loads((out / data).read_text())[k] for k in ("screening", "leaderboards"))
-    assert json.loads((out / screening).read_text()) == [] and json.loads((out / theirs).read_text()) == {} and (out / app).read_text().startswith("// ")
-    assert all(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable" in (out / "_headers").read_text() for kind in ("data", "screening", "leaderboards", "app"))
+    theirs = json.loads((out / data).read_text())["leaderboards"]
+    assert json.loads((out / theirs).read_text()) == {} and (out / app).read_text().startswith("// ")
+    assert all(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable" in (out / "_headers").read_text() for kind in ("data", "leaderboards", "app"))
     # every inline script of the page runs under its CSP, by its digest, and no other inline one would
     csp = re.search(r"Content-Security-Policy: (.*)", (out / "_headers").read_text())[1]
     inline = re.findall(r"<script>(.*?)</script>", index, flags=re.S)
@@ -745,13 +728,14 @@ def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
 
 def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     sample_hub(monkeypatch, tmp_path)
-    hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "javascript:alert(1)", "version": "1", "paper": "", "licence": "MIT",
+    hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "javascript:alert(1)", "version": "1", "paper": "", "licence": "MIT", "original": {"memory": "3 GB, <b>10 GB</b> with theirs.", "result": "The same labels."},
                                                         "trained_on": [], "presets": {"a": {}, "b": {"trained_on": ["Seg"]}}}})
     pages = site.drawn(json.dumps(site.data()), ["method/me--Apps--Reg", "method/me--Apps--Seg", "method/me--Apps--Two"])
     assert 'saw <a href="#/dataset/Seg">Liver CT</a>: never run there' in pages["method/me--Apps--Reg"]
     assert "not declared" in pages["method/me--Apps--Seg"]
     two = pages["method/me--Apps--Two"]  # the app's own, then the preset that says another
     assert 'href="javascript:' not in two  # a source that is not a web address is no link
+    assert "<dd>The same labels.<br>3 GB, &lt;b&gt;10 GB&lt;/b&gt; with theirs.</dd>" in two and "authors' own tool" not in pages["method/me--Apps--Reg"].replace("&#39;", "'")
     assert "no test case of the corpus" in two and "b: saw" in two and "a: " not in two and "not declared" not in two
 
 

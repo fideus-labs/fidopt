@@ -29,8 +29,7 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    verdict. A method not in it gets its row in the same pull request as its app (Finish).
 1. **Licence, code and weights.** Read both on their own pages: the repository's LICENSE and the weights' host (model
    card, release, Zenodo, figshare). The rule is PROTOCOL.md, section 5: `app.json` declares the real licence, and a
-   licence `admitted_licences` does not list (in `methods/screening.json` of the apps repository of its task) is marked
-   beside the results. With no licence, or terms that forbid running it here, stop and say why. Weights on Google Drive with no statement beside them are taken
+   licence that is not among the open ones is marked beside the results. With no licence, or terms that forbid running it here, stop and say why. Weights on Google Drive with no statement beside them are taken
    under the repository's licence; write that in the pull request's description.
 2. **Training data against the test cases.** Name the datasets the weights were trained on. When one of them is in
    the corpus, the method may only be scored on cases it never saw: find its split (often in its code: a seed, a
@@ -45,8 +44,7 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    their reference implementation on the CPU; when an old API is gone, map the names at import time. Never edit the
    authors' files: call them.
 4. **The KonfAI app, before anything in fidopt.** Every method is a whole KonfAI app made by `konfai-port`
-   (a port of the network, an IMPACT-Reg app, a parameter-free model; `wrap-method` only as a stopgap, from its templates `model.py`,
-   `Prediction.yml`, `app.json`, `requirements.txt`), proved by `konfai-apps compare` and `konfai-apps check`, its `app.json` saying what the
+   (`wrap-method` only as a stopgap), proved by `konfai-apps compare` and `konfai-apps check`, its `app.json` saying what the
    benchmark must know of it (`docs/add-method.md`; `FIDOPT_APPS` names the folder of apps it is in until it is merged), and published in
    `fideus-labs/fidopt-registration`, `-segmentation` or `-synthesis` by a pull request the maintainers merge. The method's name is the
    app's, `<repository>:<App>`. It does what the authors'

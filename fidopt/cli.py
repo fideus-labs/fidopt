@@ -100,7 +100,7 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
         if test:
             raise SystemExit(f"{dataset}: the corpus repository holds {len(set(wanted) & set(held))} of its {len(wanted)} test cases "
                              "built; the others come with its next version")
-    script = corpus.folder(dataset) / info["source"].get("prepare", "prepare.py")
+    script = corpus.folder(dataset) / "prepare.py"
     if not info["source"].get("fetch") or info.get("access", "open") != "open":
         raise SystemExit(f"{dataset} is not fetched by a command yet. Its data: {', '.join(info.get('origin', [])[:2])} "
                          f"(access: {info.get('access', 'open')}). {script} says how to prepare it; then fidopt build "

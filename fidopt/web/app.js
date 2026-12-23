@@ -55,7 +55,7 @@ function turn() {
 // What a page needs once it is in the document; an address that names a part of it scrolls to that part.
 async function afterDraw(page, name, part, pair) {
   const at = page === "dataset" ? (part === "truth" && pair ? "correcting" : {pairs: "cases"}[part] ?? part)
-    : page === "contribute" && !part ? name : null;  // #/contribute/audit
+    : null;
   if (at) pick(at)?.scrollIntoView();
   sortable();
   if (page === "home") { drawGrid(); turn(); }
@@ -71,15 +71,8 @@ async function afterDraw(page, name, part, pair) {
   if (measure) measure.onchange = () => { pick("pairs").innerHTML = pairTable(name, measure.value); };
 }
 
-// Motion, where it is welcome: cards and pictures rise in as they scroll in (nothing is hidden without the class this
-// sets), and a light follows a fine pointer over the cards. One pointer listener, read once a frame.
+// Motion, where it is welcome; and a light follows a fine pointer over the cards. One pointer listener, read once a frame.
 const MOVING = !matchMedia("(prefers-reduced-motion: reduce)").matches, FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
-const rising = MOVING && new IntersectionObserver(seen => seen.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); rising.unobserve(e.target); } }), {rootMargin: "0px 0px -6% 0px"});
-if (rising) {
-  document.documentElement.classList.add("reveal");
-  new MutationObserver(() => document.querySelectorAll(":is(.gallery, .steps, .glance, .methods, .figures) > :not(.in)")
-    .forEach((el, i) => { el.style.setProperty("--i", i % 4); rising.observe(el); })).observe(pick("page"), {childList: true});
-}
 let pointer = null, moved = null;  // the pointer on the screen, and the last move not yet read
 if (FINE) document.addEventListener("pointermove", event => {
   if (!moved) requestAnimationFrame(() => {
@@ -189,8 +182,8 @@ document.addEventListener("input", event => {
   drawn = "";  // the address moved without the router: the next one draws its page
 });
 document.addEventListener("keydown", event => { if (event.target.id === "named" && event.key === "Enter") { event.target.blur(); toShown(); } });
-// The challenges ticked to rank together: every box of a dataset follows the one ticked, "Select all shown" ticks each
-// card a filter leaves, Clear unticks the task's; the bar at the bottom is drawn again.
+// The challenges ticked to rank together: every box of a dataset follows the one ticked, Clear unticks
+// the task's; the bar at the bottom is drawn again.
 function ticked(task) {
   for (const box of document.querySelectorAll('#page input[name="compare"]')) box.checked = PICKED.has(box.value);
   pick("tray").outerHTML = tray(task);
@@ -202,9 +195,8 @@ document.addEventListener("change", event => {
   ticked(inTask);
 });
 document.addEventListener("click", event => {
-  if (event.target.id === "select-shown") for (const d of shownBy(pick("named"))) { if (ranked(d).length) PICKED.add(d); }  // a card waiting for a method has no box to tick
-  else if (event.target.id === "tray-clear") for (const d of PICKED) { if (SETS[d]?.task === inTask) PICKED.delete(d); }
-  else return;
+  if (event.target.id !== "tray-clear") return;
+  for (const d of PICKED) if (SETS[d]?.task === inTask) PICKED.delete(d);
   ticked(inTask);
 });
 // A method's run box: another preset, another way to run it. Its picture stays as the reader
@@ -288,13 +280,6 @@ window.addEventListener("hashchange", route);
 window.addEventListener("resize", drawGrid);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) drawGrid(); });
 hfBack().then(route);  // back from a sign-in with Hugging Face, the page the reader left
-if (SCREENING) fetch(SCREENING).then(reply => reply.json()).then(list => {  // the datasets page shows it once it is here
-  D.screening = list;
-  if (!drawn.startsWith("datasets/")) return;
-  const typed = pick("find")?.value ?? "", at = scrollY;  // what the reader typed and where they read stay as they were
-  drawn = "";
-  route().then(() => { const find = pick("find"); if (find && typed) { find.value = typed; find.oninput?.(); } scrollTo(0, at); });
-}).catch(() => {});
 if (THEIRS) fetch(THEIRS).then(reply => reply.json()).then(rows => {  // a dataset's page shows them once they are here
   for (const [name, each] of Object.entries(rows)) SETS[name].leaderboards.forEach((board, i) => board.rows = each[i]);
   const box = document.getElementById("challenge");  // only that section: the rest of the page, the reader's input in it, stays

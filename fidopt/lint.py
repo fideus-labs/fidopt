@@ -15,7 +15,7 @@ from .corpus import datasets, descriptor
 MODALITIES = {"ct", "cbct", "fluorescence", "fundus", "microct", "mr", "pet", "spect", "us", "xray", "photo", "dermoscopy", "endoscopy",
               "microscopy", "histology", "brightfield", "shg", "em", "chlorophyll", "optical", "sar"}
 QUALITIES = {"expert", "semi-automatic", "automatic", "synthetic", "provider"}
-OTHER = re.compile(r"""folder\(\s*["']([\w.-]+)["']|(?<![.\w])\.\./(?!\.\.?/)([\w.-]+)/""")  # another dataset's folder a prepare.py names
+OTHER = re.compile(r"""(?:folder|sibling)\(\s*["']([\w.-]+)["']|(?<![.\w])\.\./(?!\.\.?/)([\w.-]+)/""")  # another dataset's folder a prepare.py names
 USE = {"open": "any purpose, under the licence's conditions", "non-commercial": "non-commercial research only",
        "ask": "not redistributed: each user builds the cases from the provider's files, under the provider's terms"}
 #: The legal code of the licences that are not Creative Commons'
@@ -69,8 +69,7 @@ def dataset(name: str) -> list[str]:
     registration = corpus.task(info) == "registration"
     if not file("LICENSE.md").exists() or file("LICENSE.md").read_text() != licence(name):
         found.append("its LICENSE.md is missing or not the one its descriptor writes (fidopt lint --fix)")
-    if missing := ({"title", "anatomy", "modalities", "truth", "cases", "origin"} | ({"setting", "aligned"} if registration else set())
-                   | (set() if "from" in info else {"access"})) - info.keys():
+    if missing := ({"title", "anatomy", "modalities", "truth", "cases", "origin"} | ({"setting", "aligned"} if registration else set())) - info.keys():
         found.append(f"its descriptor lacks {', '.join(sorted(missing))}")
     if not info.get("spdx") or corpus.open_terms(info["spdx"]) != (info.get("use") == "open"):
         found.append("its spdx and its use disagree")
@@ -88,10 +87,11 @@ def dataset(name: str) -> list[str]:
         found.append('its "tracks" is not {track: {"title": ...}}')
     else:
         for track, spec in tracks.items():
-            if spec != {k: v for k, v in corpus.tracks()[track].items() if k != "datasets"}:
+            whole = corpus.tracks()[track]
+            if spec != {k: whole.get(k) for k in spec} or whole.keys() - spec.keys() - {"datasets", "task"}:
                 found.append(f"its track {track} is not defined as the track's other datasets define it")
-            if corpus.task(spec) != corpus.task(info):
-                found.append(f'its track {track} is a {corpus.task(spec)} track, and the dataset is of {corpus.task(info)} (the track\'s "task")')
+            if corpus.task(whole) != corpus.task(info):
+                found.append(f"its track {track} is a {corpus.task(whole)} track, and the dataset is of {corpus.task(info)}")
     if not isinstance(info.get("family", ""), str):
         found.append('its "family" is not a name')
     shared = info.get("shared_subjects", {})  # a dataset not on the hub (not published) is named, never checked
@@ -131,7 +131,7 @@ def dataset(name: str) -> list[str]:
                                or set(json.loads(file("official_zero.json").read_text())["cases"]) != set(info.get("cases", []))):
         found.append("official_zero.json does not hold its test cases")
     script = file("prepare.py")
-    if info.get("source", {}).get("prepare", "prepare.py") != "prepare.py" or not script.exists() or not corpus.standard_prepare(script):
+    if not script.exists() or not corpus.standard_prepare(script):
         found.append("it has no prepare.py of its own on the one interface (docs/add-dataset.md, The prepare.py interface)")
     elif absent := sorted({a or b for a, b in OTHER.findall(script.read_text())} - known - {name}):
         found.append(f"its prepare.py reads the folder of {', '.join(absent)}, which is no dataset of the corpus")
