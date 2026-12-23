@@ -144,7 +144,7 @@ const inBrowser = (method, task, repo) => { const named = Object.values(METHODS[
 const VENV = "python3 -m venv env && . env/bin/activate\npip install konfai-apps";
 const runBox = (name, config, way = "terminal", over = false) => {
   const configs = configurations(name), [, method] = configs.find(([, m]) => m === config) ?? configs[0];
-  const info = about(name), app = appOf(method), [repo, folder] = app.ref.split(":"), n = rankedSets(name);
+  const info = about(name), app = appOf(method), asked = factsOf(method).protocols ?? [], [repo, folder] = app.ref.split(":"), n = rankedSets(name);
   const press = (key, value, text) => { const on = value === {way, config: method}[key];
     return `<button class="chip${on ? " on" : ""}" type="button" data-${key}="${esc(value)}" aria-pressed="${on}" data-script>${esc(text)}</button>`; };
   const door = (text, href, go) => `<div class="to"><p>${text}</p><a class="btn primary" href="${esc(href)}" rel="noopener">${go}</a></div>`;
@@ -161,7 +161,7 @@ const runBox = (name, config, way = "terminal", over = false) => {
         "https://github.com/vboussot/SlicerKonfAI#-quick-start", "How to install it")
       : way === "python" ? copyable(`# pip install konfai-apps\n${app.python}`)
       : copyable(`${VENV}\n${app.command}`, esc(VENV) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")))
-    + `<p class="small">${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}${info.protocols?.length ? `<b>points.fcsv</b> says where the structure is: points of 3D Slicer, each named ${[info.protocols.includes("click") && "<code>positive</code> (on it) or <code>negative</code> (off it)", info.protocols.includes("box") && "<code>box</code> (two opposite corners around it)"].filter(Boolean).join(", or ")}. ` : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p>`
+    + `<p class="small">${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}${asked.length ? `<b>points.fcsv</b> says where the structure is: points of 3D Slicer, each named ${[asked.includes("click") && "<code>positive</code> (on it) or <code>negative</code> (off it)", asked.includes("box") && "<code>box</code> (two opposite corners around it)"].filter(Boolean).join(", or ")}. ` : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p>`
     + (over ? `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Its results on ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>` : "")
     + `</div></section>`;
 };

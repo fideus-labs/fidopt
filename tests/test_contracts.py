@@ -484,6 +484,9 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         (root / "avoid.txt").write_text(f"{left[0]}, {left[1]}")
         with pytest.raises(SystemExit, match=f"named {left[0]},"):  # a slip, not a case left in
             cli.main()
+        sys.argv = ["fidopt", "get", "Reg", "--avoid", str(root / "avoid.txt")]
+        with pytest.raises(SystemExit, match="--avoid says which cases --train or --count leaves out"):
+            cli.main()
     board = json.loads(printed)
     assert sorted((line["method"], line["cases"], line["of"]) for line in board["Reg"]) == \
         [("elsewhere", 4, 4), ("identity", 4, 4), ("zero", 4, 4)]
@@ -661,6 +664,13 @@ def colour_image(size=(64, 48)) -> sitk.Image:
     image.SetOrigin((3.0, -2.0))
     image.SetDirection(Rotation.from_rotvec([0, 0, 0.3]).as_matrix()[:2, :2].ravel().tolist())
     return image
+
+
+def test_every_channel_of_an_image_is_read_in_the_type_asked_for(tmp_path):
+    sitk.WriteImage(image := colour_image(), str(tmp_path / "colour.nii.gz"))
+    read = store.read(tmp_path / "colour.nii.gz", sitk.sitkFloat32)
+    assert read.GetPixelID() == sitk.sitkVectorFloat32 and np.array_equal(sitk.GetArrayFromImage(read), sitk.GetArrayFromImage(image))
+    assert np.allclose(read.GetSpacing(), image.GetSpacing()) and np.allclose(read.GetDirection(), image.GetDirection())
 
 
 def test_konfai_scores_a_2d_case_as_the_reference_scorer_does(monkeypatch, tmp_path):
@@ -1210,6 +1220,13 @@ def test_a_download_stopped_before_its_end_gives_no_case(monkeypatch, tmp_path):
         corpus.present("D")
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", got)
     assert corpus.download("D", "test") == ["a"] and [c.name for c in corpus.present("D")] == ["a"]
+    # a corpus someone else keeps: read as it is, or said to be incomplete to whom may not complete it
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", cut)
+    monkeypatch.setattr(corpus.os, "access", lambda *_: False)
+    assert corpus.download("D", "test") == ["a"]
+    (tmp_path / "data" / "D" / "test" / "a" / "truth").unlink()
+    with pytest.raises(SystemExit, match="you may not write there: whoever keeps it runs fidopt get D --test"):
+        corpus.download("D", "test")
 
 
 def test_a_killed_run_is_not_said_to_be_out_of_time(tmp_path):
@@ -1217,6 +1234,10 @@ def test_a_killed_run_is_not_said_to_be_out_of_time(tmp_path):
     why = lambda code: run._failed({}, code, log, 0.2, "field", "DVF.nii.gz")[0]["error"]  # noqa: E731
     assert why(run.measure(["sleep", "5"], {}, log, 0.2)[0]).startswith("no field after")
     assert why(run.measure(["sh", "-c", "kill -9 $$"], {}, log, 5)[0]).startswith("killed, most likely for lack of memory")
+    (tmp_path / "konfai-apps").write_text("#!/bin/sh\nkill -9 $$\n")  # killed under the runner, which says it as a shell does
+    (tmp_path / "konfai-apps").chmod(0o755)
+    found = {"FIDOPT_APP_RUNNER": str(tmp_path / "konfai-apps"), "FIDOPT_APP": "me/Apps:Mine"}
+    assert why(run.measure([sys.executable, str(run.RUNNER / "app.py"), "segmentation", "i", str(tmp_path)], found, log, 30)[0]).startswith("killed, most")
 
 
 def test_a_run_another_process_interrupts_is_run_again_once_the_gpu_is_free(monkeypatch, tmp_path):
