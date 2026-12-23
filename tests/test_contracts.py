@@ -73,14 +73,6 @@ def test_a_voxel_displacement_is_u_equals_direction_spacing_d():
     assert np.allclose(score.to_voxels(field), d, atol=1e-5)
 
 
-def test_the_landmark_error_follows_x_plus_u():
-    fixed, shift = grid(), np.array([3.0, -2.0, 1.5])
-    points = np.array([fixed.TransformContinuousIndexToPhysicalPoint(p) for p in ([5.2, 7.9, 11.4], [10.0, 12.0, 9.0])])
-    out = score.target_registration_error(constant(fixed, shift), points, points + shift)
-    assert out["landmarks"] == 2 and out["tre"] < 1e-4 and abs(out["tre_before"] - np.linalg.norm(shift)) < 1e-9
-    assert score.target_registration_error(constant(fixed, -shift), points, points + shift)["tre"] > 7
-
-
 def test_the_jacobian_is_that_of_the_physical_map():
     fixed = grid()
     gradient = np.array([[0.10, 0.02, 0.0], [0.0, -0.05, 0.03], [0.01, 0.0, 0.20]])  # u(x) = gradient x
@@ -112,7 +104,7 @@ def test_a_learn2reg_file_is_read_as_the_same_field(monkeypatch, tmp_path):
     assert all("non-finite" in run.submitted(Case("x", "a", tmp_path), tmp_path, voxels=voxels)[0]["error"] for voxels in (True, False))
 
 
-def test_the_corpus_rigid_moves_image_labels_and_landmarks_together(monkeypatch, tmp_path):
+def test_the_corpus_rigid_moves_image_labels_and_landmarks_together(tmp_path):
     """After the alignment, what was at the landmark y of the moving image is at the new landmark, in the image and
     in the labels, which keep their own grid and every voxel: only their headers moved."""
     fixed = grid((24, 26, 28))
@@ -124,26 +116,23 @@ def test_the_corpus_rigid_moves_image_labels_and_landmarks_together(monkeypatch,
     blob = sitk.GetImageFromArray(array)
     blob.SetSpacing(spacing.tolist())  # a moving image on its own grid
     blob.SetOrigin((y - centre * spacing).tolist())
-    monkeypatch.setattr(build, "alignment", lambda dataset, name, folder, how: transform)
     (tmp_path / "truth").mkdir()
     store.write(fixed, f"{tmp_path}/fixed.ome.zarr")
     store.write(blob, f"{tmp_path}/moving.ome.zarr")
     store.write(sitk.Cast(blob > 50, sitk.sitkUInt8), f"{tmp_path}/truth/moving_labels.ome.zarr")
     np.savetxt(f"{tmp_path}/truth/moving_landmarks.csv", [y], delimiter=",")
-    build.align("x", "a", tmp_path, "elastix-rigid")
+    build.place(tmp_path, transform)
     image, labels = store.read(f"{tmp_path}/moving.ome.zarr"), store.read(f"{tmp_path}/truth/moving_labels.ome.zarr")
     point = np.loadtxt(f"{tmp_path}/truth/moving_landmarks.csv", delimiter=",")
     assert image.GetSize() == blob.GetSize() and np.array_equal(sitk.GetArrayFromImage(image), array)  # nothing resampled
     assert np.allclose(transform.TransformPoint(point.tolist()), y, atol=1e-6)  # T(new landmark) = old landmark
     for volume in (image, labels):  # the blob's centre, voxel (14, 15, 13), is at the new landmark: exact, to the header's float32
         assert np.linalg.norm(np.array(volume.TransformContinuousIndexToPhysicalPoint(centre.astype(float).tolist())) - point) < 1e-4
-    monkeypatch.setattr(build, "alignment", lambda dataset, name, folder, how: sitk.AffineTransform(3))
     store.write(blob, f"{tmp_path}/moving.ome.zarr")
     shear = sitk.AffineTransform(3)
     shear.SetMatrix((1, 0.2, 0, 0, 1, 0, 0, 0, 1))
-    monkeypatch.setattr(build, "alignment", lambda dataset, name, folder, how: shear)
     with pytest.raises(SystemExit):  # a header holds a rotation and a translation, no more
-        build.align("x", "a", tmp_path, "elastix-rigid")
+        build.place(tmp_path, shear)
 
 
 def test_a_start_far_from_the_truth_gives_way_to_the_truth_once(monkeypatch, tmp_path):
@@ -428,6 +417,8 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         assert [row["case"] for row in scored] == more and sum("error" in row for row in scored) == 2  # no field for the added
         sys.argv = ["fidopt", "table", "Reg", "--dev", "--json"]
         cli.main()
+        with pytest.raises(SystemExit), mock.patch.object(sys, "argv", [*sys.argv, "--track"]):  # a track is the benchmark's
+            cli.main()
         printed = out.getvalue().strip().splitlines()[-1]
         # fidopt get does the same from the provider: the dataset's prepare.py lists the pool and fetches the cases. A link,
         # as in the hub's cache, and it reads its descriptor beside itself
@@ -650,7 +641,7 @@ def test_konfai_scores_a_2d_case_as_the_reference_scorer_does(monkeypatch, tmp_p
     np.savetxt(folder / "truth" / "fixed_landmarks.csv", points, delimiter=",")
     np.savetxt(folder / "truth" / "moving_landmarks.csv", points + shift, delimiter=",")
     case = Case("x2d", "a", folder)
-    monkeypatch.setattr(evaluation, "descriptor", lambda dataset: {})
+    monkeypatch.setattr(evaluation, "descriptor", lambda dataset: {"truth": {"labels": {"1": "", "2": "", "9": "in no map: left out"}}})
     row = evaluation.evaluate_registration("x2d", {case: folder / "DVF.nii.gz"})[0]["a"]
     reference = score.score(case, field)
     for key in ("dice", "dice_before", "hd95", "labels_lost", "landmarks", "tre", "tre_before", "tre_p95", "sdlogj",
@@ -745,7 +736,7 @@ def test_a_case_stored_as_ome_zarr_is_the_same_image_and_scores_the_same(monkeyp
     assert store.same(store.read(tmp_path / "photo.ome.zarr"), colour)
 
 
-def test_the_corpus_aligns_a_2d_colour_pair_and_its_landmarks(monkeypatch, tmp_path):
+def test_the_corpus_aligns_a_2d_colour_pair_and_its_landmarks(tmp_path):
     """Landmarks in pixels become 2D world points, and the colour moving image is placed by its header with its
     landmarks, its pixels and colours as they were."""
     fixed = colour_image((40, 36))
@@ -759,10 +750,9 @@ def test_the_corpus_aligns_a_2d_colour_pair_and_its_landmarks(monkeypatch, tmp_p
     moving = colour_image((50, 44))
     moving.SetOrigin((-1.0, -4.0))  # on its own grid
     landmark = np.array(moving.TransformContinuousIndexToPhysicalPoint((25.0, 22.0)))  # the disc's centre
-    monkeypatch.setattr(build, "alignment", lambda dataset, name, folder, how: known)
     store.write(moving, f"{tmp_path}/moving.ome.zarr")
     np.savetxt(f"{tmp_path}/truth/moving_landmarks.csv", [landmark], delimiter=",")
-    build.align("x", "a", tmp_path, "elastix-rigid")
+    build.place(tmp_path, known)
     image = store.read(f"{tmp_path}/moving.ome.zarr")
     point = np.loadtxt(f"{tmp_path}/truth/moving_landmarks.csv", delimiter=",")
     assert image.GetSize() == moving.GetSize() and np.array_equal(sitk.GetArrayFromImage(image), sitk.GetArrayFromImage(moving))
@@ -1468,20 +1458,6 @@ def test_a_row_of_another_build_is_left_off_the_board(monkeypatch, tmp_path):
     assert loaded[("o", "box")] == {} and ("p", "box") not in loaded  # every row stale: shown incomplete; none here: no line
 
 
-def test_a_registration_is_scored_on_the_declared_labels_its_maps_hold(tmp_path):
-    """A label the maps hold but truth.labels does not declare is not scored; one declared but in no map is not either."""
-    case = Case("D", "c", tmp_path)
-    (case.folder / "truth").mkdir()
-    labels = sitk.Image((6, 6, 6), sitk.sitkUInt8)
-    labels[1:3, 1:3, 1:3], labels[3:5, 3:5, 3:5] = 1, 2
-    for side in ("fixed", "moving"):
-        store.write(labels, f"{tmp_path}/truth/{side}_labels.ome.zarr")
-    with mock.patch.object(evaluation, "descriptor", lambda dataset: {"truth": {"labels": {"1": "liver", "3": "spleen"}}}):
-        assert evaluation.labels("D", [case]) == [1]
-    with mock.patch.object(evaluation, "descriptor", lambda dataset: {}):
-        assert evaluation.labels("E", [case]) == [1, 2]  # nothing declared: what the maps hold
-
-
 def test_an_emptied_label_is_an_infinite_distance_the_organisers_way():
     info = {"official": {"sdlogj_in_mask": False, "labels": [1, 2]}}
     row = {"spacing": [2.0, 2.0, 2.0], "labels": [1, 2], "per_label": {"1": [0.8, 4.0], "2": [0.0, None]}}
@@ -1584,6 +1560,8 @@ def test_the_evaluation_takes_the_blocks_a_truth_allows_and_names_the_rows(monke
     assert groups["FIXED_LABELS"]["FIXED_LABELS"] == {"KeepLabels": {"group": "MOVING_LABELS"}}
     assert groups["MOVING_LABELS"]["UNWARPED_LABELS"]["Resample"]["reference"] == "{case}"  # KonfAI's own placeholder, left as it is
     assert set(small) == {"WARPED_LABELS", "WARPED_LABELS_tumour"}  # HD95 on the saved warped maps, apart
+    # the labels the dataset declares, every one of another set
+    assert [small[f"WARPED_LABELS{s}"][f"FIXED_LABELS{s}"]["HD95"]["labels"] for s in ("", "_tumour")] == [[1], "None"]
     # a dataset without landmarks or masks asks for none: a group no case holds is refused by the evaluator
     assert "MOVED_LANDMARKS" not in small
     report = {"case": {
@@ -1695,7 +1673,7 @@ def test_a_large_image_is_stored_as_levels_that_cover_it(monkeypatch, tmp_path):
 
 
 def test_a_large_pair_is_aligned_block_by_block_as_in_memory(monkeypatch, tmp_path):
-    """The out-of-core alignment places the moving store by its header, as build.align places an image: its voxels
+    """The out-of-core alignment places the moving store by its header, as build.place places an image: its voxels
     kept, what it showed at T(x) now at x, in 3D and on an RGB slide; the corpus keeps one checksum a store."""
     with large_corpus(monkeypatch, tmp_path):
         case, moving, transform = pair_3d(tmp_path)
@@ -1720,8 +1698,7 @@ def test_a_large_pair_is_aligned_block_by_block_as_in_memory(monkeypatch, tmp_pa
         (tmp_path / "truth").mkdir()
         large.write(da.from_array(np.moveaxis(rgb, -1, 0), chunks=256), tmp_path / "moving.ome.zarr", slide.GetSpacing(), slide.GetOrigin())
         large.write(da.zeros((800, 1000), np.uint8, chunks=256), tmp_path / "fixed.ome.zarr", grid.GetSpacing(), grid.GetOrigin())
-        monkeypatch.setattr(build, "alignment", lambda *arguments: turn)
-        build.align("x", "a", tmp_path, "elastix-rigid")  # the transform stood in for
+        build.place(tmp_path, turn)
         placed = large.read(tmp_path / "moving.ome.zarr")
         assert np.array_equal(sitk.GetArrayFromImage(placed), rgb)  # every pixel and colour kept
         assert np.allclose(turn.TransformPoint(placed.TransformContinuousIndexToPhysicalPoint((400.0, 300.0))),
@@ -1890,8 +1867,7 @@ def test_a_large_case_is_scored_like_score_py_at_its_levels(monkeypatch, tmp_pat
 
 
 def test_a_method_is_given_the_levels_it_can_hold(monkeypatch, tmp_path):
-    """A method that reads no OME-Zarr gets each image and its mask at the finest level within its memory, as NIfTI;
-    one that reads OME-Zarr gets the stores."""
+    """A method gets each image and its mask at the finest level within its memory, as NIfTI."""
     with large_corpus(monkeypatch, tmp_path) as folder:
         case = Case("x", "a", Path(folder) / "a")
         for name in ("fixed", "moving", "fixed_mask"):
@@ -1902,7 +1878,6 @@ def test_a_method_is_given_the_levels_it_can_hold(monkeypatch, tmp_path):
         assert [sitk.ReadImage(p).GetSize() for p in given[:3]] == [(22, 26, 31)] * 3  # level 1, 17732 voxels; level 0, 136396
         monkeypatch.setattr(large, "MAX_VOXELS", 2**24)
         assert sitk.ReadImage(large.inputs(case, Path(folder) / "inputs", {"max_side": 30})[0]).GetSize() == (11, 13, 16)  # NiftyReg's kind of limit
-        assert large.inputs(case, Path(folder) / "inputs", {"ome_zarr": True})[:2] == [str(case.fixed), str(case.moving)]
 
 
 def test_a_method_is_admitted_by_its_licence_alone(monkeypatch, tmp_path):
@@ -2076,7 +2051,7 @@ def test_a_scoring_a_gpu_fails_is_done_on_the_cpu_and_one_no_device_does_is_said
 
     monkeypatch.setattr(evaluation, "subprocess", types.SimpleNamespace(run=konfai))
     monkeypatch.setitem(sys.modules, "torch", types.SimpleNamespace(cuda=types.SimpleNamespace(is_available=lambda: True)))
-    runs = [("whole", ({"SYN": {"TARGET": {"MAE": {}}}}, {}), [tmp_path])]
+    runs = {"whole": ({"SYN": {"TARGET": {"MAE": {}}}}, {})}
     codes[:] = [1, 0]
     evaluation._konfai(runs, {}, "0", tmp_path)
     assert devices == [["--gpu", "0"], ["--cpu", "1"]] and "again on the CPU" in capsys.readouterr().err

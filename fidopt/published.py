@@ -20,6 +20,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import huggingface_hub
+
 from .corpus import builds, descriptor, results, task, unslug
 
 #: The scores of the datasets of each ``use``, as the corpus splits them (corpus.CORPORA)
@@ -61,26 +63,22 @@ def kept_apart() -> bool:
 def _download(repository: str, path: str, at: str | None = None) -> Path | None:
     """The file ``path`` of ``repository`` at the revision ``at`` (None: the latest), from the local cache once
     fetched; None when that revision has none."""
-    from huggingface_hub import hf_hub_download
-    from huggingface_hub.errors import RemoteEntryNotFoundError  # the hub said so: an unreachable hub is an error
     try:
-        return Path(hf_hub_download(repository, path, repo_type="dataset", revision=at))
-    except RemoteEntryNotFoundError:
+        return Path(huggingface_hub.hf_hub_download(repository, path, repo_type="dataset", revision=at))
+    except huggingface_hub.errors.RemoteEntryNotFoundError:  # the hub said so: an unreachable hub is an error
         return None
 
 
 def _head(repository: str) -> str:
     """The revision ``repository`` is at."""
-    from huggingface_hub import HfApi
-    return HfApi().dataset_info(repository, expand=["sha"]).sha
+    return huggingface_hub.HfApi().dataset_info(repository, expand=["sha"]).sha
 
 
 def _upload(repository: str, folder: Path, message: str, parent: str) -> str:
     """Send the tables in ``folder`` to ``repository``'s ``scores/`` in one commit, and return its revision. The hub
     refuses it when the repository is no longer at ``parent``: the tables would drop what another machine sent since."""
-    from huggingface_hub import HfApi
-    return HfApi().upload_folder(repo_id=repository, repo_type="dataset", folder_path=folder, path_in_repo="scores",
-                                 commit_message=message, parent_commit=parent).oid
+    return huggingface_hub.HfApi().upload_folder(repo_id=repository, repo_type="dataset", folder_path=folder, path_in_repo="scores",
+                                                 commit_message=message, parent_commit=parent).oid
 
 
 @functools.cache
@@ -97,9 +95,8 @@ def notes() -> list[dict]:
 
 def machines() -> dict[str, dict]:
     """Each reference machine's card, <machine>/machine.json of the scores; none when they cannot be read."""
-    from huggingface_hub import HfApi
     try:
-        names = [e.path for e in HfApi().list_repo_tree(REPOS["open"], repo_type="dataset") if not hasattr(e, "size")]  # the folders
+        names = [e.path for e in huggingface_hub.HfApi().list_repo_tree(REPOS["open"], repo_type="dataset") if not hasattr(e, "size")]  # the folders
     except Exception as error:  # the network, a missing token
         print(f"fidopt: the machines' cards could not be read ({type(error).__name__})", file=sys.stderr)
         return {}
@@ -110,18 +107,18 @@ def machines() -> dict[str, dict]:
 def images() -> set[str]:
     """The result images kept beside the scores, each by its folder, <machine>/<method>/<dataset>/<case>; none when they
     cannot be listed."""
-    from huggingface_hub import HfApi
     try:
-        files = [f.rfilename for repository in REPOS.values() for f in HfApi().dataset_info(repository).siblings]
+        files = [f.rfilename for repository in REPOS.values() for f in huggingface_hub.HfApi().dataset_info(repository).siblings]
     except Exception as error:  # the network, a missing token
         print(f"fidopt: the results' images could not be listed ({type(error).__name__})", file=sys.stderr)
         return set()
     return {f.rsplit("/", 2)[0] for f in files if f.endswith(".ome.zarr/zarr.json")}
 
 
-def _read(path: Path, columns: list[str]) -> list[dict]:
+def _read(path: Path | None, *columns: str) -> list[dict]:
+    """The lines of a table: whose they are, and these ``columns``; none for a table the hub does not have."""
     import pyarrow.parquet as parquet
-    return parquet.read_table(path, columns=columns).to_pylist()
+    return parquet.read_table(path, columns=["machine", "method", "dataset", *columns]).to_pylist() if path else []
 
 
 @functools.cache
@@ -138,7 +135,7 @@ def _table(name: str) -> dict[str, dict[tuple[str, str], dict[str, str]]]:
                   "only this machine's rows are shown. Is HF_TOKEN set?", file=sys.stderr)
             UNREAD.add(name)
             continue
-        for line in _read(path, ["machine", "method", "dataset", "case", "row"]) if path else []:
+        for line in _read(path, "case", "row"):
             out.setdefault(line["dataset"], {}).setdefault((line["method"], line["machine"]), {})[line["case"]] = line["row"]
     return out
 
@@ -209,13 +206,10 @@ def _hub(repository: str, at: str | None) -> tuple[Rows, dict[tuple[str, str, st
     """Every row and scoring record ``repository`` holds at the revision ``at`` (None: its latest)."""
     found: Rows = {}
     for name in TASKS:
-        path = _download(repository, f"scores/{name}.parquet", at)
-        for line in _read(path, ["machine", "method", "dataset", "case", "row"]) if path else []:
+        for line in _read(_download(repository, f"scores/{name}.parquet", at), "case", "row"):
             found[(line["machine"], line["method"], line["dataset"], line["case"])] = json.loads(line["row"])
-    path = _download(repository, f"scores/{EVALUATIONS}.parquet", at)
-    columns = ["machine", "method", "dataset", "evaluation"]
-    records = {(x["machine"], x["method"], x["dataset"]): x["evaluation"] for x in (_read(path, columns) if path else [])}
-    return found, records
+    records = _read(_download(repository, f"scores/{EVALUATIONS}.parquet", at), "evaluation")
+    return found, {(x["machine"], x["method"], x["dataset"]): x["evaluation"] for x in records}
 
 
 def _same(a: object, b: object) -> bool:

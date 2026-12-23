@@ -257,8 +257,7 @@ document.addEventListener("click", async event => {  // a command's Copy button
   setTimeout(() => { button.textContent = "Copy"; }, 1500);
 });
 // The search in the top bar: the methods, datasets and leaderboards whose name or title holds every word typed, then the
-// datasets whose structures do;
-// Enter opens the first, Escape clears.
+// datasets whose structures do; Enter opens the first, Escape clears.
 {
   const plain = text => text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "");  // IMPACT-Reg, impact_reg and ImpactReg are one name
   const input = pick("search"), list = pick("search-list"), items = [

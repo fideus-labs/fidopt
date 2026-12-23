@@ -48,6 +48,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import huggingface_hub
+
 #: The corpus on Hugging Face, one repository a licence, never mixed: the datasets that may be used for any purpose
 #: (``"use": "open"``), then the others (``"non-commercial"``, and ``"ask"``: a descriptor without its cases). Each holds one folder
 #: a dataset: its descriptor, licence, prepare.py, checksums, alignment, thumbnail, transforms, and its development and
@@ -77,10 +79,8 @@ _UNREACHED: set[Path] = set()
 def _download(repo: str, revision: str, files: list[str]) -> None:
     """These files of the repository, fetched by eight at a time."""
     from concurrent.futures import ThreadPoolExecutor
-
-    from huggingface_hub import hf_hub_download
     with ThreadPoolExecutor(8) as pool:
-        list(pool.map(lambda path: hf_hub_download(repo, path, repo_type="dataset", revision=revision), files))
+        list(pool.map(lambda path: huggingface_hub.hf_hub_download(repo, path, repo_type="dataset", revision=revision), files))
 
 
 def _fetch(repo: str) -> Path:
@@ -88,33 +88,29 @@ def _fetch(repo: str) -> Path:
     dataset's descriptor, each downloaded once a revision; the rest of a dataset's folder comes when it is first used
     (``folder``). A revision is fetched once (``.fetched`` in its folder), and the hub is asked for the revision only."""
     from concurrent.futures import ThreadPoolExecutor
-
-    from huggingface_hub import HfApi, hf_hub_download
-    from huggingface_hub.errors import EntryNotFoundError, LocalEntryNotFoundError
-    from huggingface_hub.hf_api import RepoFolder
-    first = Path(hf_hub_download(repo, ".gitattributes", repo_type="dataset"))  # the revision, or the cached one offline
+    first = Path(huggingface_hub.hf_hub_download(repo, ".gitattributes", repo_type="dataset"))  # the revision, or the cached one offline
     _FETCHED[first.parent] = repo
     whole = first.parent / ".fetched"
     if whole.exists():
         return first.parent
-    api, revision = HfApi(), first.parent.name
+    api, revision = huggingface_hub.HfApi(), first.parent.name
 
     def descriptor_of(name: str) -> None:
         try:
-            hf_hub_download(repo, f"{name}/dataset.json", repo_type="dataset", revision=revision)
-        except LocalEntryNotFoundError:  # the network, not the hub: the handler below, and no .fetched
+            huggingface_hub.hf_hub_download(repo, f"{name}/dataset.json", repo_type="dataset", revision=revision)
+        except huggingface_hub.errors.LocalEntryNotFoundError:  # the network, not the hub: the handler below, and no .fetched
             raise
-        except EntryNotFoundError:  # a folder that is no dataset
+        except huggingface_hub.errors.EntryNotFoundError:  # a folder that is no dataset
             pass
 
     try:
         top = list(api.list_repo_tree(repo, repo_type="dataset", revision=revision))
-        files = [e.path for e in top if not isinstance(e, RepoFolder)]
+        files = [e.path for e in top if not isinstance(e, huggingface_hub.RepoFolder)]
         files += [e.path for e in api.list_repo_tree(repo, TOOLS, repo_type="dataset", revision=revision, recursive=True)
-                  if not isinstance(e, RepoFolder)] if any(e.path == TOOLS for e in top) else []
+                  if not isinstance(e, huggingface_hub.RepoFolder)] if any(e.path == TOOLS for e in top) else []
         _download(repo, revision, files)
         with ThreadPoolExecutor(8) as pool:
-            list(pool.map(descriptor_of, [e.path for e in top if isinstance(e, RepoFolder) and e.path != TOOLS]))
+            list(pool.map(descriptor_of, [e.path for e in top if isinstance(e, huggingface_hub.RepoFolder) and e.path != TOOLS]))
         whole.touch()
     except Exception as error:  # offline (huggingface_hub 2 raises httpx2 errors, not OSError): what was fetched before
         print(f"fidopt: {repo} not updated ({type(error).__name__}): its last copy is read", file=sys.stderr)
@@ -124,17 +120,15 @@ def _fetch(repo: str) -> Path:
 def _fetch_dataset(here: Path) -> None:
     """The dataset's folder of a fetched copy, all but its cases: its licence, prepare.py, checksums, alignment,
     thumbnail, transforms; once a revision (``.fetched`` in the folder)."""
-    from huggingface_hub import HfApi
-    from huggingface_hub.hf_api import RepoFolder
     repo, revision, done = _FETCHED[here.parent], here.parent.name, here / ".fetched"
     if done.exists() or here in _UNREACHED:
         return
-    api, files, todo = HfApi(), [], [here.name]
+    api, files, todo = huggingface_hub.HfApi(), [], [here.name]
     try:
         while todo:
             found = [e for path in todo for e in api.list_repo_tree(repo, path, repo_type="dataset", revision=revision)]
-            files += [e.path for e in found if not isinstance(e, RepoFolder)]
-            todo = [e.path for e in found if isinstance(e, RepoFolder) and Path(e.path).name not in CASES]
+            files += [e.path for e in found if not isinstance(e, huggingface_hub.RepoFolder)]
+            todo = [e.path for e in found if isinstance(e, huggingface_hub.RepoFolder) and Path(e.path).name not in CASES]
         _download(repo, revision, files)
         done.touch()
     except Exception as error:  # offline: what was fetched before, the hub not asked again by this process
@@ -152,12 +146,11 @@ def folders() -> list[Path]:
     a corpus repository: a dataset being added or changed, before its pull request), then the corpus repositories,
     fetched without their cases. A repository this account cannot read, or not fetched before and offline, is left
     out, and said so."""
-    from huggingface_hub.errors import GatedRepoError, LocalEntryNotFoundError, RepositoryNotFoundError
     found = [Path(p) for p in os.environ.get("FIDOPT_DATASETS", "").split(os.pathsep) if p]
     for repo in CORPORA.values():
         try:
             found.append(_fetch(repo))
-        except (GatedRepoError, LocalEntryNotFoundError, RepositoryNotFoundError) as error:
+        except (huggingface_hub.errors.GatedRepoError, huggingface_hub.errors.LocalEntryNotFoundError, huggingface_hub.errors.RepositoryNotFoundError) as error:
             print(f"fidopt: {repo} could not be read ({type(error).__name__}): its datasets are left out", file=sys.stderr)
             UNREAD.add(repo)
     return found
@@ -183,10 +176,8 @@ def dataset_file(dataset: str, relative: str) -> Path:
     thumbnail and prepare.py); its path, whether the dataset has it or not."""
     here = _index().get(dataset) or folder(dataset)
     if here.parent in _FETCHED and not (here / ".fetched").exists():
-        from huggingface_hub import hf_hub_download
-        from huggingface_hub.errors import EntryNotFoundError
-        with contextlib.suppress(EntryNotFoundError, OSError):  # none, or offline: what the cache holds
-            hf_hub_download(_FETCHED[here.parent], f"{dataset}/{relative}", repo_type="dataset", revision=here.parent.name)
+        with contextlib.suppress(huggingface_hub.errors.EntryNotFoundError, OSError):  # none, or offline: what the cache holds
+            huggingface_hub.hf_hub_download(_FETCHED[here.parent], f"{dataset}/{relative}", repo_type="dataset", revision=here.parent.name)
     return here / relative
 
 
@@ -232,10 +223,8 @@ def method_licences(task_: str) -> set[str]:
     """The open licences of a method's code and weights, allowing commercial use, as the apps repository of its task
     lists them (``admitted_licences``). A method under another (non-commercial, share-alike, custom) is ranked all the
     same, its licence marked beside its results."""
-    from huggingface_hub import hf_hub_download
-
     from .run import REPOSITORIES
-    return set(json.loads(Path(hf_hub_download(REPOSITORIES[task_], SCREENING)).read_text())["rules"]["admitted_licences"])
+    return set(json.loads(Path(huggingface_hub.hf_hub_download(REPOSITORIES[task_], SCREENING)).read_text())["rules"]["admitted_licences"])
 
 
 def open_terms(spdx: str) -> bool:
@@ -276,17 +265,14 @@ def development_results() -> Path:
 def download(dataset: str, split: str) -> list[str]:
     """The dataset's cases of the split as its corpus repository keeps them built, downloaded into
     $FIDOPT_DATA/<dataset>/<split>/ at the revision read; the names of the cases there."""
-    from huggingface_hub import HfApi, hf_hub_download
-    from huggingface_hub.errors import EntryNotFoundError
-    from huggingface_hub.hf_api import RepoFolder
     from tqdm.contrib.concurrent import thread_map
     here = folder(dataset).parent
     if here in _FETCHED:  # a local copy (FIDOPT_DATASETS) has its cases built, not downloaded
         repo, revision = _FETCHED[here], here.name  # the split's folder listed alone: the whole repository is 100 000 files
         try:
-            files = {e.path: e.size for e in HfApi().list_repo_tree(repo, f"{dataset}/{split}", repo_type="dataset", revision=revision,
-                                                                    recursive=True) if not isinstance(e, RepoFolder)}
-        except EntryNotFoundError:  # no case of that split on the hub
+            files = {e.path: e.size for e in huggingface_hub.HfApi().list_repo_tree(repo, f"{dataset}/{split}", repo_type="dataset", revision=revision,
+                                                                                    recursive=True) if not isinstance(e, huggingface_hub.RepoFolder)}
+        except huggingface_hub.errors.EntryNotFoundError:  # no case of that split on the hub
             files = {}
         except Exception as error:  # the network (huggingface_hub 2 raises httpx2 errors, not OSError), offline mode
             print(f"{repo} could not be listed ({type(error).__name__}): {dataset}/{split} as it is here", file=sys.stderr)
@@ -294,7 +280,7 @@ def download(dataset: str, split: str) -> list[str]:
         if files:
             (root() / dataset / split).mkdir(parents=True, exist_ok=True)
             (part := root() / dataset / split / PARTIAL).touch()  # present() refuses its cases until the end
-            thread_map(lambda path: hf_hub_download(repo, path, repo_type="dataset", revision=revision, local_dir=root()), files,
+            thread_map(lambda path: huggingface_hub.hf_hub_download(repo, path, repo_type="dataset", revision=revision, local_dir=root()), files,
                        max_workers=8, desc=f"{dataset}/{split}: {len(files)} files, {weight(sum(files.values()))}")
             part.unlink(missing_ok=True)  # another get of the split may have ended first
     got = root() / dataset / split

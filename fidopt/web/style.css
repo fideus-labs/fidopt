@@ -287,13 +287,7 @@ td.n .d { margin-left: 6px; }
 .tasks .btn { margin-top: auto; }
 @media (max-width: 860px) { .tasks { grid-template-columns: minmax(0, 1fr); } .tasks article, .tasks article:first-child { padding: 22px 0; }
   .tasks article + article { border-left: 0; border-top: 1px solid var(--line); } }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; min-width: 0; box-shadow: var(--lift); }
-.card header { padding: 14px 16px 12px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
-.card header a { color: var(--ink); }
-.card header span { font: 10.5px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: 0.08em; }
-.card ol { list-style: none; margin: 0; padding: 8px 0; flex: 1; }
-.card li { padding: 5px 16px; font-size: 13.5px; }
-/* a problem's card is one link, to its leaderboard, and a method's to its page: the whole card answers the pointer */
+/* the card of the home page's window is one link, to its dataset, and a method's to its page: the whole card answers the pointer */
 .card, .method { position: relative; transition: border-color 0.15s, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
 :is(.card, .method):hover { border-color: var(--faint); transform: translateY(-2px); }
 :is(.card, .method) :is(h2, h3) a { color: var(--ink); }
@@ -301,7 +295,6 @@ td.n .d { margin-left: 6px; }
 :is(.card, .method) :is(h2, h3) a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 :is(.card, .method) .go { color: var(--accent); font-weight: 500; }
 .podium li b { font: 13px var(--mono); font-variant-numeric: tabular-nums; font-weight: 400; color: var(--muted); }
-.card footer { margin-top: auto; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; }
 
 /* a dot in a cell: some of the method's cases failed there */
 td .fail { position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--bad); }
@@ -365,8 +358,8 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
   h1 { font-size: 27px; } th, td { padding: 8px 9px; } td.name { white-space: normal; min-width: 118px; max-width: 150px; position: sticky; left: 0; z-index: 1; background: var(--surface); }
 }
 
-/* the tabs of a section, on the lower edge of its banner: the task in hand, or what is submitted. Words, the one in
-   hand in full ink over a line of the logo's blue and orange. */
+/* the tabs of the tasks, on the lower edge of a section's banner. Words, the one in hand in full ink over a line of the
+   logo's blue and orange. */
 .tabs { display: flex; flex-wrap: wrap; gap: 0 30px; margin: 28px 0 -38px; }
 .tabs a { position: relative; display: inline-flex; align-items: baseline; gap: 8px; padding: 10px 1px 17px; color: var(--band-muted); font: 500 15.5px var(--sans); transition: color 0.15s; }
 .tabs a:hover { color: var(--band-ink); text-decoration: none; }
@@ -552,16 +545,17 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 .window > .bar i:nth-child(3) { margin-right: 6px; }
 .window .pane { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 /* the card inside is the window's left pane, not a box of its own */
-.window .card { background: none; border: 0; border-right: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+.window .card { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--line); }
 /* the card's box: it fills the pane's column, and a card that takes another's place rises in */
 #featured { display: flex; min-width: 0; }
 #featured > .card { flex: 1; }
 @media (prefers-reduced-motion: no-preference) { #featured.turned > .card { animation: enter 0.5s both; } }
-.window .card header { padding: 20px 22px 14px; border: 0; }
-.window .card header h2 { font: 640 19px var(--display); font-stretch: 108%; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.window .card .podium { gap: 0; }
-.window .card li { padding: 8px 22px; font-size: 14px; border-top: 1px solid var(--line); }
-.window .card footer { padding: 12px 22px; }
+.card header { display: flex; flex-direction: column; gap: 3px; padding: 20px 22px 14px; }
+.card header h2 { font: 640 19px var(--display); font-stretch: 108%; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card header span { font: 10.5px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: 0.08em; }
+.card ol { flex: 1; gap: 0; margin: 0; padding: 8px 0; }
+.card li { padding: 8px 22px; font-size: 14px; border-top: 1px solid var(--line); }
+.card footer { display: flex; justify-content: space-between; gap: 10px; margin-top: auto; padding: 12px 22px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .window .mosaic { padding: 14px; gap: 8px; background: var(--ground); }
 .figures { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); border-top: 1px solid var(--line); }
 .figures li { padding: 22px 6px 4px; display: flex; flex-direction: column; gap: 2px; }
@@ -708,7 +702,7 @@ html.reveal :is(.gallery, .steps, .glance, .methods, .figures) > :not(.in) { opa
   .search-list { left: 0; right: auto; }
 }
 
-/* the plain pages (site.py): the list of them under the app's own, read where no script runs, and the rules as written */
+/* the list of the plain pages under home, read where no script runs (site.py) */
 .static { padding-block: 32px 56px; display: flex; flex-direction: column; gap: 28px; }
 :is(section[id], #shown, #correcting) { scroll-margin-top: calc(var(--bar) + 16px); }  /* a part an address names, under the bar: #/dataset/NAME/data */
 

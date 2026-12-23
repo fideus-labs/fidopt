@@ -18,6 +18,7 @@ import re
 import sys
 from pathlib import Path, PurePosixPath
 
+import huggingface_hub
 import numpy as np
 import SimpleITK as sitk
 
@@ -28,15 +29,13 @@ ADDED = re.compile(r"^\+\+\+ b/(corrections/\S+/correction\.json)$", re.M)  # a 
 
 def _pulls(repository: str):
     """A corpus repository's open pull requests, the latest first."""
-    from huggingface_hub import HfApi
-    return HfApi().get_repo_discussions(repository, discussion_type="pull_request", discussion_status="open", repo_type="dataset")
+    return huggingface_hub.HfApi().get_repo_discussions(repository, discussion_type="pull_request", discussion_status="open", repo_type="dataset")
 
 
 def _diff(repository: str, number: int) -> str:
     """What a pull request changes: a file beside it, which its details in the API do not hold."""
-    from huggingface_hub import constants, get_session
-    from huggingface_hub.utils import build_hf_headers
-    reply = get_session().get(f"{constants.ENDPOINT}/datasets/{repository}/discussions/{number}/files.diff", headers=build_hf_headers(), timeout=60)
+    reply = huggingface_hub.get_session().get(f"{huggingface_hub.constants.ENDPOINT}/datasets/{repository}/discussions/{number}/files.diff",
+                                              headers=huggingface_hub.utils.build_hf_headers(), timeout=60)
     reply.raise_for_status()
     return reply.text
 
@@ -111,11 +110,10 @@ def against(path, dataset: str, name: str, what: str) -> list[str] | None:
 def compare(address: str) -> list[str]:
     """What each correction of this pull request changes, its files read at the pull request's head, beside the case on
     this machine (fidopt get DATASET --test). Landmarks, a mask, a target and an archive are for its reviewer's eyes."""
-    from huggingface_hub import hf_hub_download
     if not (found := re.fullmatch(r"(?:https://huggingface\.co/datasets/)?([\w.-]+/[\w.-]+)/discussions/(\d+)/?", address)):
         raise SystemExit(f"{address}: not the address of a pull request, https://huggingface.co/datasets/<repository>/discussions/<number>")
     repository, number = found[1], int(found[2])
-    fetch = lambda path: Path(hf_hub_download(repository, path, repo_type="dataset", revision=f"refs/pr/{number}"))
+    fetch = lambda path: Path(huggingface_hub.hf_hub_download(repository, path, repo_type="dataset", revision=f"refs/pr/{number}"))
     try:
         added = folders(_diff(repository, number))
     except Exception as error:  # no such pull request, the network: huggingface_hub 2 raises httpx2 errors, not OSError

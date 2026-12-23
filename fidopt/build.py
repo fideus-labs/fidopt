@@ -481,22 +481,6 @@ def _moving_maps(folder: Path) -> list[Path]:
                         folder / "truth" / f"moving_ignore{suffix}") if p.exists()] + sorted((folder / "truth").glob(f"moving_labels_*{suffix}"))
 
 
-def _move(folder: Path, fixed: sitk.Image, transform: sitk.Transform) -> None:
-    """The moving image (linear, air outside) and its maps (nearest neighbour) onto the fixed grid: at x, what the old
-    ones showed at T(x)."""
-    moving = store.read(folder / f"moving{store.SUFFIX}")
-    outside = float(sitk.GetArrayViewFromImage(moving).min())  # air, for a CT
-    store.write(sitk.Resample(moving, fixed, transform, sitk.sitkLinear, outside, moving.GetPixelID()), folder / f"moving{store.SUFFIX}")
-    for path in _moving_maps(folder):
-        labels = store.read(path)
-        store.write(sitk.Resample(labels, fixed, transform, sitk.sitkNearestNeighbor, 0, labels.GetPixelID()), path)
-
-
-def align(dataset: str, name: str, folder: Path, how: str) -> None:
-    """Align the moving side of a built case through its transform (place)."""
-    place(folder, alignment(dataset, name, folder, how))
-
-
 def place(folder: Path, transform: sitk.Transform) -> None:
     """The moving side of a case moved by a rigid transform T (fixed point -> moving point) in the headers alone: the
     moving image, its mask, label maps and ignore region keep their voxels and their own grid, their origin and
@@ -686,7 +670,12 @@ def warp(dataset: str, name: str, folder: Path, spec: dict, secret: str | None =
     foreground, where the old moving image showed the same anatomy, get their pairs the same way."""
     fixed = store.read(folder / f"fixed{store.SUFFIX}")
     transform = warp_transform(dataset, name, fixed, spec, secret)
-    _move(folder, fixed, transform)
+    moving = store.read(folder / f"moving{store.SUFFIX}")
+    outside = float(sitk.GetArrayViewFromImage(moving).min())  # air, for a CT
+    store.write(sitk.Resample(moving, fixed, transform, sitk.sitkLinear, outside, moving.GetPixelID()), folder / f"moving{store.SUFFIX}")
+    for path in _moving_maps(folder):
+        labels = store.read(path)
+        store.write(sitk.Resample(labels, fixed, transform, sitk.sitkNearestNeighbor, 0, labels.GetPixelID()), path)
     warp_points(dataset, name, folder, transform, spec, fixed)
 
 
@@ -716,12 +705,8 @@ def checksums(dataset: str, names: list[str], split: str = "test") -> dict[str, 
     return {key: digest(root() / dataset / split / key) for key in _files(dataset, names, split)}
 
 
-# A network's labels differ by a few voxels from one machine to another. TotalSegmentator's KonfAI app, CPU against
-# GPU (an RTX 3080), on five images (POPI bh, a PROMISE12 pair, a SynthRAD2023 brain CT and MR): 0.001% to 0.005% of
-# the voxels differ; a label's count by at most 0.11% of it from 5000 voxels up, by at most 6 voxels below; no label on
-# one side only; a label's centre moves at most 0.06 mm. Its task total_mr on a PROMISE12 MR moved one label by 1.05%
-# (66 of 6303 voxels). So a count may differ from the recorded one by RELATIVE of it or FLOOR voxels, whichever is larger
-# (a label of at most FLOOR voxels may be on one side only), and a landmark coordinate by LANDMARK_MM.
+# A network's labels differ by a few voxels from one machine to another: a label's count may differ from the recorded one
+# by RELATIVE of it or FLOOR voxels, whichever is larger, and a landmark's coordinate by LANDMARK_MM.
 RELATIVE, FLOOR, LANDMARK_MM = 0.02, 50, 0.5
 
 
@@ -866,7 +851,7 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
             if task(info) == "registration" and not info["aligned"]:  # a pair alone is aligned here
                 if record and (kept := _known(dataset, here, f"{name}.tfm")).exists():
                     told.append(f"its start is the one kept in {kept}: delete the folder if an image changed")
-                align(dataset, name, here, info["alignment"])
+                place(here, alignment(dataset, name, here, info["alignment"]))
             if info.get("warp"):
                 warp_one(dataset, name, here, info["warp"], secret)
             if task(info) == "registration" and not info["aligned"]:  # on the case as kept, as on one built before the check
