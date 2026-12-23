@@ -75,7 +75,7 @@ def changed(new: np.ndarray, old: np.ndarray, names: dict) -> list[str]:
     """What a corrected label map changes of the reference: for each structure (``names``, id to name) its voxels gained and
     lost, and the slices it leaves altogether, which a tool that exports badly empties without a word."""
     if (between := new[new % 1 != 0]).size:
-        return [f"it holds {between[0]:.4g}, between two labels: it was interpolated, and is no label map"]
+        return [f"it holds {between[0]:.10g}, between two labels: it was interpolated, and is no label map"]
     said = []
     for value in sorted({*np.unique(new), *np.unique(old)} - {0}):
         now, was = new == value, old == value
@@ -127,6 +127,6 @@ def compare(address: str) -> list[str]:
         said = json.loads(fetch(f"{folder}/correction.json").read_text())
         out.append(f"{said['dataset']}, case {said['case']}, {said['what']}: {said.get('note', '')}")
         for name in said["files"]:
-            lines = None if name.endswith(".zip") else against(fetch(f"{folder}/{PurePosixPath(name).name}"), said["dataset"], said["case"], said["what"])
+            lines = None if name.endswith(".zip") or "labels" not in said["what"] else against(fetch(f"{folder}/{PurePosixPath(name).name}"), said["dataset"], said["case"], said["what"])
             out += [f"  to look at: {name}"] if lines is None else [f"  {line}" for line in lines]
     return out

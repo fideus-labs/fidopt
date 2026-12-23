@@ -299,7 +299,7 @@ async function drawCorrections() {
   const host = pick("corrections");
   if (!host) return;
   const {dataset} = host.dataset, list = await corrections();
-  const shown = !list || list.unread.includes(corpusOf(dataset)) ? null : list.filter(c => concerns(c, dataset));  // a dataset's page needs its own corpus repository read
+  const shown = !list || [dataset, ...sharing(dataset)].some(d => list.unread.includes(corpusOf(d))) ? null : list.filter(c => concerns(c, dataset));  // a dataset's page needs the corpus repositories of its files read
   if (pick("corrections") === host) host.innerHTML = correctionsTable(shown);
 }
 
@@ -414,7 +414,7 @@ async function checked(dataset, pair, kind, files) {
   if (!/labels/.test(kind)) return {said: ""};
   const names = typeof set.truth.labels === "object" ? set.truth.labels : {}, data = inOrder(now, made), known = new Set([0, ...Object.keys(names).map(Number)]);
   const between = data.find(v => !Number.isInteger(v));
-  if (between !== undefined) return {wrong: `it holds ${+between.toFixed(3)}, between two labels: it was interpolated. Resample a label map with the nearest neighbour`};
+  if (between !== undefined) return {wrong: `it holds ${between}, between two labels: it was interpolated. Resample a label map with the nearest neighbour`};
   const changes = new Map();  // by structure, its voxels before and after
   let differ = 0;
   for (const v of now.data) known.add(v);

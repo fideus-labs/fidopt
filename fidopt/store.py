@@ -38,8 +38,12 @@ def finite(path) -> bool:
                 return True
             file.read(max(int(start) - 348, 0))  # ITK reads on from the header when the start is within it
             values = np.dtype(order + {16: "f4", 64: "f8"}[kind])
+            slope, shift = struct.unpack_from(f"{order}2f", header, 112)  # what ITK multiplies the values by, and adds
+            if not slope or not np.isfinite([slope, shift]).all():
+                slope, shift = 1.0, 0.0
             while block := file.read(1 << 24):
-                if not (np.abs(np.frombuffer(block, values, len(block) // values.itemsize)) <= np.finfo(np.float32).max).all():
+                found = np.frombuffer(block, values, len(block) // values.itemsize)
+                if not np.isfinite(found).all() or np.abs(found * slope + shift).max(initial=0) > np.finfo(np.float32).max:
                     return False
     except (OverflowError, ValueError):  # the start itself: ITK reads the voxels all the same
         return False

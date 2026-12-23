@@ -503,6 +503,9 @@ def test_a_result_computed_elsewhere_is_read_whatever_the_task(monkeypatch, tmp_
     monkeypatch.setattr(run, "descriptor", lambda dataset: {"task": "synthesis"})
     assert "non-finite" in run.submitted(case, out, False)[0]["error"]
     header = bytearray(gzip.decompress((out / "pair__side.nii.gz").read_bytes()))
+    scaled = header[:112] + struct.pack("<2f", 1e-10, 0.0) + header[120:]  # the same file, its values 1e10 times smaller
+    (out / "pair__side.nii.gz").write_bytes(gzip.compress(bytes(scaled)))
+    assert run.submitted(case, out, False)[0] == {}
     for start in (float("inf"), 0.0):  # where the voxels start, which ITK takes as after the header
         header[108:112] = struct.pack("<f", start)
         (out / "pair__side.nii.gz").write_bytes(gzip.compress(bytes(header)))
