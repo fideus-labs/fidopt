@@ -131,10 +131,8 @@ SAMPLE = {
 
 
 def sample_hub(monkeypatch, root):
-    """SAMPLE as the hub, with the maintainers' surveys (empty)."""
+    """SAMPLE as the hub."""
     hub(monkeypatch, root, **SAMPLE)
-    for survey in ("screening.json", "truth_tools.json"):
-        (root / "datasets" / survey).write_text("[]")
 
 
 @pytest.fixture(scope="session")

@@ -7,15 +7,6 @@ const WAYS = [["Bring a method", "Its port to a KonfAI app at a fixed version, g
     `<div class="actions"><a class="btn primary" href="${DOCS("add-method")}" rel="noopener">How to bring a method</a><a class="btn" href="${DOCS("evaluate")}" rel="noopener">Evaluate it first</a></div>`],
   ["Bring a dataset", "Images anyone can get, with what checks a result and a licence that lets others use it: a pull request on the corpus on Hugging Face.",
     `<a class="btn primary" href="${DOCS("add-dataset")}" rel="noopener">How to bring a dataset</a>`]];
-// The ground truths to audit, on #/contribute: the datasets of a challenge (its organisers' results published beside
-// it). Every other dataset's page ends with its ground truth too.
-function audits() {
-  const list = Object.keys(SETS).filter(d => SETS[d].leaderboards).sort((a, b) => SETS[a].title.localeCompare(SETS[b].title));
-  return !list.length ? `<p class="small">No dataset to audit yet.</p>` : scroll(`<thead><tr><th>Dataset</th><th>Task</th><th>Ground truth</th><th></th></tr></thead><tbody>${list.map(d => {
-    const v = SETS[d].truth.versions?.at(-1);
-    return `<tr><td class="name">${setLink(d)}${tag("challenge")}</td><td>${TASKS[SETS[d].task]}</td><td class="small">${v ? `version of ${esc(v.date ?? "")}` : "as released"}</td>`
-      + `<td><a class="chip" href="#/dataset/${esc(d)}/truth">Audit it</a></td></tr>`; }).join("")}</tbody>`);
-}
 pages.contribute = () => banner("", "Contribute", "Bring a method or a dataset, or audit the ground truth that results are checked against: under the same rules for everyone.")
   + `<div class="wrap contribute"><section><div class="tasks">${WAYS.map(([title, what, go]) =>
       `<article><h3>${title}</h3><p>${what}</p>${go}</article>`).join("")}</div></section>
@@ -23,8 +14,7 @@ pages.contribute = () => banner("", "Contribute", "Bring a method or a dataset, 
         <div><b>1 · Brought</b><h3>The pull request is open</h3><p>Nothing runs yet. The maintainers read what was brought: the licence of the code and the weights, what it was trained on, the annotations of a dataset.</p></div>
         <div><b>2 · Checked</b><h3>Read, then run</h3><p>A method is checked to run as every method is, without network and without the annotations. A dataset is built and shown tagged unofficial, on the research board only.</p></div>
         <div><b>3 · Accepted</b><h3>Ranked as every other</h3><p>The method is ranked; the dataset joins the official board when its licence admits it. A pull request closed unmerged says why.</p></div></div></section>
-    <section id="audit"><h2>Ground truths to audit <span class="dim">The challenges' datasets.</span></h2>${audits()}
-      <p class="small">Every dataset's page ends with its ground truth. An accepted correction makes a new version of it.</p></section>
+    <p class="small">A ground truth to audit? Every dataset's page ends with its own. An accepted correction makes a new version of it.</p>
     <p class="small">In the documentation: <a href="${DOCS("review")}" rel="noopener">what a correction holds</a>, <a href="${DOCS("protocol")}" rel="noopener">the protocol</a> and <a href="${DOCS("results-format")}" rel="noopener">the results' format</a>.</p></div>`;
 const slug = name => name.replaceAll("/", "__");  // a case's name in an address
 // A dataset's ground truth, at the bottom of its page (#/dataset/NAME/truth[/CASE]): its versions and the one the

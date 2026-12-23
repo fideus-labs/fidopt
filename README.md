@@ -70,8 +70,6 @@ keeps it the same for everyone.
 - **Every number traceable, everything in the open.** A result records the method version, the corpus checksums,
   the machine and the date; the protocol and the evaluation code are in this repository, each dataset's recipe beside
   its data on Hugging Face. Anything on a leaderboard can be questioned, and reproduced.
-- **More methods, more datasets.** Since the pipeline is ours, you compare with every baseline on every dataset of
-  the corpus in the time it used to take to set up one.
 - **Tuning in plain sight.** Defaults compete with defaults; settings chosen for a task are a separate line, shown
   next to the board and never ranked with it. Across the datasets, how much a method owes to one dataset shows.
 
@@ -84,9 +82,6 @@ Not all the friction is gone: each dataset keeps its provider's licence and acce
 | Registration | a fixed and a moving image, their modalities, masks | a displacement field | landmarks and labels: TRE, Dice, HD95, folding |
 | Segmentation | an image and its modality | a label map | labels drawn by people: Dice, surface distance |
 | Synthesis | an image of one modality (MR, CBCT) | the image of another (CT) | the real image, inside the body: MAE, PSNR, SSIM; for a CT, where the dataset asks for it, the organs segmented on both, shown and never ranked |
-
-Segmentation and synthesis reuse the registration machinery: the same descriptors, the same run contract, the same
-boards.
 
 ## For agents
 
@@ -101,19 +96,14 @@ Every dataset is rebuilt from its provider's files and checked file by file (`fi
 development case names are public in the
 [partition manifest](https://huggingface.co/datasets/fideus-labs/fidopt/blob/main/partitions.json): leave them out of training,
 along with the same subjects' other scans and their copies in other collections. Development cases are for tuning,
-test cases for the final evaluation.
-
-Every dataset's test and development cases are drawn by one rule ([the protocol](https://docs.fidopt.io/protocol.html),
-"The split"). Images stay on their native grids: nothing is resampled. Sources with a single subject are kept as
-[examples](https://huggingface.co/datasets/fideus-labs/fidopt/tree/main/examples), outside the benchmark.
+test cases for the final evaluation ([how they are drawn](https://docs.fidopt.io/protocol.html)). Images stay on their
+native grids: nothing is resampled.
 
 The corpus lives on Hugging Face, one repository a licence: the datasets open to commercial use in
 [fideus-labs/fidopt](https://huggingface.co/datasets/fideus-labs/fidopt), those for non-commercial research in
 `fideus-labs/fidopt-restrictive`. Each dataset is a folder there, its built cases and their ground truth included, to
 download or to build again from the provider's files ([what the folder holds](https://docs.fidopt.io/add-dataset.html#on-hugging-face)).
-Each dataset keeps its own licence: the official board ranks the datasets open to commercial use, the research board
-every dataset. Tracks outside biomedical
-imaging (scenes, plants) are kept as generic 2D registration problems and ranked apart. The datasets, track by track,
+The datasets, track by track,
 are listed on [fidopt.io](https://fidopt.io) and in the card of each repository.
 
 ## The baselines

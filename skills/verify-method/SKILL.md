@@ -11,8 +11,7 @@ says, and where it is proposed); until it is merged, `FIDOPT_APPS` names a local
 five checks, in this order; a failed check ends the review as "not admitted" with the reason.
 
 1. **Licence.** `fidopt check <method>` first prints the declared licence (`app.json` `license`, an SPDX
-   identifier) and whether it is among the open ones, the licences `admitted_licences` lists in `methods/screening.json` of the apps repository of its
-   task. Then read the authors' repository or package, and the
+   identifier) and whether it is among the open ones (PROTOCOL.md, section 5). Then read the authors' repository or package, and the
    weights' host, to confirm the declaration is true: the LICENSE file, the package metadata, any patent or
    non-commercial clause. The rule is PROTOCOL.md, section 5. No licence, terms that forbid running it here, or a
    declaration the source does not back: not admitted.
@@ -31,8 +30,7 @@ five checks, in this order; a failed check ends the review as "not admitted" wit
    the authors' results (PROTOCOL.md, section 4): read the numbers its port reported against the authors' own code
    (`konfai-port` in KonfAI, "Prove it") and run one case again, held by `konfai-apps compare`. And `konfai-apps check` must say OK: every feature of the app runs.
 
-Write the verdict as: ranked, ranked with its licence marked (which one) or not admitted; the licence and where it is
-confirmed; the training data and `trained_on`; the check's output lines; the pins; the settings and any departure from the official configuration; the
-comparison with the authors' own results; what remains to do. Never admit a method with no licence, terms that forbid
+Write the verdict (ranked, ranked with its licence marked, or not admitted), then what each check found and where it is
+confirmed, and what remains to do. Never admit a method with no licence, terms that forbid
 running it here, or a failed convention check, and do not change the admitted licences, the contract or the check
 itself: those are the maintainers' decisions.

@@ -64,8 +64,6 @@ runs the authors' command, `BrainMorph` builds its own torch environment with uv
 ([VBoussot/TotalSegmentator-KonfAI](https://huggingface.co/VBoussot/TotalSegmentator-KonfAI),
 `VBoussot/ImpactSynth`: the same `app.json` and output conventions).
 
-An agent can do this for you: [the skills](skills.md).
-
 ## What the app says to the benchmark
 
 The method is the app. Its name on the boards is the name `konfai-apps` runs it by, `<repository>:<App>`
@@ -148,9 +146,6 @@ above, is what the benchmark adds at every run.
 Settings chosen for a task, by a challenge's organisers or by the authors for their entry, go in a preset of their own
 with `"tier": 2`, its source and the datasets it was configured for (`"datasets"`): [the protocol](protocol.md), "Two
 tiers".
-
-Tune your own settings on the development pairs, never on the test pairs: `fidopt get <dataset>` brings them into
-`$FIDOPT_DATA/<dataset>/development` ([Evaluate your method](evaluate.md)).
 
 ## Check and run
 

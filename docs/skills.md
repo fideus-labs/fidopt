@@ -24,17 +24,13 @@ most other agents) link to it. Start the agent in the clone.
 
 ## With the package alone
 
-The skills are not in the Python package. The GitHub CLI or the [skills](https://github.com/vercel-labs/skills)
-command (Node.js) fetches them from GitHub, no clone needed, for Claude Code, Codex and the other agents they know, in
-the project, or for every project:
+The skills are not in the Python package. The GitHub CLI fetches them, no clone needed, for Claude Code, Codex and the
+other agents it knows, in the project, or for every project:
 
 ```bash
 gh skill install fideus-labs/fidopt                                 # asks which skills, for which agent
 gh skill install fideus-labs/fidopt evaluate-method --agent codex --scope user
-npx skills add fideus-labs/fidopt --skill evaluate-method -a codex -g
+gh skill install fideus-labs/KonfAI konfai-port --allow-hidden-dirs  # KonfAI's own
 ```
 
-KonfAI's `konfai-port`: `npx skills add fideus-labs/KonfAI --skill konfai-port`, or
-`gh skill install fideus-labs/KonfAI konfai-port --allow-hidden-dirs`.
-
-An agent they do not know is given the `SKILL.md` to read.
+An agent it does not know is given the `SKILL.md` to read.

@@ -82,9 +82,8 @@ PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of pro
          "privacy": ("Privacy", "What the site keeps of a visit: nothing but what a reader's own browser keeps, and what goes to Hugging Face.")}
 PARTS = ("data", "pairs", "truth")  # the parts of a page an address can name: #/dataset/NAME/data
 # What no page, the API nor this file reads, left out of the data: of a dataset's descriptor (its family stays: FidLab
-# reads it), of an entry of the screening, of an app's facts or a preset's.
+# reads it), of an app's facts or a preset's.
 UNREAD = {"descriptor": {"source", "draw", "licence_note", "shared_subjects", "other_tasks", "large", "stains", "warp", "development_source"},
-          "screening": {"size", "published", "other_tasks", "dataset", "spdx", "checked"},
           "app": {"tta", "training_licence", "monomodal", "rigid", "max_side", "datasets", "corrections", "box", "channels", "tier"}}
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
@@ -174,8 +173,7 @@ def data() -> dict:
         "version": __version__, "generated": datetime.date.today().isoformat(), "datasets": sets, "tracks": boards,
         "methods": described, "known": known(described),
         "machines": published.machines(),
-        "screening": [kept(entry, "screening") for entry in json.loads(common("screening.json").read_text())],
-        "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "previews": {}, "edge": []})
+        "thumbs": [], "previews": {}, "edge": []})
 
 
 def drawn(text: str, routes: list) -> dict:
@@ -408,7 +406,7 @@ def headers(page: str) -> str:
     """_headers: the immutable files kept for good, and on every address the headers of safety, CSP among them."""
     inline = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'"
                       for s in re.findall(r"<script>(.*?)</script>", page, flags=re.S))
-    return ("".join(f"/{kind}\n  Cache-Control: public, max-age=31536000, immutable\n" for kind in ("data.*", "screening.*", "leaderboards.*", "app.*", "npm/*"))
+    return ("".join(f"/{kind}\n  Cache-Control: public, max-age=31536000, immutable\n" for kind in ("data.*", "leaderboards.*", "app.*", "npm/*"))
             # the API: read from anywhere (CORS), kept a few minutes; its catalogue's media type is the Worker's (RFC 9727)
             + "/api/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300\n"  # every version, and catalog.json
             + "/openapi.json\n  Access-Control-Allow-Origin: *\n  Content-Type: application/openapi+json\n"
@@ -438,22 +436,20 @@ def build(out: Path) -> Path:
     content["hf_client"] = os.environ.get("FIDOPT_HF_CLIENT_ID", "")
     text, sections = json.dumps(content, separators=(",", ":")), listed(content)
     script = "\n".join((WEB / name).read_text() for name in SCRIPTS)
-    for former in [*out.glob("data.*.json"), *out.glob("screening.*.json"), *out.glob("leaderboards.*.json"), *out.glob("app.*.js")]:  # a former build's
+    for former in [*out.glob("data.*.json"), *out.glob("leaderboards.*.json"), *out.glob("app.*.js")]:  # a former build's
         former.unlink()
     # named by their content, kept by the browser for good (_headers): a reader who comes back fetches none again. The
-    # screening, a third of the data that the datasets page alone shows, and the rows of the challenges' own leaderboards,
-    # which a dataset's page alone shows, come after the rest (app.js)
+    # rows of the challenges' own leaderboards, which a dataset's page alone shows, come after the rest (app.js)
     named = lambda kind, body, suffix: f"{kind}.{hashlib.sha256(body.encode()).hexdigest()[:12]}.{suffix}"
-    screening = json.dumps(content["screening"], separators=(",", ":"))
     theirs = {n: s["leaderboards"] for n, s in content["datasets"].items() if s.get("leaderboards")}
     boards = json.dumps({n: [b["rows"] for b in each] for n, each in theirs.items()}, separators=(",", ":"))
-    files = {"screening": named("screening", screening, "json"), "leaderboards": named("leaderboards", boards, "json")}
+    files = {"leaderboards": named("leaderboards", boards, "json")}
     datasets = {n: {**s, "leaderboards": [{k: v for k, v in b.items() if k != "rows"} for b in theirs[n]]} if n in theirs else s
                 for n, s in content["datasets"].items()}
     tracks = {n: {k: v for k, v in t.items() if k != "board"} for n, t in content["tracks"].items()}  # the page ranks them itself, the API reads them
     light = json.dumps({**content, "datasets": datasets, "tracks": tracks, **files}, separators=(",", ":"))
     files |= {"__DATAFILE__": named("data", light, "json"), "__APPFILE__": named("app", script, "js")}
-    for name, body in ((files["screening"], screening), (files["leaderboards"], boards), (files["__DATAFILE__"], light), (files["__APPFILE__"], script)):
+    for name, body in ((files["leaderboards"], boards), (files["__DATAFILE__"], light), (files["__APPFILE__"], script)):
         (out / name).write_text(body)
     written = [a for _, rows in sections for _, a, _ in rows if not a.startswith("https:")]  # the routes listed, written plain
     pages, template = drawn(text, ["home", *written, "missing"]), Template((WEB / "page.html").read_text())

@@ -32,13 +32,7 @@ The score of each case is not in the API: it is in the results repositories on H
 
 ## Errors
 
-An error is a problem details object (RFC 9457), `Content-Type: application/problem+json`:
-
-```json
-{"type": "https://docs.fidopt.io/api#errors", "title": "Not found", "status": 404,
- "detail": "No resource of the fidopt API is at /api/v1/datasets/Nope.json.", "instance": "/api/v1/datasets/Nope.json",
- "code": "not_found", "hint": "The API's resources are listed at /api/v1/index.json and described by /openapi.json."}
-```
+An error is a problem details object (RFC 9457), `Content-Type: application/problem+json`, with its `code` and a `hint`:
 
 | Status | `code` | When |
 |---|---|---|

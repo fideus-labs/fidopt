@@ -56,10 +56,9 @@ const typed = text => String(text ?? "").toLowerCase().split(/[^\p{L}\p{N}_.-]+/
 const narrowed = (datasets, words) => datasets.filter(d => words.every(w => `${d} ${SETS[d].title}`.toLowerCase().includes(w)));
 // The challenges a gallery shows: those its filter keeps (held by the search's box) whose name holds every word typed.
 const shownBy = input => narrowed(input.dataset.list.split("+").filter(Boolean), typed(input.value));
-// How many challenges a gallery shows, the way to tick them all, and the link that ranks them together where a filter
+// How many challenges a gallery shows, and the link that ranks them together where a filter
 // leaves a few.
 const shownLine = (task, list, filtered, on = list.filter(d => ranked(d).some(l => l.method !== "identity")).length) => `<div class="shown" id="shown"><p><b>${list.length}</b> challenge${list.length === 1 ? "" : "s"} shown${on < list.length ? `, <b>${on}</b> with a method ranked` : ""}</p>`
-  + `<button class="link" type="button" id="select-shown" data-script>Select all shown</button>`
   + (filtered && unmixed(list).length >= 2 && list.length <= TOGETHER ? `<a class="btn" href="#/${task}/together/${esc(unmixed(list).join("+"))}">Rank ${list.length > unmixed(list).length ? unmixed(list).length + " of them" : `these ${list.length} datasets`} together</a>` : "") + `</div>`;
 // The bar of the challenges ticked (PICKED), fixed at the bottom of the screen while there is one: how many, the way to
 // rank them together from two of them, and Clear. app.js draws it again at each tick.
@@ -198,13 +197,6 @@ const pages = {
     enter(choice.task);
     const {task: _, ...facets} = BROWSE;  // the task is chosen with the tabs, as on every section
     const list = found(choice), named = Object.entries(choice).filter(([, v]) => v !== "all").map(([f, v]) => BROWSE[f].options[v]);
-    const status = {"to sort": "warn", "truth to make": "warn", "needs a request": "warn", "needs an account": "warn"};
-    const statusWords = {"truth to make": "ground truth to make"};  // the screening lists' status, as the site says it
-    const use = {"non-commercial": "warn", ask: "warn", unknown: "warn"};
-    const looked = Object.entries(Object.groupBy(D.screening, x => x.domain));
-    const lookedRow = x => `<tr><td class="name">${web(x.url) ? `<a href="${esc(x.url)}" rel="noopener">${esc(x.name)}</a>` : esc(x.name)}</td><td class="small wide">${esc(x.problem)}</td>`
-      + `<td class="small">${esc(x.pairs ?? "")}</td><td class="small wide">${esc(x.truth ?? "")}${x.both === true ? tag("both images") : x.both === false ? tag("one image", "warn") : ""}</td>`
-      + `<td>${esc(x.access ?? "")}</td><td class="small wide">${esc(x.licence ?? "")}${x.use ? tag(x.use, use[x.use]) : ""}</td><td class="small">${tag(statusWords[x.status] ?? x.status, status[x.status] ?? "")}${x.priority ? tag(`priority ${x.priority}`) : ""}${x.reason ? `<div>${esc(x.reason)}</div>` : ""}</td><td class="small wide">${esc(x.note ?? "")}</td><td class="small wide">${esc(x.make ?? "")}</td></tr>`;
     return banner("", "The datasets", "Every dataset of the corpus, by task, kind of image and region.",
         (ORDER.length ? `<div class="actions"><a class="btn"${viewAttrs(ORDER[0])}>Walk through the images</a></div>` : "")
         + taskTabs(choice.task, t => browseLink({...choice, task: t}), t => found({...choice, task: t}).length, "All tasks"))
@@ -215,10 +207,7 @@ const pages = {
           <p class="small">${casesOf(list)} test cases in ${list.length} dataset${list.length === 1 ? "" : "s"}. Each picture is a slice of the first test case, its annotations in blue.</p>
           ${list.length ? `<div class="gallery" id="sets">${list.map(setCard).join("")}</div>` : `<p class="small">No dataset matches this choice.</p>`}</section>`)}
       <section>${fold("What results are checked against", `<p class="small"><span class="gt expert">by people</span> drawn or placed by hand. <span class="gt semi-automatic">by a program, verified by people</span> found by a program, then checked. <span class="gt automatic">by a program</span> the output of a program: a weaker check, and unfair to a method that relies on the same program. <span class="gt synthetic">a known deformation</span> two images aligned by construction, one of them deformed by a known smooth transform: exact, but on a deformation no body made. <span class="gt provider">as released</span> by a challenge, origin not documented.</p>`)}</section>
-      <section${D.screening.length ? "" : " hidden"}><details class="more"><summary>Looked at for registration: ${D.screening.length} public datasets, each with why it is in or out</summary><p class="small">Every public dataset found that could check a registration, ${D.screening.length} so far. A dataset enters the main leaderboards when people drew, placed or verified its annotations, when it can be downloaded without a private agreement, and when no other dataset here already holds its images. Each is sorted, with its reason: to build (priority 1 for those that fill a gap of the corpus), waits for a tool (2D, 2D to 3D, video, meshes, images too large to read whole), ground truth to make, needs an account or a request, or left out.</p>
-        ${looked.map(([domain, list]) => `<h3>${esc(domain[0].toUpperCase() + domain.slice(1))} · ${list.length}</h3>${scroll(`<thead><tr><th>Dataset</th><th>Problem</th><th>Pairs</th><th>Checked against</th><th>Access</th><th>Licence</th><th>Status</th><th>Notes</th><th>To make the ground truth</th></tr></thead><tbody>${list.map(lookedRow).join("")}</tbody>`)}`).join("")}</details></section>
-      <section><details class="more"><summary>Programs that can make a ground truth</summary><p class="small">Where a dataset has no ground truth, or a weak one: segmenters, landmark and keypoint finders, annotation tools, simulators. A ground truth made by a segmenter is a weaker check, and it favours a method that uses the same program.</p>
-        ${scroll(`<thead><tr><th>Program</th><th>What it can make</th><th>Licence</th><th>Notes</th></tr></thead><tbody>${D.tools.map(t => `<tr><td class="name">${web(t.url) ? `<a href="${esc(t.url)}" rel="noopener">${esc(t.name)}</a>` : esc(t.name)}</td><td class="small wide">${esc(t.what)}</td><td class="small wide">${esc(t.licence)}${tag(t.use, use[t.use])}</td><td class="small wide">${esc(t.note ?? "")}</td></tr>`).join("")}</tbody>`)}</details></section></div>`;
+      <p class="small">The public datasets looked at, each with why it is in or out: <a href="${HUB}/datasets/fideus-labs/fidopt/tree/main" rel="noopener">the screening lists</a>, on Hugging Face.</p></div>`;
   },
 
   dataset(name, part, pair) {

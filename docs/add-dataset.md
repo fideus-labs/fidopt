@@ -201,8 +201,7 @@ the cases already in `OUT`, and `fidopt get` runs it.
 
 ## Build
 
-Work in a local copy of the dataset's folder: `FIDOPT_DATASETS` names the folders that hold such copies
-(`<folder>/<name>/dataset.json`, `prepare.py`), which win over the corpus on Hugging Face. `fidopt draw` writes the
+The local copy that `FIDOPT_DATASETS` names wins over the corpus on Hugging Face. `fidopt draw` writes the
 cases into that descriptor, `fidopt build --record` the checksums beside it, and `fidopt build` the pairs' starts into
 its `alignment/`. Then:
 

@@ -20,7 +20,7 @@ from fidopt.site import SCRIPTS, WEB
 
 DRAW = r"""
 const calls = [["home"], ["datasets"], ["datasets", "segmentation+mr+head+people+open+3"], ["methods"], ["methods", "registration+gpu+3+ct+lung+open+name"],
-  ["contribute"], ["contribute", "audit"], ["about"], ["contact"], ["privacy"],
+  ["contribute"], ["about"], ["contact"], ["privacy"],
   ...Object.keys(TASKS).map(t => [t]), ...Object.keys(TRACKS).map(t => [taskOf(t), t]), ["registration", "filter", "intra+ct+thorax+people"], ["registration", "filter", "all+cbct+thorax+all"],
   ...Object.keys(TASKS).flatMap(t => [[t, "filter", "all+all+all+people"], [t, "filter", "all+mr+head+program"], [t, "filter", "all+nothing+all+all"],
     [t, "together", [...Object.keys(SETS).filter(d => SETS[d].task === t).slice(0, 3), "Nope", Object.keys(SETS)[0]].join("+")], [t, "together"]]),
@@ -383,21 +383,16 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
 
 def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     """No page of its own: a dataset's page ends with its truth, its versions and the case to correct; a case named in
-    the address opens its correction form. Contribute lists the truths to audit, the challenges' datasets. No page names
-    KonfAI Scout."""
+    the address opens its correction form. No page names KonfAI Scout."""
     content = json.loads(drawn_data)
     d1, s1 = next((k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and len(s["cases"]) > 1)
     method = next(m for m, info in content["methods"].items() if info.get("task") == "segmentation")
     case = s1["cases"][0].replace("/", "__")
-    content["datasets"][d1]["leaderboards"] = [{"title": "Its challenge", "url": "https://example.org/board", "columns": [], "rows": []}]
     pages = site.drawn(json.dumps(content), [f"dataset/{d1}", f"dataset/{d1}/truth/{case}", "contribute", f"method/{slug(method)}", "about"])
     truth = pages[f"dataset/{d1}"].split('<section id="truth">')[1]
     assert 'id="truth-case"' in truth and 'id="correction"' not in truth
     assert "One version so far: the ground truth as its provider released it." in truth
     assert 'id="correction"' in pages[f"dataset/{d1}/truth/{case}"] and f'value="{case}" selected' in pages[f"dataset/{d1}/truth/{case}"]
-    audit = pages["contribute"].split('id="audit"')[1].split("</section>")[0]
-    challenges = [d for d, s in content["datasets"].items() if s.get("leaderboards")]
-    assert challenges and all(f'href="#/dataset/{d}/truth"' in audit for d in challenges)
     assert not [page for page, drawn in pages.items() if "scout" in drawn.lower()]
 
 
@@ -413,17 +408,6 @@ def test_a_truth_s_versions_are_shown_and_the_one_ranked_is_said(drawn_data):
     truth = site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"].split('<section id="truth">')[1]
     assert truth.index(second) < truth.index(first) and '>#7</a>' in truth
     assert "The leaderboard ranks an older version" in truth
-
-
-def test_screening_status_says_ground_truth(drawn_data):
-    """The screening lists' status "truth to make" is shown as "ground truth to make", still marked as a warning; the
-    other statuses are shown as the lists say them."""
-    content = json.loads(drawn_data)
-    content["screening"] = [{"domain": "brain", "name": "Unmade", "problem": "MR to MR", "status": "truth to make"},
-                            {"domain": "brain", "name": "Sorted", "problem": "MR to MR", "status": "left out"}]
-    page = site.drawn(json.dumps(content), ["datasets"])["datasets"]
-    assert '<span class="tag warn">ground truth to make</span>' in page and '<span class="tag ">left out</span>' in page
-    assert ">truth to make<" not in page
 
 
 # A reader's browser under node, signed in with Hugging Face (its token held for the tab), @huggingface/hub and Hugging
@@ -686,14 +670,14 @@ def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     for page in (site.build(out), out / "404.html"):  # the one page, and a plain one
         for name in re.findall(r'(?:src|href)="/?([\w.-]+\.(?:svg|css))"', page.read_text()):
             assert (out / name).is_file(), f"{page.name} names {name}, which the build did not write"
-    # the page draws at once: home in it, no data; the data, the screening and the scripts named by their content,
+    # the page draws at once: home in it, no data; the data and the scripts named by their content,
     # each kept for good, and none of a former build's left behind
     index = (out / "index.html").read_text()
     data, app = re.search(r'href="(data\.\w{12}\.json)"', index)[1], re.search(r'href="(app\.\w{12}\.js)"', index)[1]
     assert "<h1" in index.split('<main id="page">')[1] and '"datasets":' not in index
-    screening, theirs = (json.loads((out / data).read_text())[k] for k in ("screening", "leaderboards"))
-    assert json.loads((out / screening).read_text()) == [] and json.loads((out / theirs).read_text()) == {} and (out / app).read_text().startswith("// ")
-    assert all(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable" in (out / "_headers").read_text() for kind in ("data", "screening", "leaderboards", "app"))
+    theirs = json.loads((out / data).read_text())["leaderboards"]
+    assert json.loads((out / theirs).read_text()) == {} and (out / app).read_text().startswith("// ")
+    assert all(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable" in (out / "_headers").read_text() for kind in ("data", "leaderboards", "app"))
     # every inline script of the page runs under its CSP, by its digest, and no other inline one would
     csp = re.search(r"Content-Security-Policy: (.*)", (out / "_headers").read_text())[1]
     inline = re.findall(r"<script>(.*?)</script>", index, flags=re.S)

@@ -1,12 +1,13 @@
 # The run contract
 
 What a method's app is given and what it returns, task by task. `fidopt check` holds an app to it before any run
-([Add a method](add-method.md)).
+([Add a method](add-method.md)). An error, a missing or invalid output or a timeout is recorded, and scored as no
+registration, an empty map or an empty mask; a synthesis has nothing to stand in for it.
 
 ## Registration
 
 Inputs `Fixed`, `Moving` and, when the dataset gives them, `FixedMask`, `MovingMask` (KonfAI gives
-a mask of ones when none is given, which `Registration` turns into `None`). Output `DisplacementField`.
+a mask of ones when none is given, which `ExternalNet` hands on as `None`). Output `DisplacementField`.
 
 - **Input.** The two images (the benchmark writes them from the corpus's OME-Zarr stores) and the masks the dataset
   allows; their modalities (`ct`, `cbct`, `fluorescence`, `fundus`, `microct`, `mr`, `pet`, `spect`, `us`, `xray`,
@@ -22,7 +23,6 @@ a mask of ones when none is given, which `Registration` turns into `None`). Outp
   `sitk.DisplacementFieldTransform` and ANTs read. The engine returns it as a float32 array `[D, k, j, i]`
   (components first, then the array axes in NumPy order); an app that writes a transform (`Transform.h5`) has it
   sampled on the fixed grid.
-- **Failure.** An error, a missing or invalid field, or a timeout is recorded and scored as no registration.
 - **Images too large for memory.** On a large dataset (whole slides, light-sheet volumes) the app is given each image
   and mask at a reduced level and returns its field on that level's grid, as
   [the protocol](protocol.md#2-the-field-and-its-convention) says.
@@ -43,7 +43,6 @@ second input). Output `Segmentation`.
   TotalSegmentator's spelling where it has the structure (`kidney_right`, `lung_upper_lobe_left`). The benchmark
   matches names, never ids, and scores them as [the protocol](protocol.md) says ("A segmentation is scored by
   structure, by name"). The engine returns `[1, k, j, i]`.
-- **Failure.** An error, a missing or invalid map, or a timeout is recorded and scored as an empty map.
 
 `fidopt check <method> --on <dataset> <case>` scores the method on one case, structure by structure: OK when it
 produces at least one of the dataset's structures, named so that they match, and beats the empty map on each it
@@ -65,8 +64,7 @@ that corrects its last mask, `Previous` (`SEGMENTATION`, not required), which it
   then `positive` or `negative` for each click, in their order. Which box the app is given, and whether it is given
   corrective clicks, its `app.json` says (`"box"`, `"corrections"`: [Add a method](add-method.md)).
 - **Settings** may take the case's `{modality}` (`CT`, `MR`, `PET`).
-- **Failure.** An error, a missing mask or a timeout scores the step as an empty mask; an app that stops is started
-  again for the next case.
+- **An app that stops** is started again for the next case.
 
 `fidopt check <method> --on <dataset> <case>` runs the session of each protocol on one case and prints the Dice of
 every step.
@@ -79,8 +77,7 @@ for a segmentation) and `Mask` (as above). Output `Synthetic`; `app.json` names 
 
 - **Output.** The synthetic image of the target modality on the input's grid, in that modality's units (Hounsfield
   units for a CT), finite everywhere. The engine returns `[1, k, j, i]`.
-- **Failure.** A failed case is recorded with its error. How a synthesis is scored is [the protocol](protocol.md)'s
-  ("A synthesis is scored inside the body").
+- **Its score** is [the protocol](protocol.md)'s ("A synthesis is scored inside the body").
 
 `fidopt check <method> --on <dataset> <case>` scores the method on one case against an image that knows
 nothing, a constant at the real image's median: OK when it beats it on the mean absolute error.

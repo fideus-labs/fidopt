@@ -50,6 +50,8 @@ const AIM = {registration: "accuracy", segmentation: "how well the outlines matc
 // What a case a method fails on counts as, task by task.
 const FAILS = {registration: "A failed pair counts as not registered.", segmentation: "A failed case counts as an empty label map.",
                synthesis: "No image stands in for a failed case: the line is incomplete and not ranked."};
+// Where a ranking's rules are told, under each.
+const RULES = `<a href="${LINKS.docs}read.html#read-a-line" rel="noopener">How to read a line</a>, <a href="${LINKS.docs}protocol.html" rel="noopener">the rules</a>.`;
 // What keeps a line off a ranking, in a few words.
 const cause = (d, l) => l.tier === 2 ? "challenge settings" : l.below_zero ? "no better than no registration" : l.cases < l.of ? `${l.cases} of ${noun(d, l.of)}`
   : l.failed === l.of ? `failed on every ${NOUN[SETS[d].task]}` : lacks(d, l).length ? `does not write ${some(lacks(d, l))}, which the methods ranked do` : "";
@@ -127,11 +129,9 @@ const ranking = (datasets, lines, here) => {
   if (datasets.length === 1) return datasetBoard(datasets[0]) + boardLink(here);
   if (!datasets.length) return `<p class="answer">Its datasets are ranked on the research board only.</p>${boardLink(here)}`;
   const task = SETS[datasets[0]].task, word = NOUN[task];
-  return placesTable(datasets, lines) + boardLink(here) + (lines.some(l => l.rank != null) ? fold("How it is ranked", `<p class="small">Under each dataset, `
-    + `the method's score on that dataset's main measure, the best of the column in bold. A score is not a place: a method's place on a dataset comes from its `
-    + `ranks on every measure the dataset ranks, so the best score there does not always hold the best place. The mean rank averages those places over the `
-    + `${datasets.length} datasets. A method is ranked once it has a result on every ${word} of every one of them. ${FAILS[task]} A red dot beside a score: `
-    + `some ${word}s failed there.</p><p class="small">A score opens that dataset's page: every measure, the ties, the 95% intervals, the time, the memory and the images.</p>`
+  return placesTable(datasets, lines) + boardLink(here) + (lines.some(l => l.rank != null) ? fold("How it is ranked", `<p class="small">The mean rank averages a method's `
+    + `places over the ${datasets.length} datasets, each from every measure ranked there: the best score of a column, in bold, is not always the best place. `
+    + `A red dot: some ${word}s failed there. ${RULES}</p>`
     + `<p class="small">${legend(datasets.flatMap(ranked))}</p>`) : ""); };
 // Official or research: the same page under the other board, as a link under a ranking or a gallery.
 // The board in force is the whole site's; a heading says when it is the research one (onBoard).
@@ -244,12 +244,8 @@ function resultsTable(name) {
       : `<p class="small">No method has a result on every ${word} of this dataset yet.</p>` + (reference ? table([reference], false) : ""))
     + (set.saw.length ? `<p class="small">Not run here, their weights saw its cases: ${series(set.saw.map(m => methodLink(m, name, false)))}.</p>` : "")
     + notRunYet(name)
-    + (top.length ? fold("How it is ranked", `<p class="small">A method's rank on a measure is its place among the methods here on that measure; the order is `
-      + `the mean of its ranks on ${orderedOn(name).map(k => label(k, name)).join(", ")}, so the first one is not always the best in every column. The best value of `
-      + `each column is in colour. ± is the 95% interval of the mean over the ${noun(name, set.cases.length)}. Two methods are tied when a paired Wilcoxon `
-      + `test on the shared ${word}s does not find the upper one better on ${esc(label(main, name))} (5%): the places a method could hold are then shown under `
-      + `its own. A method is ranked once it has a result on every ${word}. ${FAILS[set.task]}</p>`
-      + `<p class="small">View opens a result's images, where they are kept; a column title sorts by it.${several || machines[0] === "none" ? "" : ` Time and memory measured on <span title="${esc(D.machines[machines[0]]?.title ?? "")}">${esc(short(machines[0] ?? ""))}</span>.`}${days.length ? ` Run from ${esc(days[0])} to ${esc(days.at(-1))}.` : ""}</p>`
+    + (top.length ? fold("How it is ranked", `<p class="small">By the mean of its ranks on `
+      + `${orderedOn(name).map(k => label(k, name)).join(", ")}; tied when a paired test on ${esc(label(main, name))} does not tell two methods apart. ${RULES}${several || machines[0] === "none" ? "" : ` Time and memory measured on <span title="${esc(D.machines[machines[0]]?.title ?? "")}">${esc(short(machines[0] ?? ""))}</span>.`}${days.length ? ` Run from ${esc(days[0])} to ${esc(days.at(-1))}.` : ""}</p>`
       + (skipped.length ? `<p class="small">* shown, not ranked: ${set.task === "segmentation" ? "a structure a method misses has no distance, so its HD95 leaves out its worst errors"
         : "on this dataset it is checked against the output of a program"}.</p>` : "")
       + set.board.flatMap(l => l.notes.map(n => `<p class="small"><b>${esc(title(l.method))}.</b> ${esc(n.note)}</p>`)).join("")

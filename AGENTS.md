@@ -7,12 +7,9 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
 **The data and the rows measured on it**, on Hugging Face:
 
 - The corpus, one dataset repository a licence: `fideus-labs/fidopt` (`"use": "open"`) and
-  `fideus-labs/fidopt-restrictive` (`"use": "non-commercial"`). Each dataset's folder: its descriptor (`dataset.json`,
-  including `truth.labels`, `spdx`, `use`, the draw, the layout), `LICENSE.md`, `prepare.py`, checksums, `alignment/`,
-  `transforms/`, `thumb.webp` and its built cases, nothing about a dataset outside its folder (its tracks and family
-  are in its descriptor); at the root of each repository, the card and `partitions.json` (`hf_card.py`), and of
-  `fideus-labs/fidopt`, the screening lists, `truth_tools.json` and `structures.json`, the vocabulary
-  of structures a dataset names its labels with (a name it lacks is added there first). The built corpus under `$FIDOPT_DATA`.
+  `fideus-labs/fidopt-restrictive` (`"use": "non-commercial"`). What each holds: `docs/add-dataset.md`, "On Hugging Face";
+  nothing about a dataset is outside its folder. A structure `structures.json` lacks is added there first. The built
+  corpus under `$FIDOPT_DATA`.
   The corrections readers open on it as pull requests: one that is accepted is merged, and the new reference
   versioned (`fidopt corrections`, `fidopt truth`). Skill: `add-dataset`.
 - The scores, one dataset repository a licence as the corpus: `fideus-labs/fidopt-results` and
