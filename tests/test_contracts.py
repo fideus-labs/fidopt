@@ -1202,6 +1202,23 @@ def test_setup_takes_torch_where_its_version_is(monkeypatch, tmp_path):
     assert asked[-1][-1] == "https://mine"
 
 
+def test_an_environment_of_the_apps_from_before_an_upgrade_is_refused(monkeypatch, tmp_path):
+    """fidopt upgraded without fidopt setup: the apps would run on the former KonfAI. A Python the user names is theirs."""
+    from importlib.metadata import version
+    monkeypatch.setattr(run, "RUNNER", tmp_path)
+    python, site = tmp_path / "venv" / "bin" / "python", tmp_path / "venv" / "lib" / "python3.12" / "site-packages"
+    python.parent.mkdir(parents=True)
+    python.symlink_to(sys.executable)
+    for package, held in (("konfai", version("konfai")), ("konfai_apps", "1.0")):
+        (site / f"{package}-{held}.dist-info").mkdir(parents=True)
+        (site / f"{package}-{held}.dist-info" / "METADATA").write_text(f"Name: {package.replace('_', '-')}\nVersion: {held}\n")
+    with pytest.raises(SystemExit, match="konfai-apps 1.0, fidopt .*fidopt setup again"):
+        run.ready([str(python)])
+    (site / "konfai_apps-1.0.dist-info" / "METADATA").write_text(f"Name: konfai-apps\nVersion: {version('konfai-apps')}\n")
+    run.ready([str(python)])
+    run.ready([sys.executable])
+
+
 def test_a_child_a_run_started_is_its_own_on_the_gpu_another_process_is_not():
     child = subprocess.Popen(["sleep", "5"])
     try:
