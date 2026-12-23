@@ -84,7 +84,8 @@ const HF_SIGNED = "fidopt-hf-signed";
 let hfHeld = null, hfSaid = "";  // hfSaid: why the last sign-in did not complete
 const hfSigned = () => { if (!hfHeld) try { hfHeld = JSON.parse(sessionStorage.getItem(HF_SIGNED)); } catch {} return hfHeld?.until > Date.now() ? hfHeld : null; };
 // Why something was not done, in words: Hugging Face's limit on what one network reads starts afresh every five minutes.
-const failed = error => /\b429\b/.test(String(error)) ? "Hugging Face limits what one network reads in five minutes, and yours has reached it: wait a little, then try again" : String(error?.message ?? error).slice(0, 200);
+const failed = error => /failed to fetch|networkerror|load failed/i.test(String(error)) ? "Hugging Face could not be reached: look at your connection, or at what blocks it, then try again"
+  : /\b429\b|hf auth login/.test(String(error)) ? "Hugging Face limits what one network reads in five minutes, and yours has reached it: wait a little, then try again" : String(error?.message ?? error).slice(0, 200);
 async function hfSignIn() {  // to Hugging Face and back to this page; the address after "#" comes back in the state
   try { location.href = await (await loadHub()).oauthLoginUrl({clientId: D.hf_client, scopes: SCOPES, redirectUrl: location.origin + location.pathname, state: location.hash}); }
   catch (error) { hfSaid = `The sign-in with Hugging Face could not start (${failed(error)}).`; drawSend(); }

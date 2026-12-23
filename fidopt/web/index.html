@@ -80,7 +80,10 @@
 fetch("__DATAFILE__").then(reply => reply.ok ? reply.text() : Promise.reject(reply.status)).then(text => {
   globalThis.FIDOPT_DATA = text;
   document.body.append(Object.assign(document.createElement("script"), {src: "__APPFILE__", onerror: () => document.documentElement.classList.remove("routing")}));
-}).catch(() => document.documentElement.classList.remove("routing"));  // no data: home, drawn, stays in sight
+}).catch(() => {  // no data: home, drawn, stays in sight
+  document.documentElement.classList.remove("routing");
+  document.querySelector("#page").prepend(Object.assign(document.createElement("p"), {className: "note", textContent: "The leaderboards could not be loaded: the site was just updated, or the connection failed. Reload the page."}));
+});
 </script>
 </body>
 </html>

@@ -334,16 +334,22 @@ function structureTable(name) {
 
 // Sorting a dataset's results by a column: the table is drawn again, its order kept in the data.
 function sortable() {
-  document.querySelectorAll("table.sortable th[data-key]").forEach(th => th.onclick = () => {
-    const name = th.closest("table").dataset.set, key = th.dataset.key, down = th.getAttribute("aria-sort") === "ascending";
-    SETS[name].board.sort((a, b) => {
-      const [x, y] = [a[key], b[key]];
-      if (x == null || y == null) return (x == null) - (y == null);
-      return (typeof x === "string" ? x.localeCompare(y) : x - y) * (down ? -1 : 1);
-    });
-    const host = document.getElementById("results");
-    host.innerHTML = resultsTable(name);
-    host.querySelectorAll(`th[data-key="${key}"]`).forEach(cell => cell.setAttribute("aria-sort", down ? "descending" : "ascending"));
-    sortable();
+  document.querySelectorAll("table.sortable th[data-key]").forEach(th => {
+    th.tabIndex = 0;
+    th.onclick = () => sortBy(th);
+    th.onkeydown = event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); sortBy(th); } };
   });
+}
+function sortBy(th) {
+  const name = th.closest("table").dataset.set, key = th.dataset.key, down = th.getAttribute("aria-sort") === "ascending";
+  SETS[name].board.sort((a, b) => {
+    const [x, y] = [a[key], b[key]];
+    if (x == null || y == null) return (x == null) - (y == null);
+    return (typeof x === "string" ? x.localeCompare(y) : x - y) * (down ? -1 : 1);
+  });
+  const host = document.getElementById("results");
+  host.innerHTML = resultsTable(name);
+  host.querySelectorAll(`th[data-key="${key}"]`).forEach(cell => cell.setAttribute("aria-sort", down ? "descending" : "ascending"));
+  sortable();
+  host.querySelector(`th[data-key="${key}"]`).focus();
 }

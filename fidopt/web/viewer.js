@@ -186,7 +186,7 @@ function nifti(image) {
   const [code, bits] = rgb ? [128, 24] : codes[data.constructor.name];
   const header = new ArrayBuffer(352), view = new DataView(header);
   view.setInt32(0, 348, true);
-  [3, dims[0], dims[1], dims[2] ?? 1, 1, 1, 1, 1].forEach((v, i) => view.setInt16(40 + 2 * i, v, true));
+  [n, dims[0], dims[1], dims[2] ?? 1, 1, 1, 1, 1].forEach((v, i) => view.setInt16(40 + 2 * i, v, true));
   view.setInt16(70, code, true);
   view.setInt16(72, bits, true);
   [1, spacing[0], spacing[1], spacing[2] ?? 1, 0, 0, 0, 0].forEach((v, i) => view.setFloat32(76 + 4 * i, v, true));
@@ -526,7 +526,7 @@ function structure() {
   const left = [...look.uncounted].map(v => esc((SETS[look.dataset].truth.labels?.[v] ?? `structure ${v}`).replaceAll("_", " ")));
   pick("look-mode").innerHTML = (look.region ? "The region this dataset does not score is left out. " : "")
     + (k === "differences" ? "In magenta, the voxels where the two label maps disagree." + (left.length ? ` Not counted, one side having none: ${series(left)}.` : "")
-    : k !== "all" ? `Structure ${esc(choice.selectedOptions[0].text)}: ${b ? `white where both have it, green only ${first}, magenta only ${esc(second)}` : `in green, from ${first}`}.`
+    : k !== "all" ? `Structure ${esc(choice.selectedOptions[0].text)}: ${b ? `white where both have it, green only ${first}, magenta only ${esc(second)}` : `in green, from ${first}`}.${pick("look-row").textContent ? " The scores are the means over every structure." : ""}`
     : `Each structure in its own colour, from ${esc(second ?? first)}${named.length > 24 ? "." : `: ${colours(look.nv, named)}`}`);
 }
 
@@ -582,7 +582,7 @@ async function edge(box) {
   // the app's description, which fetches it from Hugging Face: the bar says its download from the start
   said("Fetching the app from Hugging Face...");
   await (edgeLoaded ??= Promise.all([import(EDGE + "js/konfai-elements.js"), import(EDGE + "pkg/impact-reg.js")]));
-  box.querySelector("#edge-run").describe().then(() => box.busy || said("Ready to run.", null), error => said(error.message, null));
+  box.querySelector("#edge-run").describe().then(() => box.busy || said("Ready to run.", null), error => said(failed(error), null));
 }
 const IMAGE = /\.(mha|mhd|nii|nii\.gz|nrrd)$/i;
 // A volume read by the viewer as a NIfTI File, as the engine takes it.
@@ -642,6 +642,14 @@ async function edgeView(box, volumes, over) {
   const segmentation = box.closest(".run") && METHODS[base(box.closest(".run").dataset.config)]?.task === "segmentation";
   const url = file => ({url: URL.createObjectURL(file), name: file.name});
   await box.nv.loadVolumes([...volumes.filter(Boolean).map(url), ...(over ? [{...url(over), opacity: Number(blend.value)}] : [])]);
+  const flat = box.nv.volumes[0].hdr.dims[0] === 2;
+  box.nv.setSliceType(flat ? box.nv.sliceTypeAxial : box.nv.sliceTypeMultiplanar);
+  if (flat && over) {  // NiiVue does not turn a 2D .mha as it turns a volume: the result lies on the image's grid
+    const [image, map] = box.nv.volumes;
+    map.hdr.affine = image.hdr.affine;
+    map.calculateRAS();
+    box.nv.updateGLVolume();
+  }
   blend.parentElement.hidden = !over;
   const key = box.querySelector("[data-edge-key]");
   key.hidden = !(over && segmentation);
@@ -672,7 +680,7 @@ async function edgeRun(button) {
     box.said(`Done in ${seconds} s.`, null);
     if (box.given.truth) await edgeScore(box);
   } catch (error) {
-    box.said(error.message, null);
+    box.said(failed(error), null);
   } finally {
     button.disabled = box.busy = false;
   }
@@ -689,10 +697,10 @@ async function edgeScore(box) {
     box.said("Evaluating...", undefined);
     const {files} = await score.run(), name = Object.keys(files).find(file => file.endsWith("Metric_TRAIN.json"));
     const means = Object.entries(JSON.parse(await files[name].text()).aggregates).filter(([key]) => !/:\d+$/.test(key));
-    line.innerHTML = means.map(([key, {mean}]) => `<b>${esc(key.split(":").at(-1))} ${mean.toFixed(3)}</b>`).join(" · ") + ` against ${esc(box.given.truth.name === "truth.nii" ? "the case's truth" : box.given.truth.name)}`;
+    line.innerHTML = means.map(([key, {mean}]) => `<b>${esc(key.split(":").at(-1))} ${mean.toFixed(3)}</b>`).join(" · ") + ` against ${esc(box.given.truth.name === "truth.nii" ? "the case's truth" : box.given.truth.name)}, by the app's own evaluation: a leaderboard's has its dataset's mask and scale`;
     box.said("Evaluated.", null);
   } catch (error) {
-    box.said(error.message, null);
+    box.said(failed(error), null);
   }
 }
 
