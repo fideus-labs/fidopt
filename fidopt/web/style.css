@@ -388,8 +388,6 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
   box-shadow: var(--lift); transition: border-color 0.2s, transform 0.2s; }
 .shot:hover { text-decoration: none; border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) { .shot, .card, .method { transition: none; } :is(.shot, .card, .method):hover { transform: none; } }
-.about { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px; align-items: start; }
-@media (max-width: 720px) { .about { grid-template-columns: minmax(0, 1fr); } }
 .shot img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--scope); }
 .shot div { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; }
 .shot b { font-weight: 600; }
@@ -635,8 +633,7 @@ html.reveal :is(.gallery, .steps, .glance, .methods, .figures) > :not(.in) { opa
 @media (prefers-reduced-motion: no-preference) { .window::before { animation: sweep 7s ease-in-out infinite; } }
 @keyframes sweep { from { background-position: -70% 0; } to { background-position: 170% 0; } }
 .ci { display: block; color: var(--muted); font-size: 11px; font-weight: 400; white-space: nowrap; }
-#look-note .token { display: inline-flex; gap: 6px; margin-left: 4px; }
-#look-note .token input { width: 18em; max-width: 60vw; font: inherit; padding: 2px 6px; }
+
 .copyable { position: relative; }
 .copyable .copy { position: absolute; top: 9px; right: 9px; padding: 2px 10px; font-size: 12px; cursor: pointer; }
 /* the methods' catalogue: a card a method, its picture first; the card opens the method over the page */

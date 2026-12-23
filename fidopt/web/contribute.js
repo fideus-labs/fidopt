@@ -6,9 +6,7 @@ const DOCS = (page, part = "") => `${LINKS.docs}${page}.html${part && `#${part}`
 const WAYS = [["Bring a method", "Its port to a KonfAI app at a fixed version, giving what its authors' code gives: a pull request on the apps repository of its task on Hugging Face, with its licence and its paper. See first how it does on the development cases, on your machine: nothing is sent.",
     `<div class="actions"><a class="btn primary" href="${DOCS("add-method")}" rel="noopener">How to bring a method</a><a class="btn" href="${DOCS("evaluate")}" rel="noopener">Evaluate it first</a></div>`],
   ["Bring a dataset", "Images anyone can get, with what checks a result and a licence that lets others use it: a pull request on the corpus on Hugging Face.",
-    `<a class="btn primary" href="${DOCS("add-dataset")}" rel="noopener">How to bring a dataset</a>`],
-  ["Audit a ground truth", "Where a dataset's ground truth is wrong, say so and send the corrected file: at the bottom of the dataset's page.",
-    `<a class="btn" href="#/contribute/audit">Ground truths to audit</a>`]];
+    `<a class="btn primary" href="${DOCS("add-dataset")}" rel="noopener">How to bring a dataset</a>`]];
 // The ground truths to audit, on #/contribute: the datasets of a challenge (its organisers' results published beside
 // it). Every other dataset's page ends with its ground truth too.
 function audits() {

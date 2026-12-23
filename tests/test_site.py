@@ -466,7 +466,7 @@ def test_the_about_page_leaves_the_rules_to_the_documentation(drawn_data):
     about = site.drawn(drawn_data, ["about"])["about"]
     assert '<a href="https://docs.fidopt.io/protocol.html" rel="noopener">read them in full</a>' in about
     assert "protocol" not in json.loads(drawn_data) and "<pre>" not in about
-    assert "Valentin Boussot and Matt McCormick" in about and 'href="#/contact"' in about
+    assert "Valentin Boussot and Matt McCormick" in about
 
 
 def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
