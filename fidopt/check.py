@@ -115,8 +115,9 @@ def told(errors: dict[str, float]) -> tuple[str, str]:
 
 def readings(u: np.ndarray, spacing: np.ndarray, direction: np.ndarray) -> dict[str, np.ndarray]:
     """A field (its vectors last) with each usual mistake undone: the one its method made gives the right field back."""
-    along = u @ np.linalg.inv(direction).T  # along the image's axes
-    return {"as written": u, "negated": -u, "components reversed": u[..., ::-1], "RAS axes": u * np.array([-1, -1, 1])[:u.shape[-1]],
+    spacing, direction, back = (a.astype(u.dtype) for a in (spacing, direction, np.linalg.inv(direction)))  # a real case's field is large
+    along = u @ back.T  # along the image's axes
+    return {"as written": u, "negated": -u, "components reversed": u[..., ::-1], "RAS axes": u * np.array([-1, -1, 1], u.dtype)[:u.shape[-1]],
             "in voxels": (u * spacing) @ direction.T, "direction forgotten": u @ direction.T,
             "spacing forgotten": (along * spacing) @ direction.T, "spacing reversed": (along * spacing / spacing[::-1]) @ direction.T}
 
