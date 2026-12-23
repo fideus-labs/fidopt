@@ -174,7 +174,7 @@ document.addEventListener("click", event => {
   document.querySelectorAll(`button.star[data-star="${CSS.escape(dataset)}"]`).forEach(b => b.setAttribute("aria-pressed", FAVORITES.has(dataset)));
 });
 // On a phone the filters fill the screen: what they left is under them.
-const toShown = () => { if (matchMedia("(max-width: 900px)").matches) pick("shown")?.scrollIntoView(); };
+const toShown = () => { if (matchMedia("(max-width: 1020px)").matches) pick("shown")?.scrollIntoView(); };
 // A task's gallery narrowed to the challenges whose name holds every word typed: the cards, the count, the filter's
 // links and the address follow, without drawing the page again.
 document.addEventListener("input", event => {
@@ -256,19 +256,21 @@ document.addEventListener("click", async event => {  // a command's Copy button
   catch { button.textContent = "Select and copy"; }
   setTimeout(() => { button.textContent = "Copy"; }, 1500);
 });
-// The search in the top bar: the methods, datasets and leaderboards whose name or title holds every word typed, then the
-// datasets whose structures do; Enter opens the first, Escape clears.
+// The search in the top bar: the methods, datasets and leaderboards a word of which begins with each word typed (a
+// dataset's kind of image and region too), then those that hold them anywhere, then the datasets whose structures do;
+// Enter opens the first, Escape clears.
 {
-  const plain = text => text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "");  // IMPACT-Reg, impact_reg and ImpactReg are one name
+  const plain = text => text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replaceAll("tumour", "tumor");  // IMPACT-Reg, impact_reg and ImpactReg are one name
   const input = pick("search"), list = pick("search-list"), items = [
     ...KNOWN.map(k => ["Method", title(appAt(k)), k, `#/method/${k}`]),
-    ...Object.entries(SETS).map(([k, x]) => [TASKS[x.task], x.title, k, `#/dataset/${k}`, structuresOf(k)]),
+    ...Object.entries(SETS).map(([k, x]) => [TASKS[x.task], x.title, k, `#/dataset/${k}`, structuresOf(k), `${x.modalities.map(m => MODALITY[m] ?? m).join(" ")} ${x.anatomy}`]),
     ...Object.entries(TRACKS).map(([k, t]) => ["Leaderboard", t.title, k, trackLink(k)]),
-  ].map(([kind, text, key, href, holds = []]) => ({kind, text, href, words: plain(`${key} ${text}`), holds: plain(holds.join(" "))}));
+  ].map(([kind, text, key, href, holds = [], what = ""]) => ({kind, text, href, holds: plain(holds.join(" ")),
+    words: ` ${plain(`${key} ${text} ${key.replace(/[_-]|(?<=[a-z])(?=[A-Z])/g, " ")} ${what}`)}`}));  // LungCT is Lung CT too
   const show = () => {
-    const words = typed(input.value).map(plain).filter(Boolean);
-    const named = x => words.every(w => x.words.includes(w)), held = x => !named(x) && words.every(w => `${x.words} ${x.holds}`.includes(w));
-    const hits = words.length ? [...items.filter(named), ...items.filter(held)] : [];
+    const words = typed(input.value).map(word => plain(word).replace(/(?<=...)s$/, "")).filter(Boolean);  // lungs finds lung
+    const hits = !words.length ? [] : [...new Set([x => words.every(w => x.words.includes(` ${w}`)), x => words.every(w => x.words.includes(w)),
+      x => words.every(w => `${x.words} ${x.holds}`.includes(w))].flatMap(found => items.filter(found)))];
     list.innerHTML = hits.slice(0, 8).map(x => `<a href="${esc(x.href)}"><span>${x.kind}</span>${esc(x.text)}</a>`).join("") + (hits.length > 8 ? `<p>The first 8 of ${hits.length}: add a word.</p>` : hits.length ? "" : `<p>Nothing by that name.</p>`);
     list.hidden = !words.length;
   };

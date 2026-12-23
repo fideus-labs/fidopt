@@ -43,7 +43,7 @@ case — is written in `docs/` or `PROTOCOL.md` before anything relies on it.
 - Work on a branch in a worktree of your own; bring it to `main` by fast-forward, or by a merge commit when `main`
   moved. Never rebase or rewrite `main`.
 - Add files by path, never `git add -A` at the root: local folders that are not the repository's sit in the same tree.
-- Commits: Conventional Commits, signed (`-S`) as Valentin Boussot <valentin@fideus.io> or Matt McCormick <matt@fideus.io>. A commit an agent writes
+- Commits: Conventional Commits; a maintainer's are signed (`-S`) as Valentin Boussot <valentin@fideus.io> or Matt McCormick <matt@fideus.io>, a contributor's carry their own name. A commit an agent writes
   ends with its co-author trailer (`Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` for Claude), and the description of a pull request it
   opens ends with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`, or its own. Push `main` when Valentin or Matt says so.
 - A fidfab run (`.fidfab/run.env` is there) has no signing key: it commits without `-S`, and whoever brings its branch

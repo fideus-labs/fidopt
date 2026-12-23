@@ -1,6 +1,7 @@
 """The corrections readers open as pull requests on the corpus (fidopt/corrections.py), on a hub of folders: the open
 ones that add a correction are listed."""
 import json
+import shutil
 import types
 from datetime import datetime, timezone
 
@@ -76,7 +77,7 @@ def test_what_a_correction_changes_is_said_structure_by_structure(hub, monkeypat
     (sent / "correction.json").write_text(json.dumps({"dataset": "Set", "case": "c1", "what": "labels", "note": "slice 1 is short", "files": ["labels.nii.gz"]}))
     asked = []
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", lambda repository, path, repo_type, revision: asked.append((repository, revision)) or str(tmp_path / path))
-    assert corrections.compare(f"https://huggingface.co/datasets/{OPEN}/discussions/3") == [
+    assert corrections.compare(f"https://huggingface.co/datasets/{OPEN}/discussions/3#6581a0") == [
         "Set, case c1, labels: slice 1 is short", "  liver: +2 -4 voxels, of 12; gone from slice 2 (the first is 0)"]
     assert set(asked) == {(OPEN, "refs/pr/3")}
     # as another tool writes it: decimal values, its axes the other way
@@ -85,6 +86,9 @@ def test_what_a_correction_changes_is_said_structure_by_structure(hub, monkeypat
     assert corrections.changed(new[1], np.zeros((5, 5), np.uint8), {"1": "liver"})[0] == "liver: +6 -0 voxels, of 0"
     assert corrections.changed(np.zeros((5, 5), np.uint8), old[1], {"1": "liver", "2": "spleen"}) == ["liver: +0 -4 voxels, of 4", "spleen: +0 -1 voxels, of 1"]  # no slice in 2D
     assert corrections.changed(new[1] * 0.5, old[1], {}) == ["it holds 0.5, between two labels: it was interpolated, and is no label map"]
+    flat = tmp_path / "data" / "Set" / "test" / "c1" / "truth" / "labels.ome.zarr"  # a 2D map, sent back as a volume of one slice
+    shutil.rmtree(flat), store.write(sitk.GetImageFromArray(old[1]), flat), sitk.WriteImage(sitk.GetImageFromArray(new[1:2]), str(sent / "labels.nii.gz"))
+    assert corrections.compare(f"{OPEN}/discussions/3")[1:] == ["  liver: +2 -0 voxels, of 4"]
     (sent / "labels.nii.gz").write_text("not an image")
     assert corrections.compare(f"{OPEN}/discussions/3")[1:] == ["  labels.nii.gz cannot be read as an image"]
     with pytest.raises(SystemExit, match="adds no correction"):

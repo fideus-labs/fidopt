@@ -3,11 +3,11 @@ const esc = text => String(text ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "
 const attrs = object => Object.entries(object).filter(([, v]) => v != null && v !== false)
   .map(([k, v]) => v === true ? ` ${k}` : ` ${k}="${esc(v)}"`).join("");
 
-// A method by its name, linked to its page, how it is run in a tag but in a ranking (`runner` false: the method's page
-// says it).
+// A method by its name, linked to its page when it has one (an app of this machine alone has none), how it is run in a tag
+// but in a ranking (`runner` false: the method's page says it).
 const methodLink = (method, dataset, runner = true) => { if (method === "identity") return esc(title(method, dataset));
   const [name, how] = named(method);
-  return `<a href="#/method/${esc(known(method))}" title="${esc(title(method))}">${esc(name)}</a>`
+  return (KNOWN.includes(known(method)) ? `<a href="#/method/${esc(known(method))}" title="${esc(title(method))}">${esc(name)}</a>` : esc(name))
     + (how && runner ? tag(how) : ""); };
 const setLink = dataset => `<a href="#/dataset/${esc(dataset)}">${esc(SETS[dataset].title)}</a>`;
 // A link that opens the viewer where it is; the address it carries reopens it from anywhere.
@@ -22,6 +22,8 @@ const links = urls => (urls || []).map(url => web(url)
 const facts = pairs => `<dl class="facts">${pairs.filter(([, value]) => value)
   .map(([key, value]) => `<div><dt>${esc(key)}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
 const tag = (text, tone = "", tip) => `<span class="tag ${tone}"${attrs({title: tip})}>${esc(text)}</span>`;
+// What is marked beside a method: its licence, or that of the data it learnt from, when it is not an open one.
+const unopen = why => why ? tag(why, "warn", "Its licence, or the licence of the data it learnt from, is not among the open ones.") : "";
 // A place, in its colour.
 const pos = p => p == null ? "" : `<span class="pos p${Math.min(p, 4)}">${p}</span>`;
 // What keeps a dataset off the official board, the research one ranking it: its licence, or the maintainers' word to come.
@@ -48,9 +50,9 @@ const KIND = {labels: "contours", landmarks: "landmarks", target: "target image"
 const grades = dataset => Object.entries(SETS[dataset].truth.quality || {}).map(([kind, grade]) =>
   `<span class="gt ${esc(grade)}" title="${esc(SETS[dataset].truth[kind + "_about"] ?? (what => typeof what === "object" ? Object.values(what).join(", ") : what)(SETS[dataset].truth[kind]))}">${KIND[kind] ?? esc(kind)} ${GRADE[grade] ?? esc(grade)}</span>`).join(" ");
 // What a dataset's results are checked against, in its provider's words.
-const checkedAgainst = d => { const {truth} = SETS[d];
+const checkedAgainst = d => { const {truth, unit = "mm"} = SETS[d];
   return `<p class="small"><b>Checked against</b> ${grades(d)} ${esc([truth.labels_about ?? (typeof truth.labels === "string" ? truth.labels : ""), truth.landmarks, truth.target,
-    truth.tolerance_mm != null && `surface Dice within ${typeof truth.tolerance_mm === "number" ? `${truth.tolerance_mm} mm` : series(Object.entries(truth.tolerance_mm).map(([name, mm]) => `${mm} mm for ${name.replaceAll("_", " ")}`))}`].filter(Boolean).join(" · "))}</p>`; };
+    truth.tolerance_mm != null && `surface Dice within ${typeof truth.tolerance_mm === "number" ? `${truth.tolerance_mm} ${unit}` : series(Object.entries(truth.tolerance_mm).map(([name, within]) => `${within} ${unit} for ${name.replaceAll("_", " ")}`))}`].filter(Boolean).join(" · "))}</p>`; };
 
 // The task a reader is in: chosen with the same tabs on the leaderboards, the datasets and the methods, and kept from
 // one of these sections to the next, and from one visit to the next. None: every task.
@@ -126,7 +128,7 @@ const WHERE = {edge: "Browser", slicer: "3D Slicer", terminal: "Terminal", pytho
 const NIFTI = "One file: .nii.gz, .nii, .mha or .nrrd. A DICOM series: open it in 3D Slicer and save it as .nii.gz first.";
 const inBrowser = (method, task, repo) => { const named = Object.values(METHODS[base(method)].labels ?? {}), ranked = ORDER.filter(d => SETS[d].board.some(l => l.method === method));
   const dataset = ranked.find(d => Object.values(SETS[d].truth?.labels ?? {}).some(n => named.includes(n))) ?? ranked[0], pair = task === "registration";
-  const file = (key, text) => `<label class="chip">${text}<input type="file" data-edge-file="${key}" accept=".nii,.gz,.mha,.nrrd" hidden></label>`;
+  const file = (key, text) => `<label class="chip">${text}<input type="file" data-edge-file="${key}" accept=".nii,.gz,.mha,.nrrd"></label>`;
   return `<div class="edge" data-task="${esc(task)}"><p class="small">KonfAI Edge runs the model in this browser: your images stay on this machine. The first run downloads the model, often hundreds of megabytes, and this browser keeps it.</p><ol class="flow">`
     + `<li><b>Image</b><div class="picks">${dataset ? `<button class="chip" type="button" data-edge-case="${esc(dataset)}" data-script>First case of ${esc(SETS[dataset].title)}</button>` : ""}`
     + (pair ? file("fixed", "Your fixed image") + file("moving", "Your moving image") : file("image", "Your image")) + `</div><small data-edge-given>${NIFTI}</small></li>`
@@ -142,7 +144,7 @@ const inBrowser = (method, task, repo) => { const named = Object.values(METHODS[
 const VENV = "python3 -m venv env && . env/bin/activate\npip install konfai-apps";
 const runBox = (name, config, way = "terminal", over = false) => {
   const configs = configurations(name), [, method] = configs.find(([, m]) => m === config) ?? configs[0];
-  const info = about(name), app = appOf(method), [repo, folder] = app.ref.split(":"), n = rankedSets(name);
+  const info = about(name), app = appOf(method), asked = factsOf(method).protocols ?? [], [repo, folder] = app.ref.split(":"), n = rankedSets(name);
   const press = (key, value, text) => { const on = value === {way, config: method}[key];
     return `<button class="chip${on ? " on" : ""}" type="button" data-${key}="${esc(value)}" aria-pressed="${on}" data-script>${esc(text)}</button>`; };
   const door = (text, href, go) => `<div class="to"><p>${text}</p><a class="btn primary" href="${esc(href)}" rel="noopener">${go}</a></div>`;
@@ -159,7 +161,7 @@ const runBox = (name, config, way = "terminal", over = false) => {
         "https://github.com/vboussot/SlicerKonfAI#-quick-start", "How to install it")
       : way === "python" ? copyable(`# pip install konfai-apps\n${app.python}`)
       : copyable(`${VENV}\n${app.command}`, esc(VENV) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")))
-    + `<p class="small">${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p>`
+    + `<p class="small">${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}${asked.length ? `<b>points.fcsv</b> says where the structure is: points of 3D Slicer, each named ${[asked.includes("click") && "<code>positive</code> (on it) or <code>negative</code> (off it)", asked.includes("box") && "<code>box</code> (two opposite corners around it)"].filter(Boolean).join(", or ")}. ` : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p>`
     + (over ? `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Its results on ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>` : "")
     + `</div></section>`;
 };

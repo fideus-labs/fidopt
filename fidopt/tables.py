@@ -98,7 +98,7 @@ def on_own(row: dict, own: set[str]) -> dict:
     kept = {n: v for n, v in row["per_structure"].items() if n in own or n in row.get("spurious", [])}
     produced = [v[1] for v in kept.values() if v[1] is not None]
     return {**row, "dice": float(np.mean([v[0] for v in kept.values()])) if kept else None,
-            "sdice": float(np.mean([v[2] for v in kept.values()])) if kept else None,
+            "sdice": float(np.mean([v[2] for v in kept.values()])) if kept and "sdice" in row else None,
             "hd95": float(np.mean(produced)) if produced else None}
 
 
@@ -325,13 +325,18 @@ def redone(dataset: str, cases: list[str]) -> int:
     return sum("correction" in r for case, r in (json.loads(checked.read_text()) if checked.exists() else {}).items() if case in cases)
 
 
+def boards(dataset: str, dev: bool = False) -> dict[str | None, list]:
+    """The dataset's board (None), then the board of each protocol prompted methods were run under on it."""
+    from .prompted import PROTOCOLS
+    return {p: development_board(dataset, p) if dev else board(dataset, p) for p in (None, *PROTOCOLS)}
+
+
 def show(dataset: str, dev: bool = False, structures: bool = False) -> None:
     """The dataset's board, a segmentation's with the Dice of its ``structures`` one by one, then the board of each
     protocol prompted methods were run under on it."""
-    from .prompted import PROTOCOLS
-    boards = {p: development_board(dataset, p) if dev else board(dataset, p) for p in (None, *PROTOCOLS)}
-    for protocol, lines in boards.items():
-        if lines or not (protocol or any(boards.values())):
+    found = boards(dataset, dev)
+    for protocol, lines in found.items():
+        if lines or not (protocol or any(found.values())):
             _show(dataset, lines, dev, protocol)
         if structures and any(drawn := [v.get("structures", {}) for _, v in lines]):
             print("\n  Dice of each structure, a column a line above, in their order")
@@ -376,13 +381,15 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     for (method, _), v in lines:
         if v.get("coverage", [0, 0])[0] < v.get("coverage", [0, 0])[1]:
             print(f"  {method}: scored on the {v['coverage'][0]} of {v['coverage'][1]} structures it writes (--structures: one by one)")
+        if v.get("licence"):
+            print(f"  {method}: its licence, or that of the data it learnt from, is not an open one: {v['licence']}")
         if v.get("changed"):
             print(f"  {method}: its app is not the one these rows are of: run it again")
     if any(v.get("below_zero") for _, v in lines):
         main = next(m for m in MAIN if m in columns and m not in info.get("unranked", ()))
         print(f"  <zero: no better than identity on {METRICS[main][0].replace('mm', unit)}: shown, not ranked")
     if any("rank" not in v and not v.get("below_zero") and m != "identity" for (m, _), v in lines):
-        print("  no rank: a case missing or every case failed, settings chosen for the task, or not the structures of the lines ranked")
+        print("  no rank: a case missing or every case failed, another machine's run of it ranked, settings chosen for the task, or not the structures of the lines ranked")
     if any(machine == "submitted" for (_, machine), _ in lines):
         print("  submitted: results computed elsewhere, scored by fidopt score")
     if "seg_dice" in columns:

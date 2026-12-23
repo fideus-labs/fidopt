@@ -44,7 +44,7 @@ import psutil
 import SimpleITK as sitk
 
 from . import __version__, fields, large, previews, prompted, published, store, truth
-from .corpus import RESULTS, Case, builds, dataset_file, descriptor, development_results, label_map_flaw, present, results, settings, slug, task
+from .corpus import RESULTS, Case, builds, dataset_file, descriptor, development_results, label_map_flaw, present, results, settings, slug, task, written
 
 #: The Hugging Face repository of each task's apps, an app a folder (<App>/app.json); its apps.json names the apps of
 #: other repositories the task's benchmark runs too
@@ -190,7 +190,7 @@ def _apps_of(local: str | None) -> dict[str, Path]:
         found |= {app: path for app in elsewhere if (path := _fetched(app))}
     if local:
         found |= {f"{repository}:{p.parent.name}": p for p in Path(local).glob("*/app.json")
-                  if (repository := REPOSITORIES.get(task(json.loads(p.read_text()))))}
+                  if (repository := REPOSITORIES.get(task(written(p))))}
     return found
 
 
@@ -232,7 +232,7 @@ def methods() -> list[str]:
     is not a method."""
     found = []
     for app, path in sorted(_apps().items()):
-        said = json.loads(path.read_text())
+        said = written(path)
         if "device" in said:
             found += [*([] if said.get("presets_only") else [app]), *(f"{app}#{preset}" for preset in said.get("presets") or {})]
     return found
@@ -244,7 +244,7 @@ def described(method: str) -> bool:
     if method == "identity" or not (path := _manifest(method)):
         return False
     preset = split(method)[2]
-    return not preset or preset in (json.loads(path.read_text()).get("presets") or {})
+    return not preset or preset in (written(path).get("presets") or {})
 
 
 # what an app.json says for a benchmark, beside what describes the app to konfai-apps (docs/add-method.md)
@@ -273,7 +273,7 @@ def method_info(method: str) -> dict:
             near = [f"{typed}:{entry}" if (entry := m.rpartition(":")[2]) in mine else m for m in near]
         raise SystemExit(f"no method {method}: neither a published app nor one in FIDOPT_APPS ({os.environ.get('FIDOPT_APPS') or 'not set'})"
                          + (f"; did you mean {', '.join(near)}?" if near else ""))
-    said, preset = json.loads(path.read_text()), split(method)[2]
+    said, preset = written(path), split(method)[2]
     if preset and preset not in (said.get("presets") or {}):
         raise SystemExit(f"{split(method)[0]} has no preset {preset}: {', '.join(said.get('presets') or {}) or 'it has none'}")
     own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], **{to: " ".join(re.sub(r"<[^>]+>", " ", said.get(key) or "").split()) for to, key in (("summary", "short_description"), ("about", "description"))},  # a catalogue's HTML
@@ -355,10 +355,11 @@ def configured(method: str) -> dict:
 
 
 def reusable(row: dict, build: str | None, configuration: dict, method: dict) -> bool:
-    """Whether a row stands for this run: of this build of its case (a row that does not say its build proves nothing),
-    of this configuration, and of the method as it is now (``method``: its ``version``, its ``app``, the app's revision
-    and KonfAI's version as far as they can be read now; a row that does not record them proves nothing either)."""
-    return (build is not None and row.get("built") == build and all(row.get(k) == configuration.get(k) for k in ("set", "apps"))
+    """Whether a row stands for this run: no failure (it is tried again), of this build of its case (a row that does not
+    say its build proves nothing), of this configuration, and of the method as it is now (``method``: its ``version``,
+    its ``app``, the app's revision and KonfAI's version as far as they can be read now; a row that does not record them
+    proves nothing either)."""
+    return ("error" not in row and build is not None and row.get("built") == build and all(row.get(k) == configuration.get(k) for k in ("set", "apps"))
             and all(row.get(k) == v for k, v in method.items()))
 
 
@@ -475,6 +476,7 @@ class NothingRecorded(SystemExit):
 
 
 SHARED, WAIT = -16, 1800  # the code of a run stopped because another process took its GPU; how long a run waits for it
+OVERTIME = 124  # the code of a run stopped at its timeout
 
 
 def shares() -> bool:
@@ -531,7 +533,7 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
         try:
             code = process.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
-            code = -9
+            code = OVERTIME
         finally:
             if process.poll() is None:  # out of time, or this command stopped
                 with contextlib.suppress(psutil.Error):  # gone at that moment
@@ -576,7 +578,9 @@ def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output:
     lines = log.read_text(errors="replace").strip().splitlines()
     raised = [line.strip() for line in lines if re.match(r"\s*[\w.]*(Error|Exception)\b", line)]
     tail = " | ".join(line[:200] for line in dict.fromkeys(raised[:1] + lines[-1:] if raised else lines[-3:]))  # each said from its start
-    reason = f"no {what} after {timeout:.0f} s" if code == -9 else tail or f"exit {code}, no {output}"
+    reason = f"no {what} after {timeout:.0f} s" if code == OVERTIME else tail or f"exit {code}, no {output}"
+    if code in (-9, 137):  # SIGKILL, from the system or in a container
+        reason = f"killed, most likely for lack of memory: {reason}"
     return {**cost, "error": reason}, None
 
 
@@ -664,19 +668,22 @@ def synthesize(method: str, case: Case, work: Path, gpu: str, timeout: float) ->
 
 def _unfit(result: sitk.Image, case: Case, name: str, labels: bool = False) -> str | None:
     """Why a label map (``labels``) or a synthetic image cannot be scored: off the case image's grid; for a label map,
-    a value that is not a label (label_map_flaw), for an image one that float32 cannot hold."""
+    a value that is not a label (label_map_flaw), for an image other channels than the target's or a value that float32
+    cannot hold."""
     if error := fields.off_grid(result, store.read(case.image), name):
         return error
     values = sitk.GetArrayViewFromImage(result)
     if labels:
         return f"{name} is not a label map: {flaw}" if (flaw := label_map_flaw(values)) else None
+    if (channels := result.GetNumberOfComponentsPerPixel()) != (asked := store.read(case.target).GetNumberOfComponentsPerPixel()):
+        return f"{name} has {channels} channels for the target's {asked}"
     return None if np.isfinite(values).all() else f"{name} holds non-finite values"
 
 
 def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image | None]:
     """The result someone computed for the case, <folder>/<case>.nii.gz (a case <pair>/<side> as <pair>__<side>): a
-    registration's field, or with ``voxels`` a Learn2Reg displacement (voxels along the index axes, as [i, j, k, 3]
-    or as a vector image); a segmentation's label map in the dataset's label ids (``truth.labels``) or a synthesis's
+    registration's field, or with ``voxels`` a Learn2Reg displacement (voxels along the index axes, as [i, j, k, 3],
+    [i, j, 2] in 2D, or as a vector image); a segmentation's label map in the dataset's label ids (``truth.labels``) or a synthesis's
     image in the target modality, either on the case image's grid."""
     path, kind = folder / f"{case.slug}.nii.gz", task(descriptor(case.dataset))
     if not path.exists():
@@ -693,10 +700,10 @@ def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image 
         if case.large:  # on a grid of its own: in voxels of which grid?
             raise ValueError(f"{path}: a large case takes a field in mm, not in voxels.")
         image = store.read(path)
-        array = sitk.GetArrayFromImage(image)  # (3, k, j, i) for a 4D file, (k, j, i, 3) for a vector image
-        array = array.transpose(3, 2, 1, 0) if image.GetDimension() == 4 else array.transpose(2, 1, 0, 3)
-        if array.shape != (*fixed.GetSize(), 3):
-            raise ValueError(f"{path}: a displacement of shape {(*fixed.GetSize(), 3)} is expected, got {array.shape}.")
+        n, array = fixed.GetDimension(), sitk.GetArrayFromImage(image).T  # (i, j, k, 3) for a 4D file, (3, i, j, k) for a vector image
+        array = array if image.GetDimension() > n else np.moveaxis(array, 0, -1)
+        if array.shape != (*fixed.GetSize(), n):
+            raise ValueError(f"{path}: a displacement of shape {(*fixed.GetSize(), n)} is expected, got {array.shape}.")
         return {}, fields.from_voxels(array, fixed)
     except (ValueError, RuntimeError) as error:
         return {"error": str(error)[-300:]}, None
@@ -778,7 +785,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     if os.environ.get("FIDOPT_RESULT_IMAGES") and task is not TASKS["registration"] and descriptor(dataset).get("use") != "ask" and \
             (imaged := previews.imaged(machine, method, published.named(dataset, protocol))) is not None:
         whole = {case.name for case in wanted if not case.large}  # a large case keeps no result image
-        done = {r["case"] for r in rows if r["case"] in done and ("error" in r or r["case"] not in whole or r["case"] in imaged)}
+        done = {r["case"] for r in rows if r["case"] in done and (r["case"] not in whole or r["case"] in imaged)}
     scratch = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir()))
     kept = scratch / "fidopt-runs" / work_folder(machine, method, published.named(dataset, protocol), configuration)
     pending = [case for case in wanted if case.name not in done]

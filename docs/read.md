@@ -28,7 +28,7 @@ Until one has, the order is provisional, and the page says so.
 
 *Read before comparing*, at the top of a dataset's page, says where its ground truth falls short.
 
-The **official board** ranks the datasets whose licence allows a public leaderboard, once the maintainers have accepted
+The **official board** ranks the datasets whose licence is open, commercial use included, once the maintainers have accepted
 them. The **research board** ranks every dataset, and marks the ones that are `non-commercial` or `unofficial` (not
 accepted yet). The two hold the same scores.
 
@@ -57,7 +57,8 @@ it:
   `env\Scripts\activate` in place of `. env/bin/activate`). It takes about 6 GB of disk, and the method's model comes on top.
   The method's page gives the time a case took on each dataset; the dataset's page, its memory too.
 
-The browser and the terminal read an image as one file, `.nii.gz`, `.nii`, `.mha` or `.nrrd`. A DICOM series: open it in 3D Slicer,
+The browser and the terminal read an image as one file, `.nii.gz`, `.nii`, `.mha` or `.nrrd`; the terminal a photograph too
+(`.png`, `.jpg`, `.tif`), 8 bits a colour for a method made for photographs or radiographs. A DICOM series: open it in 3D Slicer,
 then save it as `.nii.gz`.
 
 ### What comes out
@@ -65,9 +66,16 @@ then save it as `.nii.gz`.
 - **A segmentation** is one image of numbers, on your image's grid. The method's page says which structure each number is
   (*Structures*).
 - **A synthesis** is the image, on your image's grid.
+
+The result is in the folder `-o` names, under the app's name and `P000`. **Several patients:** give all their images in one
+run (`-i a.nii.gz b.nii.gz`, or a folder), and their results are `P000`, `P001`... in that order; one run a patient needs
+a folder of its own for each, or the last result replaces the others. `--output-format nii.gz` writes NIfTI in place of
+`.mha`.
+
 - **A registration** is a transform: a displacement field (`DisplacementField.mha`) or a `Transform.h5`, that brings the moving
   image onto the fixed one. In 3D Slicer, load it as a transform, put the moving image under it (module *Transforms*), then
-  harden it. In Python:
+  harden it. It gives, for a point of the fixed image, where it lies in the moving one: a landmark of the fixed image goes
+  straight through it, one of the moving image through its inverse. In Python:
 
 ```python
 import SimpleITK as sitk
@@ -75,7 +83,7 @@ import SimpleITK as sitk
 fixed, moving = sitk.ReadImage("fixed.nii.gz"), sitk.ReadImage("moving.nii.gz")
 transform = sitk.DisplacementFieldTransform(sitk.ReadImage("DisplacementField.mha", sitk.sitkVectorFloat64))
 # or: transform = sitk.ReadTransform("Transform.h5")
-# -1000: what stands outside the moving image, air in a CT
+# -1000: what stands outside the moving image, air in a CT; 0 in an MR, or in a label map (with sitk.sitkNearestNeighbor)
 sitk.WriteImage(sitk.Resample(moving, fixed, transform, sitk.sitkLinear, -1000), "aligned.nii.gz")
 ```
 

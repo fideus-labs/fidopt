@@ -1,6 +1,7 @@
 """fidopt: build and verify the corpus, run or score a method, check its convention, print or publish the boards."""
 import argparse
 import difflib
+import errno
 import json
 import os
 import shutil
@@ -48,12 +49,22 @@ def chosen(dataset: str, pool: Path, count: int | None, train: bool, avoid: Path
     development cases brought up to ``count``, else the descriptor's; a case that shares a subject with a test case is
     left out (``skip_shared``) or warned of."""
     listed = [p.name for p in pool.iterdir() if p.is_dir()] if count or train else []
-    avoided = (avoid.read_text().split() if avoid else []) + (list(corpus.shared(dataset, listed)) if skip_shared else [])
+    avoided = avoid.read_text().split() if avoid else []
+    if unknown := sorted(set(avoided) - set(listed)):  # a slip would let the case be trained on
+        raise SystemExit(f"{avoid}: no case of {dataset} at its provider is named {', '.join(unknown)}")
+    avoided += corpus.shared(dataset, listed) if skip_shared else []
     names = corpus.trainable(dataset, listed, avoided) if train else corpus.grow(dataset, pool, count, avoided) if count else corpus.development_cases(dataset)
     if skip_shared:  # the descriptor's own development cases too
         return [n for n in names if n not in corpus.shared(dataset, names)]
     corpus.warn_shared(dataset, names)
     return names
+
+
+def untrain(dataset: str, names: list[str]) -> None:
+    """A case built to train on before, and no longer one of ``names``, goes."""
+    for case in (corpus.root() / dataset / "train").glob("*"):
+        if case.is_dir() and not case.name.startswith(".") and case.name not in names:
+            shutil.rmtree(case)
 
 
 def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path | None = None,
@@ -130,7 +141,9 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
             prepare("--labels", str(out), *todo)
         # development and training cases are laid out as the development split is, when it comes from elsewhere
         build(dataset, out, todo, False, info.get("development_source", {}).get("layout"), split)
-    if count and not train:
+    if train:
+        untrain(dataset, names)
+    elif count:
         corpus.keep(dataset, names)  # listed once built
     shutil.rmtree(work, ignore_errors=True)
     print(f"{dataset}: {len(todo)} cases built in {corpus.root() / dataset / split}, {len(names) - len(todo)} already there")
@@ -147,7 +160,7 @@ def dataset_name(name: str) -> str:
     lower = {k.lower(): k for k in known}  # a slip of case too: fives for FIVES
     close = [lower[c] for c in difflib.get_close_matches(name.lower(), lower, n=3)]
     raise argparse.ArgumentTypeError(f"no dataset {name!r}: " + (f"did you mean {', '.join(close)}?" if close else
-                                                                 "fidopt datasets lists them"))
+                                                                 "fidopt datasets lists them; one of your own is read where FIDOPT_DATASETS says"))
 
 
 def arguments() -> argparse.ArgumentParser:
@@ -284,7 +297,16 @@ def existing(text: str) -> Path:
     return path
 
 
+def stopped(kind, error, trace) -> None:
+    """What ends a command: a disk that is full or closed to writing is said in a line, anything else with its trace."""
+    if getattr(error, "errno", None) in (errno.ENOSPC, errno.EDQUOT, errno.EROFS, errno.EACCES):
+        print(f"fidopt stopped: {error}", file=sys.stderr)
+    else:
+        sys.__excepthook__(kind, error, trace)
+
+
 def main() -> None:
+    sys.excepthook = stopped
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # a stop runs the finally blocks: a container is not left running
     signal.signal(signal.SIGINT, lambda *_: sys.exit(130))
     parser = arguments()
@@ -292,6 +314,8 @@ def main() -> None:
     parser = parser.commands.choices[a.command]  # a command's error shows that command's usage
     if extra:
         parser.error(f"unrecognized arguments: {' '.join(extra)}")
+    if a.command == "get" and a.avoid and not (a.train or a.count):
+        raise SystemExit("--avoid says which cases --train or --count leaves out: it goes with one of them")
     if getattr(a, "train", False) and a.avoid is None:  # get and build
         parser.error("--train goes with --avoid FILE: the cases that share a subject with a test or development case, one a line "
                      "(an empty file when none does)")
@@ -338,9 +362,7 @@ def main() -> None:
                 raise SystemExit("--train goes alone with --avoid FILE")
             names = chosen(a.dataset, a.source, None, True, a.avoid, a.skip_shared)
             build(a.dataset, a.source, names, False, info.get("development_source", {}).get("layout"), "train")
-            for case in (corpus.root() / a.dataset / "train").glob("*"):  # a case built before that may no longer be trained on goes
-                if case.is_dir() and not case.name.startswith(".") and case.name not in names:
-                    shutil.rmtree(case)
+            untrain(a.dataset, names)
         elif a.count:
             built = set(corpus.development_cases(a.dataset))
             names = chosen(a.dataset, a.source, a.count, False, a.avoid, a.skip_shared)
@@ -357,6 +379,8 @@ def main() -> None:
     elif a.command == "draw":
         info, pool = corpus.descriptor(a.dataset), [p.name for p in a.source.iterdir() if p.is_dir()]
         key = "development" if a.development else "cases"
+        if a.development and not info.get("cases"):
+            raise SystemExit(f"{a.dataset} has no test case yet: they are drawn first, fidopt draw {a.dataset} --from {a.source}")
         avoid = a.avoid.read_text().split() if a.avoid else []
         info[key] = corpus.development(a.dataset, pool, a.development, avoid) if a.development else corpus.draw(a.dataset, pool)
         if a.development and len(info[key]) < a.development:
@@ -376,7 +400,7 @@ def main() -> None:
             raise SystemExit(f"no {split} case under {corpus.root()}")
         sys.exit(0 if all([verify(d, a.dev) for d in named]) else 1)
     elif a.command == "run":
-        from .run import described, method_info, refusal, run, undeclared
+        from .run import command, container, described, method_info, ready, refusal, run, undeclared
         method_info(a.method)  # an unknown app is said before anything runs, the zero field of --dev included
         if a.set:
             if not a.dev:
@@ -389,6 +413,8 @@ def main() -> None:
                              "(an empty list when none). Until it does, it runs on development cases only (--dev)")
         if why := refusal(a.method, a.dataset):  # before the cases are asked for, and no registration scored on them
             raise SystemExit(f"{a.method} does not apply to {a.dataset}: {why}")
+        if a.dev and a.method != "identity" and not container():  # before the zero field is scored
+            ready(command(a.method)[0])
         cases = on_development(a.dataset, a.case, a.gpu) if a.dev else a.case
         if not a.dev:
             corpus.warn_exposed(a.dataset)
@@ -413,8 +439,12 @@ def main() -> None:
             raise SystemExit("\n".join(stops))
     elif a.command == "score":
         from .run import run
+        if a.name.strip() in ("", "identity"):
+            parser.error("name the method: a name of its own, identity being no registration")
         if a.voxels and corpus.task(corpus.descriptor(a.dataset)) != "registration":
             parser.error("--voxels reads displacements: a registration dataset's")
+        if not any(a.fields.glob("*.nii.gz")):  # before the zero field is scored
+            raise SystemExit(f"no <case>.nii.gz in {a.fields}")
         if not a.dev:
             corpus.warn_exposed(a.dataset)
         cases = on_development(a.dataset) if a.dev else None
@@ -428,16 +458,16 @@ def main() -> None:
             raise SystemExit(lost)
     elif a.command == "table":
         from . import tables
+        listed = lambda names: {name: [{"method": method, "machine": machine, **({"protocol": p} if p else {}), **line}
+                                       for p, lines in tables.boards(name, a.dev).items() for (method, machine), line in lines] for name in names}
         if a.dev:
             if a.track is not None or a.research or a.parity:
                 parser.error("--track, --research and --parity read the benchmark's own rows: not with --dev")
             from .site import finite
             os.environ["FIDOPT_RESULTS"] = str(corpus.development_results())
-            names = a.dataset or [d for d in corpus.datasets() if any(corpus.results().glob(f"*/*/{d}.json"))]
+            names = a.dataset or [d for d in corpus.datasets() if tables.scored(d)]
             if a.json:
-                print(json.dumps(finite({name: [{"method": method, "machine": machine, **line}
-                                                for (method, machine), line in tables.development_board(name)]
-                                         for name in names})))
+                print(json.dumps(finite(listed(names))))
             for name in [] if a.json else names:
                 tables.show(name, dev=True, structures=a.structures)
             return
@@ -445,10 +475,10 @@ def main() -> None:
         if kept_apart():  # said, or a board without its published lines passes for the benchmark's
             print(f"FIDOPT_RESULTS is set: only the rows under {corpus.results()} are read, not the published ones", file=sys.stderr)
         if a.track == "":  # each with its task, its datasets and its title: enough to choose one
-            listed = corpus.tracks()
-            print(json.dumps(sorted(listed)) if a.json else "\n".join(
+            every = corpus.tracks()
+            print(json.dumps(sorted(every)) if a.json else "\n".join(
                 f"{name}  {spec.get('task', 'registration')}, {len(spec['datasets'])} dataset{'s' * (len(spec['datasets']) > 1)}: {spec.get('title', '')}"
-                for name, spec in sorted(listed.items())))
+                for name, spec in sorted(every.items())))
             return
         if a.research and not a.track:  # a dataset's board is one: only a track's has a research form
             parser.error("--research goes with --track")
@@ -462,11 +492,8 @@ def main() -> None:
             parser.error(f"no track {a.track}: " + (f"did you mean {', '.join(close)}?" if close else "fidopt table --track lists them"))
         if a.json:
             from .site import finite
-            boards = {name: [{"method": method, **line} for method, line in tables.track(name, a.research)]
-                      for name in [a.track] if a.track} or \
-                     {name: [{"method": method, "machine": machine, **line} for (method, machine), line in tables.board(name)]
-                      for name in names}
-            print(json.dumps(finite(boards)))
+            print(json.dumps(finite({a.track: [{"method": method, **line} for method, line in tables.track(a.track, a.research)]}
+                                    if a.track else listed(names))))
         elif a.track:
             tables.show_track(a.track, a.research)
         for name in [] if a.track or a.json else names:

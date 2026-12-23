@@ -277,9 +277,15 @@ def download(dataset: str, split: str) -> list[str]:
         except Exception as error:  # the network (huggingface_hub 2 raises httpx2 errors, not OSError), offline mode
             print(f"{repo} could not be listed ({type(error).__name__}): {dataset}/{split} as it is here", file=sys.stderr)
             files = {}
-        if files:
-            (root() / dataset / split).mkdir(parents=True, exist_ok=True)
-            (part := root() / dataset / split / PARTIAL).touch()  # present() refuses its cases until the end
+        kept = root() / dataset / split
+        if files and kept.exists() and not os.access(kept, os.W_OK):  # someone else keeps them
+            from . import build
+            if (kept / PARTIAL).exists() or not build.verify(dataset, split == "development"):
+                raise SystemExit(f"{kept} is not what the corpus holds now, and you may not write there: whoever keeps it runs "
+                                 f"fidopt get {dataset}{' --test' if split == 'test' else ''}")
+        elif files:
+            kept.mkdir(parents=True, exist_ok=True)
+            (part := kept / PARTIAL).touch()  # present() refuses its cases until the end
             thread_map(lambda path: huggingface_hub.hf_hub_download(repo, path, repo_type="dataset", revision=revision, local_dir=root()), files,
                        max_workers=8, desc=f"{dataset}/{split}: {len(files)} files, {weight(sum(files.values()))}")
             part.unlink(missing_ok=True)  # another get of the split may have ended first
@@ -320,10 +326,18 @@ def sizes() -> dict[str, int]:
             for name, d in json.loads(path.read_text())["datasets"].items() if d.get("bytes")}
 
 
+def written(path: Path) -> dict:
+    """What a JSON file written by hand says, a descriptor or an app.json: one that is not JSON is refused by its name."""
+    try:
+        return json.loads(path.read_text())
+    except ValueError as error:
+        raise SystemExit(f"{path} is not JSON: {error}") from None
+
+
 def descriptor(dataset: str) -> dict:
     """The dataset's descriptor; one derived from another (``from``) with what it takes from it filled in."""
     here = _index().get(dataset) or folder(dataset)  # the descriptor alone: the rest of its folder is not needed
-    info = json.loads((here / "dataset.json").read_text())
+    info = written(here / "dataset.json")
     if "from" in info:
         spec, source = info["from"], descriptor(info["from"]["dataset"])
         sides = spec.get("images", [None])  # one case an image, or one a pair
@@ -641,6 +655,8 @@ def cases(dataset: str, names: list[str] | None = None) -> list[Case]:
     spec = info["from"]
     out = []
     for name in (info["cases"] if names is None else names):  # a pair's image of one side, or a pair's source and target
+        if "images" in spec and "/" not in name:  # the folder's name on disk
+            raise SystemExit(f"{dataset}: no case {name!r}: each is one image of a pair, {info['cases'][0]} say")
         pair, side = (name.rsplit("/", 1) if "images" in spec else (name, spec["source"]))
         labels = f"_{spec['labels']}" if "labels" in spec else ""  # one of the source's other label sets
         files = {"image": f"{side}.ome.zarr", "mask": f"{side}_mask.ome.zarr", "labels": f"truth/{side}_labels{labels}.ome.zarr",

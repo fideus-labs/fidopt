@@ -180,10 +180,10 @@ function leaderboard(datasets) {
 // Hugging Face, and what runs it on one case at the benchmark's settings, the command for a terminal and the lines for
 // Python, with the --set its app.json gives every run of the benchmark ("set" in its app.json).
 function appOf(method) {
-  const info = presetOf(method) ?? METHODS[base(method)], ref = base(method), [repo, folder] = ref.split(":");
+  const info = factsOf(method), ref = base(method), [repo, folder] = ref.split(":");
   // a setting the benchmark fills per pair ({fixed_modality}, {registration}) is left to the app's default
   const set = (info.set ?? []).filter(x => !x.includes("{")), gpu = info.device === "gpu";
-  const files = (info.task ?? "registration") !== "registration" ? ["image.nii.gz"]
+  const files = (info.task ?? "registration") !== "registration" ? ["image.nii.gz", ...(info.protocols?.length ? ["points.fcsv"] : [])]
     : ["fixed.nii.gz", "moving.nii.gz", ...(info.masks === "required" ? ["fixed_mask.nii.gz", "moving_mask.nii.gz"] : [])];
   return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`,
           command: `konfai-apps infer ${method} ${files.map(f => `-i ${f}`).join(" ")} -o out${gpu ? " --gpu 0" : ""}${set.map(x => ` --set=${x}`).join("")}`,
@@ -195,6 +195,7 @@ function appOf(method) {
 // a revision of the repository ("<repository>@<revision>:<App>") is of the same app.
 const base = method => method.split("#")[0].replace(/@[^:]*:/, ":");
 const presetOf = method => METHODS[base(method)]?.presets?.[method.split("#")[1]];
+const factsOf = method => presetOf(method) ?? METHODS[base(method)];  // a preset says all of its own
 // The methods a reader knows (D.known), one a KonfAI app, a folder that holds its app.json: {address: {app, runs: the
 // app as it is and each of its presets, as the benchmark runs them}}.
 const KNOWN = Object.keys(D.known), CARD = Object.fromEntries(KNOWN.map(card => [D.known[card].app, card]));

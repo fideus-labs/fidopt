@@ -29,7 +29,8 @@ from .run import _failed, _launch, method_info, refusal, undeclared
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
 #: OK: the field as written finds t within ACCURATE mm and every wrong reading of it misses t by more than APART mm.
-#: FAILED: a wrong reading comes closer to t than the field as written, by more than MARGIN mm. Anything else: undecided.
+#: FAILED: a wrong reading finds t within ACCURATE mm, closer than the field as written by more than MARGIN mm. Anything
+#: else: undecided.
 ACCURATE, APART, MARGIN = 1.0, 2.5, 0.5
 #: On a real case (check_on), the lead the field as written must hold over every other reading: Dice, or mm of TRE
 LEAD = {"dice": 0.01, "tre": 0.5}
@@ -52,9 +53,11 @@ def declared(method: str) -> bool:
     """Does the app.json hold what docs/add-method.md requires: a licence, the device, and the datasets its weights
     saw, where it is never run? A name the corpus does not hold is told: misspelt, it would stop no run."""
     info = method_info(method)
-    seen = info.get("trained_on", [])
+    seen, asked = info.get("trained_on", []), info.get("protocols", [])
     lacks = [key for key, said in (("license", info.get("licence")), ("device", info.get("device") in ("cpu", "gpu")),
-                                   ("trained_on, an empty list when none", not undeclared(method) and isinstance(seen, list))) if not said]
+                                   ("trained_on, an empty list when none", not undeclared(method) and isinstance(seen, list)),
+                                   (f"protocols among {', '.join(prompted.PROTOCOLS)}", isinstance(asked, list) and all(p in prompted.PROTOCOLS for p in asked)),
+                                   ("box, volume or slice", info.get("box") in (None, "volume", "slice"))) if not said]
     if lacks:
         print(f"{method}: FAILED, its app.json does not say its {'; its '.join(lacks)} (docs/add-method.md)")
         return False
@@ -106,11 +109,11 @@ def told(errors: dict[str, float]) -> tuple[str, str]:
     written, best = errors["as written"], min((k for k in errors if k != "as written"), key=errors.get)
     if written < ACCURATE and errors[best] > APART:
         return "OK", ""
-    if errors[best] + MARGIN < written:
+    if errors[best] < ACCURATE and errors[best] + MARGIN < written:
         return "FAILED", f"read {best}, the field comes closer to t than as written: a wrong convention"
     return "UNDECIDED", (f"read {best}, the field lands within {APART} mm of t too: the convention is not told apart" if written < ACCURATE
-                         else f"the field misses t by {written:.2f} mm (more than {ACCURATE} mm) and no reading finds it: the "
-                              "method did not register this pair closely enough to tell its convention")
+                         else f"the field misses t by {written:.2f} mm, and no usual mistake explains it: the method did not "
+                              "register this pair closely enough to tell its convention")
 
 
 def readings(u: np.ndarray, spacing: np.ndarray, direction: np.ndarray) -> dict[str, np.ndarray]:
@@ -210,7 +213,7 @@ def check_segmentation_on(method: str, case: Case, gpu: str = "cpu") -> bool:
 
 
 def check_synthesis_on(method: str, case: Case, gpu: str = "cpu") -> bool:
-    """The method's synthetic image on a case of the corpus, against the real one inside the body: it must beat the
+    """The method's synthetic image on a case of the corpus, against the real one inside the body: it must clearly beat the
     image that knows nothing, a constant at the real image's median where it is scored (the dataset's mask, else the
     real image's body, as the evaluation takes it), on the mean absolute error. The two are cases of one run."""
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
@@ -229,7 +232,7 @@ def check_synthesis_on(method: str, case: Case, gpu: str = "cpu") -> bool:
         rows, nothing = scored[f"{case.name}+SYN"], scored[f"{case.name}+CONSTANT"]
     print(f"{method} on {case.dataset}/{case.name}: MAE {rows['mae']:.4g}, PSNR {rows['psnr']:.2f} dB, SSIM {rows['ssim']:.4f}; "
           f"a constant image: MAE {nothing['mae']:.4g}, SSIM {nothing['ssim']:.4f}")
-    passed = rows["mae"] < nothing["mae"]
+    passed = rows["mae"] < 0.95 * nothing["mae"]  # an image in other units (0 to 1 for a CT) scores as a constant does
     print("OK" if passed else "FAILED")
     return passed
 
@@ -248,7 +251,8 @@ def check_prompted_on(method: str, case: Case, gpu: str = "cpu") -> bool:
         prompted.close()
         print(f"{method} on {case.dataset}/{case.name}, {protocol}: Dice by step {row.get('dice_steps')}, {row.get('targets', 0)} lesions")
         ok = row.get("targets", 0) > 0 and "error" not in row and "step_errors" not in row and row["dice"] > 0
-        print("OK" if ok else f"FAILED {row.get('error') or row.get('step_errors') or ''}")
+        why = row.get("error") or row.get("step_errors") or ("no mask overlaps its lesion" if row.get("targets") else "the case has no lesion to segment: check it on another")
+        print("OK" if ok else f"FAILED {why}")
         passed &= ok
     return passed
 

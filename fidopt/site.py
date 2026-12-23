@@ -50,9 +50,7 @@ from .corpus import LEADERBOARDS, admitted, restricted_licence, common, dataset_
 from .run import applies, method_info, methods, refusal, split
 from .prompted import PROTOCOLS, protocols
 
-ROW = ("dice", "sdice", "hd95", "tre", "rtre", "sdlogj", "mae", "psnr", "ssim", "seg_dice", "seg_hd95", "error",
-       "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
-PROMPTED = ("dice_first", "dice_auc", "sdice_auc")  # a prompted row's own measures (prompted.py)
+ROW = (*api.SCORES, "error", "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
 WEB = Path(__file__).with_name("web")
 SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "contribute.js", "app.js")
 # The libraries the app loads and the fonts the pages are set in, served by the site itself, so that no script of another
@@ -87,7 +85,7 @@ PARTS = ("data", "pairs", "truth")  # the parts of a page an address can name: #
 # reads it), of an entry of the screening, of an app's facts or a preset's.
 UNREAD = {"descriptor": {"source", "draw", "licence_note", "shared_subjects", "other_tasks", "large", "stains", "warp", "development_source"},
           "screening": {"size", "published", "other_tasks", "dataset", "spdx", "checked"},
-          "app": {"tta", "training_licence", "monomodal", "rigid", "max_side", "datasets", "protocols", "corrections", "box", "channels", "tier"}}
+          "app": {"tta", "training_licence", "monomodal", "rigid", "max_side", "datasets", "box", "channels", "tier"}}
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
 const fs = require("fs"), vm = require("vm"), {data, routes} = JSON.parse(fs.readFileSync(0, "utf8"));
@@ -122,11 +120,11 @@ def data() -> dict:
         list(pool.map(lambda asked: dataset_file(*asked), itertools.product(datasets(), (LEADERBOARDS, "thumb.webp", "checksums.json", "alignment/checked.json"))))
     shown, seen = methods(), published.images()
 
-    def shown_line(key: tuple[str, str], line: dict, rows: dict, dataset: str, board: str, keys: tuple) -> dict:
+    def shown_line(key: tuple[str, str], line: dict, rows: dict, dataset: str, board: str) -> dict:
         """A line of a board as the pages read it: its rows by case, each saying whether its result's image can be looked at."""
         (method, machine), at = key, f"{key[1]}/{slug(key[0])}/{board}"
         return {"method": method, "machine": machine, **line, "notes": tables.notes(method, dataset), "rows": {
-            case: {**{k: row[k] for k in keys if k in row}, **({"image": True} if f"{at}/{case.replace('/', '__')}" in seen else {})}
+            case: {**{k: row[k] for k in ROW if k in row}, **({"image": True} if f"{at}/{case.replace('/', '__')}" in seen else {})}
             for case, row in rows.items()}}
 
     for name in datasets():
@@ -138,7 +136,7 @@ def data() -> dict:
                 rows = {case: tables.on_own(row, own) for case, row in rows.items()}
             if all("error" in row for row in rows.values()):  # failed on every case it ran: it says nothing, and is not shown
                 continue
-            entry = shown_line((method, machine), line, rows, name, name, ROW)
+            entry = shown_line((method, machine), line, rows, name, name)
             if "official" in info:
                 entry["official"] = tables.official(name, method, rows)
             board.append(entry)
@@ -152,7 +150,7 @@ def data() -> dict:
         prompts = {}
         for p in PROTOCOLS:  # each line with its cases' rows, as a board's: the viewer draws their result images
             ran = tables.load(name, protocol=p)
-            prompts[p] = [shown_line(key, line, ran[key], name, published.named(name, p), (*ROW, *PROMPTED))
+            prompts[p] = [shown_line(key, line, ran[key], name, published.named(name, p))
                           for key, line in tables.board(name, p) if not all("error" in row for row in ran[key].values())]
         if any(prompts.values()):
             sets[name]["prompted"] = {p: lines for p, lines in prompts.items() if lines}
@@ -416,7 +414,7 @@ def headers(page: str) -> str:
             + "/openapi.json\n  Access-Control-Allow-Origin: *\n  Content-Type: application/openapi+json\n"
             + '/\n  Link: </.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc"; type="application/openapi+json"\n'
             + "/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n"
-            "  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n"
+            "  Referrer-Policy: same-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n"
             f"  Content-Security-Policy: {CSP.format(inline=inline)}\n")
 
 

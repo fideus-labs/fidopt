@@ -140,13 +140,13 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
                                                        "<b>alpha</b> comes first, over 2 pairs: too few for the test to tell any two methods apart.", "<table"))
     content["datasets"]["SetA"]["board"].append(line("me/Reg@0a1b:New#one", 8.0))  # run at a revision of its repository: run all the same
     waiting = value(json.dumps(content), 'notRunYet("SetA")')
-    assert ">me/Reg:New</a>." in waiting and "settings" not in waiting  # its other preset still is
+    assert ": me/Reg:New." in waiting and "settings" not in waiting  # its other preset still is
     content["datasets"]["SetA"]["cases"] = [f"p{i}" for i in range(6)]  # enough for the test to tell two methods apart
     assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test cannot tell them apart." in value(json.dumps(content), 'answer(SETS.SetA.board, "SetA")')
     tie = board.index("1–2: the places a method could hold. The test does not tell it from the methods there.")
     assert board.index("Checked against") < ordered < said < table < tie and "?research" not in board  # one dataset: the same lines on both boards
     assert board.count("<table") == 1 and 'class="sortable"' in board
-    assert re.search(r"Not run here yet: <a [^>]*>me/Reg:New</a> \(2 settings\)\.", board)
+    assert re.search(r"Not run here yet: me/Reg:New \(2 settings\)\.", board)
     assert board.count("<summary>How it is ranked</summary>") == 1
     assert '<img class="face" src="thumbs/SetA.webp"' in one and f'<div class="titled"><h1>SetA</h1>{unstarred.format("SetA")}' in one  # its star beside its title
     held = '<span class="pos p{}">{}</span><small class="ci" title="The test does not tell it from the methods in these places: it could hold any of them">{}</small>'
@@ -292,6 +292,22 @@ def test_a_dataset_shows_its_challenges_own_leaderboards(drawn_data):
     assert f'<a href="{board["url"]}" rel="noopener">{board["url"]}</a>' in section
     del board["rows"]  # its rows come after the rest of the data: until then, no board
     assert "Phase &lt;one&gt;" not in site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"]
+
+
+def test_a_licence_that_is_not_open_is_marked_wherever_its_method_is_ranked(drawn_data):
+    """The licence a method's line is marked with is beside its name in its dataset's table, in the first lines of a
+    card and in a ranking over several datasets; the days its lines ran are on its page; what lines measured on two
+    machines cost is not compared."""
+    content = json.loads(drawn_data)
+    base, app = plain(content, "registration"), next(iter(content["known"]))
+    mine = {**line(content["known"][app]["app"], 1.0, 1, [1, 1]), "licence": "CC-BY-NC-4.0", "date": "2026-12-01"}
+    content["datasets"] = {n: {**base, "title": n, "admitted": True, "previews": {}, "board": [mine, {**line("beta", 2.0, 2, [2, 2]), "machine": second}]}
+                           for n, second in (("SetA", "m"), ("SetB", "other"))}
+    a, b, together, home, method = (site.drawn(json.dumps(content), ["dataset/SetA", "dataset/SetB", "registration/together/SetA+SetB", "registration", f"method/{app}"]).values())
+    for page in (a, b, together, home):
+        assert page.count("CC-BY-NC-4.0") >= 1
+    assert "CC-BY-NC-4.0" in home.split('<ol class="podium">')[1].split("</li>")[0] and "2026-12-01" in method and "Run from 2026-12-01 to 2026-12-01." in a
+    assert '<td class="n best">1</td>' in a and '<td class="n best">1</td>' not in b
 
 
 def test_a_line_no_better_than_the_zero_field_is_shown_marked_and_not_ranked(drawn_data):
