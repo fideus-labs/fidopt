@@ -27,8 +27,8 @@ def stored(path) -> bool:
 
 
 def finite(path) -> bool:
-    """Whether the values of a .nii.gz are all finite, as float32, the type a result is scored in. Read from the file
-    itself: ITK gives a NaN or an infinity as 0. True for a file that is broken, which ITK refuses."""
+    """Whether the values of a .nii.gz are all finite, read from the file itself: ITK gives a NaN or an infinity as 0.
+    True for a file that is broken, which ITK refuses."""
     try:
         with open(path, "rb") as raw, (gzip.open(raw) if raw.peek(2)[:2] == b"\x1f\x8b" else raw) as file:
             header = file.read(348)
@@ -38,12 +38,8 @@ def finite(path) -> bool:
                 return True
             file.read(max(int(start) - 348, 0))  # ITK reads on from the header when the start is within it
             values = np.dtype(order + {16: "f4", 64: "f8"}[kind])
-            slope, shift = struct.unpack_from(f"{order}2f", header, 112)  # what ITK multiplies the values by, and adds
-            if not slope or not np.isfinite([slope, shift]).all():
-                slope, shift = 1.0, 0.0
             while block := file.read(1 << 24):
-                found = np.frombuffer(block, values, len(block) // values.itemsize)
-                if not np.isfinite(found).all() or np.abs(found * slope + shift).max(initial=0) > np.finfo(np.float32).max:
+                if not np.isfinite(np.frombuffer(block, values, len(block) // values.itemsize)).all():
                     return False
     except (OverflowError, ValueError):  # the start itself: ITK reads the voxels all the same
         return False

@@ -659,11 +659,13 @@ def synthesize(method: str, case: Case, work: Path, gpu: str, timeout: float) ->
 
 def _unfit(result: sitk.Image, case: Case, name: str, labels: bool = False) -> str | None:
     """Why a label map (``labels``) or a synthetic image cannot be scored: off the case image's grid; for a label map,
-    a value that is not a label (label_map_flaw)."""
+    a value that is not a label (label_map_flaw), for an image one that float32 cannot hold."""
     if error := fields.off_grid(result, store.read(case.image), name):
         return error
-    flaw = label_map_flaw(sitk.GetArrayViewFromImage(result)) if labels else None
-    return f"{name} is not a label map: {flaw}" if flaw else None
+    values = sitk.GetArrayViewFromImage(result)
+    if labels:
+        return f"{name} is not a label map: {flaw}" if (flaw := label_map_flaw(values)) else None
+    return None if np.isfinite(values).all() else f"{name} holds non-finite values"
 
 
 def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image | None]:
