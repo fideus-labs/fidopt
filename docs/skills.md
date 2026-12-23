@@ -34,3 +34,18 @@ npx skills add fideus-labs/KonfAI --skill konfai-port             # KonfAI's own
 ```
 
 An agent it does not know is given the `SKILL.md` to read.
+
+## These pages, for an agent
+
+Each page of this documentation is also in Markdown, at its address with `.md` (<https://docs.fidopt.io/read.md>) or for
+a request with `Accept: text/markdown`:
+
+- [llms.txt](https://docs.fidopt.io/llms.txt) lists them, and [llms-full.txt](https://docs.fidopt.io/llms-full.txt) holds
+  them all.
+- [skill.md](https://docs.fidopt.io/skill.md) is a short skill for an agent that has none of fidopt's: what fidopt answers, and how.
+- `https://docs.fidopt.io/mcp` is an MCP server with two tools, `search_docs` and `read_page`. It only reads these
+  pages, with no key and no account. In Claude Code:
+
+```bash
+claude mcp add --transport http fidopt-docs https://docs.fidopt.io/mcp
+```

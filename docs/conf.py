@@ -1,9 +1,13 @@
 """Sphinx configuration: the Markdown files of the repository, rendered as they are."""
 import argparse
+import hashlib
+import json
 import os
 import re
 import sys
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))  # the commands page documents this checkout's command line
@@ -16,16 +20,16 @@ copyright = "2026, Fideus Labs"
 
 extensions = ["myst_parser"]
 html_baseurl = "https://docs.fidopt.io/"  # served without .html (cloudflare.config.ts)
-html_extra_path = ["robots.txt", "_headers"]  # _headers: the headers of safety, as fidopt.io's
+html_extra_path = ["robots.txt", "_headers", "skill.md"]  # _headers: the headers of safety, as fidopt.io's; skill.md: fidopt for an agent
 myst_enable_extensions = ["colon_fence", "html_image"]
 myst_heading_anchors = 3
-exclude_patterns = ["_build"]
+exclude_patterns = ["_build", "skill.md"]  # skill.md is served as it is, no page
 smartquotes = False  # an option's two hyphens and a JSON example's quotes stay as written
 # the README opens with an HTML title and links to files of the repository, which the rendered pages do not hold
 suppress_warnings = ["myst.xref_missing", "myst.header"]
 
 html_theme = "shibuya"
-templates_path = ["_templates"]  # partials: extra-head.html, the links for agents; webfonts.html, in place of the theme's, which loads its font from another host
+templates_path = ["_templates"]  # partials: extra-head.html and banner.html, the links for agents; webfonts.html, in place of the theme's, which loads its font from another host
 html_static_path = ["../fidopt/web/logo-light.svg", "../fidopt/web/logo-dark.svg"]  # the logo with its name, for each theme
 html_title = project
 html_favicon = "../fidopt/web/logo.svg"
@@ -97,22 +101,42 @@ SAID = {
 }
 
 
+def portable(name):
+    """A page's Markdown for a reader away from the site: whole, each link to another page the address of its Markdown,
+    without what only Sphinx reads (the menu's lists, the target of a link)."""
+    text = re.sub(r"^```\{toctree\}.*?^```\n|^\([\w-]+\)=\n", "", whole(name), flags=re.M | re.S)
+    return re.sub(r"\]\((?!\w+:)(?:[\w./-]*/)?([\w-]+\.md(?:#[^)]*)?)\)", rf"]({html_baseurl}\1)", text).strip() + "\n"
+
+
 def for_agents(app, error):
-    """sitemap.xml and llms.txt (llmstxt.org) of the pages built, each in llms.txt with its line of SAID, or its first
-    sentence."""
+    """What an agent reads: each page's Markdown at its address with .md, all of them in llms-full.txt, their list, each
+    with its line of SAID or its first sentence, in llms.txt (llmstxt.org), and the index of skill.md (agentskills.io), which worker.mjs serves under /.well-known/; and sitemap.xml."""
     if error or app.builder.name != "html":
         return
     pages = sorted(app.env.found_docs, key=lambda name: (name != "index", name))
     first = lambda name: SAID.get(name) or next((p.astext().replace("\n", " ").split(". ")[0].rstrip(".") + "."
                                for p in app.env.get_doctree(name).findall(lambda n: n.tagname == "paragraph" and n.parent.tagname != "entry")), "")
     out = Path(app.outdir)
-    for name in pages:  # the Markdown each page links (extra-head.html)
-        (out / "_sources" / f"{name}.md.txt").write_text(whole(name))
+    text = {name: portable(name) for name in pages}
+    for name in pages:
+        page = f"> Every page of this documentation, in Markdown: [llms.txt]({html_baseurl}llms.txt). This page in HTML: {served(name)}\n\n{text[name]}"
+        (out / f"{name}.md").write_text(page)
+        (out / "_sources" / f"{name}.md.txt").write_text(page)  # what the theme's "Copy page" copies
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"<url><loc>{served(name)}</loc></url>\n" for name in pages) + "</urlset>\n")
-    (out / "llms.txt").write_text(f"# fidopt documentation\n\n> {first('index')}\n\nThe leaderboards: https://fidopt.io (its llms.txt: "
-                                  "https://fidopt.io/llms.txt).\n\n## Pages\n\n"
-                                  + "".join(f"- [{app.env.titles[name].astext()}]({served(name)}): {first(name)}\n" for name in pages))
+    head = f"# fidopt documentation\n\n> {first('index')}\n\n"
+    # addresses, not links: a list's links are its pages
+    (out / "llms.txt").write_text(f"{head}The leaderboards: https://fidopt.io (its llms.txt: https://fidopt.io/llms.txt). For agents: every page below in "
+                                  f"one file, {html_baseurl}llms-full.txt; what fidopt does and when to use it, as a skill, {html_baseurl}skill.md; "
+                                  f"these pages to search and read over MCP, {html_baseurl}mcp.\n\n## Pages\n\n"
+                                  + "".join(f"- [{app.env.titles[name].astext()}]({html_baseurl}{name}.md): {first(name)}\n" for name in pages))
+    # worker.mjs searches it: a page opens with a rule and the line of its address
+    (out / "llms-full.txt").write_text(head + "\n".join(f"---\n\nSource: {html_baseurl}{name}.md\n\n{text[name]}" for name in pages))
+    skill = (ROOT / "docs/skill.md").read_text()
+    front = yaml.safe_load(skill.split("---\n")[1])
+    (out / "agent-skills.json").write_text(json.dumps({"$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json", "skills": [
+        {"name": front["name"], "type": "skill-md", "description": front["description"], "url": "/skill.md",
+         "digest": f"sha256:{hashlib.sha256((out / 'skill.md').read_bytes()).hexdigest()}"}]}, indent=1))
 
 
 def heads(app, name, template, context, doctree):
