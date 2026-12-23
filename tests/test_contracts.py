@@ -422,7 +422,8 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         for name in ("d1", "d2"):
             sitk.WriteImage(fields.zero(fixed), str(computed / f"{name}.nii.gz"))
         sys.argv = ["fidopt", "score", "elsewhere", "Reg", "--outputs", str(computed), "--dev"]
-        cli.main()
+        with pytest.raises(SystemExit, match="2 of 4 cases failed: e1, e2"):  # its rows written all the same
+            cli.main()
         scored = json.loads((dev / "results" / "submitted" / "elsewhere" / "Reg.json").read_text())
         assert [row["case"] for row in scored] == more and sum("error" in row for row in scored) == 2  # no field for the added
         sys.argv = ["fidopt", "table", "Reg", "--dev", "--json"]
@@ -553,6 +554,23 @@ def test_a_run_with_no_result_on_any_case_asked_for_records_nothing(tmp_path):
         assert json.loads(rows.read_text()) == good and ran == ["b", "c", "d"]
         with pytest.raises(SystemExit, match="no file of X's cases in"):
             run.run("m", "X", ["a"], "cpu", "box", 0, source=tmp_path / "empty", again=True)
+
+
+def test_a_command_that_leaves_a_case_failed_writes_the_rows_and_exits_with_an_error(tmp_path, monkeypatch):
+    with faked(tmp_path) as ran:
+        tasks.of(None).produce = lambda method, case, work, *rest: ran.append(case.name) or (
+            {"error": "out of memory"} if case.name == "b" else (work / "DVF.nii.gz").touch() or {}, None)
+        tasks.of(None).evaluate = lambda dataset, outputs, gpu: ({case: {"tre": 1.0} for case in outputs}, "")
+        path, lost = run.run("m", "X", ["a", "b"], "cpu", "box", 1.0)
+        assert lost == "1 of 2 cases failed: b" and ["error" in row for row in json.loads(path.read_text())] == [False, True]
+        assert run.run("m", "X", ["a"], "cpu", "box", 1.0, again=True)[1] == ""  # the cases asked for only
+        monkeypatch.setattr(run, "undeclared", lambda method: False)
+        monkeypatch.setattr(run, "method_info", lambda method: {})
+        monkeypatch.setattr(corpus, "warn_exposed", lambda dataset: None)
+        monkeypatch.setattr(cli, "dataset_name", str)
+        monkeypatch.setattr(sys, "argv", ["fidopt", "run", "m", "X", "--case", "a", "--case", "b", "--machine", "box", "--gpu", "cpu"])
+        with pytest.raises(SystemExit, match="1 of 2 cases failed: b"):
+            cli.main()
 
 
 def test_a_tuned_run_hands_its_settings_to_the_app_after_those_its_app_json_gives(monkeypatch, tmp_path):
@@ -1325,6 +1343,11 @@ def test_the_datasets_of_a_structure_are_found_by_its_names(monkeypatch, tmp_pat
         monkeypatch.setattr(sys, "argv", ["fidopt", "datasets", "--structure", name, "--json"])
         cli.main()
         assert [(d["name"], d["structures"]) for d in json.loads(capsys.readouterr().out)] == [("Belly", ["spleen", "kidney_left"])]
+    # what a dataset takes on the disk, as its corpus repository says; nothing where no repository holds its cases
+    (corpus.folders()[0] / "partitions.json").write_text(json.dumps({"datasets": {"Belly": {"bytes": 1_260_000_000}, "Skin": {"bytes": 1_204_752}, "Pairs": {}}}))
+    monkeypatch.setattr(sys, "argv", ["fidopt", "datasets"])
+    cli.main()
+    assert [re.findall(r" dev +(.*?) {2}", line) for line in capsys.readouterr().out.splitlines()] == [["1.3 GB"], [""], ["1 MB"]]
     monkeypatch.setattr(sys, "argv", ["fidopt", "datasets", "--structure", "tail"])
     with pytest.raises(SystemExit, match="no dataset holds tail"):
         cli.main()
@@ -1837,7 +1860,7 @@ def test_a_large_case_is_scored_like_score_py_at_its_levels(monkeypatch, tmp_pat
         row, expected = scored_twice(case, field, tmp_path / "3d")
         assert large.labels_level(case) == 1 and row["landmarks"] == 20
         assert all(abs(row[k] - expected[k]) < t for k, t in tolerance.items()), {k: (row[k], expected[k]) for k in tolerance}
-        row = json.loads(run.run("identity", "Large3D", None, "cpu", "none", 60).read_text())[0]
+        row = json.loads(run.run("identity", "Large3D", None, "cpu", "none", 60)[0].read_text())[0]
         assert row["labels_level"] == 1 and row["spacing"] == list(large.grid(case.fixed, -1).spacing)
         assert row["dice"] == row["dice_before"] and abs(row["tre"] - row["tre_before"]) < 1e-9 and row["sdlogj"] < 1e-7  # KonfAI's rounding of a constant
     with large_corpus(monkeypatch, tmp_path / "2d", label_voxels=2**18):
@@ -1960,7 +1983,7 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
     (root / "unnamed").mkdir()
     cost, _ = run.segment("unnamed", corpus.present("SegTest")[0], root / "unnamed", "cpu", 120)
     assert "names no terminology" in cost["error"] and not (root / "unnamed" / "SEG.nii.gz").exists()
-    row = json.loads(run.run("blobs", "SegTest", None, "cpu", "test", 120).read_text())[0]
+    row = json.loads(run.run("blobs", "SegTest", None, "cpu", "test", 120)[0].read_text())[0]
     board = tables.line("SegTest", "blobs", {row["case"]: row})
     assert "error" not in row, row
     assert row["case"] == "p1/fixed"  # a case taken from a pair's side keeps its name, staged and logged without the slash
@@ -2084,13 +2107,13 @@ def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
     scripted(monkeypatch, {"plus5": script})
     monkeypatch.setenv("FIDOPT_DATA", str(root / "data"))
     monkeypatch.setenv("FIDOPT_RESULTS", str(root / "results"))
-    row = json.loads(run.run("plus5", "SynTest", None, "cpu", "test", 120).read_text())[0]
+    row = json.loads(run.run("plus5", "SynTest", None, "cpu", "test", 120)[0].read_text())[0]
     # the check on the case: its image beats a constant at the median where it is scored, both cases of one run
     assert check.check_on("plus5", "SynTest", row["case"])
     mask = np.zeros(source.shape, np.uint8)
     mask[inner] = 1
     store.write(sitk.GetImageFromArray(mask), str(case / "mask.ome.zarr"))
-    masked = json.loads(run.run("plus5", "SynTest", None, "cpu", "test", 120, again=True).read_text())[0]
+    masked = json.loads(run.run("plus5", "SynTest", None, "cpu", "test", 120, again=True)[0].read_text())[0]
     assert "error" not in row and "error" not in masked, (row, masked)
     inside, around = mask.sum(), np.zeros(source.shape, bool)
     around[body] = True

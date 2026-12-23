@@ -177,7 +177,7 @@ convention, check it `--on` a real case); FAILED (exit 1: a wrong reading fits b
 It says the result is read right, not that a port gives its authors' result: `konfai-apps compare` holds one to the other.
 [The run contract](contract.md) says how each check decides, task by task. `konfai-apps show <app>` lists the
 settings `--set` takes, with their defaults; for an app of `FIDOPT_APPS`, give it the app's folder. When a case fails, the run
-names its log.
+names its log, and `fidopt run` exits with an error once the other cases are scored and written.
 
 Any KonfAI app of the task runs this way, by its name. In the name of a folder or of a page, the `/`, `:` and `#` of
 a method's name are written `--`.

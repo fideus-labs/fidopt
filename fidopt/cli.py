@@ -169,7 +169,7 @@ def arguments() -> argparse.ArgumentParser:
     ON_GPU = {"default": GPU, "type": gpu_name, "help": "the GPU the method may use, or cpu (default: 0, or cpu when "
               "CUDA_VISIBLE_DEVICES is empty); an app whose app.json says \"device\": \"cpu\" runs on the CPU"}
 
-    p = add("datasets", help="List the datasets: task, region and modalities, test and development cases, licence, title.")
+    p = add("datasets", help="List the datasets: task, region and modalities, test and development cases, size of both, licence, title.")
     p.add_argument("--task", choices=("registration", "segmentation", "synthesis"), help="only the datasets of this task")
     p.add_argument("--structure", metavar="NAME", help="only the datasets whose labels hold this structure: spleen, left kidney")
     p.add_argument("--json", action="store_true", help="every field of the list as JSON, for an agent to read")
@@ -307,13 +307,14 @@ def main() -> None:
     if os.environ.get("FIDOPT_WORK"):  # the folder every command's scratch goes under
         Path(os.environ["FIDOPT_WORK"]).mkdir(parents=True, exist_ok=True)
     if a.command == "datasets":
-        from .corpus import descriptor, task
+        from .corpus import descriptor, sizes, task, weight
         from .structures import match
+        held = sizes()
         labels = lambda info: found if isinstance(found := info.get("truth", {}).get("labels"), dict) else {}
         sided = {i: f"{a.structure} {side}" for i, side in enumerate(("", "left", "right"))}  # hippocampus finds the left one too
         listed = [{"name": name, "task": task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),
                    "modalities": info.get("modalities"), "dimension": info.get("dimension", 3),
-                   "cases": len(info.get("cases", [])), "development": len(info.get("development", [])),
+                   "cases": len(info.get("cases", [])), "development": len(info.get("development", [])), "bytes": held.get(name),
                    "spdx": info.get("spdx"), "use": info.get("use"), "tracks": info.get("tracks", []),
                    "structures": list(labels(info).values())}
                   for name in datasets() if a.task in (None, task(info := descriptor(name)))
@@ -325,7 +326,8 @@ def main() -> None:
         kind = lambda d: f"{d['anatomy'] or ''}, {' + '.join(dict.fromkeys(d['modalities'] or ()))}"
         w, wk, ws = (max([0, *(len(said(d) or "") for d in listed)]) + 2 for said in (lambda d: d["name"], kind, lambda d: d["spdx"]))
         for d in [] if a.json else listed:
-            print(f"{d['name']:{w}s}{d['task']:14s}{kind(d):{wk}s}{d['cases']:>5d} test{d['development']:>4d} dev  {d['spdx'] or '':{ws}s}{d['title'] or ''}")
+            print(f"{d['name']:{w}s}{d['task']:14s}{kind(d):{wk}s}{d['cases']:>5d} test{d['development']:>4d} dev  "
+                  f"{weight(d['bytes']) if d['bytes'] else '':>8s}  {d['spdx'] or '':{ws}s}{d['title'] or ''}")
     elif a.command == "get":
         if a.test and (a.count or a.train):
             raise SystemExit("--test downloads the test cases as they are: it goes alone")
@@ -402,20 +404,22 @@ def main() -> None:
             warn_exposed(a.dataset)
         from .prompted import protocols
         from .run import NothingRecorded
-        stops = []
+        stops, rows = [], None
         for protocol in protocols(a.method) or [None]:  # a prompted method's, one after the other (prompted.py)
             try:  # a development run scores the method as it is now
-                rows = run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout,
-                           again=a.dev and a.method != "identity", protocol=protocol)  # identity: on_development ran it
+                rows, lost = run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout,
+                                 again=a.dev and a.method != "identity", protocol=protocol)  # identity: on_development ran it
+                if lost:
+                    stops.append(SystemExit(lost))
                 if not a.dev:
                     print(f"its rows: {rows.resolve()}; fidopt table {a.dataset}, from this folder, shows them")
             except NothingRecorded as stop:  # one that failed everywhere does not keep the next protocol from running
                 stops.append(stop)
-        if stops:
-            raise stops[0]
-        if a.dev:
+        if a.dev and rows:
             from . import tables
             tables.show(a.dataset, dev=True)
+        if stops:  # the rows are written and shown: a script still has to know that a case has no result
+            raise stops[0]
     elif a.command == "score":
         from .corpus import descriptor, task
         from .run import run
@@ -425,12 +429,14 @@ def main() -> None:
             from .corpus import warn_exposed
             warn_exposed(a.dataset)
         cases = on_development(a.dataset) if a.dev else None
-        rows = run(a.name, a.dataset, cases, "cpu", "submitted", 0, a.fields, a.voxels, again=True)  # the files may have changed
+        rows, lost = run(a.name, a.dataset, cases, "cpu", "submitted", 0, a.fields, a.voxels, again=True)  # the files may have changed
         if a.dev:
             from . import tables
             tables.show(a.dataset, dev=True)
         else:
             print(f"its rows: {rows.resolve()}; fidopt table {a.dataset}, from this folder, shows them")
+        if lost:
+            raise SystemExit(lost)
     elif a.command == "table":
         from . import tables
         from .corpus import descriptor, tracks
