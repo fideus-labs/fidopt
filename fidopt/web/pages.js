@@ -152,7 +152,7 @@ const pages = {
   home() {
     const sets = Object.values(SETS), names = Object.keys(SETS);
     // the methods as the Methods page lists them, and those of them with a result; a method runs in one or more configurations
-    const methods = KNOWN, run = new Set(sets.flatMap(s => linesOf(s).map(l => known(l.method))));
+    const run = new Set(sets.flatMap(s => linesOf(s).map(l => known(l.method))));
     const results = sets.reduce((n, s) => n + linesOf(s).filter(l => l.method !== "identity").reduce((m, l) => m + l.cases, 0), 0);
     const count = n => n.toLocaleString("en");
     // a dozen first cases across the corpus: a chosen few, then one of each kind of image and task in turn
@@ -177,7 +177,7 @@ const pages = {
         <li><b>${count(casesOf(names))}</b><span>test cases</span><small>the same for every method</small></li>
         <li><b>${Object.keys(TASKS).length}</b><span>tasks</span><small>${Object.values(TASKS).join(", ").toLowerCase()}</small></li>
         <li><b>${tally("modality").length}</b><span>kinds of image</span><small>from CT and MR to microscopy</small></li>
-        <li><b>${count(methods.length)}</b><span>methods</span><small>${methods.filter(m => run.has(m)).length} with results, each a port held to its authors' results</small></li>
+        <li><b>${count(KNOWN.length)}</b><span>methods</span><small>${KNOWN.filter(m => run.has(m)).length} with results, each a port held to its authors' results</small></li>
         <li><b>${count(results)}</b><span>results scored</span><small>each with its case, its machine and its date</small></li></ul>
       <section><h2>How it works <span class="dim">The cases, the method, the score.</span></h2><div class="steps">
         <div><b>1 · The cases</b><h3>The same test cases for everyone</h3><p>Each challenge's official test list where there is one, a published random draw elsewhere. A method never reads what it is scored against.</p></div>

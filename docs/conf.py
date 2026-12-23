@@ -92,7 +92,7 @@ def whole(name: str) -> str:
     """A page's Markdown with what it takes from elsewhere written in: the files it includes, the commands."""
     def included(found):
         text, options = (ROOT / "docs" / found[1]).read_text(), dict(re.findall(r"^:([\w-]+): *(.*)$", found[2], re.M))
-        return text.split(options["start-after"], 1)[1] if "start-after" in options else "\n".join(text.splitlines()[int(options.get("start-line", 0)):])
+        return text.split(options["start-after"], 1)[1] if "start-after" in options else text
     text = re.sub(r"```\{include\} (\S+)\n((?::.*\n)*)```", included, (ROOT / "docs" / f"{name}.md").read_text())
     return text + "\n" + commands() if name == "commands" else text
 

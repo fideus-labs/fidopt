@@ -14,7 +14,6 @@ from fidopt import fields, store
 from fidopt.corpus import Case
 
 
-
 def warp_labels(moving_labels: sitk.Image, fixed: sitk.Image, field: sitk.Image) -> np.ndarray:
     """A label map brought onto the fixed grid through the field by nearest neighbour, as ITK resamples: a point more
     than half a voxel outside the moving image is background."""

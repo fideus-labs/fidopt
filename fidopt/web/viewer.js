@@ -8,16 +8,12 @@ const pick = id => document.getElementById(id);
 const COLOURS = {fixed: ["truth", "#2ecc71"], moving: ["result", "#e04fd8"], both: ["both", "#ffffff"]};
 const PHONE = globalThis.matchMedia?.("(max-width: 640px)").matches;
 
-function script(url) {
-  return new Promise((resolve, reject) => {
-    const element = Object.assign(document.createElement("script"), {src: url, onload: resolve});
-    element.onerror = () => reject(new Error("could not load " + url));
-    document.head.appendChild(element);
-  });
-}
-
 // NiiVue itself, once: it draws, and reads the files a reader gives.
-const library = async () => window.niivue || script("/npm/-niivue/niivue-0.69.0/dist/niivue.umd.js");
+const library = async () => window.niivue || new Promise((resolve, reject) => {
+  const src = "/npm/-niivue/niivue-0.69.0/dist/niivue.umd.js", element = Object.assign(document.createElement("script"), {src, onload: resolve});
+  element.onerror = () => reject(new Error("could not load " + src));
+  document.head.appendChild(element);
+});
 // A NiiVue on a canvas, its three planes in a row: the case viewer's and a run box's.
 async function planes(canvas) {
   await library();
@@ -92,13 +88,16 @@ function caseFiles(dataset, pair) {
 // The steps of a level's transformation, or of the store's to the world (NGFF 0.6), by their type.
 const steps = of => Object.fromEntries(of.coordinateTransformations[0].transformations.map(t => [t.type, t[t.type]]));
 
+// A store's group; null when it is absent.
+const openGroup = (z, at) => z.open.v3(at, {kind: "group"}).catch(error => { if (absent(error)) return null; throw error; });
+
 // A store's pyramid, its metadata read once: the group and each level's shape, which follows from
 // level 0's and the scales (every next level halves each spatial axis, rounded up: large.py); null if absent.
 function pyramid(base, path) {
   return once(live.pyramids, base + path, async () => {
     const root = await hfRoot(base), z = live.zarr;
-    let group;
-    try { group = await z.open.v3(root.resolve(path), {kind: "group"}); } catch (error) { if (absent(error)) return null; throw error; }
+    const group = await openGroup(z, root.resolve(path));
+    if (!group) return null;
     const ms = group.attrs.ome.multiscales[0];
     const axes = ms.coordinateSystems[0].axes.map(a => a.name), spatial = axes.map(a => a !== "c" && a !== "t");
     const first = await z.open.v3(root.resolve(`${path}/${ms.datasets[0].path}`), {kind: "array"});
@@ -224,8 +223,8 @@ function sample(image, index, nearest) {
 function readField(base, path, row) {
   return once(live.fields, path, async () => {
     const root = await hfRoot(base), z = live.zarr;
-    let group;
-    try { group = await z.open.v3(root.resolve(path), {kind: "group"}); } catch (error) { if (absent(error)) return null; throw error; }
+    const group = await openGroup(z, root.resolve(path));
+    if (!group) return null;
     if (group.attrs.fidopt?.date !== row.date) return null;
     const level = group.attrs.ome.multiscales[0].datasets[0], {scale, translation: start} = steps(level);
     const field = await z.get(await z.open.v3(root.resolve(`${path}/${level.path}`), {kind: "array"}));
@@ -304,14 +303,14 @@ const chosen = value => { const [method, protocol] = value.split("~"); return {m
 const lineIn = (dataset, value) => { const {method, protocol} = chosen(value);
   return lineOf(dataset, method, protocol ? SETS[dataset].prompted?.[protocol] ?? [] : undefined); };
 
+const choiceTitle = value => { const {method, protocol} = chosen(value);
+  return protocol ? `${title(method)} · ${(PROMPTS[protocol] ?? protocol).toLowerCase()}` : title(method); };
+
 // The volumes NiiVue loads for a case, read live, every file at once, each at the level of a stage: [base, over?,
 // label maps, landmarks], with what each shows, the levels read and whether a finer reading is to come; {same: true}
 // when every level is the one the former stage drew (``drawn``). The first stage also asks for the finest levels at
 // once, while the coarser ones are read and drawn: the bandwidth, not the stages one after the other, sets when the
 // full resolution is on screen.
-const choiceTitle = value => { const {method, protocol} = chosen(value);
-  return protocol ? `${title(method)} · ${(PROMPTS[protocol] ?? protocol).toLowerCase()}` : title(method); };
-
 async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "") {
   const set = SETS[dataset], files = caseFiles(dataset, pair), channels = set.channels || [], hf = HF(dataset);
   const read = (base, path, ch) => path ? readStore(base, path, ch, stage) : null;

@@ -4,16 +4,16 @@
 // no result of its own: its first case.
 const firstSeen = (dataset, line) => line.method === "identity" ? SETS[dataset].cases[0]
   : lineOf(dataset, line.method) === line ? SETS[dataset].cases.find(pair => line.rows?.[pair]?.image) : undefined;  // of a method run twice, the viewer shows one line
-const imagesLink = (dataset, line, text, named = "") => { const seen = firstSeen(dataset, line);
-  return seen ? `<a class="see"${viewAttrs(dataset, seen, line.method)}${named}>${text}</a>` : `<span class="small" title="The scores are kept, not the images of this result">none kept</span>`; };
-const emptyCell = (dataset, method, cls) => METHODS[base(method)] && !SETS[dataset].applicable.includes(method)
-  ? `<td class="${cls} na" title="${esc(title(method))} does not apply to ${esc(SETS[dataset].title)}">n/a</td>`
-  : `<td class="${cls}" title="${esc(title(method))}: not run on ${esc(SETS[dataset].title)} yet"></td>`;
+const imagesLink = (dataset, line) => { const seen = firstSeen(dataset, line);
+  return seen ? `<a class="see"${viewAttrs(dataset, seen, line.method)}>View</a>` : `<span class="small" title="The scores are kept, not the images of this result">none kept</span>`; };
+const emptyCell = (dataset, method) => METHODS[base(method)] && !SETS[dataset].applicable.includes(method)
+  ? `<td class="pl na" title="${esc(title(method))} does not apply to ${esc(SETS[dataset].title)}">n/a</td>`
+  : `<td class="pl" title="${esc(title(method))}: not run on ${esc(SETS[dataset].title)} yet"></td>`;
 // A method's score on a dataset's main measure, in a problem's ranking, in bold where it is the best of the column
 // (`top`, bestOf's): it leads to the dataset's page, its whole table.
 function scoreCell(dataset, method, top) {
   const line = lineOf(dataset, method), key = mainMetric(dataset), go = attrs({href: `#/dataset/${dataset}`});
-  if (!line) return emptyCell(dataset, method, "pl");
+  if (!line) return emptyCell(dataset, method);
   const tip = `${title(line.method)} on ${SETS[dataset].title}: ${label(key, dataset)} ${shown(key, line[key])}`;
   if (line.rank == null) return `<td class="pl part" title="${esc(`${tip}, not ranked: ${why(dataset, line)}`)}">`
     + `<a${go}>${line.cases < line.of ? `${line.cases}/${line.of}` : shown(key, line[key])}</a></td>`;
@@ -205,14 +205,12 @@ function resultsTable(name) {
   const set = SETS[name], lines = set.board, main = mainMetric(name), skipped = set.unranked || [], reg = set.task === "registration", word = NOUN[set.task];
   const others = Object.keys(METRIC).filter(k => k !== main && k !== "sdlogj" && lines.some(l => l[k] != null));
   const top = lines.filter(l => l.rank != null), tuned = lines.filter(l => l.tier === 2);
-  const older = l => l.cases === l.of;  // whole and unranked: a later run of the method holds its place
-  const placed = new Set(top.map(l => l.method));  // a whole unranked run is left out only where the method has a ranked line
-  const rest = lines.filter(l => l.rank == null && l.tier !== 2 && l.method !== "identity" && !(older(l) && placed.has(l.method))), reference = zero(name);
+  const placed = new Set(top.map(l => l.method));  // a whole unranked run is left out where the method has a ranked line, a later run's
+  const rest = lines.filter(l => l.rank == null && l.tier !== 2 && l.method !== "identity" && !(l.cases === l.of && placed.has(l.method))), reference = zero(name);
   const machines = [...new Set(top.map(l => l.machine))], short = m => (D.machines[m]?.title ?? m).split(", ").slice(0, 2).join(", ");
   const smooth = reg ? ["sdlogj", "folds"] : [];  // a registration's regularity; a label map or an image has none
   const top3 = bestOf(top, [main, ...others, ...smooth, "seconds", "ram_mb", "vram_mb"]);
   const mark = (l, k) => top.includes(l) && isBest(top3, k, l) ? " best" : "";
-  const failTip = FAILS[set.task];
 
   const head = byMachine => `<thead><tr class="grp"><th colspan="3"></th><th colspan="${1 + (reference ? 1 : 0) + others.length}">Accuracy</th>${reg ? `<th colspan="2">Smoothness</th>` : ""}`
     + `<th colspan="3">Cost</th>${byMachine ? `<th></th>` : ""}</tr><tr><th class="c" title="Place by the mean of the method's ranks">#</th><th>Images</th>`
@@ -226,13 +224,13 @@ function resultsTable(name) {
     l.below_zero && tag("no better than no registration", "warn", `Not ranked: its ${label(main, name)} does not beat ${title("identity", name).toLowerCase()}'s.`),
     l.licence && tag(l.licence, "warn", "Its licence, or the licence of the data it learnt from, is not among the open ones."),
     l.coverage && l.coverage[0] < l.coverage[1] && tag(`${l.coverage[0]} of ${l.coverage[1]} structures`, "", "Scored on the structures it writes; the dataset's others are left out of its score, not counted at 0."),
-    l.failed && tag(`${l.failed} failed`, "bad", failTip),
+    l.failed && tag(`${l.failed} failed`, "bad", FAILS[set.task]),
     l.notes.length && tag("note", "warn", l.notes.map(n => n.note).join(" ")),
   ].filter(Boolean).join("");
   const row = byMachine => l => {
     const identity = l.method === "identity";
     return `<tr class="${identity ? "ref" : l.rank == null && l.tier !== 2 ? "off" : ""}">`
-      + `<td class="c">${pos(place(lines, l))}${spread(l)}</td><td>${imagesLink(name, l, "View")}</td>`
+      + `<td class="c">${pos(place(lines, l))}${spread(l)}</td><td>${imagesLink(name, l)}</td>`
       + `<td class="name">${methodLink(l.method, name, false)}${tags(l)}</td>`
       + `<td class="n${mark(l, main)}">${shown(main, l[main])}${ci(l, main)}</td>${reference ? `<td class="n">${identity ? "" : change(name, main, l[main])}</td>` : ""}`
       + others.map(k => `<td class="n${mark(l, k)}">${shown(k, l[k])}${ci(l, k)}</td>`).join("")

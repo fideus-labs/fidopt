@@ -336,8 +336,6 @@ def _read_mask(path: Path, image) -> tuple[np.ndarray | None, str | None]:
         return None, f"no mask at {path.name}"
     try:
         mask = store.read(path)
-    except ValueError as error:
-        return None, str(error)
     except RuntimeError as error:
         return None, f"{path.name} cannot be read: {str(error).strip().splitlines()[-1][:120]}"
     if mask.GetNumberOfComponentsPerPixel() != 1:

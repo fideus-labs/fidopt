@@ -204,11 +204,12 @@ const appAt = card => D.known[card].app, about = card => METHODS[appAt(card)];
 // A card's configurations, as [what sets it apart, method]: the app as it is, and each of its presets.
 const configurations = card => D.known[card].runs.map(run => [run.split("#")[1] ?? "Default", run]);
 
-// The methods page's filters: each facet's options with what a method answers, a method without a restriction
-// answering every option. The sort: by name, or by the datasets it is ranked on under the board in force.
-// a dataset's lines, its automatic board's and those of each protocol prompted methods ran under
+// A dataset's lines, its automatic board's and those of each protocol prompted methods ran under
 const linesOf = set => [...set.board, ...Object.values(set.prompted ?? {}).flat()];
 const rankedSets = name => entered(Object.keys(SETS)).filter(d => linesOf(SETS[d]).some(l => known(l.method) === name && l.rank != null)).length;
+
+// The methods page's filters: each facet's options with what a method answers, a method without a restriction
+// answering every option. The sort: by name, or by the datasets it is ranked on under the board in force.
 const METHOD_FACETS = {
   task: {title: "Task", options: TASKS, of: m => [m.task ?? "registration"]},
   device: {title: "Runs on", options: {gpu: "GPU", cpu: "CPU", browser: "A browser too"}, of: (m, k) => [m.device, ...(D.edge.includes(appOf(appAt(k)).ref) ? ["browser"] : [])]},

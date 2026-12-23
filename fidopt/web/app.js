@@ -237,7 +237,7 @@ document.addEventListener("input", event => { if (event.target.matches(".scene i
 // picture follows the pointer.
 document.addEventListener("click", event => {
   const name = event.target.closest(".methods .method")?.dataset.method;
-  if (!name || event.target.closest(".tags a") || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (!name || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
   const over = pick("over");
   over.innerHTML = `<button class="shut" type="button" aria-label="Close">×</button>${runBox(name, undefined, "terminal", true)}`;
