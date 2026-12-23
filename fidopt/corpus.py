@@ -279,8 +279,9 @@ def download(dataset: str, split: str) -> list[str]:
             files = {}
         kept = root() / dataset / split
         if files and kept.exists() and not os.access(kept, os.W_OK):  # someone else keeps them
-            if (kept / PARTIAL).exists() or not all((root() / path).exists() for path in files):
-                raise SystemExit(f"{kept} is not complete, and you may not write there: whoever keeps it runs "
+            from . import build
+            if (kept / PARTIAL).exists() or not build.verify(dataset, split == "development"):
+                raise SystemExit(f"{kept} is not what the corpus holds now, and you may not write there: whoever keeps it runs "
                                  f"fidopt get {dataset}{' --test' if split == 'test' else ''}")
         elif files:
             kept.mkdir(parents=True, exist_ok=True)
