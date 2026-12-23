@@ -99,7 +99,7 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
 | `licence_note` | what the statements of terms say, where they differ or leave a doubt |
 | `credit` | the creators and the citation the provider asks for, as its LICENSE.md gives them (an attribution licence asks it) |
 | `cases`, `development` | the test and development case names |
-| `draw` | how they were drawn: `seed`, `count` (a tenth of the subjects, rounded, 10 to 30), `strata` (`{"site_a": ["a_*"], "site_b": ["p1", "p2"]}`: each source's cases, by the beginning of their names or one by one, drawn in proportion), `held_out` (the names left out of the pool, the reason in `split`), and `name` when the draw was made under another dataset name |
+| `draw` | how they were drawn: `seed`, `count` (a tenth of the subjects, rounded, 10 to 30), `strata` (`{"site_a": ["a_*"], "site_b": ["p1", "p2"]}`: each source's cases, drawn in proportion: one by one, or by the beginning of their names where every case the provider has under it belongs there), `held_out` (the names left out of the pool, the reason in `split`), and `name` when the draw was made under another dataset name |
 | `split` | two or three sentences on how the cases were chosen |
 | `truth` | what results are checked against (below) and its `quality`: `expert`, `semi-automatic`, `automatic`, `synthetic` or `provider` |
 | `source` | `layout`: which file of a case folder is which image |
