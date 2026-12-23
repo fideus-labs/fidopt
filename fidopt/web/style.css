@@ -215,7 +215,6 @@ p { margin: 0; max-width: 70ch; }
   margin-left: 8px; vertical-align: 1px; }
 .tag.bad { color: var(--bad); border-color: color-mix(in srgb, currentColor 55%, transparent); } .tag.warn { color: var(--warn); border-color: color-mix(in srgb, currentColor 55%, transparent); }
 .tag.good { color: var(--good); border-color: color-mix(in srgb, currentColor 55%, transparent); }
-a.tag { color: var(--accent); } a.tag:hover { text-decoration: none; border-color: currentColor; }  /* a tag that leads somewhere: FidLab's */
 pre { margin: 0; background: var(--scope); color: #d6dbe6; padding: 16px 18px; border-radius: 12px; overflow-x: auto; font: 13px/1.7 var(--mono); border: 1px solid rgb(255 255 255 / 0.06); }
 code { font-family: var(--mono); font-size: 0.92em; }
 
@@ -311,8 +310,7 @@ td .fail { position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; bo
   border-radius: var(--radius); overflow: hidden; margin: 0; box-shadow: var(--lift); }
 .facts div { padding: 13px 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; }
 .facts dt { font: 10.5px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: 0.08em; }
-.facts dd { margin: 4px 0 0; } .facts :is(code, a), code.digest { overflow-wrap: anywhere; }
-.tag.lead { margin-left: 0; }  /* a word that opens its line or its cell: FidLab's answers */
+.facts dd { margin: 4px 0 0; } .facts :is(code, a) { overflow-wrap: anywhere; }
 table.heat td.n { min-width: 58px; padding: 7px 8px; }
 table.heat td.h { background: color-mix(in srgb, var(--tone, transparent) var(--a, 0%), var(--surface)); }
 table.heat tbody tr:hover td.h { background: color-mix(in srgb, var(--tone, transparent) var(--a, 0%), var(--surface)); }
@@ -362,9 +360,6 @@ a.see:hover { text-decoration: none; border-color: var(--ink); }
 .controls select { min-width: 0; }
 select, input[type=range] { font: inherit; color: var(--ink); accent-color: var(--accent); }
 select { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 6px 9px; max-width: 100%; }
-.prose { max-width: 88ch; } .prose h2 { margin: 34px 0 10px; }
-.prose h3 { margin: 22px 0 6px; } .prose p, .prose ul { margin: 0 0 12px; max-width: none; } .prose table { font-size: 13px; }
-.prose td, .prose th { white-space: normal; vertical-align: top; } .prose .scroll { margin-bottom: 14px; }
 @media (max-width: 560px) {
   h1 { font-size: 27px; } th, td { padding: 8px 9px; } td.name { white-space: normal; min-width: 118px; max-width: 150px; position: sticky; left: 0; z-index: 1; background: var(--surface); }
 }
@@ -715,7 +710,6 @@ html.reveal :is(.gallery, .steps, .glance, .methods, .figures) > :not(.in) { opa
 
 /* the plain pages (site.py): the list of them under the app's own, read where no script runs, and the rules as written */
 .static { padding-block: 32px 56px; display: flex; flex-direction: column; gap: 28px; }
-.prose > pre { white-space: pre-wrap; } .prose code { overflow-wrap: anywhere; }  /* a long path wraps at phone width */
 :is(section[id], #shown, #correcting) { scroll-margin-top: calc(var(--bar) + 16px); }  /* a part an address names, under the bar: #/dataset/NAME/data */
 
 /* the contributing pages: one column of sections */

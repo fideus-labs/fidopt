@@ -55,7 +55,7 @@ function turn() {
 // What a page needs once it is in the document; an address that names a part of it scrolls to that part.
 async function afterDraw(page, name, part, pair) {
   const at = page === "dataset" ? (part === "truth" && pair ? "correcting" : {pairs: "cases"}[part] ?? part)
-    : page === "contribute" && !part ? name : null;  // #/contribute/fidlab: the experiments FidLab published
+    : page === "contribute" && !part ? name : null;  // #/contribute/audit
   if (at) pick(at)?.scrollIntoView();
   sortable();
   if (page === "home") { drawGrid(); turn(); }
@@ -69,23 +69,6 @@ async function afterDraw(page, name, part, pair) {
   };
   const measure = pick("pair-metric");
   if (measure) measure.onchange = () => { pick("pairs").innerHTML = pairTable(name, measure.value); };
-  if (page === "contribute") prose(pick("report"));
-}
-
-// Markdown from elsewhere (a FidLab report), as written until marked.js sets it in HTML, its tables in the page's
-// scroller: sanitized first, by DOMPurify.
-async function prose(host) {
-  if (!host) return;
-  try {
-    if (!window.marked) await script("/npm/marked-12.0.2/marked.min.js");
-    if (!window.DOMPurify) await script("/npm/dompurify-3.1.6/dist/purify.min.js");
-    host.innerHTML = DOMPurify.sanitize(marked.parse(host.textContent));
-    for (const table of host.querySelectorAll("table")) {
-      const box = Object.assign(document.createElement("div"), {className: "scroll"});
-      table.replaceWith(box);
-      box.append(table);
-    }
-  } catch {}
 }
 
 // Motion, where it is welcome: cards and pictures rise in as they scroll in (nothing is hidden without the class this
