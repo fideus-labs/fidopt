@@ -53,8 +53,8 @@ const galleryLink = (task, values, words = []) => { const v = Object.keys(FACETS
 // The words of a search by name, as the address keeps them: letters, digits, "_", "." and "-" only, so that nothing typed
 // there reaches a link or the page as markup; the datasets whose name holds every one.
 const typed = text => String(text ?? "").toLowerCase().split(/[^\p{L}\p{N}_.-]+/u).filter(Boolean).map(word => word === "mri" ? "mr" : word);  // MR, as the datasets say it
-const narrowed = (datasets, words) => datasets.filter(d => words.every(w => `${d} ${SETS[d].title}`.toLowerCase().includes(w)));
-// The challenges a gallery shows: those its filter keeps (held by the search's box) whose name holds every word typed.
+const narrowed = (datasets, words) => datasets.filter(d => words.every(w => wordsOf(d).includes(w)));
+// The challenges a gallery shows: those its filter keeps (held by the search's box) that hold every word typed.
 const shownBy = input => narrowed(input.dataset.list.split("+").filter(Boolean), typed(input.value));
 // How many challenges a gallery shows, and the link that ranks them together where a filter
 // leaves a few.
@@ -79,7 +79,7 @@ function taskPage(task, name, encoded, said) {
   const choice = Object.fromEntries(Object.keys(FACETS).map((f, i) => [f, facets[f]?.options[values[i]] ? values[i] : "all"]));
   const words = typed(said), link = next => galleryLink(task, Object.values(next), words);
   const all = matching(task, choice), list = narrowed(all, words), filtered = words.length > 0 || Object.values(choice).some(v => v !== "all");
-  const named = `<label class="facet" data-script><span>Name</span><input id="named" type="search" value="${esc(words.join(" "))}" placeholder="Part of a dataset's name" `
+  const named = `<label class="facet" data-script><span>Search</span><input id="named" type="search" value="${esc(words.join(" "))}" placeholder="A name, an organ, a modality" `
     + `autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"${attrs({"data-task": task, "data-values": Object.values(choice).join("+"), "data-list": all.join("+")})}></label>`;
   return banner("", `${TASKS[task]} leaderboards${onBoard()}`, `${esc(ASKS[task])} One leaderboard a dataset.`,
       taskTabs(task, undefined, t => matching(t, {}).length))
@@ -138,8 +138,8 @@ function trackPage(name) {
     track.truth === "unverified" && "Nobody says who made these annotations or how they were checked: the datasets' own records do not tell. These leaderboards are ranked apart until they do.",
     track.truth === "provider" && "These correspondences come from a transform the dataset's authors estimated, partly by hand and partly by an automatic fit, and nobody checked them afterwards. These leaderboards are ranked apart until people do.",
     track.apart && `Ranked apart: ${track.apart}.`,
-    kept.length && `Not ranked on the official board: ${series(kept.map(d => SETS[d].title))}, whose licence does not allow a public leaderboard, or which the maintainers have not accepted yet. The research board (the link under the ranking) ranks ${kept.length > 1 ? "them" : "it"} too.`,
-    RESEARCH && "The research board: every dataset of this kind is ranked, whatever its licence, each showing it. The official board ranks only those whose licence allows a public leaderboard.",
+    kept.length && `Not ranked on the official board: ${series(kept.map(d => SETS[d].title))}, whose licence does not allow commercial use, or which the maintainers have not accepted yet. The research board (the link under the ranking) ranks ${kept.length > 1 ? "them" : "it"} too.`,
+    RESEARCH && "The research board: every dataset of this kind is ranked, whatever its licence, each showing it. The official board ranks only those whose licence allows commercial use.",
   ].filter(Boolean);
   return banner(`<a href="#/${task}">${TASKS[task]} leaderboards</a>`, esc(track.title), `${all.length} dataset${all.length === 1 ? "" : "s"}, ${casesOf(all)} test ${word}. A method is ranked here when it has a result on every ${word.slice(0, -1)}${all.length === 1 ? "" : " of every one of them"}.`, thumb(track.datasets.find(d => D.thumbs.includes(d))))
     + sections(`${notesBox(notes)}${track.note ? `<p class="small">${esc(track.note)}</p>` : ""}

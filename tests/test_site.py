@@ -146,7 +146,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     tie = board.index("1–2: the places a method could hold. The test does not tell it from the methods there.")
     assert board.index("Checked against") < ordered < said < table < tie and "?research" not in board  # one dataset: the same lines on both boards
     assert board.count("<table") == 1 and 'class="sortable"' in board
-    assert re.search(r"Not run here yet: me/Reg:New \(2 settings\)\.", board)
+    assert re.search(r"No result here yet: me/Reg:New \(2 settings\)\.", board)
     assert board.count("<summary>How it is ranked</summary>") == 1
     assert '<img class="face" src="thumbs/SetA.webp"' in one and f'<div class="titled"><h1>SetA</h1>{unstarred.format("SetA")}' in one  # its star beside its title
     held = '<span class="pos p{}">{}</span><small class="ci" title="The test does not tell it from the methods in these places: it could hold any of them">{}</small>'
@@ -347,7 +347,7 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
     assert every.index("<search") < every.index("Tick two or more challenges to rank the methods over them together.") < every.index('class="shot challenge"')
     assert "In blue: the contours and landmarks of the fixed image" in every  # what a card's picture shows
     assert re.findall(r'<div class="facet"><span>([^<]+)</span>', bar) == ["Modalities", "Ground truth"] and "<details" not in bar  # a facet all the datasets share is not offered
-    assert bar.startswith('<div class="facets"><label class="facet" data-script><span>Name</span><input id="named" type="search" value=""')
+    assert bar.startswith('<div class="facets"><label class="facet" data-script><span>Search</span><input id="named" type="search" value=""')
     assert 'href="#/registration/filter/all+all+all+program">' in bar and hidden(every) == []
     assert f"<b>{len(shown(every))}</b> challenges shown" in every and "Rank these" not in every
     # a name: the cards it leaves shown, the others hidden; the chips and the other board keep the name

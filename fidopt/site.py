@@ -306,7 +306,7 @@ def listed(content: dict) -> list:
     return [("Docs", docs), ("API", apis), ("Run a method", run),
             ("Leaderboards", [(t["title"], f"{t.get('task') or 'registration'}/{k}", f"{(t.get('task') or 'registration').capitalize()} leaderboard.")
                               for k, t in content["tracks"].items()]),
-            ("Methods", [(m["title"], f"method/{k}", m["summary"]) for k in content["known"] for m in [api._app(content, k)[1]]]),
+            ("Methods", [(m["title"], f"method/{k}", m["summary"] + (f" Licence: {m['marked']}." if m.get("marked") else "")) for k in content["known"] for m in [api._app(content, k)[1]]]),
             ("Datasets", [(d["title"], f"dataset/{k}", d["description"]) for k, d in content["datasets"].items()])]
 
 
@@ -319,7 +319,7 @@ def summary(content: dict) -> str:
 # When an agent reaches for fidopt, and how (llms.txt)
 USES = ["Which method to use for a registration, segmentation or synthesis problem: a leaderboard ranks the methods on one "
         "task, setting, pair of modalities and region, on test cases they never saw.",
-        "How well a published method does on a dataset, with every score's method version, machine and date, and what it "
+        "How well a published method does on a dataset, with the method's version, every score's machine and date, and what it "
         "is checked against.",
         "A test set for biomedical images: each dataset's licence, its source and who made its annotations.",
         "How to run a method at the benchmark's settings: each method's page gives the `konfai-apps infer` command of its KonfAI app.",
