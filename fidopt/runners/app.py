@@ -80,7 +80,7 @@ def main(task: str, *arguments: str) -> None:
                            "--tmp-dir", str(out / "tmp"), *(["--gpu", gpu] if gpu else []),
                            *(f"--set={s}" for s in settings), *(["--tta", tta] if tta else [])])
     if done.returncode:
-        sys.exit(done.returncode)
+        sys.exit(done.returncode if done.returncode > 0 else 128 - done.returncode)  # a signal, as a shell says it
     written = [p for p in (out / "app").rglob("*") if "Evaluations" not in p.parts]
     if task == "registration":  # a displacement field, or a transform (the IMPACT-Reg presets) sampled on the fixed grid
         field = next((p for p in written if p.name in ("DisplacementField.mha", "Transform.h5")), None)

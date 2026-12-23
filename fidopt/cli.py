@@ -314,6 +314,8 @@ def main() -> None:
     parser = parser.commands.choices[a.command]  # a command's error shows that command's usage
     if extra:
         parser.error(f"unrecognized arguments: {' '.join(extra)}")
+    if a.command == "get" and a.avoid and not (a.train or a.count):
+        raise SystemExit("--avoid says which cases --train or --count leaves out: it goes with one of them")
     if getattr(a, "train", False) and a.avoid is None:  # get and build
         parser.error("--train goes with --avoid FILE: the cases that share a subject with a test or development case, one a line "
                      "(an empty file when none does)")

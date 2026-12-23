@@ -49,7 +49,7 @@ def finite(path) -> bool:
 
 
 def read(path, pixel: int | None = None) -> sitk.Image:
-    """The image at ``path``, cast to ``pixel`` (a SimpleITK pixel id) when one is asked for and it has one channel. A
+    """The image at ``path``, cast to ``pixel`` (a SimpleITK pixel id), each of its channels, when one is asked for. A
     .nii.gz whose values are not all finite is refused."""
     if not stored(path):
         if str(path).endswith(".nii.gz") and not finite(path):
@@ -58,7 +58,10 @@ def read(path, pixel: int | None = None) -> sitk.Image:
     else:
         from . import large
         image = large.read(path)
-    return image if pixel is None or image.GetNumberOfComponentsPerPixel() > 1 else sitk.Cast(image, pixel)
+    if pixel is None:
+        return image
+    channels = image.GetNumberOfComponentsPerPixel()
+    return sitk.Cast(image, pixel) if channels == 1 else sitk.Compose([sitk.VectorIndexSelectionCast(image, c, pixel) for c in range(channels)])
 
 
 def geometry(path):

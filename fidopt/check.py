@@ -112,8 +112,8 @@ def told(errors: dict[str, float]) -> tuple[str, str]:
     if errors[best] < ACCURATE and errors[best] + MARGIN < written:
         return "FAILED", f"read {best}, the field comes closer to t than as written: a wrong convention"
     return "UNDECIDED", (f"read {best}, the field lands within {APART} mm of t too: the convention is not told apart" if written < ACCURATE
-                         else f"the field misses t by {written:.2f} mm and no reading lands within {ACCURATE} mm of it: the "
-                              "method did not register this pair closely enough to tell its convention")
+                         else f"the field misses t by {written:.2f} mm, and no usual mistake explains it: the method did not "
+                              "register this pair closely enough to tell its convention")
 
 
 def readings(u: np.ndarray, spacing: np.ndarray, direction: np.ndarray) -> dict[str, np.ndarray]:
