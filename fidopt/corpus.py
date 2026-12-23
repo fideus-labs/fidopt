@@ -330,7 +330,7 @@ def weight(size: int) -> str:
 def sizes() -> dict[str, int]:
     """The bytes ``fidopt get`` downloads of each dataset, its test and development cases together, as the partitions.json
     of its corpus repository says (hf_card.py): nothing for a dataset whose cases no repository holds."""
-    return {name: d["bytes"] for f in folders() if (path := f / "partitions.json").exists()
+    return {name: d["bytes"] for f in reversed(folders()) if (path := f / "partitions.json").exists()
             for name, d in json.loads(path.read_text())["datasets"].items() if d.get("bytes")}
 
 

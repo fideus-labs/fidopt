@@ -406,20 +406,21 @@ def main() -> None:
         from .run import NothingRecorded
         stops, rows = [], None
         for protocol in protocols(a.method) or [None]:  # a prompted method's, one after the other (prompted.py)
+            under = f"{protocol}: " if protocol else ""
             try:  # a development run scores the method as it is now
                 rows, lost = run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout,
                                  again=a.dev and a.method != "identity", protocol=protocol)  # identity: on_development ran it
                 if lost:
-                    stops.append(SystemExit(lost))
+                    stops.append(under + lost)
                 if not a.dev:
                     print(f"its rows: {rows.resolve()}; fidopt table {a.dataset}, from this folder, shows them")
             except NothingRecorded as stop:  # one that failed everywhere does not keep the next protocol from running
-                stops.append(stop)
+                stops.append(f"{under}{stop}")
         if a.dev and rows:
             from . import tables
             tables.show(a.dataset, dev=True)
         if stops:  # the rows are written and shown: a script still has to know that a case has no result
-            raise stops[0]
+            raise SystemExit("\n".join(stops))
     elif a.command == "score":
         from .corpus import descriptor, task
         from .run import run

@@ -86,7 +86,8 @@ def held(api: HfApi, repo: str, folder: str) -> int | None:
 def size(api: HfApi, repo: str, name: str) -> int:
     """The bytes the dataset's folder takes in the repository."""
     answer = http_backoff("GET", f"{api.endpoint}/api/datasets/{repo}/treesize/main/{name}", headers=build_hf_headers())
-    return answer.raise_for_status().json()["size"]
+    answer.raise_for_status()
+    return answer.json()["size"]
 
 
 def manifest(names: list[str]) -> dict:

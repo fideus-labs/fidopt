@@ -28,7 +28,7 @@ from scipy.spatial.transform import Rotation
 
 import reference_scorer as score  # the reference scorer the rows of KonfAI are checked against
 from conftest import SAMPLE, boarded, hub, local_hub, manifest, methods_in, sample_hub, scripted
-from fidopt import build, check, cli, corpus, evaluation, fields, large, lint, previews, published, run, site, store, structures, tables, tasks
+from fidopt import build, check, cli, corpus, evaluation, fields, large, lint, previews, prompted, published, run, site, store, structures, tables, tasks
 from fidopt.corpus import Case, admitted, descriptor, restricted_licence
 from fidopt.run import work_folder
 
@@ -570,6 +570,14 @@ def test_a_command_that_leaves_a_case_failed_writes_the_rows_and_exits_with_an_e
         monkeypatch.setattr(cli, "dataset_name", str)
         monkeypatch.setattr(sys, "argv", ["fidopt", "run", "m", "X", "--case", "a", "--case", "b", "--machine", "box", "--gpu", "cpu"])
         with pytest.raises(SystemExit, match="1 of 2 cases failed: b"):
+            cli.main()
+        def stopped(*_, protocol, **__):
+            if protocol == "clicks":
+                return path, "1 of 2 cases failed: b"
+            raise run.NothingRecorded("nothing recorded")
+        monkeypatch.setattr(run, "run", stopped)
+        monkeypatch.setattr(prompted, "protocols", lambda method: ["clicks", "text"])  # what each protocol lacks is said
+        with pytest.raises(SystemExit, match="^clicks: 1 of 2 cases failed: b\ntext: nothing recorded$"):
             cli.main()
 
 
