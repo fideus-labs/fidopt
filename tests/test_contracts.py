@@ -1282,7 +1282,7 @@ def test_an_app_is_fetched_once_a_process_at_the_commit_its_cases_run(monkeypatc
     monkeypatch.setattr(run, "_apps", lambda: {"me/Apps:X": tmp_path / "c0ffee" / "X" / "app.json"})
     monkeypatch.setattr(run, "_fetched", lambda app: None)
     calls = tmp_path / "calls"
-    (tmp_path / "python").write_text(f'#!/bin/sh\necho "$FIDOPT_APP" >> {calls}\n')
+    (tmp_path / "python").write_text(f'#!/bin/sh\nif [ "$2" = fetch ]; then echo "$FIDOPT_APP" >> {calls}; fi\n')
     (tmp_path / "python").chmod(0o755)
     (tmp_path / "apps" / "Local").mkdir(parents=True)
     (tmp_path / "apps" / "Local" / "app.json").write_text("{}")
