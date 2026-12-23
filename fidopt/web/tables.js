@@ -351,5 +351,7 @@ function sortBy(th) {
   host.innerHTML = resultsTable(name);
   host.querySelectorAll(`th[data-key="${key}"]`).forEach(cell => cell.setAttribute("aria-sort", down ? "descending" : "ascending"));
   sortable();
-  host.querySelectorAll("th")[at].focus();
+  const sorted = host.querySelectorAll("th")[at];
+  sorted.closest("details")?.setAttribute("open", "");  // the results not ranked: drawn again closed
+  sorted.focus();
 }

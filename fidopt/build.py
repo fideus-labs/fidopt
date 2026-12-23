@@ -805,8 +805,8 @@ def doubts(folder: Path, info: dict) -> list[str]:
             elif isinstance(names, dict) and (more := sorted({int(v) for v in values} - {0, *map(int, names)})):
                 found.append(f"{labels.name} holds {', '.join(map(str, more[:5]))}{' …' if len(more) > 5 else ''}, which truth.labels does not name: never scored")
         if (rows := truth / f"{side}_landmarks.csv").exists() and not rows.stat().st_size:
-            found.append(f"no {side} landmark was read in its file")
-        elif rows.exists():
+            raise RuntimeError(f"no {side} landmark was read in its file")
+        if rows.exists():
             points.append(np.loadtxt(rows, delimiter=",", ndmin=2))
             size, spacing, origin, direction = (np.array(getattr(grid, "Get" + name)(), float) for name in ("Size", "Spacing", "Origin", "Direction"))
             index = np.linalg.solve(direction.reshape(len(size), -1), (points[-1] - origin).T).T / spacing
