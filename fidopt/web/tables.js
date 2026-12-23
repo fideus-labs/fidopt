@@ -274,7 +274,7 @@ function promptedTables(name) {
       + columns.map(k => `<td class="n">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
       + ["seconds", "ram_mb", "vram_mb"].map(k => `<td class="n">${cellText(k, l[k])}</td>`).join("") + `</tr>`;
     return `<h3 style="margin-top:8px">${esc(PROMPTS[protocol] ?? protocol)}</h3><p class="small">Each lesion segmented from its own `
-      + `${protocol === "box" ? "box" : "click"}, then five corrective clicks where the last mask is most wrong; the measures are the means over the lesions of a case. `
+      + `${protocol === "box" ? "box" : "click"}, then five corrective clicks where the last mask is most wrong; the measures are the means over the lesions of a case, then over the cases that have one. `
       + `${legend(lines)}</p>${scroll(head + `<tbody>${lines.map(row).join("")}</tbody>`)}${tieLine(lines.filter(l => l.rank != null))}`;
   }).join("");
 }

@@ -54,7 +54,9 @@ def declared(method: str) -> bool:
     info = method_info(method)
     seen = info.get("trained_on", [])
     lacks = [key for key, said in (("license", info.get("licence")), ("device", info.get("device") in ("cpu", "gpu")),
-                                   ("trained_on, an empty list when none", not undeclared(method) and isinstance(seen, list))) if not said]
+                                   ("trained_on, an empty list when none", not undeclared(method) and isinstance(seen, list)),
+                                   (f"protocols among {', '.join(prompted.PROTOCOLS)}", set(info.get("protocols", [])) <= set(prompted.PROTOCOLS)),
+                                   ("box, volume or slice", info.get("box") in (None, "volume", "slice"))) if not said]
     if lacks:
         print(f"{method}: FAILED, its app.json does not say its {'; its '.join(lacks)} (docs/add-method.md)")
         return False

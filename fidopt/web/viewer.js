@@ -604,7 +604,8 @@ async function edgeCase(button) {
     : {image: asFile(set.task === "synthesis" ? moving : image, "image.nii")};
   const truth = set.task === "synthesis" ? image : labels && await onGrid(image, labels, true);
   if (truth) given.truth = asFile(truth, "truth.nii");
-  await edgeGiven(box, given, `${set.title}, case ${pair}`);
+  const level = Math.max(image?.level ?? 0, moving?.level ?? 0);  // a case too large for the page is read coarser (STAGES)
+  await edgeGiven(box, given, `${set.title}, case ${pair}${level ? `, at 1/${2 ** level} of its resolution` : ""}`);
 }
 // The former result, nothing of which is the next image's: its file, the links that save it, its score.
 function edgeForget(box) {

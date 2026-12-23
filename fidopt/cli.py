@@ -1,6 +1,7 @@
 """fidopt: build and verify the corpus, run or score a method, check its convention, print or publish the boards."""
 import argparse
 import difflib
+import errno
 import json
 import os
 import shutil
@@ -284,7 +285,16 @@ def existing(text: str) -> Path:
     return path
 
 
+def stopped(kind, error, trace) -> None:
+    """What ends a command: a disk that is full or closed to writing is said in a line, anything else with its trace."""
+    if getattr(error, "errno", None) in (errno.ENOSPC, errno.EDQUOT, errno.EROFS, errno.EACCES):
+        print(f"fidopt stopped: {error}", file=sys.stderr)
+    else:
+        sys.__excepthook__(kind, error, trace)
+
+
 def main() -> None:
+    sys.excepthook = stopped
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # a stop runs the finally blocks: a container is not left running
     signal.signal(signal.SIGINT, lambda *_: sys.exit(130))
     parser = arguments()
@@ -378,7 +388,7 @@ def main() -> None:
             raise SystemExit(f"no {split} case under {corpus.root()}")
         sys.exit(0 if all([verify(d, a.dev) for d in named]) else 1)
     elif a.command == "run":
-        from .run import described, method_info, refusal, run, undeclared
+        from .run import command, container, described, method_info, ready, refusal, run, undeclared
         method_info(a.method)  # an unknown app is said before anything runs, the zero field of --dev included
         if a.set:
             if not a.dev:
@@ -391,6 +401,8 @@ def main() -> None:
                              "(an empty list when none). Until it does, it runs on development cases only (--dev)")
         if why := refusal(a.method, a.dataset):  # before the cases are asked for, and no registration scored on them
             raise SystemExit(f"{a.method} does not apply to {a.dataset}: {why}")
+        if a.dev and a.method != "identity" and not container():  # before the zero field is scored
+            ready(command(a.method)[0])
         cases = on_development(a.dataset, a.case, a.gpu) if a.dev else a.case
         if not a.dev:
             corpus.warn_exposed(a.dataset)
@@ -432,16 +444,16 @@ def main() -> None:
             raise SystemExit(lost)
     elif a.command == "table":
         from . import tables
+        listed = lambda names: {name: [{"method": method, "machine": machine, **({"protocol": p} if p else {}), **line}
+                                       for p, lines in tables.boards(name, a.dev).items() for (method, machine), line in lines] for name in names}
         if a.dev:
             if a.track is not None or a.research or a.parity:
                 parser.error("--track, --research and --parity read the benchmark's own rows: not with --dev")
             from .site import finite
             os.environ["FIDOPT_RESULTS"] = str(corpus.development_results())
-            names = a.dataset or [d for d in corpus.datasets() if any(corpus.results().glob(f"*/*/{d}.json"))]
+            names = a.dataset or [d for d in corpus.datasets() if tables.scored(d)]
             if a.json:
-                print(json.dumps(finite({name: [{"method": method, "machine": machine, **line}
-                                                for (method, machine), line in tables.development_board(name)]
-                                         for name in names})))
+                print(json.dumps(finite(listed(names))))
             for name in [] if a.json else names:
                 tables.show(name, dev=True, structures=a.structures)
             return
@@ -449,10 +461,10 @@ def main() -> None:
         if kept_apart():  # said, or a board without its published lines passes for the benchmark's
             print(f"FIDOPT_RESULTS is set: only the rows under {corpus.results()} are read, not the published ones", file=sys.stderr)
         if a.track == "":  # each with its task, its datasets and its title: enough to choose one
-            listed = corpus.tracks()
-            print(json.dumps(sorted(listed)) if a.json else "\n".join(
+            every = corpus.tracks()
+            print(json.dumps(sorted(every)) if a.json else "\n".join(
                 f"{name}  {spec.get('task', 'registration')}, {len(spec['datasets'])} dataset{'s' * (len(spec['datasets']) > 1)}: {spec.get('title', '')}"
-                for name, spec in sorted(listed.items())))
+                for name, spec in sorted(every.items())))
             return
         if a.research and not a.track:  # a dataset's board is one: only a track's has a research form
             parser.error("--research goes with --track")
@@ -466,11 +478,8 @@ def main() -> None:
             parser.error(f"no track {a.track}: " + (f"did you mean {', '.join(close)}?" if close else "fidopt table --track lists them"))
         if a.json:
             from .site import finite
-            boards = {name: [{"method": method, **line} for method, line in tables.track(name, a.research)]
-                      for name in [a.track] if a.track} or \
-                     {name: [{"method": method, "machine": machine, **line} for (method, machine), line in tables.board(name)]
-                      for name in names}
-            print(json.dumps(finite(boards)))
+            print(json.dumps(finite({a.track: [{"method": method, **line} for method, line in tables.track(a.track, a.research)]}
+                                    if a.track else listed(names))))
         elif a.track:
             tables.show_track(a.track, a.research)
         for name in [] if a.track or a.json else names:

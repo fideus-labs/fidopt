@@ -65,9 +65,14 @@ then save it as `.nii.gz`.
 - **A segmentation** is one image of numbers, on your image's grid. The method's page says which structure each number is
   (*Structures*).
 - **A synthesis** is the image, on your image's grid.
+
+Give each patient a folder of its own (`-o`): the files have the same names from one image to the next, and the last one
+replaces the others. `--output-format nii.gz` writes NIfTI in place of `.mha`.
+
 - **A registration** is a transform: a displacement field (`DisplacementField.mha`) or a `Transform.h5`, that brings the moving
   image onto the fixed one. In 3D Slicer, load it as a transform, put the moving image under it (module *Transforms*), then
-  harden it. In Python:
+  harden it. It gives, for a point of the fixed image, where it lies in the moving one: a landmark of the fixed image goes
+  straight through it, one of the moving image through its inverse. In Python:
 
 ```python
 import SimpleITK as sitk

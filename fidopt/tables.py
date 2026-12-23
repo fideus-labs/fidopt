@@ -98,7 +98,7 @@ def on_own(row: dict, own: set[str]) -> dict:
     kept = {n: v for n, v in row["per_structure"].items() if n in own or n in row.get("spurious", [])}
     produced = [v[1] for v in kept.values() if v[1] is not None]
     return {**row, "dice": float(np.mean([v[0] for v in kept.values()])) if kept else None,
-            "sdice": float(np.mean(shares)) if (shares := [v[2] for v in kept.values()]) and None not in shares else None,
+            "sdice": float(np.mean([v[2] for v in kept.values()])) if kept and "sdice" in row else None,
             "hd95": float(np.mean(produced)) if produced else None}
 
 
@@ -325,13 +325,18 @@ def redone(dataset: str, cases: list[str]) -> int:
     return sum("correction" in r for case, r in (json.loads(checked.read_text()) if checked.exists() else {}).items() if case in cases)
 
 
+def boards(dataset: str, dev: bool = False) -> dict[str | None, list]:
+    """The dataset's board (None), then the board of each protocol prompted methods were run under on it."""
+    from .prompted import PROTOCOLS
+    return {p: development_board(dataset, p) if dev else board(dataset, p) for p in (None, *PROTOCOLS)}
+
+
 def show(dataset: str, dev: bool = False, structures: bool = False) -> None:
     """The dataset's board, a segmentation's with the Dice of its ``structures`` one by one, then the board of each
     protocol prompted methods were run under on it."""
-    from .prompted import PROTOCOLS
-    boards = {p: development_board(dataset, p) if dev else board(dataset, p) for p in (None, *PROTOCOLS)}
-    for protocol, lines in boards.items():
-        if lines or not (protocol or any(boards.values())):
+    found = boards(dataset, dev)
+    for protocol, lines in found.items():
+        if lines or not (protocol or any(found.values())):
             _show(dataset, lines, dev, protocol)
         if structures and any(drawn := [v.get("structures", {}) for _, v in lines]):
             print("\n  Dice of each structure, a column a line above, in their order")

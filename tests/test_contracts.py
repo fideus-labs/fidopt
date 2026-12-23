@@ -593,8 +593,10 @@ def test_a_command_that_leaves_a_case_failed_writes_the_rows_and_exits_with_an_e
         monkeypatch.setattr(corpus, "warn_exposed", lambda dataset: None)
         monkeypatch.setattr(cli, "dataset_name", str)
         monkeypatch.setattr(sys, "argv", ["fidopt", "run", "m", "X", "--case", "a", "--case", "b", "--machine", "box", "--gpu", "cpu"])
+        ran.clear()
         with pytest.raises(SystemExit, match="1 of 2 cases failed: b"):
             cli.main()
+        assert ran == ["b"]  # the failed case is tried again, the other kept
         def stopped(*_, protocol, **__):
             if protocol == "clicks":
                 return path, "1 of 2 cases failed: b"
@@ -613,6 +615,7 @@ def test_a_tuned_run_hands_its_settings_to_the_app_after_those_its_app_json_give
     assert run.reusable(made, "b", {}, {"app": "r:A", "app_revision": "1", "konfai": "1.9.0"})
     assert not run.reusable(made, "b", {}, {"app": "r:A", "app_revision": "2", "konfai": "1.9.0"})  # the app republished since
     assert not run.reusable(made, "b", {}, {"app": "r:A", "app_revision": "1", "konfai": "1.9.1"})
+    assert not run.reusable(made | {"error": "out of memory"}, "b", {}, {"app": "r:A"})  # a failed case is tried again
 
 
 def test_a_run_interrupted_under_other_settings_is_not_resumed():
@@ -2325,10 +2328,12 @@ def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(mo
 
     hub(monkeypatch, tmp_path, datasets={"Any": {}}, methods={"silent": {"licence": "MIT"}, "clean": {"licence": "MIT", "trained_on": []}, "learnt": {"licence": "MIT", "trained_on": ["Any", "Typo"]},
                                         "unlicensed": {"trained_on": []}, "word": {"licence": "MIT", "trained_on": "Any"},
+                                        "prompt": {"licence": "MIT", "trained_on": [], "protocols": ["clicks", "box"]},
                                         "presets": {"presets": {"said": {"trained_on": []}, "not": {}}}})
     assert [m for m in ("identity", "silent", "clean", "learnt", "presets#said", "presets#not", "elsewhere") if run.undeclared(m)] == ["silent", "presets#not"]
-    assert [m for m in ("silent", "clean", "learnt", "unlicensed", "word") if check.declared(m)] == ["clean", "learnt"]
+    assert [m for m in ("silent", "clean", "learnt", "unlicensed", "word", "prompt") if check.declared(m)] == ["clean", "learnt"]
     said = capsys.readouterr().out
+    assert "prompt: FAILED, its app.json does not say its protocols among box, click (" in said
     assert "Any, Typo (never run there); not a dataset of the corpus, check the spelling: Typo" in said and "does not say its license " in said
     monkeypatch.setattr(sys, "argv", ["fidopt", "run", "silent", "Any", "--machine", "m"])
     with pytest.raises(SystemExit, match="trained_on"):
@@ -2517,3 +2522,13 @@ def test_only_an_app_keeps_settings_and_one_from_a_folder_its_digest(monkeypatch
     assert [key[0] for key, line in tables.development_board("S") if "changed" in line] == ["me/Apps:Reg iterations=5"]  # the board says it
     monkeypatch.delenv("FIDOPT_APPS")  # its folder not named: nothing to compare, nothing said
     assert not any("changed" in line for _, line in tables.development_board("S"))
+
+
+def test_a_surface_dice_a_row_has_not_is_not_made_from_its_structures():
+    row = {"case": "a", "dice": 0.9, "per_structure": {"liver": [0.9, None, 0.8]}}
+    assert tables.on_own(row, {"liver"})["sdice"] is None and tables.on_own(row | {"sdice": 0.8}, {"liver"})["sdice"] == 0.8
+
+
+def test_a_full_disk_is_said_in_a_line(capsys):
+    cli.stopped(OSError, OSError(28, "No space left on device", "/data/x"), None)
+    assert capsys.readouterr().err == "fidopt stopped: [Errno 28] No space left on device: '/data/x'\n"

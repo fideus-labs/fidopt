@@ -355,10 +355,11 @@ def configured(method: str) -> dict:
 
 
 def reusable(row: dict, build: str | None, configuration: dict, method: dict) -> bool:
-    """Whether a row stands for this run: of this build of its case (a row that does not say its build proves nothing),
-    of this configuration, and of the method as it is now (``method``: its ``version``, its ``app``, the app's revision
-    and KonfAI's version as far as they can be read now; a row that does not record them proves nothing either)."""
-    return (build is not None and row.get("built") == build and all(row.get(k) == configuration.get(k) for k in ("set", "apps"))
+    """Whether a row stands for this run: no failure (it is tried again), of this build of its case (a row that does not
+    say its build proves nothing), of this configuration, and of the method as it is now (``method``: its ``version``,
+    its ``app``, the app's revision and KonfAI's version as far as they can be read now; a row that does not record them
+    proves nothing either)."""
+    return ("error" not in row and build is not None and row.get("built") == build and all(row.get(k) == configuration.get(k) for k in ("set", "apps"))
             and all(row.get(k) == v for k, v in method.items()))
 
 
@@ -778,7 +779,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     if os.environ.get("FIDOPT_RESULT_IMAGES") and task is not TASKS["registration"] and descriptor(dataset).get("use") != "ask" and \
             (imaged := previews.imaged(machine, method, published.named(dataset, protocol))) is not None:
         whole = {case.name for case in wanted if not case.large}  # a large case keeps no result image
-        done = {r["case"] for r in rows if r["case"] in done and ("error" in r or r["case"] not in whole or r["case"] in imaged)}
+        done = {r["case"] for r in rows if r["case"] in done and (r["case"] not in whole or r["case"] in imaged)}
     scratch = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir()))
     kept = scratch / "fidopt-runs" / work_folder(machine, method, published.named(dataset, protocol), configuration)
     pending = [case for case in wanted if case.name not in done]
