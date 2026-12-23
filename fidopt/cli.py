@@ -488,7 +488,7 @@ def main() -> None:
         from .run import setup
         setup()
     elif a.command == "check":
-        from .check import check, check_on, trained_on
+        from .check import check, check_on, declared
         if a.on:
             try:
                 dataset_name(a.on[0])
@@ -496,4 +496,4 @@ def main() -> None:
                 parser.error(f"argument --on: {error}")
             from .corpus import development_results
             os.environ["FIDOPT_RESULTS"] = str(development_results())  # as a development run: its times are never published
-        sys.exit(0 if all([trained_on(a.method), check_on(a.method, *a.on, a.gpu) if a.on else check(a.method, a.gpu)]) else 1)
+        sys.exit(0 if declared(a.method) and (check_on(a.method, *a.on, a.gpu) if a.on else check(a.method, a.gpu)) else 1)

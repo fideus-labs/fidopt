@@ -2179,11 +2179,13 @@ def test_the_research_board_ranks_every_dataset_of_a_track_the_official_one_the_
 
 def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(monkeypatch, tmp_path, capsys):
 
-    hub(monkeypatch, tmp_path, datasets={"Any": {}}, methods={"silent": {"title": "S"}, "clean": {"trained_on": []}, "learnt": {"trained_on": ["Seen"]},
+    hub(monkeypatch, tmp_path, datasets={"Any": {}}, methods={"silent": {"licence": "MIT"}, "clean": {"licence": "MIT", "trained_on": []}, "learnt": {"licence": "MIT", "trained_on": ["Any", "Typo"]},
+                                        "unlicensed": {"trained_on": []}, "word": {"licence": "MIT", "trained_on": "Any"},
                                         "presets": {"presets": {"said": {"trained_on": []}, "not": {}}}})
     assert [m for m in ("identity", "silent", "clean", "learnt", "presets#said", "presets#not", "elsewhere") if run.undeclared(m)] == ["silent", "presets#not"]
-    assert not check.trained_on("silent") and check.trained_on("clean") and check.trained_on("learnt")
-    assert "Seen (never run there)" in capsys.readouterr().out
+    assert [m for m in ("silent", "clean", "learnt", "unlicensed", "word") if check.declared(m)] == ["clean", "learnt"]
+    said = capsys.readouterr().out
+    assert "Any, Typo (never run there); not a dataset of the corpus, check the spelling: Typo" in said and "does not say its license " in said
     monkeypatch.setattr(sys, "argv", ["fidopt", "run", "silent", "Any", "--machine", "m"])
     with pytest.raises(SystemExit, match="trained_on"):
         cli.main()
