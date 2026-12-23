@@ -3,7 +3,7 @@ import zipfile
 import pytest
 import requests
 
-from fidopt import corpus, fetch
+from fidopt import corpus, fetch, lint
 
 
 class Reply:
@@ -96,6 +96,9 @@ def test_a_prepare_script_makes_the_pool_or_the_cases_asked(tmp_path, monkeypatc
     assert list(fetch.wanted()) == [("a", out / "a"), ("b", out / "b")] and not (out / "d").exists()
     monkeypatch.setattr("sys.argv", [script, "raw", str(out), "e"])
     assert list(fetch.wanted()) == [("e", out / "e")] and (out / "e").is_dir()
+    (tmp_path / "dataset.json").write_text('{"cases": ["a"]}')  # drawn without development cases
+    monkeypatch.setattr("sys.argv", [script, "raw", str(out)])
+    assert list(fetch.wanted()) == [("a", out / "a")]
 
 
 def test_an_archive_of_another_size_is_refused(tmp_path):
@@ -112,3 +115,4 @@ def test_a_prepare_script_reuses_a_siblings(tmp_path, monkeypatch):
     (tmp_path / "A" / "prepare.py").write_text("def twice(x):\n    return 2 * x\n")
     monkeypatch.setattr(corpus, "folder", lambda dataset: tmp_path / dataset)
     assert corpus.sibling("A").twice(2) == 4 and corpus.sibling("A") is corpus.sibling("A")
+    assert lint.OTHER.findall('corpus.sibling("A").twice') == [("A", "")]  # fidopt lint names a sibling that does not exist

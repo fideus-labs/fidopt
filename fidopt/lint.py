@@ -15,7 +15,7 @@ from .corpus import datasets, descriptor
 MODALITIES = {"ct", "cbct", "fluorescence", "fundus", "microct", "mr", "pet", "spect", "us", "xray", "photo", "dermoscopy", "endoscopy",
               "microscopy", "histology", "brightfield", "shg", "em", "chlorophyll", "optical", "sar"}
 QUALITIES = {"expert", "semi-automatic", "automatic", "synthetic", "provider"}
-OTHER = re.compile(r"""folder\(\s*["']([\w.-]+)["']|(?<![.\w])\.\./(?!\.\.?/)([\w.-]+)/""")  # another dataset's folder a prepare.py names
+OTHER = re.compile(r"""(?:folder|sibling)\(\s*["']([\w.-]+)["']|(?<![.\w])\.\./(?!\.\.?/)([\w.-]+)/""")  # another dataset's folder a prepare.py names
 USE = {"open": "any purpose, under the licence's conditions", "non-commercial": "non-commercial research only",
        "ask": "not redistributed: each user builds the cases from the provider's files, under the provider's terms"}
 #: The legal code of the licences that are not Creative Commons'

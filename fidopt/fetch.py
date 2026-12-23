@@ -137,7 +137,7 @@ def wanted():
     """Each case ``prepare.py RAW OUT [CASE ...]`` asks for, with its folder made in OUT: those named, else the
     descriptor's test and development cases."""
     info = json.loads(Path(sys.argv[0]).with_name("dataset.json").read_text())
-    for case in sys.argv[3:] or info["cases"] + info["development"]:
+    for case in sys.argv[3:] or info["cases"] + info.get("development", []):
         folder = Path(sys.argv[2]) / case
         folder.mkdir(parents=True, exist_ok=True)
         yield case, folder

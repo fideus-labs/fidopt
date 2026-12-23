@@ -297,6 +297,10 @@ def test_the_draw_follows_the_seed_the_strata_and_leaves_development_out(monkeyp
     assert drawn != corpus.draw("y", pool)                              # each dataset has its own draw
     spec["draw"]["strata"] = {"a": ["a*"], "b": ["b*"], "c": spec["draw"]["strata"]["c"]}
     assert corpus.draw("x", pool) == drawn  # a stratum by the beginning of its names, or one by one
+    spec["draw"]["strata"]["c"] = ["c*", "b1"]
+    with pytest.raises(SystemExit, match="not in one stratum exactly: b1$"):  # a case of two strata would be drawn twice
+        corpus.draw("x", pool)
+    spec["draw"]["strata"]["c"] = ["c*"]
     # development cases since taken from another split: held out, the draw replays from the descriptor alone
     spec["draw"]["held_out"], spec["development"] = spec["development"], ["t0", "t1"]
     assert corpus.draw("x", pool) == drawn

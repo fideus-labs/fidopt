@@ -468,8 +468,8 @@ def draw(dataset: str, pool: list[str], development: list[str] | None = None) ->
         raise SystemExit(f"{dataset} has no draw: its test cases are its provider's split, as its descriptor lists them")
     pool = set(pool) - set(info.get("development", []) if development is None else development) - set(spec.get("held_out", []))
     strata = _strata(spec, pool) if "strata" in spec else [pool]
-    if set().union(*strata) != pool:
-        raise SystemExit(f"{dataset}: the strata do not cover {sorted(pool - set().union(*strata))}")
+    if wrong := [name for name in sorted(pool) if sum(name in s for s in strata) != 1]:
+        raise SystemExit(f"{dataset}: not in one stratum exactly: {', '.join(wrong[:5])}")
     if len(pool) < spec["count"]:
         raise SystemExit(f"{dataset}: {len(pool)} eligible cases (with a ground truth, neither development nor held out), "
                          f"and the draw takes {spec['count']}: --from names the folder prepare.py --pool writes")
