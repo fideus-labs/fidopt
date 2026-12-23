@@ -331,7 +331,7 @@ def test_the_about_page_leaves_the_rules_to_the_documentation(drawn_data):
 def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
     """The filter stands before the gallery, in sight (beside it on a wide screen): a search by name and a row of chips
     a facet, the address keeping both. A card the name leaves out is hidden (to come back as the search changes), and the count and the filter's own
-    link follow. Each card has a Compare box beside its star; "Select all shown" ticks the cards shown, and a bar at the
+    link follow. Each card has a Compare box beside its star, and a bar at the
     bottom of the screen says how many are ticked and, from two of them, ranks them together on the together page."""
     text = three_a_task(json.loads(drawn_data))
     pages = site.drawn(text, ["registration", "registration/filter/all+all+all+all/registration1", "registration/filter/intra+all+all+all/registration",
@@ -361,12 +361,11 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
     evil = site.drawn(text, ['registration/filter/all+all+all+all/x"style="position:fixed"onmouseover="alert(1)'])
     evil = next(iter(evil.values()))
     assert 'onmouseover="' not in evil and 'style="position' not in evil and '"style=' not in evil
-    # a Compare box a card, distinct from its star; Select all shown; the bar at the bottom hidden while nothing is ticked
+    # a Compare box a card, distinct from its star; the bar at the bottom hidden while nothing is ticked
     card = every.split('data-dataset="registration0">')[1].split("</article>")[0]
     assert '<label class="compare" data-script><input type="checkbox" name="compare" value="registration0">Compare</label>' in card and '<button class="star"' in card
-    assert '<button class="link" type="button" id="select-shown" data-script>Select all shown</button>' in every
     assert '<aside class="tray" id="tray" aria-label="Challenges ticked" data-script hidden>' in every
-    # ticked, by their boxes or by Select all shown over a name: the bar says how many and ranks them together from two
+    # ticked, the bar says how many and ranks them together from two
     drawn = value(text, '{one, ticked: pages.registration()}',
                   'PICKED.add("registration0"); PICKED.add("segmentation0"); const one = tray("registration"); PICKED.add("registration2");')
     assert '<p><b>1</b> selected</p><a class="btn primary" role="link" aria-disabled="true">Rank them together</a>' in drawn["one"]

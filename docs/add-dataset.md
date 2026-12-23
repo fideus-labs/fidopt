@@ -67,7 +67,6 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
   "dimension": 2,
   "unit": "px",
   "origin": ["https://zenodo.org/records/8231412", "https://doi.org/10.1002/mp.16812"],
-  "access": "open",
   "licence": "CC BY 4.0 (the Zenodo record)",
   "spdx": "CC-BY-4.0",
   "use": "open",
@@ -80,9 +79,9 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
     "tolerance_mm": 2,
     "quality": {"labels": "expert"}
   },
-  "source": {"prepare": "prepare.py", "layout": {"image": "image.nii.gz", "labels": "labels.nii.gz"}},
+  "source": {"layout": {"image": "image.nii.gz", "labels": "labels.nii.gz"}},
   "notes": ["Patients. One image a patient, its first view."],
-  "tracks": {"seg-breast-tumour-us-2d": {"title": "Breast tumours on ultrasound, 2D segmentation", "task": "segmentation"}},
+  "tracks": {"seg-breast-tumour-us-2d": {"title": "Breast tumours on ultrasound, 2D segmentation"}},
   "unofficial": true
 }
 ```
@@ -96,15 +95,14 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
 | `modalities`, `anatomy` | `["ct", "ct"]`, `"lung"`; for synthesis, the source then the target ([the codes](contract.md)) |
 | `setting` | for a registration: `same patient`, `inter-patient`, `atlas to subject` |
 | `origin` | the dataset's own pages, papers and code |
-| `access` | `open`: anyone downloads it, without an account |
 | `licence`, `spdx`, `use` | the licence in words, as an SPDX expression, and `open`, `non-commercial` or `ask` |
 | `licence_note` | what the statements of terms say, where they differ or leave a doubt |
 | `credit` | the creators and the citation the provider asks for, as its LICENSE.md gives them (an attribution licence asks it) |
 | `cases`, `development` | the test and development case names |
-| `draw` | how they were drawn: `seed`, `count` (a tenth of the subjects, rounded, 10 to 30), `strata` (`{"site_a": ["p1", "p2"], ...}`: each source's cases, drawn in proportion), `held_out` (the names left out of the pool, the reason in `split`), and `name` when the draw was made under another dataset name |
+| `draw` | how they were drawn: `seed`, `count` (a tenth of the subjects, rounded, 10 to 30), `strata` (`{"site_a": ["a_*"], "site_b": ["p1", "p2"]}`: each source's cases, by the beginning of their names or one by one, drawn in proportion), `held_out` (the names left out of the pool, the reason in `split`), and `name` when the draw was made under another dataset name |
 | `split` | two or three sentences on how the cases were chosen |
 | `truth` | what results are checked against (below) and its `quality`: `expert`, `semi-automatic`, `automatic`, `synthetic` or `provider` |
-| `source` | `prepare` (the script) and `layout`: which file of a case folder is which image |
+| `source` | `layout`: which file of a case folder is which image |
 | `notes` | short facts a reader needs: where the ground truth falls short, how aligned the pairs start |
 | `unofficial` | `true` while the maintainers have not accepted the dataset: it is shown tagged unofficial and ranked on the research board only. It leaves the descriptor when the pull request is merged ([Contributing](contributing.md)) |
 
@@ -147,7 +145,7 @@ Optional keys:
 - **Derived datasets.** `"from": {"dataset": "AMOS_CTCT", "images": ["fixed", "moving"]}` makes each image of a
   registration pair a segmentation case, named `<pair>/<side>`, with no file copied; `"labels": "<set>"` takes the
   source's other label set. `"from": {"dataset": ..., "source": "moving", "target": "fixed"}` makes each pair a
-  synthesis case. Cases, development cases, labels and licence follow the source unless the descriptor says otherwise.
+  synthesis case. Cases, development cases, labels, licence and `origin` follow the source unless the descriptor says otherwise.
   A derived dataset's folder holds its descriptor and its `LICENSE.md` alone, in the repository of its source.
 - **Several images of one modality** (BraTS's T1, T1Gd, T2 and FLAIR): one vector image from `prepare.py`, its
   components named in `"channels"` from `t1`, `t1c`, `t1ir`, `t2`, `flair`, `pd`, `dwi`, `adc`. A method runs on it
@@ -163,8 +161,7 @@ Optional keys:
 - **Measures shown and not ranked:** `"unranked": ["hd95"]`.
 - **A known deformation** applied to the moving image: `"warp"` ([the protocol](protocol.md)).
 - **Development cases taken from elsewhere:** `"development_source"` (below, "Build").
-- **For the maintainers:** `"official"`, a challenge's own way to score; `"showcase"`, a place among the home page's pictures;
-  `"other_tasks"`, what else its images could serve.
+- **For the maintainers:** `"official"`, a challenge's own way to score; `"showcase"`, a place among the home page's pictures.
 - **Images too large for memory** (whole slides, light-sheet volumes): `"large": true`. They are built block by
   block from a MetaImage, an uncompressed NIfTI or an OME-Zarr store, their axes the world axes.
 

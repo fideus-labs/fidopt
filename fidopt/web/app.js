@@ -182,8 +182,8 @@ document.addEventListener("input", event => {
   drawn = "";  // the address moved without the router: the next one draws its page
 });
 document.addEventListener("keydown", event => { if (event.target.id === "named" && event.key === "Enter") { event.target.blur(); toShown(); } });
-// The challenges ticked to rank together: every box of a dataset follows the one ticked, "Select all shown" ticks each
-// card a filter leaves, Clear unticks the task's; the bar at the bottom is drawn again.
+// The challenges ticked to rank together: every box of a dataset follows the one ticked, Clear unticks
+// the task's; the bar at the bottom is drawn again.
 function ticked(task) {
   for (const box of document.querySelectorAll('#page input[name="compare"]')) box.checked = PICKED.has(box.value);
   pick("tray").outerHTML = tray(task);

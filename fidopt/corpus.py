@@ -338,7 +338,7 @@ def descriptor(dataset: str) -> dict:
         for key in ("cases", "development"):
             if key in source:
                 info.setdefault(key, [f"{pair}/{side}" if side else pair for pair in source[key] for side in sides])
-        for key in ("spdx", "use", "licence"):
+        for key in ("spdx", "use", "licence", "licence_note", "origin"):
             if key in source:
                 info.setdefault(key, source[key])
         if "images" in spec and "labels" not in spec:  # its main labels; a synthesis segments both images itself
@@ -423,17 +423,24 @@ def label_map_flaw(values) -> str | None:
 @functools.cache
 def tracks() -> dict:
     """The boards. A track is defined in the descriptors of the datasets it ranks, the same in each (``tracks``: its
-    name, its ``title``, and ``apart`` why it is shown apart, ``truth``, ``task``, ``note`` when it says them)."""
+    name, its ``title``, and ``apart`` why it is shown apart, ``truth``, ``note`` when it says them); its task is theirs."""
     found = {}
     for name in datasets():
-        for track, spec in descriptor(name).get("tracks", {}).items():
-            found.setdefault(track, {**spec, "datasets": []})["datasets"].append(name)
+        info = descriptor(name)
+        for track, spec in info.get("tracks", {}).items():
+            found.setdefault(track, {**spec, "task": task(info), "datasets": []})["datasets"].append(name)
     return found
 
 
 def shuffled(names, salt: str) -> list[str]:
     """The names in the order of sha256("<salt>:<name>"): a shuffle anyone can redo, whatever the language."""
     return sorted(names, key=lambda name: hashlib.sha256(f"{salt}:{name}".encode()).hexdigest())
+
+
+def _strata(spec: dict, pool) -> list[set[str]]:
+    """The names of ``pool`` in each stratum of a draw: those it lists, or that begin as one of its ``"site_a_*"`` says."""
+    listed = [(set(names), tuple(n[:-1] for n in names if n.endswith("*"))) for names in spec["strata"].values()]
+    return [{n for n in pool if n in names or n.startswith(starts)} for names, starts in listed]
 
 
 def draw(dataset: str, pool: list[str], development: list[str] | None = None) -> list[str]:
@@ -445,7 +452,7 @@ def draw(dataset: str, pool: list[str], development: list[str] | None = None) ->
     if not (spec := info.get("draw")):
         raise SystemExit(f"{dataset} has no draw: its test cases are its provider's split, as its descriptor lists them")
     pool = set(pool) - set(info.get("development", []) if development is None else development) - set(spec.get("held_out", []))
-    strata = [pool & set(s) for s in spec["strata"].values()] if "strata" in spec else [pool]
+    strata = _strata(spec, pool) if "strata" in spec else [pool]
     if set().union(*strata) != pool:
         raise SystemExit(f"{dataset}: the strata do not cover {sorted(pool - set().union(*strata))}")
     if len(pool) < spec["count"]:
@@ -467,7 +474,7 @@ def test_split(dataset: str, pool: list[str]) -> list[str]:
     info = descriptor(dataset)
     spec = info.get("draw") or {}
     if "strata" in spec:
-        inside = set().union(*map(set, spec["strata"].values()))
+        inside = set().union(*_strata(spec, pool))
     elif spec.get("count") == len(info["cases"]):
         inside = {*info["cases"], *spec.get("held_out", [])}
     else:
@@ -504,7 +511,7 @@ def development(dataset: str, pool: list[str], count: int, avoid: list[str] = ()
         raise SystemExit(f"{dataset}: this pool does not give the test cases the descriptor holds")
     # the draw's held_out (another dataset's patients, say) never becomes development either
     left = set(pool) - set(test) - set(have) - set(avoid) - set((spec or {}).get("held_out", []))
-    strata = [set(s) for s in spec["strata"].values()] if drawn and "strata" in spec else [set(split)]
+    strata = _strata(spec, {*split, *have}) if drawn and "strata" in spec else [set(split)]
     if drawn and (other := set(pool) - set(split)):  # another split of the provider: the draw never sees it
         strata.append(other)
     queues = [shuffled(left & s, f"{spec['seed'] if spec else 2026}:{(spec or {}).get('name', dataset)}")[::-1] for s in strata]

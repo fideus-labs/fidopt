@@ -83,7 +83,7 @@ PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of pro
 PARTS = ("data", "pairs", "truth")  # the parts of a page an address can name: #/dataset/NAME/data
 # What no page, the API nor this file reads, left out of the data: of a dataset's descriptor (its family stays: FidLab
 # reads it), of an app's facts or a preset's.
-UNREAD = {"descriptor": {"source", "draw", "licence_note", "shared_subjects", "other_tasks", "large", "stains", "warp", "development_source"},
+UNREAD = {"descriptor": {"source", "draw", "licence_note", "shared_subjects", "large", "warp", "development_source"},
           "app": {"tta", "training_licence", "monomodal", "rigid", "max_side", "datasets", "corrections", "box", "channels", "tier"}}
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""

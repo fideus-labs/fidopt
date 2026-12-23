@@ -97,7 +97,7 @@ def scripted(monkeypatch, scripts: dict):
 def described(title, **info):
     """A descriptor with every field a page reads, of an open dataset of two test cases and one development case."""
     return {"title": title, "description": f"{title}, made up for a test.", "anatomy": "abdomen", "aligned": True,
-            "split": "2 test cases.", "origin": ["https://example.org"], "access": "open", "licence": "CC BY 4.0",
+            "split": "2 test cases.", "origin": ["https://example.org"], "licence": "CC BY 4.0",
             "spdx": "CC-BY-4.0", "use": "open", "notes": [], "cases": ["c1", "c2"], "development": ["d1"],
             "source": {"layout": {}}, **info}
 
