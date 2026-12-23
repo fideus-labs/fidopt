@@ -30,7 +30,7 @@ METRICS = {"dice": ("Dice", 1), "sdice": ("Surface Dice", 1),
            "mae": ("MAE", -1), "psnr": ("PSNR dB", 1), "ssim": ("SSIM", 1)}
 #: Shown on the boards, never ranked: rTRE, the TRE over a length; the anatomy segmented on a synthetic image, against a
 #: program's reading of the real one.
-ORGANS = {"seg_dice": ("Organs Dice", 1), "seg_hd95": ("Organs HD95 mm", -1)}
+ORGANS = {"seg_dice": ("Anatomy Dice", 1), "seg_hd95": ("Anatomy HD95 mm", -1)}
 SHOWN = {"rtre", *ORGANS}
 #: The measure a dataset is read by, as the site takes it: the first of these its board ranks
 MAIN = ("dice_auc", "dice", "tre", "hd95", "mae", "psnr", "ssim")
@@ -386,7 +386,7 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     if any(machine == "submitted" for (_, machine), _ in lines):
         print("  submitted: results computed elsewhere, scored by fidopt score")
     if "seg_dice" in columns:
-        print("  Organs: segmented on the synthetic and on the real image, then compared; shown, not ranked")
+        print("  Anatomy: segmented on the synthetic and on the real image, then compared; shown, not ranked")
     if "sdlogj" in columns:
         print("  SDlogJ: the spread of the log of the field's Jacobian, lower is smoother")
     if lines and task(info) == "synthesis" and not floored(dict(lines)):

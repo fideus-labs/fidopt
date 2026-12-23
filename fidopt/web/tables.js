@@ -248,7 +248,7 @@ function resultsTable(name) {
       + `each column is in colour. ± is the 95% interval of the mean over the ${noun(name, set.cases.length)}. Two methods are tied when a paired Wilcoxon `
       + `test on the shared ${word}s does not find the upper one better on ${esc(label(main, name))} (5%): the places a method could hold are then shown under `
       + `its own. A method is ranked once it has a result on every ${word}. ${FAILS[set.task]}</p>`
-      + `<p class="small">View opens a result's images, where they are kept; a column title sorts by it.${several ? "" : ` Time and memory measured on <span title="${esc(D.machines[machines[0]]?.title ?? "")}">${esc(short(machines[0] ?? ""))}</span>.`}</p>`
+      + `<p class="small">View opens a result's images, where they are kept; a column title sorts by it.${several || machines[0] === "none" ? "" : ` Time and memory measured on <span title="${esc(D.machines[machines[0]]?.title ?? "")}">${esc(short(machines[0] ?? ""))}</span>.`}</p>`
       + (skipped.length ? `<p class="small">* shown, not ranked: ${set.task === "segmentation" ? "a structure a method misses has no distance, so its HD95 leaves out its worst errors"
         : "on this dataset it is checked against the output of a program"}.</p>` : "")
       + set.board.flatMap(l => l.notes.map(n => `<p class="small"><b>${esc(title(l.method))}.</b> ${esc(n.note)}</p>`)).join("")

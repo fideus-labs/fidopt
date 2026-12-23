@@ -79,6 +79,8 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
         return get(info["from"]["dataset"], count, train, avoid, skip_shared, test)
     if test or not (count or train):
         split, wanted = ("test", info["cases"]) if test else ("development", info.get("development", []))
+        if not wanted:
+            raise SystemExit(f"{dataset} has no {split} case")
         held = download(dataset, split)
         if set(wanted) <= set(held):
             print(f"{dataset}: {len(wanted)} {split} cases in {root() / dataset / split}, {'built here' if local else 'as the corpus repository keeps them'}, under "

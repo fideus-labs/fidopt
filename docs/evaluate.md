@@ -47,7 +47,8 @@ for case in present("L2R_HippocampusMR", development_cases("L2R_HippocampusMR"))
     sitk.WriteImage(field, f"fields/{case.slug}.nii.gz")
 ```
 
-For a segmentation or a synthesis, the image a method reads is `case.image`, and its result is on that image's grid.
+For a segmentation or a synthesis, the image a method reads is `case.image`, and its result is on that image's grid;
+a synthesis's real image is `case.target`, and its mask `case.mask`.
 
 ```bash
 # fields, in millimetres
