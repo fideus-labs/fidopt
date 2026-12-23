@@ -22,9 +22,9 @@ dependencies = [
     "zarr>=3",
     # the evaluator: KonfAI with the criteria of fidopt/evaluation/*.yml (HD95, JacobianLogStd and JacobianFolding within a mask),
     # and the networks of the geometry's segmenter, TotalSegmentator's KonfAI port (smp)
-    "konfai[imaging,smp]>=1.9.1",
+    "konfai[imaging,smp]>=1.9.2",
     # the inference stage of a synthesis's geometry (KonfAIInference): konfai-apps, which names its own konfai
-    "konfai-apps>=1.9.1",
+    "konfai-apps>=1.9.2",
     # the corpus, the apps and the scores are read from Hugging Face
     "huggingface_hub",
     "requests",
@@ -86,7 +86,7 @@ torch = { version = "==2.14.1", index = "https://download.pytorch.org/whl/cpu" }
 torchvision = { version = "==0.29.2", index = "https://download.pytorch.org/whl/cpu" }
 zarr = "==3.4.1"
 # KonfAI and its apps package, one version: konfai-apps names the konfai it runs on
-konfai-apps = "==1.9.1"
+konfai-apps = "==1.9.2"
 pyarrow = "==26.0.0"
 segmentation-models-pytorch = "==0.5.0"
 pytest = "==9.1.1"
