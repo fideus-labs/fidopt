@@ -266,6 +266,7 @@ function promptedTables(name) {
       + `<th class="n">Time s</th><th class="n">RAM GB</th><th class="n">GPU GB</th></tr></thead>`;
     const row = l => `<tr class="${l.rank == null ? "off" : ""}"><td class="c">${pos(place(lines, l))}${spread(l)}</td>`
       + `<td class="name">${methodLink(l.method, name, false)}${l.cases < l.of ? tag(`${l.cases}/${noun(name, l.of)}`, "warn") : ""}`
+      + `${METHODS[base(l.method)]?.corrections === false ? tag("no corrective click", "", "It takes the first prompt alone: its first mask is scored at every step.") : ""}`
       + `${unopen(l.licence)}${l.failed ? tag(`${l.failed} failed`, "bad") : ""}</td>`
       + columns.map(k => `<td class="n">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
       + ["seconds", "ram_mb", "vram_mb"].map(k => `<td class="n">${cellText(k, l[k])}</td>`).join("") + `</tr>`;

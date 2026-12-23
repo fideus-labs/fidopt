@@ -3,11 +3,11 @@ const esc = text => String(text ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "
 const attrs = object => Object.entries(object).filter(([, v]) => v != null && v !== false)
   .map(([k, v]) => v === true ? ` ${k}` : ` ${k}="${esc(v)}"`).join("");
 
-// A method by its name, linked to its page, how it is run in a tag but in a ranking (`runner` false: the method's page
-// says it).
+// A method by its name, linked to its page when it has one (an app of this machine alone has none), how it is run in a tag
+// but in a ranking (`runner` false: the method's page says it).
 const methodLink = (method, dataset, runner = true) => { if (method === "identity") return esc(title(method, dataset));
   const [name, how] = named(method);
-  return `<a href="#/method/${esc(known(method))}" title="${esc(title(method))}">${esc(name)}</a>`
+  return (KNOWN.includes(known(method)) ? `<a href="#/method/${esc(known(method))}" title="${esc(title(method))}">${esc(name)}</a>` : esc(name))
     + (how && runner ? tag(how) : ""); };
 const setLink = dataset => `<a href="#/dataset/${esc(dataset)}">${esc(SETS[dataset].title)}</a>`;
 // A link that opens the viewer where it is; the address it carries reopens it from anywhere.
