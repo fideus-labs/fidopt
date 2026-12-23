@@ -85,7 +85,7 @@ PARTS = ("data", "pairs", "truth")  # the parts of a page an address can name: #
 # reads it), of an entry of the screening, of an app's facts or a preset's.
 UNREAD = {"descriptor": {"source", "draw", "licence_note", "shared_subjects", "other_tasks", "large", "stains", "warp", "development_source"},
           "screening": {"size", "published", "other_tasks", "dataset", "spdx", "checked"},
-          "app": {"tta", "training_licence", "monomodal", "rigid", "max_side", "datasets", "corrections", "box", "channels", "tier"}}
+          "app": {"tta", "training_licence", "monomodal", "rigid", "max_side", "datasets", "box", "channels", "tier"}}
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
 const fs = require("fs"), vm = require("vm"), {data, routes} = JSON.parse(fs.readFileSync(0, "utf8"));
