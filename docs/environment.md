@@ -18,9 +18,9 @@
 | `FIDOPT_RESULTS` | the rows `fidopt run` writes, `results/` of the current folder unless set; once set, those rows stand alone: `fidopt table` reads no published row beside them, and `fidopt publish` refuses them |
 | `FIDOPT_MACHINE` | the machine a run's rows are filed under, `results/<machine>/`; the hostname unless set |
 | `FIDOPT_DATASETS` | folders holding local copies of corpus folders (a dataset being added or changed), separated like `PATH`; they win over Hugging Face |
-| `FIDOPT_CONTAINER` | a Docker image an app of `FIDOPT_APPS` runs in, for code this machine should not run itself (an agent's): no network, a read-only system, only its inputs and its work folder mounted; the image's `FIDOPT_APP_PYTHON` runs it |
+| `FIDOPT_CONTAINER` | a Docker image an app of `FIDOPT_APPS` runs in, for code this machine should not run itself (an agent's): no network, a read-only system, only its inputs and its work folder mounted; the image's `FIDOPT_APP_PYTHON` runs it: build one where fidopt is installed and `fidopt setup` was run, that variable naming the Python it made |
 | `FIDOPT_WARP_SECRET` | the maintainers' secret a test case's known warp is drawn with (`fidopt build`): without it, the test cases of a dataset with a known warp are not built, they come built from Hugging Face |
-| `FIDOPT_RESULT_IMAGES` | a folder `fidopt run` writes each result's image into, for the site's viewer |
+| `FIDOPT_RESULT_IMAGES` | a folder `fidopt run` writes each result's image into, for the site's viewer: the test cases' only, never with `--dev` |
 | `FIDOPT_APP_PYTHON` | the Python the apps run in, with KonfAI and konfai-apps: the one `fidopt setup` makes (`fidopt/runners/venv`) unless set |
 | `FIDOPT_APP_RUNNER` | the command that runs an app, with its own arguments: the `konfai-apps` beside that Python unless set; another runner of its interface, its `infer` and `download` (`konfai-edge-apps`) |
 | `FIDOPT_HF_CLIENT_ID` | the Hugging Face OAuth app a reader opens a correction with, read when the site is built (`fidopt site`); without it the site says what to upload by hand |

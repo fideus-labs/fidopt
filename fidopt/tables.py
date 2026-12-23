@@ -329,9 +329,9 @@ def show(dataset: str, dev: bool = False, structures: bool = False) -> None:
     """The dataset's board, a segmentation's with the Dice of its ``structures`` one by one, then the board of each
     protocol prompted methods were run under on it."""
     from .prompted import PROTOCOLS
-    for protocol in (None, *PROTOCOLS):
-        lines = development_board(dataset, protocol) if dev else board(dataset, protocol)
-        if lines or not protocol:
+    boards = {p: development_board(dataset, p) if dev else board(dataset, p) for p in (None, *PROTOCOLS)}
+    for protocol, lines in boards.items():
+        if lines or not (protocol or any(boards.values())):
             _show(dataset, lines, dev, protocol)
         if structures and any(drawn := [v.get("structures", {}) for _, v in lines]):
             print("\n  Dice of each structure, a column a line above, in their order")
