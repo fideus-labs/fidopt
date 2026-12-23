@@ -176,7 +176,7 @@ A wrong sign or axis order gives a plausible wrong score, so the convention is c
 
 - `fidopt check <method>` registers a synthetic volume shifted by a known translation, on an oblique, axis-permuted,
   anisotropic grid, with the moving image once on the fixed grid and once on another. OK: the field as written
-  recovers the translation within 1 mm and, read with a wrong sign, component order, frame, direction or spacing, it
+  recovers the translation within 1 mm and, read in voxels or with a wrong sign, component order, frame, direction or spacing, it
   misses it by more than 2.5 mm. FAILED: a wrong reading comes closer to the translation than the field as written, by
   more than 0.5 mm. Anything else is undecided: a field that does not recover the translation says nothing of its
   convention, and `--on` a real case decides. A method that takes 2D is also checked on a 2D colour image, three 8-bit components a
@@ -184,7 +184,8 @@ A wrong sign or axis order gives a plausible wrong score, so the convention is c
   a pixel, where it makes one, is checked with it.
 - `fidopt check <method> --on <dataset> <case>` uses the real scorer on a corpus case. OK: the field as written beats
   every wrong reading and the zero field, by more than 0.01 of Dice or 0.5 mm of landmark error. FAILED: a wrong
-  reading beats it by as much. Anything else is undecided: the field moved too little to tell, and another case may.
+  reading beats it by as much; so do voxels, a direction or a spacing forgotten, which may change nothing on that grid and hold
+  back no OK. Anything else is undecided: the field moved too little to tell, and another case may.
   This is the check for networks trained on anatomy. Undecided, like FAILED, does not pass.
 
 ## 3. Scoring

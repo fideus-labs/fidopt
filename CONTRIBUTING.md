@@ -39,8 +39,8 @@ hf download fideus-labs/fidopt --type dataset --revision refs/pr/<n> --include "
 
 | It brings | Check it with |
 |---|---|
-| a method | [`verify-method`](skills/verify-method/SKILL.md) |
-| a dataset | the [review of a dataset](skills/add-dataset/review.md); `FIDOPT_DATASETS` names the folder it was downloaded to |
+| a method | [`verify-method`](https://github.com/fideus-labs/fidopt/blob/main/skills/verify-method/SKILL.md) |
+| a dataset | the [review of a dataset](https://github.com/fideus-labs/fidopt/blob/main/skills/add-dataset/review.md); `FIDOPT_DATASETS` names the folder it was downloaded to |
 | a correction | `fidopt corrections <its address>`, then [Correct a reference](docs/review.md), "accept one" |
 | results | nothing: it is closed, and its author is asked for the method |
 

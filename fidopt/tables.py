@@ -77,11 +77,12 @@ def notes(method: str, dataset: str) -> list[dict]:
 def covered(method: str, dataset: str, rows: dict[str, dict] | None = None) -> set[str] | None:
     """The dataset's structures a segmentation method writes, by its app.json's ``structures`` (names matched as in
     scoring, merges included), or, for maps computed elsewhere (fidopt score), those its ``rows`` found in one of them
-    at least; None when it names none."""
+    at least; None when it does not say."""
     from .run import described, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     from .structures import match
     if not described(method):
-        return {n for r in (rows or {}).values() for n in r.get("per_structure", {}) if n not in r["missing"]} or None
+        scored = [r for r in (rows or {}).values() if "per_structure" in r]
+        return {n for r in scored for n in r["per_structure"] if n not in r["missing"]} if scored else None
     if not method_info(method).get("structures"):
         return None
     labels = {str(k): v for k, v in descriptor(dataset)["truth"]["labels"].items()}

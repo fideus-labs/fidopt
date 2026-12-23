@@ -33,6 +33,8 @@ SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped
 ACCURATE, APART, MARGIN = 1.0, 2.5, 0.5
 #: On a real case (check_on), the lead the field as written must hold over every other reading: Dice, or mm of TRE
 LEAD = {"dice": 0.01, "tre": 0.5}
+#: The mistakes that change nothing on a grid of 1 mm along the axes: there, no field is told from them
+OF_THE_GRID = ("in voxels", "direction forgotten", "spacing forgotten", "spacing reversed")
 
 
 def licence(method: str) -> bool:
@@ -111,14 +113,23 @@ def told(errors: dict[str, float]) -> tuple[str, str]:
                               "method did not register this pair closely enough to tell its convention")
 
 
+def readings(u: np.ndarray, spacing: np.ndarray, direction: np.ndarray) -> dict[str, np.ndarray]:
+    """A field (its vectors last) with each usual mistake undone: the one its method made gives the right field back."""
+    along = u @ np.linalg.inv(direction).T  # along the image's axes
+    return {"as written": u, "negated": -u, "components reversed": u[..., ::-1], "RAS axes": u * np.array([-1, -1, 1])[:u.shape[-1]],
+            "in voxels": (u * spacing) @ direction.T, "direction forgotten": u @ direction.T,
+            "spacing forgotten": (along * spacing) @ direction.T, "spacing reversed": (along * spacing / spacing[::-1]) @ direction.T}
+
+
 def led(scores: dict[str, float], lead: float) -> str:
-    """check_on's verdict from each reading's score (higher is better): OK, FAILED or UNDECIDED, and why."""
+    """check_on's verdict from each reading's score (higher is better): OK, FAILED or UNDECIDED, and why. A mistake of
+    the grid (OF_THE_GRID) fails a field, and holds back no OK."""
     written = scores["as written"]
     wrong = max((k for k in scores if k not in ("as written", "zero field")), key=scores.get)
-    if all(written > v + lead for k, v in scores.items() if k != "as written"):
-        return "OK"
     if scores[wrong] > written + lead:
         return f"FAILED: read {wrong}, the field scores better than as written"
+    if all(written > v + lead for k, v in scores.items() if k != "as written" and k not in OF_THE_GRID):
+        return "OK"
     return (f"UNDECIDED: the field as written does not lead every other reading and the zero field by {lead}: it moved too "
             "little on this case to tell its convention; another case may")
 
@@ -149,12 +160,7 @@ def convention(method: str, gpu: str, dimension: int) -> str:
                 print(f"{method}, {dimension}D, {name}: {error}")
                 return "FAILED"
             u = np.median(sitk.GetArrayFromImage(field)[(slice(12, -12),) * dimension].reshape(-1, dimension), axis=0)
-            spacing = np.array(fixed.GetSpacing())
-            voxels = np.linalg.inv(direction) @ u / spacing  # the voxel displacement behind u
-            readings = {"as written": u, "negated": -u, "components reversed": u[::-1], "RAS axes": u * [-1, -1, 1][:dimension],
-                        "direction ignored": spacing * voxels, "spacing reversed": direction @ (spacing[::-1] * voxels),
-                        "spacing ignored": direction @ voxels}
-            errors = {k: float(np.linalg.norm(r - shift)) for k, r in readings.items()}
+            errors = {k: float(np.linalg.norm(r - shift)) for k, r in readings(u, np.array(fixed.GetSpacing()), direction).items()}
             print(f"{method}, {dimension}D, {name}: median u = {u.round(2)} for t = {shift}; error in mm "
                   + ", ".join(f"{k} {e:.2f}" for k, e in errors.items()))
             verdict, why = told(errors)
@@ -270,17 +276,18 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "cpu") -> bool:
         if (field := produced(method, case, tmp, gpu)) is None:
             return False
         u = sitk.GetArrayFromImage(field)
-        readings = {"as written": u, "negated": -u, "components reversed": u[..., ::-1], "negated and reversed": -u[..., ::-1],
-                    "RAS axes": u * np.float32([-1, -1, 1][:u.shape[-1]]), "zero field": 0 * u}
+        size = u.shape[-1]
+        read = {**readings(u, np.array(field.GetSpacing()), np.array(field.GetDirection()).reshape(size, size)),
+                "negated and reversed": -u[..., ::-1], "zero field": 0 * u}
         outputs = {}
-        for i, values in enumerate(readings.values()):
-            image = sitk.GetImageFromArray(np.ascontiguousarray(values), isVector=True)
+        for i, values in enumerate(read.values()):
+            image = sitk.GetImageFromArray(np.ascontiguousarray(values, np.float32), isVector=True)
             image.CopyInformation(field)
             sitk.WriteImage(image, f"{tmp}/reading{i}.nii.gz")
             outputs[dataclasses.replace(case, name=f"{case.name}+reading{i}")] = Path(f"{tmp}/reading{i}.nii.gz")
         rows = evaluation.evaluate_registration(dataset, outputs, gpu)[0]
     key, sign = ("dice", 1) if case.labels else ("tre", -1)  # higher is better
-    scores = {reading: sign * rows[f"{case.name}+reading{i}"][key] for i, reading in enumerate(readings)}
+    scores = {reading: sign * rows[f"{case.name}+reading{i}"][key] for i, reading in enumerate(read)}
     print(f"{method} on {dataset}/{name}, {'Dice' if case.labels else 'minus the landmark error in mm'}: "
           + ", ".join(f"{k} {v:.3f}" for k, v in scores.items()))
     print(verdict := led(scores, LEAD[key]))

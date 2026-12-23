@@ -288,6 +288,7 @@ def existing(text: str) -> Path:
 
 def main() -> None:
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # a stop runs the finally blocks: a container is not left running
+    signal.signal(signal.SIGINT, lambda *_: sys.exit(130))
     parser = arguments()
     a, extra = parser.parse_known_args()
     parser = parser.commands.choices[a.command]  # a command's error shows that command's usage

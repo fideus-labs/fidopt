@@ -6,6 +6,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import struct
 import subprocess
 import sys
@@ -16,6 +17,7 @@ from unittest import mock
 import dask.array as da
 import huggingface_hub
 import numpy as np
+import psutil
 import pytest
 import SimpleITK as sitk
 from huggingface_hub import HfApi
@@ -991,6 +993,17 @@ def test_a_new_truth_runs_the_cases_it_changed_and_carries_the_others(tmp_path):
         assert {r["case"]: r["truth"] for r in json.loads(rows.read_text())} == {"kept": "B", "corrected": "B"}
 
 
+def test_a_command_stopped_leaves_no_process_of_its_app(tmp_path):
+    before = signal.signal(signal.SIGALRM, lambda *_: sys.exit(143))
+    signal.setitimer(signal.ITIMER_REAL, 0.5)
+    try:
+        with pytest.raises(SystemExit):
+            run.measure(["sleep", "61.7"], dict(os.environ), tmp_path / "log", 60)
+    finally:
+        signal.signal(signal.SIGALRM, before)
+    assert not [p for p in psutil.Process().children() if p.status() != psutil.STATUS_ZOMBIE and "61.7" in p.cmdline()]
+
+
 def test_two_runs_of_a_line_at_once_keep_the_rows_of_both(tmp_path):
     rows = tmp_path / "box" / "m" / "X.json"
     rows.parent.mkdir(parents=True)
@@ -1106,6 +1119,31 @@ def test_a_method_under_a_licence_that_is_not_open_is_ranked_and_marked(monkeypa
     assert closed["licence"] == "CC-BY-NC-4.0" and closed["rank"] == 1.5 and "licence" not in dict(board)[("open", "m")]
     tuned = dict(board)[("tuned", "m")]  # a line of the challenge's settings, never ranked, says its licence too
     assert tuned["licence"] == "CC-BY-NC-4.0" and tuned["tier"] == 2 and "rank" not in tuned
+
+
+def test_a_download_stopped_before_its_end_gives_no_case(monkeypatch, tmp_path):
+    here = tmp_path / "hub" / "r1"
+    monkeypatch.setenv("FIDOPT_DATA", str(tmp_path / "data"))
+    monkeypatch.setitem(corpus._FETCHED, here, "me/corpus")
+    monkeypatch.setattr(corpus, "folder", lambda name: here / name)
+    monkeypatch.setattr(corpus, "descriptor", lambda name: {"cases": ["a"]})
+    monkeypatch.setattr(HfApi, "list_repo_tree", lambda *_, **__: [RepoFile(path="D/test/a/image", size=1, oid="0"), RepoFile(path="D/test/a/truth", size=1, oid="0")])
+
+    def got(repo, path, local_dir, **_):
+        (Path(local_dir) / path).parent.mkdir(parents=True, exist_ok=True)
+        (Path(local_dir) / path).touch()
+
+    def cut(repo, path, **more):
+        if path.endswith("truth"):
+            raise OSError("cut")
+        got(repo, path, **more)
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", cut)
+    with pytest.raises(OSError):
+        corpus.download("D", "test")
+    with pytest.raises(SystemExit, match="fidopt get D --test ends it"):
+        corpus.present("D")
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", got)
+    assert corpus.download("D", "test") == ["a"] and [c.name for c in corpus.present("D")] == ["a"]
 
 
 def test_a_run_another_process_interrupts_is_run_again_once_the_gpu_is_free(monkeypatch, tmp_path):
@@ -1257,6 +1295,11 @@ def test_a_method_writing_part_of_the_structures_is_scored_on_those_its_coverage
     # maps computed elsewhere (fidopt score) name no structure: those one of them holds are theirs
     maps = tables.line("x", "maps", {c: {**r, "missing": [n for n, v in r["per_structure"].items() if v[1] is None]} for c, r in rows.items()})
     assert maps["coverage"] == [2, 3] and maps["dice"] == part["dice"] and maps["_lacks"] == part["_lacks"]
+    # maps of other label ids hold none of them: their line is not ranked, and takes no other line's rank
+    wrong = tables.line("x", "wrong", {c: {"case": c, "per_structure": dict.fromkeys(("spleen", "liver", "stomach"), [0.0, None, 0.0]),
+                                           "missing": ["spleen", "liver", "stomach"], "dice": 0.0} for c in "ab"})
+    order = dict(tables.ranked({("part", "m"): part, ("wrong", "m"): wrong}))
+    assert order[("part", "m")]["rank"] == 1 and "rank" not in order[("wrong", "m")]
 
 
 def test_a_structure_no_case_holds_keeps_no_line_off_a_board(monkeypatch, tmp_path):
@@ -2377,13 +2420,27 @@ def test_a_warp_that_erases_every_label_scores_the_grid_diagonal():
     assert row["hd95"] == 90.0 and row["per_label"] == {"1": [0.0, None], "2": [0.0, None]}
 
 
+@pytest.mark.parametrize("dimension", [2, 3])
+def test_the_check_names_the_mistake_a_method_made(dimension):
+    """A perfect registration written with each usual mistake: that reading finds the translation."""
+    fixed, _, D = check.pair(dimension)
+    t, s = check.SHIFT[:dimension], np.array(fixed.GetSpacing())
+    along = np.linalg.inv(D) @ t
+    wrote = {"as written": t, "negated": -t, "components reversed": t[::-1], "RAS axes": t * [-1, -1, 1][:dimension], "in voxels": along / s,
+             "direction forgotten": along, "spacing forgotten": D @ (along / s), "spacing reversed": D @ (along / s * s[::-1])}
+    for mistake, u in wrote.items():
+        errors = {k: float(np.linalg.norm(r - t)) for k, r in check.readings(u, s, D).items()}
+        assert errors[mistake] < 1e-6 and check.told(errors)[0] == ("OK" if mistake == "as written" else "FAILED"), (mistake, errors)
+
+
 def test_check_passes_a_convention_only_when_the_field_tells_it():
     """OK when the field as written finds the shift and every wrong reading misses it; FAILED when a wrong reading fits
     better; undecided when the field moved too little to tell (a method that barely registers the pair)."""
     assert check.told({"as written": 0.3, "negated": 9.0, "components reversed": 6.0})[0] == "OK"
     assert check.told({"as written": 9.0, "negated": 0.3, "components reversed": 6.0})[0] == "FAILED"
     assert check.told({"as written": 4.25, "negated": 9.0, "components reversed": 4.88})[0] == "UNDECIDED"
-    assert check.led({"as written": 0.70, "negated": 0.40, "zero field": 0.56}, 0.01) == "OK"
+    assert check.led({"as written": 0.70, "negated": 0.40, "in voxels": 0.70, "zero field": 0.56}, 0.01) == "OK"
+    assert check.led({"as written": 0.72, "negated": 0.40, "in voxels": 0.78, "zero field": 0.56}, 0.01).startswith("FAILED: read in voxels")
     assert check.led({"as written": 0.40, "negated": 0.70, "zero field": 0.56}, 0.01).startswith("FAILED")
     assert check.led({"as written": 0.559, "components reversed": 0.559, "zero field": 0.558}, 0.01).startswith("UNDECIDED")
 

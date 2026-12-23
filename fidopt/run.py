@@ -535,10 +535,11 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
         try:
             code = process.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
-            with contextlib.suppress(psutil.Error):  # gone at that moment
-                kill(tree(process.pid))
             code = -9
         finally:
+            if process.poll() is None:  # out of time, or this command stopped
+                with contextlib.suppress(psutil.Error):  # gone at that moment
+                    kill(tree(process.pid))
             if box:
                 subprocess.run(["docker", "kill", box], capture_output=True)
             stop.set()
@@ -843,6 +844,10 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     truth_version = truth.current(descriptor(dataset))  # the truth these rows are scored against (truth.py)
     from .tables import covered, on_own  # not at the top: tables reads run's
     own = covered(method, dataset, scored) if task_of(descriptor(dataset)) == "segmentation" and not protocol else None
+    if source and own is not None and not own:  # scored on no structure, the line would stand beside the others with a Dice of 0
+        shutil.rmtree(kept, ignore_errors=True)
+        raise NothingRecorded(f"no map in {source} holds a structure of {dataset}, nothing recorded: its label ids are "
+                              + ", ".join(f"{k} {name}" for k, name in descriptor(dataset)["truth"]["labels"].items()))
     for case in pending:
         row = {"case": case.name, **costs[case.name], **scored.get(case.name, {}), **({"built": now[case.name]} if now[case.name] else {}), **configuration}
         row.update(**defined, **({"truth": truth_version} if truth_version else {}),
@@ -851,7 +856,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         rows = [r for r in rows if (r["case"], r.get("set")) != (case.name, row.get("set"))] + [row]  # other settings' rows kept
         shown = [f"{k} {100 * row[k]:.4g}%" if k.startswith("folds") else f"{k} {row[k]:.4g}" for k in published.NUMBERS
                  if isinstance(row.get(k), (int, float))]  # the numbers a row holds, as the board shows them; the whole row is in its file
-        print(f"{settings(method, row.get('set'))} on {dataset}/{case.name}: " + (f"FAILED {row['error']}" if "error" in row else ", ".join(shown)), flush=True)
+        print(f"{settings(method, row.get('set'))} on {dataset}/{case.name}: " + (f"FAILED {row['error']}" if "error" in row else ", ".join(shown))
+              + (f"; {row['step_errors']} (its log: {scratch / 'fidopt-logs' / f'{slug(method)}__{dataset}.session.log'})" if "step_errors" in row else ""), flush=True)
         try:  # the site's result image, where FIDOPT_RESULT_IMAGES names a folder, a protocol's under its board's name
             previews.result(row, case, method, published.named(dataset, protocol), machine, kept / case.slug / task.output)
         except Exception as error:  # an image for the site never costs the row
