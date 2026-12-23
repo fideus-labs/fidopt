@@ -111,9 +111,12 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
 The `layout` names a case folder's files:
 
 - **Registration:** `fixed`, `moving`, and optionally `fixed_mask`, `moving_mask`, `fixed_labels`, `moving_labels`,
-  `fixed_landmarks`, `moving_landmarks` (see `LiverDIRQA`).
+  `fixed_landmarks`, `moving_landmarks` (see `LiverDIRQA`). Landmark files come with how they are written:
+  `"landmarks": {"unit": "mm"}` for LPS world coordinates, or `{"unit": "voxel", "first_index": 0}`; `"skip_columns": 1`
+  drops a leading column that is no coordinate. Row n of the fixed file and row n of the moving file are a pair.
 - **Segmentation** (`"task": "segmentation"`): `image`, `labels`, and optionally `mask` (given to methods) and
   `ignore` (taken out of both the ground truth and the prediction before scoring, never given to methods).
+- **Any:** `"hu_offset": -1024` is added to a CT its provider stores without its Hounsfield offset.
 - **Synthesis** (`"task": "synthesis"`): `image` (the source), `target` (the real image of the target modality, on the
   source's grid) and `mask`.
 
@@ -124,7 +127,7 @@ The `truth`:
   `labels_about` says in one sentence where they come from. Each structure is scored by name. `tolerance_mm`, one
   number or one a structure (1 mm by default), is how far a contour may be and still count in the surface Dice: what
   two people who outline the structure differ by, when a paper says it; in pixels where the unit is `px`.
-- `landmarks`: what the points are. Landmark files are CSV in world coordinates (`x,y` in 2D).
+- `landmarks`: what the points are.
 - `target` (synthesis): what the target image is. `dynamic_range` sets the PSNR and SSIM range (CT's 4095 by
   default). `"geometry": true` on a CT target also reports TotalSegmentator's organs on the synthetic and real images,
   shown and never ranked.
@@ -135,7 +138,8 @@ Optional keys:
 - **Alignment.** `"aligned": true` when the provider delivers the pair aligned. Otherwise `"aligned": false`, and `"alignment"` is
   `"image-centres"`, `"elastix-translation"` or `"elastix-rigid"`, the elastix ones with `-centred`, or
   `"elastix-rigid-oriented"` (3D only). [The protocol](protocol.md#alignment) says what each does, and how the build
-  holds the start against the ground truth and redoes it. `<Name>/alignment/checked.json` keeps each pair's verdict. The rows of a
+  holds the start against the ground truth and redoes it. `<Name>/alignment/checked.json` keeps each pair's verdict. A start
+  once made is kept: after an image changed, delete `alignment/` before the build. The rows of a
   redone pair no longer stand until every method, `identity` included, is run on it again ([Protocol](protocol.md),
   "What is kept").
 - **Derived datasets.** `"from": {"dataset": "AMOS_CTCT", "images": ["fixed", "moving"]}` makes each image of a

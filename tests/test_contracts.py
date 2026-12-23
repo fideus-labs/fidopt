@@ -2177,6 +2177,31 @@ def test_the_research_board_ranks_every_dataset_of_a_track_the_official_one_the_
     assert any(len(tables.entered(name, research=True)) > len(tables.entered(name)) for name in names)
 
 
+def test_a_build_says_what_a_person_must_look_at(monkeypatch, tmp_path, capsys):
+    """Landmarks outside their image, a label map with values the descriptor does not name, a start kept from before: the
+    build says so; landmarks that are no pairs, or whose unit is not said, are refused, as lint says."""
+    layout = {"fixed": "f.mha", "moving": "m.mha", "fixed_labels": "l.mha", "fixed_landmarks": "f.csv", "moving_landmarks": "m.csv"}
+    info = {"cases": ["c"], "modalities": ["ct", "ct"], "aligned": True, "truth": {"labels": {"1": "liver"}}, "source": {"layout": layout}}
+    hub(monkeypatch, tmp_path, {"Pairs": info})
+    monkeypatch.setenv("FIDOPT_DATA", str(tmp_path / "data"))
+    source = tmp_path / "raw" / "c"
+    source.mkdir(parents=True)
+    for name in ("f.mha", "m.mha", "l.mha"):
+        sitk.WriteImage(sitk.Image(8, 9, 10, sitk.sitkUInt8) + (name == "l.mha") * 4, str(source / name))
+    (source / "f.csv").write_text("1,2,3\n4,5,6\n"), (source / "m.csv").write_text("1,2,3\n-4,-5,6\n")
+    with pytest.raises(SystemExit, match="how they are written"):
+        build.build("Pairs", tmp_path / "raw", None, False)
+    layout["landmarks"] = {"unit": "mm"}
+    (tmp_path / "datasets" / "Pairs" / "dataset.json").write_text(json.dumps(info))
+    build.build("Pairs", tmp_path / "raw", None, False)
+    said = capsys.readouterr().out
+    assert "1 of its 2 moving landmarks are outside" in said and "fixed landmarks are outside" not in said and "holds 4, which truth.labels does not name" in said
+    (source / "m.csv").write_text("1,2,3\n")
+    with pytest.raises(SystemExit, match="each row is a pair"):
+        build.build("Pairs", tmp_path / "raw", None, False)
+    assert build.unbuildable({**info, "aligned": False, "alignment": "elastix-rigd"}) and not build.unbuildable(info)
+
+
 def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(monkeypatch, tmp_path, capsys):
 
     hub(monkeypatch, tmp_path, datasets={"Any": {}}, methods={"silent": {"licence": "MIT"}, "clean": {"licence": "MIT", "trained_on": []}, "learnt": {"licence": "MIT", "trained_on": ["Any", "Typo"]},

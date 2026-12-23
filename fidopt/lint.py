@@ -7,10 +7,14 @@
 import json
 import re
 
-from . import corpus, published, run
+from . import build, corpus, published, run
 from .corpus import datasets, descriptor
 
 
+#: The words of docs/contract.md and docs/add-dataset.md
+MODALITIES = {"ct", "cbct", "fluorescence", "fundus", "microct", "mr", "pet", "spect", "us", "xray", "photo", "dermoscopy", "endoscopy",
+              "microscopy", "histology", "brightfield", "shg", "em", "chlorophyll", "optical", "sar"}
+QUALITIES = {"expert", "semi-automatic", "automatic", "synthetic", "provider"}
 OTHER = re.compile(r"""folder\(\s*["']([\w.-]+)["']|(?<![.\w])\.\./(?!\.\.?/)([\w.-]+)/""")  # another dataset's folder a prepare.py names
 USE = {"open": "any purpose, under the licence's conditions", "non-commercial": "non-commercial research only",
        "ask": "not redistributed: each user builds the cases from the provider's files, under the provider's terms"}
@@ -74,6 +78,11 @@ def dataset(name: str) -> list[str]:
         found.append("its licence asks to credit the creators, and its descriptor names none (credit)")
     if info.get("dimension", 3) not in (2, 3) or not isinstance(info.get("unit", "mm"), str):
         found.append("its dimension is not 2 or 3, or its unit is not a word")
+    if odd := set(info.get("modalities", [])) - MODALITIES:
+        found.append(f"its modalities hold {', '.join(sorted(odd))}: one of {', '.join(sorted(MODALITIES))} is expected (docs/contract.md)")
+    if odd := set(info.get("truth", {}).get("quality", {}).values()) - QUALITIES:
+        found.append(f"its truth.quality holds {', '.join(sorted(odd))}: one of {', '.join(sorted(QUALITIES))} is expected")
+    found += build.unbuildable(info)
     tracks = info.get("tracks", {})
     if not isinstance(tracks, dict) or not all(isinstance(spec, dict) and spec.get("title") for spec in tracks.values()):
         found.append('its "tracks" is not {track: {"title": ...}}')

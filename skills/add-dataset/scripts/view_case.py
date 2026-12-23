@@ -4,11 +4,13 @@ maps loaded as segmentations, the landmarks as point lists (fixed in red, moving
     python skills/add-dataset/scripts/view_case.py DATASET [CASE] [--dev]          the first test case when no case is named
 
 FIDOPT_DATA holds the built corpus. A large image is written at its finest level of at most 64 million voxels. The NIfTI
-copies go to /var/tmp/fidopt-inspect/<dataset>/<case>/, opened with the `slicer` of the PATH when there is one.
+copies go to fidopt-inspect/<dataset>/<case>/ in $FIDOPT_WORK (the system's temporary folder by default), opened with the `slicer` of the PATH when there is one.
 """
+import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import SimpleITK as sitk
@@ -58,7 +60,7 @@ def main() -> None:
     names = info.get("development", []) if "--dev" in sys.argv else info["cases"]
     case = corpus.cases(dataset, [args[1]] if len(args) > 1 else names[:1])[0]
     first = Path(str(case.fixed if info.get("task", "registration") == "registration" else case.image))
-    out = Path("/var/tmp/fidopt-inspect") / dataset / first.parent.name
+    out = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())) / "fidopt-inspect" / dataset / first.parent.name
     out.mkdir(parents=True, exist_ok=True)
     source = first.parent
     for path in sorted(source.iterdir()) + sorted((source / "truth").iterdir() if (source / "truth").is_dir() else []):

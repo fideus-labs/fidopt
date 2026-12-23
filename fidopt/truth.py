@@ -64,6 +64,8 @@ def add(dataset: str, what: str, corrections: list[str] = ()) -> dict:
     if corrections and not versions(info):  # else the rows scored before would pass for scored against the corrected one
         raise SystemExit(f"{dataset}'s truth has no version yet: add its state as released first (fidopt truth {dataset} --what ...), "
                          "then the corrections")
+    if versions(info) and (versions(info)[-1]["what"], versions(info)[-1].get("corrections", [])) == (what, list(corrections)):
+        raise SystemExit(f"{dataset}'s truth already ends with this version, {current(info)}")
     version = {"id": uuid7(), "date": datetime.date.today().isoformat(), "what": what,
                **({"corrections": list(corrections)} if corrections else {})}
     info.setdefault("truth", {}).setdefault("versions", []).append(version)

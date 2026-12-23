@@ -57,7 +57,11 @@ import numpy as np
 import SimpleITK as sitk
 
 from . import fields, store
-from .corpus import SPLITS, descriptor, folder, root, task, writable
+from .corpus import SPLITS, descriptor, folder, label_map_flaw, root, task, writable
+
+#: The starts a pair not delivered aligned can be given (``"alignment"``, as above)
+ALIGNMENTS = ("image-centres", "elastix-translation", "elastix-translation-centred", "elastix-rigid", "elastix-rigid-centred",
+              "elastix-rigid-oriented")
 
 
 def _write(image: sitk.Image, destination: Path) -> None:
@@ -177,10 +181,8 @@ def alignment(dataset: str, name: str, folder: Path, how: str) -> sitk.Transform
         images = [large.read(p, large.level(p, large.MAX_VOXELS) if info.get("large") else 0) for p in stores]
         if how == "image-centres":  # the two images' geometric centres together, nothing optimised
             sitk.WriteTransform(sitk.TranslationTransform(images[0].GetDimension(), (_centre(images[1]) - _centre(images[0])).tolist()), str(path))
-        elif how.startswith("elastix"):
-            sitk.WriteTransform(_elastix_alignment(*images, how, info["modalities"]), str(path))
         else:
-            raise SystemExit(f"{dataset}: no alignment '{how}' (build.py's docstring lists them)")
+            sitk.WriteTransform(_elastix_alignment(*images, how, info["modalities"]), str(path))
     return sitk.ReadTransform(str(path))  # always the file's own digits, also right after computing it
 
 
@@ -769,6 +771,48 @@ def record_fingerprints(dataset: str) -> None:
         path.unlink(missing_ok=True)
 
 
+def unbuildable(info: dict) -> list[str]:
+    """What keeps a registration dataset's cases from being built as its descriptor says (fidopt lint, and the build
+    before any case is touched)."""
+    layout, found = info.get("source", {}).get("layout", {}), []
+    how = layout.get("landmarks", {})
+    if (layout.keys() & {"fixed_landmarks", "moving_landmarks"}) and not (how.get("unit") == "mm" or how.get("unit") == "voxel" and "first_index" in how):
+        found.append('its layout names landmark files and not how they are written: "landmarks": {"unit": "mm"}, or {"unit": "voxel", "first_index": 0}')
+    if task(info) == "registration" and not info.get("aligned") and "from" not in info and info.get("alignment") not in ALIGNMENTS:
+        found.append(f'its pairs are not aligned, and its "alignment" is not one of {", ".join(ALIGNMENTS)}')
+    return found
+
+
+def doubts(folder: Path, info: dict) -> list[str]:
+    """What a person must look at in a case just built: landmarks outside their image (left in voxels, or on RAS axes),
+    a label map off its image's grid, empty, or holding what the descriptor does not name (a large store's voxels are
+    not read). Landmarks that are not pairs are refused."""
+    truth, found, points = folder / "truth", [], []
+    names = info.get("truth", {}).get("labels")
+    for side in ("image", "fixed", "moving"):
+        if not (image := folder / f"{side}{store.SUFFIX}").exists():
+            continue
+        grid, labels = store.geometry(image), truth / f"{'' if side == 'image' else side + '_'}labels{store.SUFFIX}"
+        if labels.exists() and not info.get("large"):
+            given = store.read(labels)
+            values = np.unique(sitk.GetArrayViewFromImage(given))
+            if why := fields.off_grid(given, grid, labels.name) or label_map_flaw(values):
+                found.append(why if labels.name in why else f"{labels.name}: {why}")
+            elif not values.any():
+                found.append(f"{labels.name} is empty")
+            elif isinstance(names, dict) and (more := sorted({int(v) for v in values} - {0, *map(int, names)})):
+                found.append(f"{labels.name} holds {', '.join(map(str, more[:5]))}{' …' if len(more) > 5 else ''}, which truth.labels does not name: never scored")
+        if (rows := truth / f"{side}_landmarks.csv").exists():
+            points.append(np.loadtxt(rows, delimiter=",", ndmin=2))
+            size, spacing, origin, direction = (np.array(getattr(grid, "Get" + name)(), float) for name in ("Size", "Spacing", "Origin", "Direction"))
+            index = np.linalg.solve(direction.reshape(len(size), -1), (points[-1] - origin).T).T / spacing
+            if out := int(((index < -0.5) | (index > size - 0.5)).any(1).sum()):
+                found.append(f"{out} of its {len(index)} {side} landmarks are outside the {side} image: their unit, or their axes (LPS is expected)")
+    if len(points) == 2 and len(points[0]) != len(points[1]):
+        raise RuntimeError(f"{len(points[0])} fixed landmarks and {len(points[1])} moving: each row is a pair")
+    return found
+
+
 def record_checksums(dataset: str, dev: bool = False) -> None:
     """The checksums of the dataset's cases as they are in the corpus, written beside its descriptor: checksums.json, or
     checksums_development.json and the fingerprints for ``dev``."""
@@ -795,6 +839,8 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
         return
     if split not in SPLITS or (record and split == "train"):
         raise SystemExit(f"a case is built into one of {', '.join(SPLITS)}, and only the test and development cases have checksums")
+    if why := unbuildable(info):
+        raise SystemExit(f"{dataset}: {why[0]}")
     if record:  # the checksums go beside a local copy's descriptor: refused before the build, not after it
         writable(dataset)
     secret = os.environ.get(SECRET) if split == "test" else None
@@ -812,18 +858,24 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
         shutil.rmtree(here, ignore_errors=True)
         try:
             build_one(layout or info["source"]["layout"], source / name, here)
+            told = doubts(here, info)
             if task(info) == "registration" and not info["aligned"]:  # a pair alone is aligned here
+                if record and (kept := _known(dataset, here, f"{name}.tfm")).exists():
+                    told.append(f"its start is the one kept in {kept}: delete the folder if an image changed")
                 align(dataset, name, here, info["alignment"])
             if info.get("warp"):
                 warp_one(dataset, name, here, info["warp"], secret)
             if task(info) == "registration" and not info["aligned"]:  # on the case as kept, as on one built before the check
-                check(dataset, name, here)
+                start = check(dataset, name, here)
+                if "corrected" in start:
+                    told.append(f"its start left the truth's points {start['start']} apart, for {start['truth']} at best, and was redone from the "
+                                "truth: is one image turned, or another patient's?")
         except (OSError, RuntimeError) as error:  # a file the source lacks or cannot be read: nothing half built is left
             shutil.rmtree(here, ignore_errors=True)
             raise SystemExit(f"{dataset}/{name} not built, the case left as it was: {type(error).__name__}: {error}") from None
         shutil.rmtree(root() / dataset / split / name, ignore_errors=True)
         here.rename(root() / dataset / split / name)
-        print(f"{dataset}/{name}", flush=True)
+        print("\n  look: ".join([f"{dataset}/{name}", *told]), flush=True)
     if record:
         record_checksums(dataset, split == "development")
 
@@ -837,6 +889,8 @@ def verify(dataset: str, dev: bool = False) -> bool:
     if dev and not descriptor(dataset).get("development"):
         print(f"{dataset}: no development case")
         return True
+    if not (folder(dataset) / file).exists():
+        raise SystemExit(f"{dataset}: no {file} to verify against: fidopt build {dataset} --from OUT --record writes it")
     expected = json.loads((folder(dataset) / file).read_text())
     recorded = folder(dataset) / "fingerprints_development.json"
     marks = json.loads(recorded.read_text()) if dev and recorded.exists() else {}
