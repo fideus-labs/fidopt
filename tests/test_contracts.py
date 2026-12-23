@@ -1648,6 +1648,8 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     assert corpus.standard_prepare(tmp_path / "datasets" / "Good" / "prepare.py"), "the usage lines changed: write them here"
     assert any("LICENSE.md" in p for p in lint.dataset("Good"))
     lint.lint(["Good"], fix=True)
+    with pytest.raises(SystemExit, match="name the datasets"):
+        lint.lint([], fix=True)
     text = (tmp_path / "datasets" / "Good" / "LICENSE.md").read_text()
     assert "[CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode)" in text and "any purpose" in text
     assert "Credit: A. Author" in text and "Changes:" in text

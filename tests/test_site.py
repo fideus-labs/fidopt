@@ -986,10 +986,11 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
     leaderboard as on the pages, and among the method's results each with its protocol; the datasets it is ranked on
     count the leaderboards only, as the pages count them; every file is what the description says."""
     line = {"machine": "m", "cases": 2, "of": 2, "failed": 0, "date": "2026-12-17", "notes": [], "ci": {"dice": 0.01}}
-    content = {"version": "0.1.0", "generated": "2026-12-18", "tracks": {},
+    content = {"version": "0.1.0", "generated": "2026-12-18",
+               "tracks": {"t": {"title": "T", "task": "segmentation", "datasets": ["Lesions"], "board": [{"method": "me/Apps:Seg#theirs", "rank": 1.0, "ranks": {"Lesions": 1.0}}]}},
                "datasets": {"Lesions": {"title": "Lesions", "task": "segmentation", "description": "d", "modalities": ["ct"], "spdx": "CC-BY-4.0",
                                         "licence": "CC BY 4.0", "admitted": True, "cases": ["a", "b"], "notes": [], "origin": ["https://example.org"],
-                                        "board": [{**line, "method": "me/Apps:Seg", "dice": 0.8, "rank": 1.0, "places": [1, 1]}],
+                                        "board": [{**line, "method": "me/Apps:Seg#theirs", "licence": "GPL-3.0", "dice": 0.8, "rank": 1.0, "places": [1, 1]}],
                                         "prompted": {"box": [{**line, "method": "me/Apps:Prompt", "dice": 0.9, "dice_first": 0.85, "rank": 1.0, "places": [1, 1]}],
                                                      "click": [{**line, "method": "me/Apps:Prompt", "dice": 0.7, "dice_auc": 0.6}]}}},
                "methods": {"me/Apps:Seg": {"title": "Seg", "task": "segmentation"}, "me/Apps:Prompt": {"title": "Prompt", "task": "segmentation"}},
@@ -999,6 +1000,7 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
     assert [l["method"] for l in dataset["leaderboard"]] == ["me--Apps--Seg"] and set(dataset["prompted"]) == {"box", "click"}
     assert [(r["protocol"], r["scores"]) for r in prompt["results"]] == [("box", {"dice": 0.9, "dice_first": 0.85}), ("click", {"dice": 0.7, "dice_auc": 0.6})]
     assert prompt["datasets_ranked"] == 0 and files["api/v1/methods/me--Apps--Seg.json"]["datasets_ranked"] == 1
+    assert files["api/v1/leaderboards/t.json"]["ranking"][0]["restriction"] == "GPL-3.0"  # the preset's licence, not its app's
     assert dataset["notes"] == [] and dataset["source"] == ["https://example.org"]  # a descriptor's string, as a list
     spec = site.api.spec(site.SITE, site.DOCS)
     for path, body in files.items():

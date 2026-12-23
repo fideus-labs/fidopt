@@ -100,8 +100,8 @@ not that a port gives its authors' result: `konfai-apps compare` holds one to th
 
 ## 4. Iterate on the development cases
 
-A registration pair is already aligned: run only the deformable stage, no search for the position. The published scores
-are on the test cases, so on the development board you stand beside what was run here: run a published method there too.
+A registration pair is already aligned: run only the deformable stage, no search for the position (a network keeps the
+affine stage its authors run by default). The published scores are on the test cases, so on the development board you stand beside what was run here: run a published method there too.
 
 ```bash
 # a published method of the dataset's task, to compare with (fidopt table <dataset> names them); of a registration, say
