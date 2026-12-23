@@ -1220,11 +1220,12 @@ def test_a_download_stopped_before_its_end_gives_no_case(monkeypatch, tmp_path):
         corpus.present("D")
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", got)
     assert corpus.download("D", "test") == ["a"] and [c.name for c in corpus.present("D")] == ["a"]
-    # a corpus someone else keeps: read as it is, or said to be incomplete to whom may not complete it
+    # a corpus someone else keeps: read when it is what the hub holds, refused to whom may not bring it up to date when not
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", cut)
     monkeypatch.setattr(corpus.os, "access", lambda *_: False)
+    monkeypatch.setattr(build, "verify", lambda dataset, dev: True)
     assert corpus.download("D", "test") == ["a"]
-    (tmp_path / "data" / "D" / "test" / "a" / "truth").unlink()
+    monkeypatch.setattr(build, "verify", lambda dataset, dev: False)  # a file missing, or of an earlier version
     with pytest.raises(SystemExit, match="you may not write there: whoever keeps it runs fidopt get D --test"):
         corpus.download("D", "test")
 
