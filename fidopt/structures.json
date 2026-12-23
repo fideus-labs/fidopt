@@ -43,7 +43,8 @@
   "portal_vein_and_splenic_vein": [
    "portal and splenic vein",
    "portal vein splenic vein",
-   "portal vein and splenic vein"
+   "portal vein and splenic vein",
+   "portal and splenic veins"
   ],
   "adrenal_gland_right": [
    "right adrenal",
@@ -169,10 +170,12 @@
    "right accumbens"
   ],
   "autochthon_left": [
-   "left autochthonous muscle"
+   "left autochthonous muscle",
+   "left deep back muscle"
   ],
   "autochthon_right": [
-   "right autochthonous muscle"
+   "right autochthonous muscle",
+   "right deep back muscle"
   ],
   "iliopsoas_left": [
    "left iliopsoas muscle"
@@ -479,7 +482,25 @@
    "posterior lip",
    "posterior cervical lip"
   ],
-  "larynx": []
+  "larynx": [],
+  "clavicula_left": [
+   "left clavicle"
+  ],
+  "iliac_artery_left": [
+   "left common iliac artery"
+  ],
+  "iliac_vena_left": [
+   "left common iliac vein"
+  ],
+  "clavicula_right": [
+   "right clavicle"
+  ],
+  "iliac_artery_right": [
+   "right common iliac artery"
+  ],
+  "iliac_vena_right": [
+   "right common iliac vein"
+  ]
  },
  "merges": {
   "kidneys": [
