@@ -481,7 +481,6 @@ def draw(dataset: str, pool: list[str], development: list[str] | None = None) ->
     return sorted(name for s, k in zip(strata, take) for name in shuffled(s, salt)[:k])
 
 
-
 def test_split(dataset: str, pool: list[str]) -> list[str]:
     """The cases of ``pool`` the test cases were drawn from: those of the draw's strata, or, for a draw that takes every
     case it is given (a provider's test split taken whole), the test and held-out cases. The rest of a pool, which

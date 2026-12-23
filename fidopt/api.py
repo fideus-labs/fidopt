@@ -85,11 +85,12 @@ def files(content: dict, site: str, docs: str) -> dict[str, object]:
         "openapi": f"{site}openapi.json", "documentation": f"{docs}api",
         "leaderboards": f"{site}{ROOT}/leaderboards.json", "datasets": f"{site}{ROOT}/datasets.json", "methods": f"{site}{ROOT}/methods.json"}}
     out[f"{ROOT}/leaderboards.json"] = {"generated": content["generated"], "leaderboards": [_track(site, k, t) for k, t in content["tracks"].items()]}
+    closed = {line["method"]: line.get("licence") for d in content["datasets"].values() for line in d["board"]}  # a preset's own
     for k, t in content["tracks"].items():
         out[f"{ROOT}/leaderboards/{k}.json"] = {
             **_track(site, k, t), "note": t.get("note"), "truth": t.get("truth"),
-            "ranking": [{"method": _method(line["method"], known), "run": line["method"], "rank": line.get("rank"),
-                         "ranks": line.get("ranks", {})} for line in t.get("board", [])]}
+            "ranking": [{"method": _method(line["method"], known), "run": line["method"], "rank": line.get("rank"), "ranks": line.get("ranks", {}),
+                         "restriction": closed.get(line["method"])} for line in t.get("board", [])]}
     out[f"{ROOT}/datasets.json"] = {"generated": content["generated"], "datasets": [_dataset(site, k, d) for k, d in content["datasets"].items()]}
     for k, d in content["datasets"].items():
         out[f"{ROOT}/datasets/{k}.json"] = {
@@ -137,7 +138,8 @@ SCHEMAS = {
         "ranking": {"type": "array", "items": _ref("Standing")}}, ["ranking"])]},
     "Standing": _object({"method": _nullable(_str), "run": _str,
                          "rank": {"type": ["number", "null"], "description": "The mean of its places on the leaderboard's official datasets; null when it has no result on every one."},
-                         "ranks": {**_numbers, "description": "Its place on each dataset it is ranked on, of those of the official board (official); the leaderboard's other datasets are on the research board."}},
+                         "ranks": {**_numbers, "description": "Its place on each dataset it is ranked on, of those of the official board (official); the leaderboard's other datasets are on the research board."},
+                         "restriction": {"type": ["string", "null"], "description": "Why its licence is not an open one, when it is not."}},
                         description="A method on a leaderboard, best first: the methods ranked on every dataset, then the others."),
     "DatasetSummary": _object({
         "name": _str, "title": _str, "task": TASK, "description": _str, "modalities": _strings,
@@ -145,7 +147,7 @@ SCHEMAS = {
         "spdx": {"type": ["string", "null"], "description": "The licence as an SPDX expression."},
         "use": {"type": ["string", "null"], "description": "open, or non-commercial."},
         "official": {**_bool, "description": "Ranked on the official leaderboards (an open licence); otherwise on the research board only."},
-        "unit": {**_str, "description": "What its distances are in: mm, or px for a photograph."},
+        "unit": {**_str, "description": "What its distances are in: mm, µm, nm or m, or px where the provider gives no pixel size."},
         "test_cases": _int, "leaderboards": _strings, **_links_schema}),
     "Dataset": {"allOf": [_ref("DatasetSummary"), _object({
         "split": _nullable(_str), "cases": {**_strings, "description": "The test cases."},
@@ -165,8 +167,8 @@ SCHEMAS = {
         "cases": {**_nullable(_int), "description": "The cases it is scored on."},
         "of": {**_nullable(_int), "description": "The cases the dataset scores."},
         "failed": {**_nullable(_int), "description": "The cases it failed."},
-        "coverage": {"type": ["array", "null"], "items": _int, "description": "The structures a segmentation is scored on, those it writes, and those of the dataset."},
-        "rank": {"type": ["number", "null"], "description": "The mean of its ranks on the dataset's measures; null when not ranked: a case is missing, it is "
+        "coverage": {"type": ["array", "null"], "items": _int, "description": "The number of structures a segmentation is scored on, those it writes, and the number the dataset has."},
+        "rank": {"type": ["number", "null"], "description": "The mean of its ranks on the measures every ranked line has; null when not ranked: a case is missing, it is "
                                                             "tuned or below_zero, another machine's run of it is ranked, or the lines ranked are of other structures (coverage)."},
         "places": {"type": ["array", "null"], "items": _int, "description": "The best and worst place it could hold: its own and those of every line the test cannot tell it from."},
         "tied": {**_bool, "description": "The test cannot tell it from the line above."},

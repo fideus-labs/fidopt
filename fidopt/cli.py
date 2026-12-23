@@ -51,7 +51,7 @@ def chosen(dataset: str, pool: Path, count: int | None, train: bool, avoid: Path
     listed = [p.name for p in pool.iterdir() if p.is_dir()] if count or train else []
     avoided = avoid.read_text().split() if avoid else []
     if unknown := sorted(set(avoided) - set(listed)):  # a slip would let the case be trained on
-        raise SystemExit(f"{avoid}: no case of {dataset} at its provider is named {', '.join(unknown)}")
+        raise SystemExit(f"{avoid}: no case in {pool} is named {', '.join(unknown)}")
     avoided += corpus.shared(dataset, listed) if skip_shared else []
     names = corpus.trainable(dataset, listed, avoided) if train else corpus.grow(dataset, pool, count, avoided) if count else corpus.development_cases(dataset)
     if skip_shared:  # the descriptor's own development cases too
@@ -203,7 +203,7 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("dataset", **DATASET)
     p.add_argument("--from", dest="source", type=existing, required=True, help="the folder that holds one folder per case")
     p.add_argument("--case", action="append", help="these cases instead of the dataset's test cases (repeatable)")
-    p.add_argument("--record", action="store_true", help="write the dataset's checksums into the repository")
+    p.add_argument("--record", action="store_true", help="write the dataset's checksums beside its descriptor, in the copy FIDOPT_DATASETS names")
     p.add_argument("--dev", action="store_true", help="the dataset's development cases instead, into DATASET/development")
 
     p = add("draw", help="Draw a dataset's test cases with its descriptor's seed, and write them into it.")
@@ -220,7 +220,7 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--correction", action="append", default=[], metavar="URL", help="a correction pull request it takes (repeatable)")
     p = add("lint", help="Check what a dataset's folder, the methods and the notes on results must hold.")
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset, then every method and note")
-    p.add_argument("--fix", action="store_true", help="write each dataset's LICENSE.md from its descriptor first")
+    p.add_argument("--fix", action="store_true", help="write the named datasets' LICENSE.md from their descriptors first")
 
     p = add("verify", help="Check the corpus against the repository's checksums.")
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset")

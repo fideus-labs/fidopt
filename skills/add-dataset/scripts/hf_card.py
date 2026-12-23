@@ -9,7 +9,7 @@ import json
 import os
 
 from huggingface_hub import CommitOperationAdd, HfApi
-from huggingface_hub.hf_api import RepoFile, RepoFolder
+from huggingface_hub.hf_api import RepoFolder
 from huggingface_hub.utils import build_hf_headers, http_backoff
 
 from fidopt import corpus
@@ -29,9 +29,9 @@ tags:
 
 # fidopt corpus
 
-The test and development cases of [fidopt](https://github.com/fideus-labs/fidopt), for registration, segmentation and
+The test and development cases of [fidopt](https://fidopt.io), for registration, segmentation and
 synthesis, exactly as `fidopt build` writes them, with their ground truth, so that the benchmark runs without
-rebuilding the corpus. Each dataset keeps its own licence, listed below and in its folder's LICENSE.md.
+rebuilding the corpus. Its [documentation](https://docs.fidopt.io) says how to run, score and add a method. Each dataset keeps its own licence, listed below and in its folder's LICENSE.md.
 
 To be evaluated on this benchmark, a method leaves its test and development cases out of training, and the same
 patients from another collection: a condition of the benchmark, not of any licence. The case names of every split are
@@ -59,8 +59,7 @@ fidopt get {dataset} && fidopt verify --dev {dataset}   # the development cases
 Every image is an OME-Zarr store (NGFF 0.6, Zarr v3, lossless): level 0 is the image as built, with a pyramid below
 it. Its direction, origin and spacing are the store's transformation to the world. CT is in Hounsfield units. `fidopt` hands apps the stores as they are.
 
-A derived dataset (`in <source>` below) has no images of its own: its descriptor's `from` names its source's cases. A
-split not uploaded holds a `PENDING.md`. A dataset whose terms forbid derivatives or redistribution, or ask each user to
+A derived dataset (`in <source>` below) has no images of its own: its descriptor's `from` names its source's cases. A dataset whose terms forbid derivatives or redistribution, or ask each user to
 register (`ask`), holds its descriptor, licence, `prepare.py` and checksums alone: each user builds its cases. Test sets
 over 20 GB stay on the reference machine. Each dataset is described by `<dataset>/dataset.json` beside its cases: its licence
 (`licence`, `spdx`, `use`: the most restrictive of its holders' latest statements), where it comes from, its cases and
@@ -75,12 +74,10 @@ by each user). `here`: whether the test and development cases are in this copy.
 
 
 def held(api: HfApi, repo: str, folder: str) -> int | None:
-    """How many cases a split folder of the copy holds; None when absent or pending."""
+    """How many cases a split folder of the copy holds; None when absent."""
     try:
         entries = list(api.list_repo_tree(repo, repo_type="dataset", path_in_repo=folder))
     except Exception:  # noqa: BLE001  the folder does not exist
-        return None
-    if any(isinstance(e, RepoFile) and e.path.endswith("PENDING.md") for e in entries):
         return None
     return sum(isinstance(e, RepoFolder) for e in entries) or None
 

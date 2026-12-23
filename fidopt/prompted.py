@@ -88,8 +88,8 @@ def protocols(method: str) -> list[str]:
 
 
 def task(protocol: str):
-    """The task a prompted method's run under ``protocol`` is (tasks.Task): its sessions, then its steps scored."""
-    from .tasks import Task  # not at the top: tasks binds run's routes, and run reads this module
+    """The task a prompted method's run under ``protocol`` is (run.Task): its sessions, then its steps scored."""
+    from .run import Task
     return Task("SEG.nii.gz", functools.partial(produce, protocol=protocol), evaluate)
 
 

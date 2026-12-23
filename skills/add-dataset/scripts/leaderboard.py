@@ -49,7 +49,7 @@ def cell(fragment: str) -> str | dict:
     parsed = Cells()
     parsed.feed(fragment)
     text = re.sub(r"\s+", " ", "".join(parsed.text)).strip()
-    return {"text": text, "url": parsed.url} if parsed.url and text else text
+    return {"text": text or "link", "url": parsed.url} if parsed.url else text  # an icon that is a link has no text
 
 
 def grand_challenge(url: str) -> dict:
@@ -58,7 +58,8 @@ def grand_challenge(url: str) -> dict:
     session.mount("https://", HTTPAdapter(max_retries=Retry(3, backoff_factor=5, status_forcelist=(502, 503, 504), allowed_methods=None)))
     page = session.get(url, timeout=60)
     page.raise_for_status()
-    title = cell(re.search(r"<h2>(.*?)</h2>", page.text, re.S).group(1))
+    if not (title := re.search(r"<h2>(.*?)</h2>", page.text, re.S)):
+        sys.exit(f"{url} shows no leaderboard")
     head = re.search(r"<thead.*?</thead>", page.text, re.S).group(0)
     columns = [cell(c) for c in re.findall(r"<th[^>]*>(.*?)</th>", head, re.S)]
     rows, start = [], 0
@@ -74,7 +75,7 @@ def grand_challenge(url: str) -> dict:
         if not found["data"] or start >= found["recordsFiltered"]:
             break
     keep = [i for i, c in enumerate(columns) if any(row[i] for row in rows)]  # a column no row fills says nothing
-    return {"title": title, "url": url, "platform": "grand-challenge", "fetched": datetime.date.today().isoformat(),
+    return {"title": cell(re.sub(r"</?a\b[^>]*>", "", title.group(1))), "url": url, "platform": "grand-challenge", "fetched": datetime.date.today().isoformat(),
             "columns": [columns[i] for i in keep], "rows": [[row[i] for i in keep] for row in rows]}
 
 

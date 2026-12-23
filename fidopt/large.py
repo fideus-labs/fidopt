@@ -241,7 +241,7 @@ def _resampled(moving: Path, fixed: Grid, transform: sitk.Transform, nearest: bo
     """The moving store's level 0 on the fixed grid through ``transform`` (fixed point -> moving point), one shard of
     the fixed grid at a time: each reads the part of the moving image its corners map to, widened by ``reach`` (the
     largest distance a non-affine transform moves a point from where the affine part of it would), and goes through
-    sitk.Resample as build.align does, which gives the same voxels."""
+    sitk.Resample as build.alignment does, which gives the same voxels."""
     stored, geometry = zarr.open_array(str(moving / "0"), mode="r"), grid(moving)
     n = len(fixed.size)
     channels = stored.ndim - n

@@ -123,7 +123,7 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
     kind, zero = task(descriptor(dataset)), reference(dataset, cases)
     failed = [c for c in cases if c in rows and "error" in rows[c]]
     if kind == "segmentation":
-        zero = {c: {"dice": 0.0, "sdice": 0.0, **({"dice_first": 0.0, "dice_auc": 0.0, "sdice_auc": 0.0} if protocol else {})} for c in cases}
+        zero = {c: {"dice": 0.0, "sdice": 0.0, **({"dice_first": 0.0, "dice_auc": 0.0, "sdice_auc": 0.0} if protocol else {}), "hd95": None} for c in cases}
     elif kind == "synthesis":  # the source as given is a reference, not what a failed synthesis scores
         zero = {}
     out = {"cases": sum(c in rows for c in cases) - sum(c not in zero for c in failed), "of": len(cases), "failed": len(failed)}
@@ -138,8 +138,12 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
     out["date"] = max((r.get("date", "") for r in rows.values()), default="")
     left_out = {m for n in notes(method, dataset) for m in n.get("exclude", [])}
     left_out |= {"rtre"} if "tre" in left_out else set()
+    counted = {c: zero.get(c, {}) if c in failed else rows[c] for c in cases if c in rows}
+    scored = [r for r in counted.values() if r.keys() & set(MAIN)]
     for metric in (METRICS.keys() | SHOWN) - left_out:
-        by_case = {c: (zero.get(c, {}) if c in failed else rows[c]).get(metric) for c in cases if c in rows}
+        if metric in METRICS and any(metric not in r for r in scored):  # measured on a part of the cases: not the line's mean
+            continue
+        by_case = {c: r.get(metric) for c, r in counted.items()}
         if metric == "sdlogj" and failed:  # the zero field's is perfect: a failure must not improve it
             worst = max((v for c, v in by_case.items() if c not in failed and v is not None), default=None)
             by_case = {c: worst if c in failed else v for c, v in by_case.items()}

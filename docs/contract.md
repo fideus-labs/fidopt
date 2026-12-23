@@ -9,16 +9,15 @@ registration, an empty map or an empty mask; a synthesis has nothing to stand in
 Inputs `Fixed`, `Moving` and, when the dataset gives them, `FixedMask`, `MovingMask` (KonfAI gives
 a mask of ones when none is given, which `ExternalNet` hands on as `None`). Output `DisplacementField`.
 
-- **Input.** The two images (the benchmark writes them from the corpus's OME-Zarr stores) and the masks the dataset
-  allows; their modalities (`ct`, `cbct`, `fluorescence`, `fundus`, `microct`, `mr`, `pet`, `spect`, `us`, `xray`,
+- **Input.** The two images (the corpus's OME-Zarr stores; of a large case, a level of them as NIfTI) and, when the app
+  declares inputs for them, the dataset's masks; their modalities (`ct`, `cbct`, `fluorescence`, `fundus`, `microct`, `mr`, `pet`, `spect`, `us`, `xray`,
   `photo`, `dermoscopy`, `endoscopy`, `microscopy`, `histology`, `brightfield`, `shg`, `em`, `chlorophyll`, `optical`, `sar`), if the tool needs them, are read off the
   intensities or given as settings. The pair is already aligned ([the protocol](protocol.md#alignment)), so run only
-  your deformable stage. The exception is a dataset scored as a rigid registration (`"registration": "rigid"` in its
-  descriptor): its images are left where their provider put them, and it is run only by a method whose `app.json` says `"rigid": true`, a preset that runs its rigid stage alone and writes that
+  your deformable stage. Two exceptions: a network keeps the affine stage its authors run by default; and a dataset scored as a rigid registration (`"registration": "rigid"` in its
+  descriptor) has its images left where their provider put them, and it is run only by a method whose `app.json` says `"rigid": true`, a preset that runs its rigid stage alone and writes that
   transform as the field. A method never sees the ground truth. On a 2D dataset the images are 2D, as the provider
   delivers them, a colour or multiband image one vector a pixel: the app converts it or passes the components on as
-  [the protocol](protocol.md) says ("Same inputs"). ANTs and Demons are given the mean of the components here, greedy
-  and NiftyReg the components.
+  [the protocol](protocol.md) says ("Same inputs").
 - **Output.** The field in the convention of [the protocol](protocol.md#2-the-field-and-its-convention), which
   `sitk.DisplacementFieldTransform` and ANTs read. The engine returns it as a float32 array `[D, k, j, i]`
   (components first, then the array axes in NumPy order); an app that writes a transform (`Transform.h5`) has it
@@ -68,7 +67,7 @@ the prompts itself is a `konfai.network.prompted.PromptedNet`, whose docstring s
 - **An app that stops** is started again for the next case.
 
 `fidopt check <method> --on <dataset> <case>` runs the session of each protocol on one case and prints the Dice of
-every step.
+every step: OK when every step answers and the last mask overlaps the target.
 
 ## Synthesis
 

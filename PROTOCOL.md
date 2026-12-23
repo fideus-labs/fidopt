@@ -25,7 +25,7 @@ again; a row of a case it left as it was holds for it too, and the next run says
 never `truth/`. A label map that is scored is never handed over as a mask.
 
 **Built, then checked.** The dataset's `prepare.py` turns the provider's files into one folder a case and changes
-nothing else. `fidopt build` writes the cases, and `fidopt verify` compares every file with the checksums recorded
+nothing else, but for a wrong header or an intensity offset, which it corrects and says. `fidopt build` writes the cases, and `fidopt verify` compares every file with the checksums recorded
 beside the descriptor. Two results are comparable only on the same checksums.
 
 **One storage format.** Every image, mask and label map is an OME-Zarr store (NGFF 0.6, Zarr v3, sharded, lossless),
@@ -60,8 +60,7 @@ training split. A dataset of fewer than 20 subjects has 10 test cases and the re
 a pool are named in the draw's `held_out`, the reason in `split`, so the draw stays reproducible. Growing a split keeps the
 cases drawn first. A dataset whose strata, replayed, no longer give its cases back holds them as a fixed list: its
 descriptor keeps the draw's seed and count without its strata. Where subjects must be paired, they are sorted the same
-way and paired two by two. Development checksums are recorded too (`checksums_development.json`), and
-`fidopt run --dev --set` tries settings on them.
+way and paired two by two. Development checksums are recorded too (`checksums_development.json`).
 
 **The test ground truth.** Everything is public: the test cases and the development cases are on Hugging Face with their ground truth,
 as most providers publish theirs, and anyone can score a method on them. Where a dataset's licence forbids sharing its
@@ -157,13 +156,10 @@ A dataset may be a rigid task instead (`"registration": "rigid"`): its images do
 aligning them would leave nothing to measure. Only methods that can run a rigid stage alone are run on it, in a track
 of its own.
 
-**Frames and headers.** Where a provider's files carry a wrong header or an intensity offset, `prepare.py` fixes it
-and says so.
-
 ## 2. The field and its convention
 
 A method returns its field, the `DisplacementField` of its app, which the runner writes as `OUTDIR/DVF.nii.gz`: a float32 image on the fixed grid with one component per dimension (3, or 2 on a
-2D dataset), the displacement `u` in millimetres (in the dataset's unit on a 2D dataset) along the world (ITK, LPS)
+2D dataset), the displacement `u` in the dataset's unit (millimetres unless it says otherwise) along the world (ITK, LPS)
 axes, such that the fixed point `x` matches `x + u(x)` in the moving image.
 `fidopt score` also reads Learn2Reg displacements (voxels along the index axes, `--voxels`).
 
@@ -203,8 +199,8 @@ weighted by the area of each surface element.
 | metric | definition |
 |---|---|
 | Dice | Moving labels warped by nearest neighbour, as ITK resamples: a point mapped more than half a voxel outside the moving image is background. Mean over the labels the descriptor names (`truth.labels`) present in both the fixed and the moving map, as the organisers' code scores. **A label the warp erased counts 0**, otherwise a field that loses structures would be rewarded (`labels_lost` counts them). |
-| HD95 | KonfAI's `HD95`: the larger of the two 95th percentiles of the distances between the two maps' contours (a label's voxels with a face neighbour outside it), in mm (the dataset's unit on a 2D dataset), mean over the labels the warp kept. A pair whose warp erased every label takes the distance KonfAI gives an erased label, the diagonal of the grid, as BraTS scores an empty prediction. |
-| TRE | `‖x + u(x) − y‖` in mm (the dataset's unit on a 2D dataset) over the landmark pairs `(x, y)`, with `u` read at `x` as ITK's `DisplacementFieldTransform` reads it (linear, from the voxels around `x`). Mean and 95th percentile. |
+| HD95 | KonfAI's `HD95`: the larger of the two 95th percentiles of the distances between the two maps' contours (a label's voxels with a face neighbour outside it), in the dataset's unit (mm unless it says otherwise), mean over the labels the warp kept. A pair whose warp erased every label takes the distance KonfAI gives an erased label, the diagonal of the grid, as BraTS scores an empty prediction. |
+| TRE | `‖x + u(x) − y‖` in the dataset's unit (mm unless it says otherwise) over the landmark pairs `(x, y)`, with `u` read at `x` as ITK's `DisplacementFieldTransform` reads it (linear, from the voxels around `x`). Mean and 95th percentile. |
 | rTRE | The TRE over the length of the fixed image's diagonal, as ANHIR relates its landmark errors, without a unit: it compares datasets of other units and sizes. Shown, never ranked: it is the TRE again. |
 | SDlogJ | Standard deviation of `log(clip(det J + 3, 1e-9, 1e9))`, `J` the Jacobian of `x + u(x)`, 2 voxels cropped on each side (the `+ 3` is Learn2Reg's). Also inside the body and inside the fixed mask when there is one. |
 | folds | Fraction of voxels with `det J ≤ 0`, over the whole field and inside the body (the Otsu foreground of the fixed image). |
@@ -219,9 +215,10 @@ regularity is that of the field on its own grid, with the fixed image's body and
 **What is kept.** One row per test case: the metrics, time and memory,
 the method's version, fidopt's version, the date, `truth`, the version of the ground truth it was scored against (none: the
 first), and `built`, the digest of the case as it was built; when an app ran,
-the commit of its Hugging Face repository (`app_revision`) and KonfAI's version. A row whose `built` is missing or
+the commit of its Hugging Face repository (`app_revision`) and KonfAI's version (the oldest rows hold neither). A row whose `built` is missing or
 differs from the case's digest is stale: the case was rebuilt since, the row is on no board, `fidopt publish` refuses
-it, and the next `fidopt run` runs the case again. The rows' one copy is the Hugging Face dataset
+it, and the next `fidopt run` runs the case again. A row of an earlier version of its app stays on the board until its case
+runs again. The rows' one copy is the Hugging Face dataset
 [fideus-labs/fidopt-results](https://huggingface.co/datasets/fideus-labs/fidopt-results), a Parquet table per task
 (`scores/<task>.parquet`), and `fideus-labs/fidopt-results-restrictive` for the datasets under non-commercial terms: a
 dataset's rows are in the repository of its licence, as its data is. The boards read their latest revision. A run's
@@ -244,8 +241,7 @@ terms forbid redistribution or ask each user to register (`"use": "ask"`) keeps 
 `fideus-labs/fidopt-restrictive` without its cases, each user building them, and its scores without result images.
 A dataset brought to the benchmark carries `"unofficial": true` until the maintainers accept it, and stays off the
 official board until then. The research board ranks every dataset, each shown with its terms, including
-those under non-commercial, no-derivatives or research-only terms or with no licence stated: their ground truth is no
-weaker, their terms are.
+those under non-commercial, no-derivatives or research-only terms or with no licence stated.
 
 **A segmentation is scored by structure, by name.** The dataset names its labels; the method writes its own
 labels and their names; the two meet through
@@ -350,8 +346,7 @@ its own.
 read by the same scorer, with no glue of its own. One engine measures every method's time and memory.
 KonfAI streams a volume by patches within the machine's memory, so a large image fits; a gain in the engine speeds up
 every method at once; and each app runs the same from the command line, in 3D Slicer
-or in a web browser, with no environment of its own to install. Agreement with the authors' code is what makes the
-port the method; the port is what makes it runnable by anyone and comparable with every other.
+or in a web browser, with no environment of its own to install.
 
 **Two tiers.** Tier 1 compares each tool's defaults. Tier 2 holds settings chosen for a task, by a challenge's
 organisers, by the authors for their entry, or by anyone who names the cases they tuned on. A tier 2 line is a
@@ -360,8 +355,9 @@ those datasets' leaderboards and never ranked with tier 1. A default is one sett
 development cases, it stays tier 1. A preset tuned on a dataset's test cases is not shown on
 that dataset.
 
-**Deformable stage only, from the same alignment.** Since every pair is aligned (section 1), no method runs its own
-rigid or affine stage: each runs its deformable stage alone, as the literature runs it on aligned pairs.
+**Deformable stage only, from the same alignment.** Since every pair is aligned (section 1), each method runs its
+deformable stage alone, as the literature runs it on aligned pairs. A network that its authors run with its own affine
+stage by default keeps it.
 
 **Same inputs.** The pair, the modality of each image and the dataset's masks ([the contract](docs/contract.md)). A method
 is not run on a modality it does not take (`"modalities"` in its `app.json`), nor on a 2D dataset unless it names 2D in
@@ -372,9 +368,6 @@ whose tool reads several passes them on, and its description says so.
 (its card, `<machine>/machine.json` of the scores). A machine's rows are written to its folder of `results/`, named
 by `--machine`, else `$FIDOPT_MACHINE`, else the hostname. A method that runs out of
 GPU memory fails the case, never falls back to the CPU.
-
-**Held to the authors' own configuration.** A method is compared with its authors' published script, not with a
-description of it. What a method is, its `app.json` says.
 
 ## 5. Leaderboards
 
@@ -388,7 +381,7 @@ description of it. What a method is, its `app.json` says.
   their mean rank, and a missing value ranks last. A line that misses cases is shown but not ranked; so is a line with
   a failed case whose unregistered pair has no row. The zero field is the reference and is not ranked, since its
   perfect smoothness would put it above methods that actually register; nor is a line that failed on every case,
-  which amounts to the zero field, nor one whose main measure is the zero field's on every case (the zero field under
+  which the site leaves out, nor one whose main measure is the zero field's on every case (the zero field under
   another name), nor one whose mean main measure does not beat the zero field's (its Dice, or its TRE on a dataset
   without labels): shown and marked, it would otherwise rank on the smoothness of a field that barely moves. A synthesis's source as given is ranked, on the test and the development boards, and a
   synthesis's test board without it ranks no line: a method far below that floor would pass for the best of the rest. A segmentation line
@@ -396,7 +389,7 @@ description of it. What a method is, its `app.json` says.
   largest set some line writes (of two as large, the one more lines write). A method
   measured on several machines is ranked once, on its complete line with the fewest failures, the latest among
   equals.
-- **Uncertainty.** A dataset has ten test cases, so many ranks are noise, and the boards say so instead of hiding it.
+- **Uncertainty.** Many datasets have ten test cases, so many ranks are noise, and the boards say so instead of hiding it.
   Each mean carries its 95% t interval over the cases. Two lines, neighbours or not, are tied when a paired Wilcoxon
   signed-rank test on their cases (two-sided, 5%) does not find the upper one better on the dataset's main measure
   (the first of Dice, TRE, HD95, MAE, PSNR and SSIM it ranks); a line is shown with the places it could hold, its own

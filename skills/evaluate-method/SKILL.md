@@ -16,8 +16,6 @@ anything.
 **The shortest way, without an app:** compute your results your own way on the development cases, then `fidopt score`
 scores them ("Results computed elsewhere", in `docs/evaluate.md`). Steps 1 and 2 are the same.
 
-Every command has `--help`; `--json` on `datasets` and `table` is for an agent to read.
-
 ```bash
 # about 15 GB with the methods' environment; without a GPU, less: add
 #   --extra-index-url https://download.pytorch.org/whl/cpu
@@ -102,8 +100,8 @@ not that a port gives its authors' result: `konfai-apps compare` holds one to th
 
 ## 4. Iterate on the development cases
 
-A registration pair is already aligned: run only the deformable stage, no search for the position. The published scores
-are on the test cases, so on the development board you stand beside what was run here: run a published method there too.
+A registration pair is already aligned: run only the deformable stage, no search for the position (a network keeps the
+affine stage its authors run by default). The published scores are on the test cases, so on the development board you stand beside what was run here: run a published method there too.
 
 ```bash
 # a published method of the dataset's task, to compare with (fidopt table <dataset> names them); of a registration, say

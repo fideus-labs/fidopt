@@ -16,9 +16,11 @@ Until one has, the order is provisional, and the page says so.
 ## Read a line
 
 - **The place.** `1`, and under it `1–4`: the places the method could hold. The test cannot tell these methods apart
-  on these cases, so a method with `1–4` is not known to be better than the fourth.
+  on these cases, so a method with `1–4` is not known to be better than the fourth. The test compares case by case: a tiny
+  gap seen on every case is sure, a large one that a single case makes is not.
 - **The score, and ±.** The mean over the test cases, and the 95% interval of that mean. Ten cases say less than a
-  hundred.
+  hundred. *How it is ranked*, under the table, says what each measure is: **Dice**, the first for organs, is how much two
+  outlines overlap, from 0 to 1.
 - **\*** A measure shown and not ranked: the page says why.
 - **`1 of 2 structures`.** The method outlines one of the dataset's two structures, and its score is on that one.
 - **Case by case, structure by structure.** The tables under the ranking. A good mean can hide one failed case: look
@@ -46,20 +48,22 @@ has, magenta what only the method has. If the ground truth is the one that is wr
 ## Use a method on your images
 
 A method is a **KonfAI app**: the authors' model with what runs it, at a fixed version. Its page on fidopt.io has the ways to run
-it:
+it. In each, the model runs on your computer, and your images stay there:
 
 - **Browser**, for the methods that have it (*Runs on: A browser too*, on the methods page): choose your image, press Run, look
-  at the result and save it. The model runs on your computer and your image does not leave it. A large image needs a
-  graphics card, and may not fit.
+  at the result and save it. A large image needs a graphics card, and may not fit.
 - **3D Slicer**: from Slicer's Extensions Manager, install **PyTorch** and **KonfAI**, then load your image, a DICOM series
   too, and choose the app ([how to](https://github.com/vboussot/SlicerKonfAI#-quick-start)).
 - **Terminal** and **Python**: the commands the page gives, in a Python environment of their own (on Windows,
-  `env\Scripts\activate` in place of `. env/bin/activate`). It takes about 6 GB of disk, and the method's model comes on top.
+  `env\Scripts\activate` in place of `. env/bin/activate`). They need Python 3.11 or later. Without an NVIDIA GPU, leave out
+  `--gpu 0`: it runs on the processor, more slowly. On Windows, `pip` gives a PyTorch without GPU: install
+  [the one for your card](https://pytorch.org/get-started/locally/) first. It takes about 6 GB of disk, and the
+  method's model comes on top.
   The method's page gives the time a case took on each dataset; the dataset's page, its memory too.
 
 The browser and the terminal read an image as one file, `.nii.gz`, `.nii`, `.mha` or `.nrrd`; the terminal a photograph too
 (`.png`, `.jpg`, `.tif`), 8 bits a colour for a method made for photographs or radiographs. A DICOM series: open it in 3D Slicer,
-then save it as `.nii.gz`.
+then save it as `.nii.gz`. A CT keeps its Hounsfield units: an export made for the screen, 0 to 255, gives wrong outlines.
 
 ### What comes out
 

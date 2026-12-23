@@ -146,7 +146,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     tie = board.index("1–2: the places a method could hold. The test does not tell it from the methods there.")
     assert board.index("Checked against") < ordered < said < table < tie and "?research" not in board  # one dataset: the same lines on both boards
     assert board.count("<table") == 1 and 'class="sortable"' in board
-    assert re.search(r"Not run here yet: me/Reg:New \(2 settings\)\.", board)
+    assert re.search(r"No result here yet: me/Reg:New \(2 settings\)\.", board)
     assert board.count("<summary>How it is ranked</summary>") == 1
     assert '<img class="face" src="thumbs/SetA.webp"' in one and f'<div class="titled"><h1>SetA</h1>{unstarred.format("SetA")}' in one  # its star beside its title
     held = '<span class="pos p{}">{}</span><small class="ci" title="The test does not tell it from the methods in these places: it could hold any of them">{}</small>'
@@ -347,7 +347,7 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
     assert every.index("<search") < every.index("Tick two or more challenges to rank the methods over them together.") < every.index('class="shot challenge"')
     assert "In blue: the contours and landmarks of the fixed image" in every  # what a card's picture shows
     assert re.findall(r'<div class="facet"><span>([^<]+)</span>', bar) == ["Modalities", "Ground truth"] and "<details" not in bar  # a facet all the datasets share is not offered
-    assert bar.startswith('<div class="facets"><label class="facet" data-script><span>Name</span><input id="named" type="search" value=""')
+    assert bar.startswith('<div class="facets"><label class="facet" data-script><span>Search</span><input id="named" type="search" value=""')
     assert 'href="#/registration/filter/all+all+all+program">' in bar and hidden(every) == []
     assert f"<b>{len(shown(every))}</b> challenges shown" in every and "Rank these" not in every
     # a name: the cards it leaves shown, the others hidden; the chips and the other board keep the name
@@ -984,10 +984,11 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
     leaderboard as on the pages, and among the method's results each with its protocol; the datasets it is ranked on
     count the leaderboards only, as the pages count them; every file is what the description says."""
     line = {"machine": "m", "cases": 2, "of": 2, "failed": 0, "date": "2026-12-17", "notes": [], "ci": {"dice": 0.01}}
-    content = {"version": "0.1.0", "generated": "2026-12-18", "tracks": {},
+    content = {"version": "0.1.0", "generated": "2026-12-18",
+               "tracks": {"t": {"title": "T", "task": "segmentation", "datasets": ["Lesions"], "board": [{"method": "me/Apps:Seg#theirs", "rank": 1.0, "ranks": {"Lesions": 1.0}}]}},
                "datasets": {"Lesions": {"title": "Lesions", "task": "segmentation", "description": "d", "modalities": ["ct"], "spdx": "CC-BY-4.0",
                                         "licence": "CC BY 4.0", "admitted": True, "cases": ["a", "b"], "notes": [], "origin": ["https://example.org"],
-                                        "board": [{**line, "method": "me/Apps:Seg", "dice": 0.8, "rank": 1.0, "places": [1, 1]}],
+                                        "board": [{**line, "method": "me/Apps:Seg#theirs", "licence": "GPL-3.0", "dice": 0.8, "rank": 1.0, "places": [1, 1]}],
                                         "prompted": {"box": [{**line, "method": "me/Apps:Prompt", "dice": 0.9, "dice_first": 0.85, "rank": 1.0, "places": [1, 1]}],
                                                      "click": [{**line, "method": "me/Apps:Prompt", "dice": 0.7, "dice_auc": 0.6}]}}},
                "methods": {"me/Apps:Seg": {"title": "Seg", "task": "segmentation"}, "me/Apps:Prompt": {"title": "Prompt", "task": "segmentation"}},
@@ -997,6 +998,7 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
     assert [l["method"] for l in dataset["leaderboard"]] == ["me--Apps--Seg"] and set(dataset["prompted"]) == {"box", "click"}
     assert [(r["protocol"], r["scores"]) for r in prompt["results"]] == [("box", {"dice": 0.9, "dice_first": 0.85}), ("click", {"dice": 0.7, "dice_auc": 0.6})]
     assert prompt["datasets_ranked"] == 0 and files["api/v1/methods/me--Apps--Seg.json"]["datasets_ranked"] == 1
+    assert files["api/v1/leaderboards/t.json"]["ranking"][0]["restriction"] == "GPL-3.0"  # the preset's licence, not its app's
     assert dataset["notes"] == [] and dataset["source"] == ["https://example.org"]  # a descriptor's string, as a list
     spec = site.api.spec(site.SITE, site.DOCS)
     for path, body in files.items():

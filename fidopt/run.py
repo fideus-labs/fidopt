@@ -36,6 +36,8 @@ import tempfile
 import threading
 import time
 import uuid
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 import huggingface_hub
@@ -43,7 +45,7 @@ import numpy as np
 import psutil
 import SimpleITK as sitk
 
-from . import __version__, fields, large, previews, prompted, published, store, truth
+from . import __version__, evaluation, fields, large, previews, prompted, published, store, truth
 from .corpus import RESULTS, Case, builds, dataset_file, descriptor, development_results, label_map_flaw, present, results, settings, slug, task, written
 
 #: The Hugging Face repository of each task's apps, an app a folder (<App>/app.json); its apps.json names the apps of
@@ -80,16 +82,9 @@ def _fetched_at(app: str) -> Path:
     return Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "fidopt" / "fetched" / key
 
 
-def _app_runner(task: str, app: str, **flags) -> subprocess.CompletedProcess:
-    """runners/app.py's ``task`` for this app, in the apps' Python."""
-    arguments = [python(), str(RUNNER / "app.py"), task]
-    ready(arguments)
-    return subprocess.run(arguments, env={**os.environ, "FIDOPT_APP": app}, text=True, **flags)
-
-
 @functools.cache
 def commit(app: str) -> str:
-    """The commit of a Hugging Face app's repository at the revision the apps' konfai-apps runs it at (its name's after
+    """The commit of a Hugging Face app's repository at the revision konfai-apps runs it at (its name's after
     @, else the tag of that konfai-apps' release where the repository has it, else main), read once a process: the
     commit its cases run and its rows name. Offline (HF_HUB_OFFLINE), the one its last fetch into this cache took."""
     from huggingface_hub import constants
@@ -97,11 +92,9 @@ def commit(app: str) -> str:
         if not _fetched_at(app).exists():
             raise SystemExit(f"{app} was never fetched into this Hugging Face cache: run it once online")
         return _fetched_at(app).read_text()
-    done = _app_runner("commit", app, capture_output=True)
-    if done.returncode:
-        raise SystemExit(f"the commit of {app} could not be read from Hugging Face (offline, HF_HUB_OFFLINE=1 runs the "
-                         f"one its last fetch took):\n{(done.stdout + done.stderr).strip()[-2000:]}")
-    return done.stdout.strip()
+    if not (found := _manifest(app)):
+        raise SystemExit(f"{app} could not be read from Hugging Face (HF_HUB_OFFLINE=1 runs the commit its last fetch took)")
+    return found.parent.parent.name  # the folder of the cache its app.json is in is named by its commit
 
 
 def pinned(app: str) -> str:
@@ -121,7 +114,9 @@ def fetch(app: str) -> str:
         return str(local.parent) + "".join(app.partition("#")[1:])
     sha, name = commit(app), pinned(app)
     if not constants.HF_HUB_OFFLINE:
-        if _app_runner("fetch", name).returncode:
+        arguments = [python(), str(RUNNER / "app.py"), "fetch"]
+        ready(arguments)
+        if subprocess.run(arguments, env={**os.environ, "FIDOPT_APP": name}).returncode:
             raise SystemExit(f"{app} could not be fetched: what failed is said above")
         _fetched_at(app).parent.mkdir(parents=True, exist_ok=True)
         _fetched_at(app).write_text(sha)
@@ -596,7 +591,8 @@ def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> t
     images = large.inputs(case, given, method_info(method)) if case.large else \
         [str(path or "") for path in (case.fixed, case.moving, case.fixed_mask, case.moving_mask)]
     rigid = {"FIDOPT_REGISTRATION": "rigid"} if descriptor(case.dataset).get("registration") == "rigid" else {}
-    code, cost, log = _launch(method, [*images[:2], str(work), *modalities, *images[2:]], work, gpu, timeout, rigid)
+    masks = images[2:] if any(images[2:]) and takes(method, 4) else ["", ""]
+    code, cost, log = _launch(method, [*images[:2], str(work), *modalities, *masks], work, gpu, timeout, rigid)
     if code == 0 and (work / "DVF.nii.gz").exists():
         try:
             return cost, fields.read(work / "DVF.nii.gz", fixed, coarse=case.large)
@@ -617,6 +613,11 @@ def channels(path, have: list[str], want: list[str], folder: Path) -> Path:
     return out
 
 
+def takes(method: str, count: int) -> bool:
+    """Whether the method's app.json declares ``count`` inputs: konfai-apps refuses one it does not declare."""
+    return len(json.loads(_manifest(method).read_text()).get("inputs", {})) >= count
+
+
 def _on_image(method: str, case: Case, work: Path, gpu: str, timeout: float, modalities: list[str], what: str,
               output: str) -> tuple[dict, sitk.Image | None]:
     """The method's runner on a segmentation or synthesis case: its image (the channels the method reads), the folder,
@@ -624,7 +625,7 @@ def _on_image(method: str, case: Case, work: Path, gpu: str, timeout: float, mod
     takes back, with what it cost; the cost and an error when it cannot be scored."""
     given = work.parent / f"{work.name}_inputs"
     image = channels(case.image, descriptor(case.dataset).get("channels", []), method_info(method).get("channels", []), given)
-    mask = case.mask if case.mask and len(json.loads(_manifest(method).read_text()).get("inputs", {})) >= 2 else ""
+    mask = case.mask if case.mask and takes(method, 2) else ""
     code, cost, log = _launch(method, [str(image), str(work), *modalities, str(mask)], work, gpu, timeout)
     if code or not (work / output).exists():
         return _failed(cost, code, log, timeout, what, output)
@@ -752,8 +753,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     from another build of it (``built``) or another configuration (``configured``). The fields are computed (or, with
     ``source``, read from that folder) case by case and kept under $FIDOPT_WORK, then the dataset is evaluated in
     one run and the rows written; a run interrupted before that resumes from the fields it kept, and a failed case is
-    a row too, unless no case asked for has a result: then nothing is recorded, and the command stops. With FIDOPT_RESULT_IMAGES, a case whose result image is missing is run again and its row replaced: the
-    image and the scores of a result then come from one run.
+    a row too, unless no case asked for has a result: then nothing is recorded, and the command stops.
     With ``again``, every case asked for runs again, its row and what an interrupted run kept of it dropped: the method
     may have changed since. A prompted method runs under one ``protocol`` of its own (prompted.py), its rows in
     ``<dataset>.<protocol>.json``. Returns where the rows are, and which cases asked for failed, in words ("" when none did)."""
@@ -770,7 +770,6 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     else:  # a method and machine's rows carry on from what they published on the test cases: a published case is not run again
         held = published.rows(dataset, protocol).get((method, machine), {})
         rows = [held[case] for case in descriptor(dataset)["cases"] if case in held] if held else []
-    from .tasks import TASKS, of  # here, not at the top: tasks binds this module's routes
     task, wanted = prompted.task(protocol) if protocol else of(descriptor(dataset)), present(dataset, names)
     if (stray := [c.name for c in wanted if c.folder.parent.name in ("development", "train")]) and results() != development_results():
         raise SystemExit(f"{', '.join(stray[:5])}: not test cases of {dataset}, whose rows are the benchmark's; a development "
@@ -781,11 +780,6 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     through = command(method)[1].get("FIDOPT_APP") if known else None  # the app that produces the rows, if one does
     defined = {k: v for k, v in (("version", version), ("app", through)) if v} | (provenance(through) if through else {})
     done = set() if again else {row["case"] for row in rows if reusable(row, now.get(row["case"]), configuration, defined)}
-    # the site shows every segmentation and synthesis it scores, a protocol's too: a row without its result image is run again
-    if os.environ.get("FIDOPT_RESULT_IMAGES") and task is not TASKS["registration"] and descriptor(dataset).get("use") != "ask" and \
-            (imaged := previews.imaged(machine, method, published.named(dataset, protocol))) is not None:
-        whole = {case.name for case in wanted if not case.large}  # a large case keeps no result image
-        done = {r["case"] for r in rows if r["case"] in done and (r["case"] not in whole or r["case"] in imaged)}
     scratch = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir()))
     kept = scratch / "fidopt-runs" / work_folder(machine, method, published.named(dataset, protocol), configuration)
     pending = [case for case in wanted if case.name not in done]
@@ -886,3 +880,23 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         raise NothingRecorded(f"failed on every case, nothing recorded: {mine[-1]['error']}")  # this run's, the last merged
     lost = [r["case"] for r in mine if "error" in r or "step_errors" in r]
     return path, f"{len(lost)} of {len(mine)} cases failed: {', '.join(lost[:5])}{' ...' * (len(lost) > 5)}" if lost else ""
+
+
+@dataclass(frozen=True)
+class Task:
+    """A task: what a method returns on a case, how it is produced and how it is scored."""
+    output: str  #: the file a method's result is kept under, on the case's grid
+    produce: Callable[[str, Case, Path, str, float], tuple[dict, sitk.Image | None]]  #: the result on a case, its cost
+    evaluate: Callable[[str, dict[Case, Path], str], tuple[dict[str, dict], str]]  #: the rows of a dataset's results
+
+
+TASKS = {
+    "registration": Task("DVF.nii.gz", register, evaluation.evaluate_registration),
+    "segmentation": Task("SEG.nii.gz", segment, evaluation.evaluate_segmentation),
+    "synthesis": Task("SYN.nii.gz", synthesize, evaluation.evaluate_synthesis),
+}
+
+
+def of(info: dict) -> Task:
+    """The task a descriptor names."""
+    return TASKS[task(info)]

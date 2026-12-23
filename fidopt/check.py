@@ -5,7 +5,7 @@ A smooth random volume gets an oblique, axis-permuted direction, anisotropic spa
 image is that volume shifted by a known world translation t, so the fixed point x sits at x + t in the moving image and
 the method must return u = t: (a) with the moving image on the fixed grid, (b) with it on an axis-aligned 1 mm grid.
 The same field read with a wrong convention (sign, component order, RAS axes, direction, spacing) must miss t.
-A mask of ones is given as the fixed mask, for the methods that need one. A method whose app.json names 2D in
+A mask of ones is given for each image to a method that takes masks. A method whose app.json names 2D in
 ``"dimensions"`` is checked on a 2D pair too: a colour image, three 8-bit components a pixel as photographs come, so
 that its app's conversion to one value a pixel runs as well.
 
@@ -23,9 +23,9 @@ import SimpleITK as sitk
 from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
-from . import evaluation, fields, prompted, store, tasks
+from . import evaluation, fields, prompted, store
 from .corpus import RESULTS, Case, datasets, descriptor, method_licences, present, restricted_licence, slug, task
-from .run import _failed, _launch, method_info, refusal, undeclared
+from .run import _failed, _launch, method_info, of, refusal, takes, undeclared
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
 #: OK: the field as written finds t within ACCURATE mm and every wrong reading of it misses t by more than APART mm.
@@ -142,18 +142,20 @@ def convention(method: str, gpu: str, dimension: int) -> str:
     """The verdict of the synthetic pairs of one dimension, each pair's readings printed."""
     fixed, movings, direction = pair(dimension)
     shift = SHIFT[:dimension]
-    mask = sitk.Image(fixed.GetSize(), sitk.sitkUInt8) + 1
-    mask.CopyInformation(fixed)
     verdicts = []
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
         sitk.WriteImage(fixed, f"{tmp}/fixed.nii.gz")
-        sitk.WriteImage(mask, f"{tmp}/mask.nii.gz")
+        masks = [f"{tmp}/fixed_mask.nii.gz", f"{tmp}/moving_mask.nii.gz"] if takes(method, 4) else ["", ""]
         work = Path(tmp, "out")
         for name, moving in movings.items():
             sitk.WriteImage(moving, f"{tmp}/moving.nii.gz")
+            for path, image in zip(filter(None, masks), (fixed, moving)):
+                mask = sitk.Image(image.GetSize(), sitk.sitkUInt8) + 1
+                mask.CopyInformation(image)
+                sitk.WriteImage(mask, path)
             shutil.rmtree(work, ignore_errors=True)
             work.mkdir()
-            code, cost, log = _launch(method, [f"{tmp}/fixed.nii.gz", f"{tmp}/moving.nii.gz", str(work), "mr", "mr", f"{tmp}/mask.nii.gz", ""],
+            code, cost, log = _launch(method, [f"{tmp}/fixed.nii.gz", f"{tmp}/moving.nii.gz", str(work), "mr", "mr", *masks],
                                       work, gpu, 3600)
             if code or not (work / "DVF.nii.gz").exists():
                 print(f"{method}, {dimension}D, {name}: {_failed(cost, code, log, 3600, 'field', 'DVF.nii.gz')[0]['error']}{kept_log(tmp, method)}")
@@ -190,7 +192,7 @@ def produced(method: str, case: Case, tmp: str, gpu: str) -> sitk.Image | None:
     """The method's result on a case, as a run makes it; when it gives none, why and where its log is, and None."""
     info = descriptor(case.dataset)
     os.mkdir(f"{tmp}/out")
-    cost, result = tasks.of(info).produce(method, case, Path(tmp) / "out", gpu, 3600)
+    cost, result = of(info).produce(method, case, Path(tmp) / "out", gpu, 3600)
     if result is None:
         print(f"{method} gave no {RESULTS[task(info)]}: {cost['error']}{kept_log(tmp, method)}\nFAILED")
     return result

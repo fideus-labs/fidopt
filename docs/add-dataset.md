@@ -93,7 +93,7 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
 | `title`, `description` | the dataset's name, and one sentence on what a case is |
 | `task` | `registration` (the default), `segmentation` or `synthesis` |
 | `modalities`, `anatomy` | `["ct", "ct"]`, `"lung"`; for synthesis, the source then the target ([the codes](contract.md)) |
-| `setting` | for a registration: `same patient`, `inter-patient`, `atlas to subject` |
+| `setting` | for a registration, what the two images are of, in a few words: `same patient`, `inter-patient`, `atlas to subject` |
 | `origin` | the dataset's own pages, papers and code |
 | `licence`, `spdx`, `use` | the licence in words, as an SPDX expression, and `open`, `non-commercial` or `ask` |
 | `licence_note` | what the statements of terms say, where they differ or leave a doubt |
@@ -135,7 +135,7 @@ The `truth`:
 
 Optional keys:
 
-- **Alignment.** `"aligned": true` when the provider delivers the pair aligned. Otherwise `"aligned": false`, and `"alignment"` is
+- **Alignment**, for every registration. `"aligned": true` when the provider delivers the pair aligned. Otherwise `"aligned": false`, and `"alignment"` is
   `"image-centres"`, `"elastix-translation"` or `"elastix-rigid"`, the elastix ones with `-centred`, or
   `"elastix-rigid-oriented"` (3D only). [The protocol](protocol.md#alignment) says what each does, and how the build
   holds the start against the ground truth and redoes it. `<Name>/alignment/checked.json` keeps each pair's verdict. A start
@@ -172,14 +172,15 @@ annotations under different licences join with `AND`: `"CC-BY-3.0 AND CC-BY-4.0"
 
 ## The `prepare.py` interface
 
-A `prepare.py` turns the provider's files into one folder a case. It has one interface, written as the two usage
-lines of its docstring, so that one command can run any of them:
+A `prepare.py` turns the provider's files into one folder a case. It has one interface, two usage lines that its
+docstring holds as they are here, four spaces before each, so that one command can run any of them:
 
-```bash
-# the cases named, by default the descriptor's test and development cases
-python prepare.py RAW OUT [CASE ...]
-# every case the provider holds, one empty folder each, for the draw
-python prepare.py --pool OUT
+```python
+"""What it prepares, from where.
+
+    python prepare.py RAW OUT [CASE ...]  the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT          every case the provider holds, one empty folder each, for the draw
+"""
 ```
 
 `RAW` is a folder the script keeps what it downloads in, and reads what a provider only gives by hand; `OUT` receives
@@ -205,7 +206,7 @@ builds a test case. Declare `"fetch"` once `fidopt get <dataset> && fidopt verif
 A module a script needs beyond fidopt's own dependencies goes into the `prepare` extra of `pyproject.toml`
 (`pip install 'fidopt[prepare]'`), and the script imports it only to prepare cases, so that `--pool` runs without it.
 
-Where a dataset's labels are a further step, a third line, `python prepare.py --labels OUT [CASE ...]`, makes them on
+Where a dataset's labels are a further step, a third line of the docstring, `python prepare.py --labels OUT [CASE ...]`, makes them on
 the cases already in `OUT`, and `fidopt get` runs it.
 
 ## Build
@@ -249,10 +250,7 @@ with `"apart"`, the reason a track is shown apart, `"truth"` and `"task"` when i
 and the family of datasets its development pairs are tuned with (`"family"`), if any.
 `python skills/add-dataset/scripts/thumbs.py <name>` draws its thumbnail, `<name>/thumb.webp`. Before the pull request, `fidopt lint --fix <name>` writes its `LICENSE.md` from the descriptor
 (the licence, its SPDX terms, the use it allows, the note on it, the source), and `fidopt lint <name>`, with
-`FIDOPT_DATASETS` naming the local copy, checks what the folder must hold: the descriptor's fields, its licence, its
-`LICENSE.md` and its `use`, its checksums, its
-`prepare.py` on the one interface, a derived dataset beside its source, its tracks as their other datasets define them,
-subjects shared both ways. It prints "nothing to fix" when all is well.
+`FIDOPT_DATASETS` naming the local copy, says what the folder lacks, or "nothing to fix".
 
 ## Storage
 
@@ -278,13 +276,14 @@ off the case's, and refused.
 The corpus is one dataset repository a licence, never mixed: `fideus-labs/fidopt` holds the datasets whose descriptor
 says `"use": "open"`, `fideus-labs/fidopt-restrictive` those that say `"non-commercial"` or `"ask"`. A dataset whose
 `use` is `ask` holds there its descriptor, `LICENSE.md`, `prepare.py` and checksums alone: its cases are never
-uploaded, each user builds them. Each dataset is a folder `<name>/`: `dataset.json`, `LICENSE.md`, `prepare.py`, `checksums.json`,
-`checksums_development.json`, `alignment/`, `transforms/` (how a synthesis target was registered to its source),
-`provenance/`, `thumb.webp`, and its cases, `test/<case>/` and `development/<case>/`; a `PENDING.md` marks a split not
-uploaded. At the root of each repository are its card and `partitions.json` (each dataset's test and development cases, and the bytes they take, which `fidopt datasets` shows), written after a merge (`hf_card.py`), never by hand; at the
-root of `fideus-labs/fidopt`, the maintainers' surveys too (the screening lists, `truth_tools.json`) and the vocabulary of structures
-(`structures.json`). fidopt reads the
-descriptors from there, without the cases, and `fidopt get` the built cases.
+uploaded, each user builds them. Each dataset is a folder `<name>/`: `dataset.json`, `LICENSE.md`, `prepare.py`,
+`checksums.json`, `checksums_development.json`, `alignment/`, `transforms/` (how a synthesis target was registered to
+its source), `provenance/`, `thumb.webp`, and its cases, `test/<case>/` and `development/<case>/`. At the root of each
+repository are its card and `partitions.json` (each dataset's test and development cases, and the bytes they take,
+which `fidopt datasets` shows), written after a merge (`hf_card.py`), never by hand; at the root of
+`fideus-labs/fidopt`, the maintainers' surveys too (the screening lists, `truth_tools.json`) and the vocabulary of
+structures (`structures.json`). fidopt reads the descriptors from there, without the cases, and `fidopt get` the built
+cases.
 
 A dataset is proposed as a pull request on the corpus repository of its licence, never on this repository. Copy the built
 cases into its folder as `test/` and `development/`, then, with a free Hugging Face account:
