@@ -1,5 +1,6 @@
 """Sphinx configuration: the Markdown files of the repository, rendered as they are."""
 import argparse
+import json
 import os
 import re
 import sys
@@ -45,6 +46,7 @@ html_theme_options = {
         {"title": "Reference", "children": [
             {"title": "Protocol", "url": "protocol", "summary": "The rules behind every number"},
             {"title": "The run contract", "url": "contract", "summary": "What an app is given and returns"},
+            {"title": "What each file says", "url": "files", "summary": "Every key of a descriptor, an app.json and the rest"},
             {"title": "Commands", "url": "commands", "summary": "Every command and its options"},
             {"title": "The site's data", "url": "api", "summary": "The boards as JSON, for a program"},
             {"title": "Environment variables", "url": "environment", "summary": "Where fidopt reads and writes"},
@@ -88,13 +90,40 @@ def commands() -> str:
     return "\n\n".join(out) + "\n"
 
 
+def files() -> str:
+    """Every JSON file people write, as a table of its keys (fidopt/contract.json)."""
+    defs = json.loads((ROOT / "fidopt" / "contract.json").read_text())["$defs"]
+
+    def rows(spec: dict, path: str = "") -> list[str]:
+        shared = defs[spec["$ref"].rpartition("/")[2]]["properties"] if "$ref" in spec else {}
+        out = []
+        for key, value in {**spec.get("properties", {}), **shared}.items():
+            if value is True:  # KonfAI's own
+                continue
+            values = (defs[value["$ref"].rpartition("/")[2]] if "$ref" in value else value.get("items", {}) if value.get("type") == "array" else value)
+            choice = " One of " + ", ".join(f"`{v}`" for v in values["enum"]) + "." if len(values.get("enum", [])) > 1 else ""
+            needed = " **Required.**" if key in spec.get("required", ()) else ""
+            out += [f"| `{path}{key}` | {value.get('description', '').replace('|', chr(92) + '|')}{choice}{needed} |", *(rows(value, f"{path}{key}.") if "properties" in value else [])]
+        return out
+    out = []
+    for name in ("dataset", "app", "preset", "licence", "machine", "note", "leaderboard"):
+        out.append(f"## {defs[name]['description'].rstrip('.')}\n\n" + "\n".join(["| Key | What it says |", "|---|---|", *rows(defs[name])]))
+        if name == "app":
+            out.append("Beside these, an `app.json` holds KonfAI's own keys, " + ", ".join(f"`{k}`" for k, v in defs["app"]["properties"].items() if v is True)
+                       + ": [its documentation](https://konfai.readthedocs.io) says what they are.")
+    return "\n\n".join(out) + "\n"
+
+
+WRITTEN = {"commands": commands, "files": files}  # the pages that end with what the code says
+
+
 def whole(name: str) -> str:
     """A page's Markdown with what it takes from elsewhere written in: the files it includes, the commands."""
     def included(found):
         text, options = (ROOT / "docs" / found[1]).read_text(), dict(re.findall(r"^:([\w-]+): *(.*)$", found[2], re.M))
         return text.split(options["start-after"], 1)[1] if "start-after" in options else text
     text = re.sub(r"```\{include\} (\S+)\n((?::.*\n)*)```", included, (ROOT / "docs" / f"{name}.md").read_text())
-    return text + "\n" + commands() if name == "commands" else text
+    return text + "\n" + WRITTEN[name]() if name in WRITTEN else text
 
 
 def served(name):
@@ -127,6 +156,6 @@ def heads(app, name, template, context, doctree):
 
 
 def setup(app):
-    app.connect("source-read", lambda app, name, source: name == "commands" and source.__setitem__(0, source[0] + "\n" + commands()))
+    app.connect("source-read", lambda app, name, source: name in WRITTEN and source.__setitem__(0, source[0] + "\n" + WRITTEN[name]()))
     app.connect("html-page-context", heads)
     app.connect("build-finished", for_agents)

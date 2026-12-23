@@ -283,8 +283,8 @@ def parity(dataset: str, tolerance: float = 1e-4) -> bool:
 
 
 def board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, str], dict]]:
-    """The dataset's lines, ranked. A line whose settings were chosen for the task (tier 2: the method's or the
-    preset's ``tier`` in its app.json) is never compared with lines run on defaults: it follows them, unranked. A method
+    """The dataset's lines, ranked. A line whose settings were chosen for the task (``tuned`` in the app.json,
+    the method's or the preset's) is never compared with lines run on defaults: it follows them, unranked. A method
     whose licence, or the licence of the data its weights learnt from, is not an open one is ranked with the others,
     ``restriction`` saying which (corpus.restriction). The rows of a dataset a method's app.json no longer applies to (run before its scope
     was narrowed) are kept and left off the boards. A synthesis board without the source as given on every case ranks

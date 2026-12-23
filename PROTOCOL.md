@@ -6,7 +6,7 @@ are ranked.
 ## 1. The corpus
 
 **Three tasks, test cases only.** Each dataset (`<name>/dataset.json`, in the corpus repository of its licence on
-Hugging Face: `fideus-labs/fidopt` for the open ones, `fideus-labs/fidopt-restrictive` for the non-commercial ones) is
+Hugging Face: `fideus-labs/fidopt` for the open ones, `fideus-labs/fidopt-restrictive` for the others) is
 a list of test cases for one task: a registration pair (fixed and moving image), a segmentation image, or a synthesis
 pair (source and target). Each case has a ground truth. A dataset also names development cases for tuning:
 `fidopt run --dev` scores them, apart from the benchmark's rows, and no published board holds them. Training data is
@@ -125,7 +125,7 @@ an affine: every deformation, breathing included, is left to the methods.
 
 **The least start that works, from the intensities** (`"alignment"` in the descriptor):
 
-- as delivered (`"aligned": true`), when the images already sit together;
+- `"provider"`, as delivered, when the images already sit together;
 - `"image-centres"`, the two images' centres put together, nothing optimised: ultrasound, or images centred on their
   organ by their acquisition;
 - `"elastix-translation"`;
@@ -152,7 +152,7 @@ used only there, and the pair says so: `<name>/alignment/checked.json` gives eac
 distances, which start was kept and its transform, and `fidopt table` counts the starts redone from the ground truth. A pair
 with fewer points is not checked: one or two points cannot tell a failed start from the deformation itself.
 
-A dataset may be a rigid task instead (`"registration": "rigid"`): its images do not overlap as delivered, so
+A dataset may be a rigid task instead (`"rigid": true`): its images do not overlap as delivered, so
 aligning them would leave nothing to measure. Only methods that can run a rigid stage alone are run on it, in a track
 of its own.
 
@@ -220,7 +220,7 @@ differs from the case's digest is stale: the case was rebuilt since, the row is 
 it, and the next `fidopt run` runs the case again. A row of an earlier version of its app stays on the board until its case
 runs again. The rows' one copy is the Hugging Face dataset
 [fideus-labs/fidopt-results](https://huggingface.co/datasets/fideus-labs/fidopt-results), a Parquet table per task
-(`scores/<task>.parquet`), and `fideus-labs/fidopt-results-restrictive` for the datasets under non-commercial terms: a
+(`scores/<task>.parquet`), and `fideus-labs/fidopt-results-restrictive` for the others: a
 dataset's rows are in the repository of its licence, as its data is. The boards read their latest revision. A run's
 rows stay in `results/<machine>/<method>/<dataset>.json` on the machine that ran it, read over the published ones,
 until a maintainer's `fidopt publish` sends each whole line, no case missing or failed, to its dataset's repository. The result itself is kept for the site's
@@ -234,10 +234,10 @@ for records nothing: it says what failed, and the rows it had stay as they were.
 
 **Two boards.** Every dataset is built and scored the same way; the licence decides which board ranks it. The
 official board, a public release of the corpus and a paid service hold only the datasets whose licence is open and
-allows commercial use (`"spdx"` in the descriptor, every part of it one of those `licences.json` lists at the root of `fideus-labs/fidopt`). A
+allows commercial use (`"license"` in the descriptor: `licences.json`, at the root of `fideus-labs/fidopt`, says that every part of it leaves an `open` use). A
 dataset's licence is the most restrictive of its holders' latest statements: the deposit, the data paper, the
 challenge and every collection its images came from. A dataset under no-derivatives terms, with no licence, or whose
-terms forbid redistribution or ask each user to register (`"use": "ask"`) keeps its descriptor in
+terms forbid redistribution or ask each user to register (a use of `ask`) keeps its descriptor in
 `fideus-labs/fidopt-restrictive` without its cases, each user building them, and its scores without result images.
 A dataset brought to the benchmark carries `"unofficial": true` until the maintainers accept it, and stays off the
 official board until then. The research board ranks every dataset, each shown with its terms, including
@@ -275,7 +275,7 @@ real image, and the Dice and HD95 of its structures are shown beside the line, n
 program's reading of the real image.
 
 **Parity with Learn2Reg.** `fidopt table --parity` compares the zero field on each dataset taken from the challenge
-with the organisers' own zero-displacement submission (`<name>/official_zero.json` in the dataset's folder). Every
+with the organisers' own zero-displacement submission (`<name>/challenge_zero.json` in the dataset's folder). Every
 listed metric matches within 1e-4 but HD95, which KonfAI computes its own way (above) and the check leaves out.
 
 **The challenge's own leaderboards.** `<name>/leaderboards.json`, in the folder of a dataset taken from a challenge,
@@ -348,12 +348,11 @@ KonfAI streams a volume by patches within the machine's memory, so a large image
 every method at once; and each app runs the same from the command line, in 3D Slicer
 or in a web browser, with no environment of its own to install.
 
-**Two tiers.** Tier 1 compares each tool's defaults. Tier 2 holds settings chosen for a task, by a challenge's
-organisers, by the authors for their entry, or by anyone who names the cases they tuned on. A tier 2 line is a
-preset of the method's app (`<app>#<preset>`, declared in its `app.json` with its datasets and source), shown next to
-those datasets' leaderboards and never ranked with tier 1. A default is one setting for every dataset: chosen on
-development cases, it stays tier 1. A preset tuned on a dataset's test cases is not shown on
-that dataset.
+**Defaults are ranked, tuned settings are shown.** The boards rank each tool's defaults: one setting for every
+dataset, which development cases may have chosen. Settings chosen for a task, by a challenge's organisers, by the
+authors for their entry, or by anyone who names the cases they tuned on, are a preset of the method's app
+(`<app>#<preset>`, `"tuned": true` in its `app.json`, with its datasets and source), shown next to those datasets'
+leaderboards and never ranked. A preset tuned on a dataset's test cases is not shown on that dataset.
 
 **Deformable stage only, from the same alignment.** Since every pair is aligned (section 1), each method runs its
 deformable stage alone, as the literature runs it on aligned pairs. A network that its authors run with its own affine
@@ -397,9 +396,8 @@ GPU memory fails the case, never falls back to the CPU.
   first. Under six cases the test cannot reach 5%: every line is tied with all the others. A leaderboard of several datasets shows beside each mean place the mean of those places, low and high, in the spirit of challengeR's rank ranges (Wiesenfarth et al., 2021) without
   its bootstrap.
 - **Methods under a licence that is not open.** Every method is ranked, whatever its licence. One whose code or
-  weights are under another licence than those `admitted_licences` lists in `methods/screening.json` of the apps
-  repository of its task (non-commercial, share-alike, copyleft, custom), or none declared, or whose weights learnt from data that could not join the official
-  board, has that licence marked beside its line. A method with no licence, or whose terms forbid running it here, is
+  weights are under a licence `licences.json` does not call `open` (non-commercial, research only, custom), or whose
+  weights learnt from data under one (`"training_license"`), has that licence marked beside its line. A method with no licence, or whose terms forbid running it here, is
   not added. This is the licence rule; the guides and skills point here.
 - **A track's leaderboard** (defined in the descriptors of the datasets it ranks, `"tracks"`, the same in each)
   ranks the methods ranked on every dataset of the track by their

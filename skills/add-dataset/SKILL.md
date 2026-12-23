@@ -25,14 +25,15 @@ descriptor key.
    file, the data paper, the challenge's page, registration and data use agreement, the provider's site, and the same
    for every collection the images were taken from. Of one holder, only its latest statement counts, looser or
    stricter; between holders (the dataset's authors, each collection it was taken from, a challenge run by others),
-   the most restrictive wins. Record it as `licence` (words, naming the statements kept and their dates), `spdx` (as
-   `docs/add-dataset.md` writes it) and `use`: `open` (every statement allows redistribution and commercial use),
-   `non-commercial` (one forbids commercial use, none redistribution), or `ask` (one forbids derivatives or
-   redistribution, requires an account, a registration or a signed agreement, or limits use to research without
-   granting a licence; or none is stated, or the data is GPL). When only some cases come from a narrower source, those
+   the most restrictive wins. Record it as `license`, an SPDX expression (`docs/add-dataset.md`, "The descriptor"),
+   and in `license_note` the statements kept and their dates where they differ. A licence `licences.json` does not
+   list is added there with the use it leaves: `open` (redistribution and commercial use are allowed), `restricted`
+   (commercial use is not, redistribution is), or `ask` (it forbids derivatives or redistribution, requires an
+   account, a registration or a signed agreement, or limits use to research without granting a licence; or none is
+   stated, or the data is GPL). When only some cases come from a narrower source, those
    cases are dropped, not the dataset. A deposit whose files name patients (file names, headers, logs, text burnt into
    images) is left out whatever its licence, and nothing of it is kept or sent. Which board ranks the dataset and
-   which repository holds it follow from its `use` (PROTOCOL.md, "Two boards"; `docs/add-dataset.md`, "On Hugging
+   which repository holds it follow from that use (PROTOCOL.md, "Two boards"; `docs/add-dataset.md`, "On Hugging
    Face").
 2. **No account, no form, no click-through.** If the data needs one, mark the row `needs an account` or
    `needs a request`, give the link, and stop.

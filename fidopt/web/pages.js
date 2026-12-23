@@ -26,8 +26,8 @@ const trainedOn = m => [["", m], ...Object.entries(m.presets ?? {}).filter(([, v
   .filter(([title, {trained_on}]) => trained_on || (!title && !Object.values(m.presets ?? {}).some(v => v.trained_on)))
   .map(([title, {trained_on}]) => (title ? `${esc(title)}: ` : "") + (!trained_on ? "not declared" : !trained_on.length ? "no test case of the corpus, as its app declares"
     : `saw ${trained_on.map(d => SETS[d] ? setLink(d) : esc(d)).join(", ")}: never run there`)).join("<br>");
-// The start the benchmark gives a pair not delivered aligned (PROTOCOL.md, "Alignment").
-const START = {"image-centres": "start: the images' centres together", "elastix-translation": "start: a translation, by the benchmark",
+// How a pair starts: as delivered, or from the start the benchmark gives it (PROTOCOL.md, "Alignment").
+const START = {provider: "delivered aligned", "image-centres": "start: the images' centres together", "elastix-translation": "start: a translation, by the benchmark",
                ...Object.fromEntries(["", "-centred", "-oriented"].map(how => [`elastix-rigid${how}`, "start: a rigid alignment, by the benchmark"]))};
 const boardName = d => `fidopt's ${RESEARCH ? "research " : ""}leaderboard · ${SETS[d].title}`;
 
@@ -213,16 +213,16 @@ const pages = {
     const track = trackOf(name), reg = set.task === "registration";
     const main = mainMetric(name), measures = Object.keys(METRIC).filter(k => set.board.some(l => l[k] != null)).sort((a, b) => (b === main) - (a === main));  // the main one first
     const head = banner(track ? `<a href="${esc(trackLink(track))}">${esc(TRACKS[track].title)}</a>` : `<a href="#/${set.task}">${TASKS[set.task]}</a>`, esc(set.title), esc(set.description),
-      `<div class="chips"><span><b>${set.cases.length}</b> test ${NOUN[set.task]}s</span><span>${esc(set.anatomy)}</span>${set.setting ? `<span>${esc(set.setting)}</span>` : ""}<span>${modalities(set)}</span>`
+      `<div class="chips"><span><b>${set.cases.length}</b> test ${NOUN[set.task]}s</span><span>${esc(set.anatomy.join(", "))}</span>${set.setting ? `<span>${esc(set.setting)}</span>` : ""}<span>${modalities(set)}</span>`
       + (set.dimension === 2 ? `<span>2D, distances in ${esc(set.unit ?? "mm")}</span>` : "")
-      + (reg ? `<span>${set.registration === "rigid" ? "rigid registration, from the provider's poses" : set.aligned ? "delivered aligned" : START[set.alignment] ?? "aligned once by the benchmark"}${set.redone ? `; ${set.redone} of ${set.cases.length} redone from the ground truth` : ""}</span>` : "") + apart(name) + `</div>`
+      + (reg ? `<span>${set.rigid ? "rigid registration, from the provider's poses" : START[set.alignment]}${set.redone ? `; ${set.redone} of ${set.cases.length} redone from the ground truth` : ""}</span>` : "") + apart(name) + `</div>`
       + `<div class="actions"><a class="btn"${viewAttrs(name)}>Look at the images</a></div>${thumb(name)}`, star(name));
     // its leaderboard, how it is ordered and who leads above every number of its results; then case by case (a click
     // opens the viewer on that result), then what the data is
     const lines = ranked(name);
     const about = () => {
       const dev = set.development?.length ? `<details class="notes"><summary>${noun(name, set.development.length)} for tuning, never tested</summary><p class="small">${esc(set.development.join(", "))}</p></details>` : "";
-      return `<section id="data"><h2>About the data</h2>${facts([[`Test ${NOUN[set.task]}s`, esc(set.split)], ["Source", links(set.origin)], ["Licence", esc(set.licence ?? set.access ?? "")], ["Credit", esc(set.credit)]])}${dev}</section>`;
+      return `<section id="data"><h2>About the data</h2>${facts([[`Test ${NOUN[set.task]}s`, esc(set.split)], ["Source", links(set.origin)], ["Licence", [licenceOf(set), esc(set.license_note)].filter(Boolean).join("<br>")], ["Credit", esc(set.credit)]])}${dev}</section>`;
     };
     return head + sections(`${notesBox(notesOf(name))}<section><h2>Leaderboard</h2>${checkedAgainst(name)}${datasetBoard(name)}</section>${set.prompted ? `<section><h2>From prompts</h2>${promptedTables(name)}</section>` : ""}<div id="challenge" class="rows" data-set="${esc(name)}">${challengeTables(name)}</div>
         ${measures.length ? `<section id="cases"><div class="head"><h2>${reg ? "Pair by pair" : "Case by case"}</h2><div class="controls"><label>Measure <select id="pair-metric">${measures.map(k => `<option value="${k}">${esc(label(k, name))}</option>`).join("")}</select></label></div></div>
@@ -242,7 +242,7 @@ const pages = {
     const card = k => { const m = about(k), n = rankedSets(k), [name] = named(appAt(k));
       return `<article class="method" data-method="${esc(k)}">${scene(k, ` loading="lazy"`) || `<div class="scene none"><i>${esc(name)}</i></div>`}`
         + `<div><div class="tags">${methodTags(k)}</div><h3><a href="#/method/${esc(k)}">${esc(name)}</a></h3><p>${esc(m.summary)}</p>`
-        + `<footer><span>${n ? `Ranked on ${n} dataset${n > 1 ? "s" : ""}` : "Not ranked yet"}</span><span>${esc(m.licence ?? "")}${unopen(m.marked === m.licence && m.marked ? "not an open licence" : m.marked)}</span></footer></div></article>`; };
+        + `<footer><span>${n ? `Ranked on ${n} dataset${n > 1 ? "s" : ""}` : "Not ranked yet"}</span><span>${m.restriction ? unopen(m.restriction) : licenceOf(m)}</span></footer></div></article>`; };
     return banner("", "Methods", `Each one is a <a href="${DOCS("read", "using-a-method")}" rel="noopener">KonfAI app</a>, the model with what runs it, at a fixed version and held to its authors' own results. Open one to run it yourself.`,
         taskTabs(choice.task, t => link({...choice, task: t}), t => methodsMatching({...choice, task: t}).length, "All tasks"))
       + `<div class="wrap">${browse("methods", facetRows(choice, facets, link, next => methodsMatching(next).length),
@@ -287,7 +287,7 @@ const pages = {
       ${facts([["In detail", m.about && m.about !== m.summary && `<details><summary>Its settings, and what it needs to run</summary>${esc(m.about)}</details>`], ["Beside its authors' own tool", m.original && ["result", "time", "memory"].filter(k => m.original[k]).map(k => esc(m.original[k])).join("<br>")],
         ["Source", links([m.source])], ["Reference", esc(m.paper).replace(/arXiv[:\s]+(\d{4}\.\d{4,5})/g, `<a href="https://arxiv.org/abs/$1" rel="noopener">$&</a>`)],
         ["Structures", m.labels && `<details><summary>${Object.keys(m.labels).length}, each with its number in the result</summary>${Object.entries(m.labels).map(([k, n]) => `${esc(k)} ${esc(n.replaceAll("_", " "))}`).join(", ")}</details>`], ["Training data", trainedOn(m)],
-        ["Licence", `${esc(m.licence).replace(/(?<![\w.-])(?!LicenseRef)([A-Z][A-Za-z]*(-[A-Za-z]+)*-\d[\w.-]*|MIT\b)/g, `<a href="https://spdx.org/licenses/$&.html" rel="noopener">$&</a>`)}${m.open ? ": commercial use allowed, on its terms" : ` ${tag(m.marked === m.licence ? "not an open licence" : m.marked, "warn")}`}`], ["Use", "Research software: not a medical device, not for care."]])}</div>`;
+        ["Licence", `${licenceOf(m)}${m.restriction ? ` ${tag(m.restriction.startsWith("trained on") ? m.restriction : "not an open licence", "warn")}` : ": commercial use allowed, on its terms"}${m.license_note ? `<br>${esc(m.license_note)}` : ""}`], ["Use", "Research software: not a medical device, not for care."]])}</div>`;
   },
 
   about() {

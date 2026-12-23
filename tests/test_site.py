@@ -37,7 +37,7 @@ for (const task of Object.keys(TASKS))  // no ranking mixes two kinds of problem
 
 
 APP, PAGE = "someone/their-apps:HippoConvex", "someone--their-apps--HippoConvex"  # an app of a repository of its own, and its page
-METHOD = {"title": "HippoConvex", "summary": "ConvexAdam at other settings.", "device": "gpu", "version": "1", "licence": "Apache-2.0", "paper": "", "source": ""}
+METHOD = {"title": "HippoConvex", "summary": "ConvexAdam at other settings.", "device": "gpu", "version": "1", "license": "Apache-2.0", "paper": "", "source": ""}
 
 
 def value(text: str, expression: str, before: str = ""):
@@ -64,7 +64,7 @@ def test_an_app_of_any_repository_is_on_the_boards_under_its_own_name(tmp_path, 
     """An app with rows is on the boards under its own name, whatever repository holds it; rows of a dataset its
     app.json does not apply to are kept off them."""
     boarded(monkeypatch, tmp_path, {**described("P", setting="same patient", modalities=["mr", "us"]), "cases": ["a", "b"], "task": "registration"},
-            {"me/Apps:Elsewhere": {"licence": "Apache-2.0", "datasets": ["Another"]}, APP: METHOD}, "ProstateMRUS")
+            {"me/Apps:Elsewhere": {"license": "Apache-2.0", "datasets": ["Another"]}, APP: METHOD}, "ProstateMRUS")
     rows = {"a": {"case": "a", "tre": 4.0}, "b": {"case": "b", "tre": 4.2}}
     monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {(APP, "m"): rows, ("me/Apps:Elsewhere", "m"): rows})
     assert [key for key, _ in tables.board("ProstateMRUS")] == [(APP, "m")]
@@ -80,7 +80,7 @@ def line(method: str, tre: float, rank: float | None = None, places: list | None
 def plain(content: dict, task: str) -> dict:
     """The site's first dataset of a task with several cases, without an official leaderboard nor a unit of its own."""
     return {k: v for k, v in next(s for s in content["datasets"].values() if s["task"] == task and len(s["cases"]) > 1).items()
-            if k not in ("official", "leaderboards", "unit", "unranked")}
+            if k not in ("challenge_measures", "leaderboards", "unit", "unranked")}
 
 
 def test_a_challenge_answers_before_its_numbers(drawn_data):
@@ -102,7 +102,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     for name, board in boards.items():
         content["datasets"][name] = {**base, "title": name, "admitted": True, "cases": base["cases"][:2], "previews": {}, "board": board}
     content["tracks"] = {"one": {"title": "One", "datasets": ["SetA", "SetD"]}, "two": {"title": "Two", "datasets": ["SetB", "SetC"]}}
-    content["methods"]["alpha"] = {**METHOD, "title": "alpha", "open": True, "presets": {}}
+    content["methods"]["alpha"] = {**METHOD, "title": "alpha", "presets": {}}
     content["known"]["alpha"] = {"app": "alpha", "runs": ["alpha"]}
     content["thumbs"] = ["SetA", "SetC"]
     content["datasets"]["SetA"]["applicable"] = ["alpha", "me/Reg:New#one", "me/Reg:New#two"]
@@ -281,8 +281,8 @@ def test_a_dataset_shows_its_challenges_own_leaderboards(drawn_data):
     board = {"title": "Phase <one>", "url": "https://x.grand-challenge.org/evaluation/one/leaderboard/", "fetched": "2026-12-20", "note": "Its own <note>.",
              "columns": ["#", "User", "TRE"], "rows": [["1", {"text": "ann", "url": "https://x.org/ann"}, "1.83"], ["2", "bob", "1.85"]]}
     paper = {"title": "Its paper", "url": "https://x.org/paper", "on": "its test set", "columns": ["Method"], "rows": [["carl"]]}
-    content["datasets"][name].update(leaderboards=[paper, board], official={"board": "Its 2021 task"}, cases=content["datasets"][name]["cases"][:2], previews={},
-                                     board=[{**line("alpha", 2.0, 1, [1, 1]), "official": {"TRE": {"mean": 2, "std": 1}}}])
+    content["datasets"][name].update(leaderboards=[paper, board], challenge_measures={"board": "Its 2021 task"}, cases=content["datasets"][name]["cases"][:2], previews={},
+                                     board=[{**line("alpha", 2.0, 1, [1, 1]), "challenge_measures": {"TRE": {"mean": 2, "std": 1}}}])
     page = site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"]
     head = '<h2>Phase &lt;one&gt; <span class="dim">The challenge\'s official leaderboard.</span></h2>'
     assert page.index(head) < page.index("scored as Its 2021 task scores") < page.index('<details class="more"><summary>Its paper</summary>') < page.index("carl")
@@ -300,13 +300,13 @@ def test_a_licence_that_is_not_open_is_marked_wherever_its_method_is_ranked(draw
     machines cost is not compared."""
     content = json.loads(drawn_data)
     base, app = plain(content, "registration"), next(iter(content["known"]))
-    mine = {**line(content["known"][app]["app"], 1.0, 1, [1, 1]), "licence": "CC-BY-NC-4.0", "date": "2026-12-01"}
+    mine = {**line(content["known"][app]["app"], 1.0, 1, [1, 1]), "restriction": "CC BY-NC 4.0", "date": "2026-12-01"}
     content["datasets"] = {n: {**base, "title": n, "admitted": True, "previews": {}, "board": [mine, {**line("beta", 2.0, 2, [2, 2]), "machine": second}]}
                            for n, second in (("SetA", "m"), ("SetB", "other"))}
     a, b, together, home, method = (site.drawn(json.dumps(content), ["dataset/SetA", "dataset/SetB", "registration/together/SetA+SetB", "registration", f"method/{app}"]).values())
     for page in (a, b, together, home):
-        assert page.count("CC-BY-NC-4.0") >= 1
-    assert "CC-BY-NC-4.0" in home.split('<ol class="podium">')[1].split("</li>")[0] and "2026-12-01" in method and "Run from 2026-12-01 to 2026-12-01." in a
+        assert page.count("CC BY-NC 4.0") >= 1
+    assert "CC BY-NC 4.0" in home.split('<ol class="podium">')[1].split("</li>")[0] and "2026-12-01" in method and "Run from 2026-12-01 to 2026-12-01." in a
     assert '<td class="n best">1</td>' in a and '<td class="n best">1</td>' not in b
 
 
@@ -728,7 +728,7 @@ def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
 
 def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     sample_hub(monkeypatch, tmp_path)
-    hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "javascript:alert(1)", "version": "1", "paper": "", "licence": "MIT", "original": {"memory": "3 GB, <b>10 GB</b> with theirs.", "result": "The same labels."},
+    hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "javascript:alert(1)", "version": "1", "paper": "", "license": "MIT", "original": {"memory": "3 GB, <b>10 GB</b> with theirs.", "result": "The same labels."},
                                                         "trained_on": [], "presets": {"a": {}, "b": {"trained_on": ["Seg"]}}}})
     pages = site.drawn(json.dumps(site.data()), ["method/me--Apps--Reg", "method/me--Apps--Seg", "method/me--Apps--Two"])
     assert 'saw <a href="#/dataset/Seg">Liver CT</a>: never run there' in pages["method/me--Apps--Reg"]
@@ -743,7 +743,7 @@ def test_a_page_says_what_its_app_needs_and_which_starts_were_redone(monkeypatch
     """A method's page shows its app's own description, without its markup; a dataset's, how many of its test pairs start
     from an alignment redone with the ground truth."""
     sample_hub(monkeypatch, tmp_path)
-    hub(monkeypatch, tmp_path, {"RegOpen": {**SAMPLE["datasets"]["RegOpen"], "aligned": False}},
+    hub(monkeypatch, tmp_path, {"RegOpen": {**SAMPLE["datasets"]["RegOpen"], "alignment": "elastix-rigid"}},
         {"me/Apps:Reg": {**SAMPLE["methods"]["me/Apps:Reg"], "about": "Needs <b>make</b><br>to run."}})
     checked = tmp_path / "checked.json"
     checked.write_text(json.dumps({"c1": {"correction": "translation"}, "c2": {}, "d1": {"correction": "translation"}}))
@@ -759,17 +759,17 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     there, the app as it is and each preset being what the benchmark runs; an app that runs only through its presets
     offers no other choice."""
     sample_hub(monkeypatch, tmp_path / "hub")
-    facts = {"device": "gpu", "source": "", "version": "1", "paper": "", "licence": "MIT", "trained_on": []}
+    facts = {"device": "gpu", "source": "", "version": "1", "paper": "", "license": "MIT", "trained_on": []}
     hub(monkeypatch, tmp_path / "hub", methods={
         "me/Apps:Lungs": {**facts, "title": "Lung mask, KonfAI port", "summary": "The lungs.", "masks": "required",
-                          "presets": {"fast": {"description": "A coarser grid.", "set": ["grid=4"], "tier": 2}}},
+                          "presets": {"fast": {"description": "A coarser grid.", "set": ["grid=4"], "tuned": True}}},
         "me/Apps:Prompted": {**facts, "title": "Prompted", "summary": "A structure by its name.", "presets_only": True,
                              "presets": {"eye": {"description": "The eye.", "set": ["structure=eye"]}}}})
     content = site.data()
     assert content["known"]["me--Apps--Lungs"] == {"app": "me/Apps:Lungs", "runs": ["me/Apps:Lungs", "me/Apps:Lungs#fast"]}
     assert content["known"]["me--Apps--Prompted"] == {"app": "me/Apps:Prompted", "runs": ["me/Apps:Prompted#eye"]}
     fast = content["methods"]["me/Apps:Lungs"]["presets"]["fast"]  # what the preset says over its app, less what nothing reads
-    assert fast["summary"] == "A coarser grid." and "tier" not in fast
+    assert fast["summary"] == "A coarser grid." and "tuned" not in fast
     assert ("Lung mask, KonfAI port", "method/me--Apps--Lungs", "The lungs.") in dict(site.listed(content))["Methods"]
     pages = site.drawn(json.dumps(content), ["methods", "method/me--Apps--Lungs", "method/me--Apps--Prompted", "method/me--Apps--Nope", "missing"])
     cards = pages["methods"]  # its app's name, how it is run in a tag
@@ -787,7 +787,7 @@ def test_a_prompted_method_s_lines_are_on_its_page_and_its_dataset_s(drawn_data)
     """A method that runs only from prompts has its lines on each protocol's board of a dataset, and on its own page
     with its place there; the methods list counts it as ranked, and its page says no "No result yet"."""
     content = json.loads(drawn_data)
-    content["methods"][APP] = {**METHOD, "open": True, "presets": {}}
+    content["methods"][APP] = {**METHOD, "presets": {}}
     content["known"][PAGE] = {"app": APP, "runs": [APP]}
     cases = content["datasets"]["RegOpen"]["cases"]
     content["datasets"]["RegOpen"]["prompted"] = {"box": [{"method": APP, "machine": "m", "cases": len(cases), "of": len(cases), "failed": 0,
@@ -986,9 +986,9 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
     line = {"machine": "m", "cases": 2, "of": 2, "failed": 0, "date": "2026-12-17", "notes": [], "ci": {"dice": 0.01}}
     content = {"version": "0.1.0", "generated": "2026-12-18",
                "tracks": {"t": {"title": "T", "task": "segmentation", "datasets": ["Lesions"], "board": [{"method": "me/Apps:Seg#theirs", "rank": 1.0, "ranks": {"Lesions": 1.0}}]}},
-               "datasets": {"Lesions": {"title": "Lesions", "task": "segmentation", "description": "d", "modalities": ["ct"], "spdx": "CC-BY-4.0",
-                                        "licence": "CC BY 4.0", "admitted": True, "cases": ["a", "b"], "notes": [], "origin": ["https://example.org"],
-                                        "board": [{**line, "method": "me/Apps:Seg#theirs", "licence": "GPL-3.0", "dice": 0.8, "rank": 1.0, "places": [1, 1]}],
+               "datasets": {"Lesions": {"title": "Lesions", "task": "segmentation", "description": "d", "modalities": ["ct"], "license": "CC-BY-4.0",
+                                        "admitted": True, "cases": ["a", "b"], "notes": [], "origin": ["https://example.org"],
+                                        "board": [{**line, "method": "me/Apps:Seg#theirs", "restriction": "GPL 3.0", "dice": 0.8, "rank": 1.0, "places": [1, 1]}],
                                         "prompted": {"box": [{**line, "method": "me/Apps:Prompt", "dice": 0.9, "dice_first": 0.85, "rank": 1.0, "places": [1, 1]}],
                                                      "click": [{**line, "method": "me/Apps:Prompt", "dice": 0.7, "dice_auc": 0.6}]}}},
                "methods": {"me/Apps:Seg": {"title": "Seg", "task": "segmentation"}, "me/Apps:Prompt": {"title": "Prompt", "task": "segmentation"}},
@@ -998,7 +998,7 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
     assert [l["method"] for l in dataset["leaderboard"]] == ["me--Apps--Seg"] and set(dataset["prompted"]) == {"box", "click"}
     assert [(r["protocol"], r["scores"]) for r in prompt["results"]] == [("box", {"dice": 0.9, "dice_first": 0.85}), ("click", {"dice": 0.7, "dice_auc": 0.6})]
     assert prompt["datasets_ranked"] == 0 and files["api/v1/methods/me--Apps--Seg.json"]["datasets_ranked"] == 1
-    assert files["api/v1/leaderboards/t.json"]["ranking"][0]["restriction"] == "GPL-3.0"  # the preset's licence, not its app's
+    assert files["api/v1/leaderboards/t.json"]["ranking"][0]["restriction"] == "GPL 3.0"  # the preset's licence, not its app's
     assert dataset["notes"] == [] and dataset["source"] == ["https://example.org"]  # a descriptor's string, as a list
     spec = site.api.spec(site.SITE, site.DOCS)
     for path, body in files.items():

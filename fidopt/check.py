@@ -24,8 +24,8 @@ from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
 from . import evaluation, fields, prompted, store
-from .corpus import RESULTS, Case, datasets, descriptor, licence_name, present, restriction, slug, task
-from .run import _failed, _launch, method_info, of, refusal, takes, undeclared
+from .corpus import RESULTS, Case, datasets, descriptor, flaws, licence_name, present, restriction, slug, task, written
+from .run import _failed, _launch, _manifest, method_info, of, refusal, takes
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
 #: OK: the field as written finds t within ACCURATE mm and every wrong reading of it misses t by more than APART mm.
@@ -48,17 +48,12 @@ def licence(method: str) -> bool:
 
 
 def declared(method: str) -> bool:
-    """Does the app.json hold what docs/add-method.md requires: a licence, the device, and the datasets its weights
-    saw, where it is never run? A name the corpus does not hold is told: misspelt, it would stop no run."""
-    info = method_info(method)
-    seen, asked = info.get("trained_on", []), info.get("protocols", [])
-    lacks = [key for key, said in (("license", info.get("license")), ("device", info.get("device") in ("cpu", "gpu")),
-                                   ("trained_on, an empty list when none", not undeclared(method) and isinstance(seen, list)),
-                                   (f"protocols among {', '.join(prompted.PROTOCOLS)}", isinstance(asked, list) and all(p in prompted.PROTOCOLS for p in asked)),
-                                   ("box, volume or slice", info.get("box") in (None, "volume", "slice"))) if not said]
-    if lacks:
-        print(f"{method}: FAILED, its app.json does not say its {'; its '.join(lacks)} (docs/add-method.md)")
+    """Does the app.json say what it must (docs/files.md): its licence, its device, the datasets its weights saw, where
+    it is never run? A name the corpus does not hold is told: misspelt, it would stop no run."""
+    if wrong := flaws("app", written(_manifest(method))):
+        print(f"{method}: FAILED, its app.json (docs/files.md): {'; '.join(wrong)}")
         return False
+    seen = method_info(method)["trained_on"]
     unknown = sorted(set(seen) - set(datasets()))
     print(f"{method}, trained on: " + (", ".join(seen) + " (never run there)" if seen else "no test case of the corpus")
           + (f"; not a dataset of the corpus, check the spelling: {', '.join(unknown)}" if unknown else ""))

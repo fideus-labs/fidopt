@@ -255,7 +255,7 @@ document.addEventListener("click", async event => {  // a command's Copy button
   const plain = text => text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replaceAll("tumour", "tumor");  // IMPACT-Reg, impact_reg and ImpactReg are one name
   const input = pick("search"), list = pick("search-list"), items = [
     ...KNOWN.map(k => ["Method", title(appAt(k)), k, `#/method/${k}`]),
-    ...Object.entries(SETS).map(([k, x]) => [TASKS[x.task], x.title, k, `#/dataset/${k}`, structuresOf(k), `${x.modalities.map(m => MODALITY[m] ?? m).join(" ")} ${x.anatomy}`]),
+    ...Object.entries(SETS).map(([k, x]) => [TASKS[x.task], x.title, k, `#/dataset/${k}`, structuresOf(k), `${x.modalities.map(m => MODALITY[m] ?? m).join(" ")} ${x.anatomy.join(" ")}`]),
     ...Object.entries(TRACKS).map(([k, t]) => ["Leaderboard", t.title, k, trackLink(k)]),
   ].map(([kind, text, key, href, holds = [], what = ""]) => ({kind, text, href, holds: plain(holds.join(" ")),
     words: ` ${plain(`${key} ${text} ${key.replace(/[_-]|(?<=[a-z])(?=[A-Z])/g, " ")} ${what}`)}`}));  // LungCT is Lung CT too

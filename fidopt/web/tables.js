@@ -53,7 +53,7 @@ const FAILS = {registration: "A failed pair counts as not registered.", segmenta
 // Where a ranking's rules are told, under each.
 const RULES = `<a href="${LINKS.docs}read.html#read-a-line" rel="noopener">How to read a line</a>, <a href="${LINKS.docs}protocol.html" rel="noopener">the rules</a>.`;
 // What keeps a line off a ranking, in a few words.
-const cause = (d, l) => l.tier === 2 ? "challenge settings" : l.below_zero ? "no better than no registration" : l.cases < l.of ? `${l.cases} of ${noun(d, l.of)}`
+const cause = (d, l) => l.tuned ? "challenge settings" : l.below_zero ? "no better than no registration" : l.cases < l.of ? `${l.cases} of ${noun(d, l.of)}`
   : l.failed === l.of ? `failed on every ${NOUN[SETS[d].task]}` : lacks(d, l).length ? `does not write ${some(lacks(d, l))}, which the methods ranked do` : "";
 // The structures the ranked lines are scored on and this one does not write.
 const lacks = (d, l) => Object.keys((l.structures && ranked(d).find(o => o.structures)?.structures) ?? {}).filter(s => !(s in l.structures));
@@ -108,7 +108,7 @@ function placesTable(datasets, lines) {
     + datasets.map(d => `<th class="wrap">${setLink(d)}<br>${esc(label(mainMetric(d), d))} ${arrow(METRIC[mainMetric(d)].better)}${SETS[d].admitted ? "" : `<br>${apart(d)}`}</th>`).join("") + `</tr></thead>`;
   const row = (line, i) => { const r = provisional ? "" : range(datasets, line);
     return `<tr><td class="c">${provisional ? `<span class="pos">${i + 1}</span>` : pos(place(lines, line))}</td>`
-      + `<td class="name">${methodLink(line.method, datasets[0], false)}${unopen(datasets.map(d => lineOf(d, line.method)?.licence).find(Boolean))}</td><td class="n${provisional ? " soft" : ""}">${num(meanPlace(line), 2)}${r ? ` <small class="range">${r}</small>` : ""}</td>`
+      + `<td class="name">${methodLink(line.method, datasets[0], false)}${unopen(datasets.map(d => lineOf(d, line.method)?.restriction).find(Boolean))}</td><td class="n${provisional ? " soft" : ""}">${num(meanPlace(line), 2)}${r ? ` <small class="range">${r}</small>` : ""}</td>`
       + (provisional ? `<td class="n soft">${covered(line)} of ${datasets.length}</td>` : "")
       + datasets.map(d => scoreCell(d, line.method, best[d])).join("") + `</tr>`; };
   const bracketed = shownLines.some(l => datasets.some(d => { const of = lineOf(d, l.method); return of && of.rank == null && of.cases === of.of; }));
@@ -163,7 +163,7 @@ function facetRows(choice, facets, link, count, first = "") {
 function podium(d, n) {
   const lines = ranked(d).toSorted((a, b) => a.rank - b.rank), key = mainMetric(d), top = bestOf(lines, [key]), first = lines.slice(0, n).map(l => [l, ...named(l.method, d)]);
   const who = (name, how) => esc(name) + (how && first.filter(x => x[1] === name).length > 1 ? `<small>${esc(how)}</small>` : "");
-  return `<ol class="podium">${first.map(([l, name, how]) => `<li>${heldPlace(lines, l)}<span class="who">${who(name, how)}${l.licence ? `<small>${esc(l.licence)}</small>` : ""}</span><b${isBest(top, key, l) ? ` class="best"` : ""}>${shown(key, l[key])}</b></li>`).join("")}</ol>`;
+  return `<ol class="podium">${first.map(([l, name, how]) => `<li>${heldPlace(lines, l)}<span class="who">${who(name, how)}${l.restriction ? `<small>${esc(l.restriction)}</small>` : ""}</span><b${isBest(top, key, l) ? ` class="best"` : ""}>${shown(key, l[key])}</b></li>`).join("")}</ol>`;
 }
 // The measure a dataset's scores are in, and which way is better.
 const measure = d => `${esc(label(mainMetric(d), d))} ${arrow(METRIC[mainMetric(d)].better)}`;
@@ -207,9 +207,9 @@ function resultsTable(name) {
   const set = SETS[name], lines = set.board, main = mainMetric(name), skipped = set.unranked || [], reg = set.task === "registration", word = NOUN[set.task];
   const others = Object.keys(METRIC).filter(k => k !== main && k !== "sdlogj" && lines.some(l => l[k] != null));
   const starred = ranked(name).length ? others.filter(k => !orderedOn(name).includes(k)) : [];
-  const top = lines.filter(l => l.rank != null), tuned = lines.filter(l => l.tier === 2);
+  const top = lines.filter(l => l.rank != null), tuned = lines.filter(l => l.tuned);
   const placed = new Set(top.map(l => l.method));  // a whole unranked run is left out where the method has a ranked line, a later run's
-  const rest = lines.filter(l => l.rank == null && l.tier !== 2 && l.method !== "identity" && !(l.cases === l.of && placed.has(l.method))), reference = zero(name);
+  const rest = lines.filter(l => l.rank == null && !l.tuned && l.method !== "identity" && !(l.cases === l.of && placed.has(l.method))), reference = zero(name);
   const machines = [...new Set(top.map(l => l.machine))], short = m => (D.machines[m]?.title ?? m).split(", ").slice(0, 2).join(", ");
   const days = top.map(l => l.date).filter(Boolean).sort();
   const smooth = reg ? ["sdlogj", "folds"] : [];  // a registration's regularity; a label map or an image has none
@@ -224,16 +224,16 @@ function resultsTable(name) {
     + `<th data-key="ram_mb" class="n" title="Peak RAM of the method's processes on its largest case">RAM GB</th><th data-key="vram_mb" class="n" title="Peak GPU memory of the method's processes on its largest case">GPU GB</th>${byMachine ? `<th data-key="machine">Machine</th>` : ""}</tr></thead>`;
   const tags = l => [
     l.cases < l.of && tag(`${l.cases}/${noun(name, l.of)}`, "warn"),
-    l.tier === 2 && tag("challenge settings", "", presetOf(l.method)?.summary),
+    l.tuned && tag("challenge settings", "", presetOf(l.method)?.summary),
     l.below_zero && tag("no better than no registration", "warn", `Not ranked: its ${label(main, name)} does not beat ${title("identity", name).toLowerCase()}'s.`),
-    unopen(l.licence),
+    unopen(l.restriction),
     l.coverage && l.coverage[0] < l.coverage[1] && tag(`${l.coverage[0]} of ${l.coverage[1]} structures`, "", "Scored on the structures it writes; the dataset's others are left out of its score, not counted at 0."),
     l.failed && tag(`${l.failed} failed`, "bad", FAILS[set.task]),
     l.notes.length && tag("note", "warn", l.notes.map(n => n.note).join(" ")),
   ].filter(Boolean).join("");
   const row = byMachine => l => {
     const identity = l.method === "identity";
-    return `<tr class="${identity ? "ref" : l.rank == null && l.tier !== 2 ? "off" : ""}">`
+    return `<tr class="${identity ? "ref" : l.rank == null && !l.tuned ? "off" : ""}">`
       + `<td class="c">${pos(place(lines, l))}${spread(l)}</td><td>${imagesLink(name, l)}</td>`
       + `<td class="name">${methodLink(l.method, name, false)}${tags(l)}</td>`
       + `<td class="n${mark(l, main)}">${shown(main, l[main])}${ci(l, main)}</td>${reference ? `<td class="n">${identity ? "" : change(name, main, l[main])}</td>` : ""}`
@@ -270,7 +270,7 @@ function promptedTables(name) {
     const row = l => `<tr class="${l.rank == null ? "off" : ""}"><td class="c">${pos(place(lines, l))}${spread(l)}</td>`
       + `<td class="name">${methodLink(l.method, name, false)}${l.cases < l.of ? tag(`${l.cases}/${noun(name, l.of)}`, "warn") : ""}`
       + `${factsOf(l.method)?.corrections === false ? tag("no corrective click", "", "It takes the first prompt alone: its first mask is scored at every step.") : ""}`
-      + `${unopen(l.licence)}${l.failed ? tag(`${l.failed} failed`, "bad") : ""}</td>`
+      + `${unopen(l.restriction)}${l.failed ? tag(`${l.failed} failed`, "bad") : ""}</td>`
       + columns.map(k => `<td class="n">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
       + ["seconds", "ram_mb", "vram_mb"].map(k => `<td class="n">${cellText(k, l[k])}</td>`).join("") + `</tr>`;
     return `<h3 style="margin-top:8px">${esc(PROMPTS[protocol] ?? protocol)}</h3><p class="small">Each lesion segmented from its own `
@@ -283,13 +283,13 @@ function promptedTables(name) {
 // descriptor: its columns, its rows, a cell's link kept), then our lines scored with its measures (a Learn2Reg task), to
 // read against them, then the tables of its paper, folded: they hold no entry made since.
 function challengeTables(name) {
-  const set = SETS[name], lines = set.board.filter(l => l.official && l.cases === l.of);
-  const keys = set.official ? Object.keys(Object.assign({}, ...lines.map(l => l.official))) : [];
+  const set = SETS[name], lines = set.board.filter(l => l.challenge_measures && l.cases === l.of);
+  const keys = Object.keys(Object.assign({}, ...lines.map(l => l.challenge_measures)));
   const ours = keys.length && lines.length ? `<section><h2>Our results with the challenge's measures</h2>`
-    + `<p class="small">fidopt's methods, scored as ${esc(set.official.board)} scores: mean ± standard deviation over ${set.cases.length} ${NOUN[set.task]}s${set.official.sdlogj_in_mask ? ", SDlogJ inside the images' mask alone" : ""}.</p>`
+    + `<p class="small">fidopt's methods, scored as ${esc(set.challenge_measures.board)} scores: mean ± standard deviation over ${set.cases.length} ${NOUN[set.task]}s${set.challenge_measures.sdlogj_in_mask ? ", SDlogJ inside the images' mask alone" : ""}.</p>`
     + scroll(`<thead><tr><th>Method</th>${keys.map(k => `<th class="n">${esc(k)}</th>`).join("")}</tr></thead>`
-      + `<tbody>${lines.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method)}${unopen(l.licence)}</td>`
-      + keys.map(k => `<td class="n">${l.official[k]?.mean != null ? `${num(l.official[k].mean, 3)} ± ${num(l.official[k].std, 3)}` : ""}</td>`).join("") + `</tr>`).join("")}</tbody>`) + `</section>` : "";
+      + `<tbody>${lines.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method)}${unopen(l.restriction)}</td>`
+      + keys.map(k => `<td class="n">${l.challenge_measures[k]?.mean != null ? `${num(l.challenge_measures[k].mean, 3)} ± ${num(l.challenge_measures[k].std, 3)}` : ""}</td>`).join("") + `</tr>`).join("")}</tbody>`) + `</section>` : "";
   const cell = c => c && typeof c === "object" ? (web(c.url) ? `<a href="${esc(c.url)}" rel="noopener">${esc(c.text)}</a>` : esc(c.text)) : esc(c);
   const rows = b => scroll(`<thead><tr>${b.columns.map(c => `<th>${cell(c)}</th>`).join("")}</tr></thead>`
       + `<tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody>`, "long")
@@ -315,9 +315,9 @@ function pairTable(name, key) {
     return `<td class="n h" style="--tone:var(--${g >= 0 ? "good" : "bad"});--a:${(55 * Math.abs(g) / top).toFixed(0)}%">`
       + `<a${open} title="${esc(pair)}${open ? ": look at this result" : ""}">${shown(key, result[key])}</a></td>`;
   };
-  const rows = set.board.filter(l => l.rank != null || l.cases < l.of || l.tier === 2 || l.method === "identity");
+  const rows = set.board.filter(l => l.rank != null || l.cases < l.of || l.tuned || l.method === "identity");
   return scroll(`<thead><tr><th>${esc(label(key, name))}</th>${set.cases.map((pair, i) => `<th class="n" title="${esc(pair)}">${i + 1}</th>`).join("")}</tr></thead><tbody>`
-    + rows.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method, name)}${unopen(l.licence)}</td>${set.cases.map(pair => cell(l, pair)).join("")}</tr>`).join("")
+    + rows.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method, name)}${unopen(l.restriction)}</td>${set.cases.map(pair => cell(l, pair)).join("")}</tr>`).join("")
     + `</tbody>`, "heat");
 }
 

@@ -57,11 +57,7 @@ import numpy as np
 import SimpleITK as sitk
 
 from . import fields, store
-from .corpus import SPLITS, descriptor, folder, label_map_flaw, root, task, writable
-
-#: The starts a pair not delivered aligned can be given (``"alignment"``, as above)
-ALIGNMENTS = ("image-centres", "elastix-translation", "elastix-translation-centred", "elastix-rigid", "elastix-rigid-centred",
-              "elastix-rigid-oriented")
+from .corpus import SPLITS, descriptor, flaws, folder, label_map_flaw, root, task, writable
 
 
 def _write(image: sitk.Image, destination: Path) -> None:
@@ -756,18 +752,6 @@ def record_fingerprints(dataset: str) -> None:
         path.unlink(missing_ok=True)
 
 
-def unbuildable(info: dict) -> list[str]:
-    """What keeps a registration dataset's cases from being built as its descriptor says (fidopt lint, and the build
-    before any case is touched)."""
-    found = []
-    for layout in (info.get(source, {}).get("layout", {}) for source in ("source", "development_source")):
-        how = layout.get("landmarks", {})
-        if not layout.keys() & {"fixed_landmarks", "moving_landmarks"} or how.get("unit") == "mm" or how.get("unit") == "voxel" and "first_index" in how:
-            continue
-        found.append('its layout names landmark files and not how they are written: "landmarks": {"unit": "mm"}, or {"unit": "voxel", "first_index": 0}')
-    return found
-
-
 def doubts(folder: Path, info: dict) -> list[str]:
     """What a person must look at in a case just built: no ground truth at all, landmarks outside their image (left in
     voxels, or on RAS axes), a label map or a target off its image's grid, a map empty or holding what the descriptor does
@@ -832,8 +816,8 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
         return
     if split not in SPLITS or (record and split == "train"):
         raise SystemExit(f"a case is built into one of {', '.join(SPLITS)}, and only the test and development cases have checksums")
-    if why := unbuildable(info):
-        raise SystemExit(f"{dataset}: {why[0]}")
+    if why := [flaw for flaw in flaws("dataset", info) if flaw.startswith(("source", "development_source", "alignment"))]:
+        raise SystemExit(f"{dataset}'s descriptor (docs/files.md): {'; '.join(why)}")
     if record:  # the checksums go beside a local copy's descriptor: refused before the build, not after it
         writable(dataset)
     secret = os.environ.get(SECRET) if split == "test" else None

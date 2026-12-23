@@ -60,8 +60,8 @@ const hasFile = (dataset, name) => { const {task, truth} = SETS[dataset], part =
 // one commit that adds corrections/<dataset>/<case>/<id>/, the correction and its correction.json (corrections.py reads
 // them). The maintainers review it there; merged, it is accepted and the corpus versions the new reference.
 const HUB = "https://huggingface.co", CORPORA = ["fideus-labs/fidopt", "fideus-labs/fidopt-restrictive"];
-// A dataset's corpus repository, that of its licence: a correction of a dataset under non-commercial terms never goes to the open one
-const corpusOf = dataset => CORPORA[isOpen(dataset) ? 0 : 1];  // ask: with the non-commercial
+// A dataset's corpus repository, that of its licence: a correction of a dataset whose licence is not open never goes to the open one
+const corpusOf = dataset => CORPORA[isOpen(dataset) ? 0 : 1];
 // @huggingface/hub, its browser build at a fixed version: the sign-in (OAuth with PKCE) and the commit. A test hands
 // its own in its place.
 let loadHub = () => import("/npm/-huggingface/hub-2.17.10/esm.js");

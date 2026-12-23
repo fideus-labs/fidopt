@@ -1,0 +1,362 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$comment": "What each JSON file people write for fidopt says: one name a fact, the same in every file. A key that is not here is refused; an optional one is left out when there is nothing to say. fidopt lint checks it, and the documentation's page on them is made from it.",
+ "$defs": {
+  "spdx": {"type": "string", "pattern": "^[A-Za-z0-9.+-]+( AND [A-Za-z0-9.+-]+)*$"},
+  "modality": {
+   "enum": ["ct", "cbct", "fluorescence", "fundus", "microct", "mr", "pet", "spect", "us", "xray", "photo", "dermoscopy", "endoscopy", "microscopy", "histology", "brightfield", "shg", "em", "chlorophyll", "optical", "sar"]
+  },
+  "task": {"enum": ["registration", "segmentation", "synthesis"]},
+  "grade": {"enum": ["expert", "semi-automatic", "automatic", "synthetic", "provider"]},
+  "names": {"type": "object", "additionalProperties": {"type": "string"}},
+  "preset": {
+   "type": "object",
+   "description": "What a preset says beside the keys of its app.",
+   "properties": {
+    "description": {"type": "string", "minLength": 1, "description": "One sentence on it."},
+    "masks": {"const": "required", "description": "It runs only on the pairs that have masks."},
+    "structures": {"type": "array", "description": "The structures it writes.", "items": {"type": "string", "minLength": 1}},
+    "tiles": {"const": false, "description": "Its stages cannot run tile by tile."}
+   },
+   "required": ["description"],
+   "$ref": "#/$defs/facts",
+   "unevaluatedProperties": false
+  },
+  "layout": {
+   "type": "object",
+   "properties": {
+    "image": {"type": "string", "minLength": 1, "description": "The image, or a synthesis's source."},
+    "target": {"type": "string", "minLength": 1, "description": "The real image of the target modality, on the source's grid."},
+    "labels": {"type": "string", "minLength": 1, "description": "Its label map."},
+    "mask": {"type": "string", "minLength": 1, "description": "Where the image holds the subject, given to methods."},
+    "ignore": {"type": "string", "minLength": 1, "description": "The region neither the ground truth nor a result is scored in, never given to methods."},
+    "fixed": {"type": "string", "minLength": 1, "description": "The fixed image."},
+    "moving": {"type": "string", "minLength": 1, "description": "The moving image."},
+    "fixed_mask": {"type": "string", "minLength": 1, "description": "The mask of the fixed image."},
+    "moving_mask": {"type": "string", "minLength": 1, "description": "The mask of the moving image."},
+    "fixed_labels": {"type": "string", "minLength": 1, "description": "The label map of the fixed image."},
+    "moving_labels": {"type": "string", "minLength": 1, "description": "The label map of the moving image."},
+    "fixed_landmarks": {"type": "string", "minLength": 1, "description": "The landmarks on the fixed image."},
+    "moving_landmarks": {"type": "string", "minLength": 1, "description": "The landmarks on the moving image."},
+    "landmarks": {
+     "type": "object",
+     "oneOf": [
+      {"properties": {"unit": {"const": "mm"}}, "required": ["unit"]},
+      {"properties": {"unit": {"const": "voxel"}}, "required": ["unit", "first_index"]}
+     ],
+     "description": "How landmark files are written: `{\"unit\": \"mm\"}` for LPS world coordinates, or `{\"unit\": \"voxel\", \"first_index\": 0}`; `\"skip_columns\": 1` drops a leading column that is no coordinate. Row n of the two files is one pair."
+    },
+    "hu_offset": {"type": "number", "description": "Added to every image but a target: for CTs stored without their Hounsfield offset."},
+    "other_labels": {"type": "object", "description": "The label sets shown and never ranked: `{\"<set>\": [\"<fixed file>\", \"<moving file>\"]}`."}
+   },
+   "additionalProperties": false,
+   "dependentRequired": {"fixed_landmarks": ["landmarks"], "moving_landmarks": ["landmarks"]}
+  },
+  "facts": {
+   "type": "object",
+   "properties": {
+    "device": {"enum": ["gpu", "cpu"], "description": "What it is run on. An app of the repository that does not say it is not a method of the benchmark."},
+    "source": {"type": "string", "minLength": 1, "description": "The authors' code; left out until it is public."},
+    "version": {"type": "string", "minLength": 1, "description": "The version of the authors' code that runs, a release or a commit, and the weights."},
+    "paper": {"type": "string", "minLength": 1, "description": "What to cite."},
+    "license": {
+     "$ref": "#/$defs/spdx",
+     "description": "The licence, as SPDX identifiers joined by AND: of the code and of the weights, of the images and of the annotations. `LicenseRef-<terms>` where SPDX has none. Each is listed in `licences.json`, with its name, its text and the use it leaves, which decides the board or the mark ([the protocol](protocol.md), section 5)."
+    },
+    "license_note": {"type": "string", "minLength": 1, "description": "What it covers part by part, or what its holders say, where the identifiers do not tell it."},
+    "training_license": {
+     "$ref": "#/$defs/spdx",
+     "description": "The licence of the data its weights learnt from, written as `license` is, marked beside its results where it is not open; `NONE` when it learnt nothing. Required of an app that holds weights."
+    },
+    "trained_on": {
+     "type": "array",
+     "description": "The datasets on whose test cases it cannot be judged, its weights having seen them: it is never run there. `[]` when they saw none. Without the key, `fidopt run` takes development cases only.",
+     "items": {"type": "string", "minLength": 1}
+    },
+    "original": {
+     "type": "object",
+     "description": "What `konfai-apps compare` found beside the authors' own tool, on the same cases and the same machine, a sentence each: `\"time\": \"44 s a case, 61 s with the authors' code, on the CPU.\"`. One not measured is left out.",
+     "properties": {
+      "result": {"type": "string", "minLength": 1, "description": "result"},
+      "time": {"type": "string", "minLength": 1, "description": "time"},
+      "memory": {"type": "string", "minLength": 1, "description": "memory"}
+     },
+     "additionalProperties": false
+    },
+    "modalities": {
+     "type": "array",
+     "description": "The modalities it takes (`[\"ct\", \"mr\"]`); for a synthesis, its source and its target. It runs on the datasets of those, on any without the key.",
+     "items": {"$ref": "#/$defs/modality", "description": ""}
+    },
+    "anatomy": {
+     "type": "array",
+     "description": "The regions it is made for (`[\"brain\"]`), where nothing else says it.",
+     "items": {"type": "string", "minLength": 1}
+    },
+    "dimensions": {"type": "array", "description": "The images it takes: `[3]`, `[2]` or `[2, 3]`.", "items": {"enum": [2, 3]}, "minItems": 1},
+    "channels": {
+     "type": "array",
+     "description": "The channels it reads, in its order (`[\"t1\", \"flair\"]`): it runs on the datasets whose `channels` hold all of them. One without the key, or naming one channel, runs on single-image datasets.",
+     "items": {"type": "string", "minLength": 1}
+    },
+    "datasets": {"type": "array", "description": "The only datasets it is run on, where it was configured for them.", "items": {"type": "string", "minLength": 1}},
+    "max_side": {"type": "integer", "description": "The longest axis its tool takes: a large image is given at a level within it."},
+    "monomodal": {"const": true, "description": "It compares intensities directly: never run on two modalities or two contrasts."},
+    "rigid": {
+     "const": true,
+     "description": "It can run its rigid stage alone: only such a method is run on a dataset scored as a rigid registration ([the run contract](contract.md))."
+    },
+    "presets_only": {"const": true, "description": "It runs through its presets only."},
+    "tuned": {"const": true, "description": "Its settings were chosen for one task (Presets, in [Add a method](add-method.md)): shown, never ranked."},
+    "set": {
+     "type": "array",
+     "description": "Settings the benchmark gives it at every run, as `konfai-apps` takes them (`[\"masks=true\"]`). `{registration}`, `{fixed_modality}` and `{moving_modality}` stand for the pair's.",
+     "items": {"type": "string", "minLength": 1}
+    },
+    "protocols": {
+     "type": "array",
+     "description": "The prompts it takes ([the protocol](protocol.md), \"Segmentation from prompts\"): it runs on the datasets with lesions, under each of them, and is ranked on their boards only.",
+     "items": {"enum": ["box", "click"]}
+    },
+    "box": {
+     "enum": ["volume", "slice"],
+     "description": "Which box of the protocol's it takes: `volume` (the default, the middle slice's box over the lesion's slices) or `slice` (on the middle slice alone)."
+    },
+    "corrections": {"const": false, "description": "It takes no corrective click."}
+   }
+  },
+  "app": {
+   "type": "object",
+   "description": "app.json, a method",
+   "properties": {
+    "display_name": {"type": "string", "minLength": 1, "description": "Its name."},
+    "short_description": {"type": "string", "minLength": 1, "description": "One sentence on what runs."},
+    "description": {"type": "string", "minLength": 1, "description": "What runs, at which pin, with which settings."},
+    "task": {"$ref": "#/$defs/task", "description": "Its task."},
+    "terminology": {
+     "type": "object",
+     "description": "The structures a segmentation writes, by the value it writes, named as the [vocabulary](https://huggingface.co/datasets/fideus-labs/fidopt/blob/main/structures.json) names them."
+    },
+    "tta": {"type": "integer", "description": "The test-time copies it is run with."},
+    "mc_dropout": {"type": "integer", "description": "The dropout samples it is run with, 0 for none."},
+    "models": {"type": "array", "description": "The files of its weights, `[]` when it has none."},
+    "inputs": {"type": "object", "description": "What it is given, by name: an input it does not list is never given."},
+    "outputs": {"type": "object", "description": "What it writes, by name."},
+    "inputs_evaluations": true,
+    "inputs_uncertainties": true,
+    "model_files": true,
+    "support_files": true,
+    "requirements_no_deps": true,
+    "needs": true,
+    "no_fine_tune": true,
+    "parameters": true,
+    "tiling": true,
+    "sample": true,
+    "vram_bytes_per_voxel": true,
+    "ram_bytes_per_voxel": true,
+    "edge": true,
+    "presets": {
+     "type": "object",
+     "description": "Its other settings, each a method of its own, `<app>#<preset>`: a description, and any key of this table that differs from the app.",
+     "additionalProperties": {"$ref": "#/$defs/preset", "description": ""}
+    }
+   },
+   "required": ["display_name", "short_description", "description", "task", "license", "trained_on", "device", "version", "dimensions", "tta", "mc_dropout", "models", "inputs", "outputs"],
+   "if": {"properties": {"models": {"minItems": 1}}},
+   "then": {"required": ["training_license"]},
+   "$ref": "#/$defs/facts",
+   "unevaluatedProperties": false
+  },
+  "dataset": {
+   "type": "object",
+   "description": "dataset.json, a dataset",
+   "properties": {
+    "title": {"type": "string", "minLength": 1, "description": "Its name."},
+    "description": {"type": "string", "minLength": 1, "description": "One sentence on what a case is."},
+    "task": {"$ref": "#/$defs/task", "description": "Its task."},
+    "license": {
+     "$ref": "#/$defs/spdx",
+     "description": "The licence, as SPDX identifiers joined by AND: of the code and of the weights, of the images and of the annotations. `LicenseRef-<terms>` where SPDX has none. Each is listed in `licences.json`, with its name, its text and the use it leaves, which decides the board or the mark ([the protocol](protocol.md), section 5)."
+    },
+    "license_note": {"type": "string", "minLength": 1, "description": "What it covers part by part, or what its holders say, where the identifiers do not tell it."},
+    "credit": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The creators and the citation the provider asks for, as its LICENSE.md gives them. Required by an attribution licence."
+    },
+    "modalities": {
+     "type": "array",
+     "description": "The modalities of its images, in order: a registration's fixed then moving, a synthesis's source then target ([the codes](contract.md)).",
+     "items": {"$ref": "#/$defs/modality", "description": ""},
+     "minItems": 1
+    },
+    "anatomy": {"type": "array", "description": "The regions it shows: `[\"lung\"]`.", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+    "dimension": {"enum": [2, 3], "description": "Whether its images are 2D or 3D."},
+    "unit": {
+     "enum": ["mm", "µm", "nm", "m", "px"],
+     "description": "The unit of its spacing and of every distance measured on it: px where the provider gives no pixel size."
+    },
+    "channels": {
+     "type": "array",
+     "description": "The components of its images, when each is one vector image: `t1`, `t1c`, `t1ir`, `t2`, `flair`, `pd`, `dwi`, `adc`. A method runs on it when it names channels the image holds, and is given those.",
+     "items": {"type": "string", "minLength": 1}
+    },
+    "contrasts": {
+     "type": "array",
+     "description": "The two contrasts of one modality, the fixed first. Methods that compare intensities directly are not run on them.",
+     "items": {"type": "string", "minLength": 1}
+    },
+    "setting": {
+     "type": "string",
+     "minLength": 1,
+     "description": "What the two images of a pair are of, in a few words: `same patient`, `inter-patient`, `atlas to subject`. Required of a registration."
+    },
+    "alignment": {
+     "enum": ["provider", "image-centres", "elastix-translation", "elastix-rigid", "elastix-rigid-centred", "elastix-translation-centred", "elastix-rigid-oriented"],
+     "description": "How a pair starts: `provider` when it is delivered aligned, otherwise the start the build gives it ([the protocol](protocol.md#alignment)); the `-oriented` one is 3D only. Required of a registration."
+    },
+    "rigid": {"const": true, "description": "It is scored as a rigid registration: its images stay where their provider put them."},
+    "origin": {"type": "array", "description": "Its own pages, papers and code.", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+    "source": {
+     "type": "object",
+     "description": "What its provider's files are. Required without `from`.",
+     "properties": {
+      "layout": {"$ref": "#/$defs/layout", "description": "Which file of a case folder is which image."},
+      "fetch": {"type": "string", "minLength": 1, "description": "How prepare.py is run."}
+     },
+     "additionalProperties": false,
+     "required": ["layout"]
+    },
+    "from": {
+     "type": "object",
+     "description": "The dataset its cases are images of (Derived datasets, in [Add a dataset](add-dataset.md)): what it does not say is that dataset's."
+    },
+    "cases": {"type": "array", "description": "Its test cases.", "items": {"type": "string", "minLength": 1}},
+    "development": {"type": "array", "description": "Its development cases.", "items": {"type": "string", "minLength": 1}},
+    "draw": {
+     "type": "object",
+     "description": "How the cases were drawn: `seed`, `count` (a tenth of the subjects, rounded, 10 to 30), `strata` (`{\"site_a\": [\"a_*\"], \"site_b\": [\"p1\", \"p2\"]}`: each source's cases, drawn in proportion), `held_out` (the names left out of the pool, the reason in `split`), and `name` when the draw was made under another dataset name."
+    },
+    "development_source": {
+     "type": "object",
+     "description": "Where its development cases come from, when from elsewhere.",
+     "properties": {"layout": {"$ref": "#/$defs/layout"}}
+    },
+    "split": {"type": "string", "minLength": 1, "description": "How the cases were chosen, in two or three sentences. Required without `from`."},
+    "truth": {
+     "type": "object",
+     "description": "What results are checked against.",
+     "properties": {
+      "quality": {
+       "type": "object",
+       "description": "Who made each part of it: `expert`, `semi-automatic`, `automatic`, `synthetic` or `provider`.",
+       "additionalProperties": {"$ref": "#/$defs/grade", "description": ""}
+      },
+      "labels": {
+       "$ref": "#/$defs/names",
+       "description": "The structures, by their value in the label map: `{\"1\": \"spleen\"}`, named as the [vocabulary](https://huggingface.co/datasets/fideus-labs/fidopt/blob/main/structures.json) names them."
+      },
+      "labels_about": {"type": "string", "minLength": 1, "description": "In one sentence, where they come from."},
+      "landmarks": {"type": "string", "minLength": 1, "description": "What the points are."},
+      "target": {"type": "string", "minLength": 1, "description": "What the target image is."},
+      "other_labels": {"$ref": "#/$defs/names", "description": "The label sets shown and never ranked, each in a sentence."},
+      "tolerance_mm": {
+       "type": ["number", "object"],
+       "description": "How far a contour may be and still count in the surface Dice, one number or one a structure (1 by default): what two people who outline the structure differ by. In pixels where the unit is `px`."
+      },
+      "dynamic_range": {"type": "number", "description": "The range PSNR and SSIM take (CT's 4095 by default)."},
+      "geometry": {"const": true, "description": "The organs a segmentation app finds on the synthetic and the real CT are compared too, shown and never ranked."},
+      "versions": {"type": "array", "description": "The versions of it, once a correction was accepted."}
+     },
+     "additionalProperties": false,
+     "required": ["quality"]
+    },
+    "unranked": {"type": "array", "description": "The measures shown and not ranked: `[\"hd95\"]`.", "items": {"type": "string", "minLength": 1}},
+    "challenge_measures": {"type": "object", "description": "A challenge's own way to score."},
+    "warp": {"type": "object", "description": "The known deformation applied to the moving image ([the protocol](protocol.md))."},
+    "large": {
+     "const": true,
+     "description": "Its images do not fit in memory: built block by block, from a MetaImage, an uncompressed NIfTI or an OME-Zarr store, their axes the world axes."
+    },
+    "shared_subjects": {
+     "type": "object",
+     "description": "The datasets that hold the same subjects under the same names (`datasets`, each names the other), and a case and the test case it shares a subject with (`cases`, `{\"p7\": \"OtherSet/p7\"}`)."
+    },
+    "copy_of": {"type": "string", "minLength": 1, "description": "The dataset that holds the same images: a track ranks one of the two."},
+    "notes": {
+     "type": "array",
+     "description": "Short facts a reader needs: where the ground truth falls short, how aligned the pairs start.",
+     "items": {"type": "string", "minLength": 1}
+    },
+    "tracks": {"type": "object", "description": "The leaderboards it is in."},
+    "family": {"type": "string", "minLength": 1, "description": "The datasets it is grouped with."},
+    "showcase": {"type": "integer", "description": "Its place among the home page's pictures."},
+    "unofficial": {
+     "const": true,
+     "description": "The maintainers have not accepted it yet: shown tagged unofficial, ranked on the research board only. It leaves the file when the pull request is merged ([Contributing](contributing.md))."
+    }
+   },
+   "additionalProperties": false,
+   "required": ["title", "description", "task", "license", "modalities", "anatomy", "dimension", "unit", "origin", "cases", "truth", "notes", "tracks"],
+   "allOf": [
+    {"if": {"properties": {"task": {"const": "registration"}}}, "then": {"required": ["setting", "alignment"]}},
+    {"if": {"not": {"required": ["from"]}}, "then": {"required": ["source", "split"]}}
+   ]
+  },
+  "licence": {
+   "type": "object",
+   "description": "licences.json, one licence",
+   "properties": {
+    "name": {"type": "string", "minLength": 1, "description": "Its name."},
+    "url": {"type": "string", "minLength": 1, "description": "Its text."},
+    "use": {"enum": ["open", "restricted", "ask"]}
+   },
+   "additionalProperties": false,
+   "required": ["name", "use"]
+  },
+  "machine": {
+   "type": "object",
+   "description": "machine.json, a machine",
+   "properties": {
+    "title": {"type": "string", "minLength": 1, "description": "Its name."},
+    "gpu": {"type": "string", "minLength": 1, "description": "Its GPU, memory and driver."},
+    "cpu": {"type": "string", "minLength": 1, "description": "Its processor and cores."},
+    "ram_gb": {"type": "integer"},
+    "os": {"type": "string", "minLength": 1, "description": "Its system."},
+    "threads": {"type": "string", "minLength": 1, "description": "How methods shared it."},
+    "notes": {"type": "array", "description": "What a reader needs.", "items": {"type": "string", "minLength": 1}}
+   },
+   "additionalProperties": false,
+   "required": ["title", "gpu", "cpu", "os", "threads", "notes"]
+  },
+  "note": {
+   "type": "object",
+   "description": "notes.json, one note",
+   "properties": {
+    "method": {"type": "string", "minLength": 1, "description": "The method."},
+    "dataset": {"type": "string", "minLength": 1, "description": "The dataset."},
+    "note": {"type": "string", "minLength": 1, "description": "What to know of the result."},
+    "exclude": {"type": "array", "description": "The cases left out.", "items": {"type": "string", "minLength": 1}}
+   },
+   "additionalProperties": false,
+   "required": ["method", "dataset", "note"]
+  },
+  "leaderboard": {
+   "type": "object",
+   "description": "leaderboards.json, one leaderboard of a challenge",
+   "properties": {
+    "title": {"type": "string", "minLength": 1, "description": "Its name."},
+    "url": {"type": "string", "minLength": 1, "description": "Its page."},
+    "platform": {"type": "string", "minLength": 1, "description": "Who runs it."},
+    "fetched": {"type": "string", "minLength": 1, "description": "The day it was read."},
+    "on": {"type": "string", "minLength": 1, "description": "The cases it is on, when they are not the dataset's."},
+    "source": {"type": "string", "minLength": 1, "description": "The paper it is from."},
+    "note": {"type": "string", "minLength": 1, "description": "What to know to read it."},
+    "columns": {"type": "array", "description": "Its columns.", "items": {"type": ["string", "object"]}},
+    "rows": {"type": "array", "description": "Its rows, a cell a text or a text and its link.", "items": {"type": "array"}}
+   },
+   "additionalProperties": false,
+   "required": ["title", "url", "platform", "columns", "rows"]
+  }
+ }
+}

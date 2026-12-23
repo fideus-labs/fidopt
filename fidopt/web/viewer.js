@@ -537,7 +537,7 @@ function openViewer(dataset, pair, method = "identity") {
   if (!pick("look-dataset").options.length)
     pick("look-dataset").innerHTML = ORDER.map(d => `<option value="${esc(d)}">${esc(SETS[d].title)}</option>`).join("");
   pick("look-dataset").value = dataset;
-  const about = `${set.anatomy} ${set.title}`.toLowerCase();  // the CT window a dataset opens in, that of its picture (thumbs.py)
+  const about = `${set.anatomy.join(" ")} ${set.title}`.toLowerCase();  // the CT window a dataset opens in, that of its picture (thumbs.py)
   if (changed) pick("look-blend").value = set.task === "synthesis" ? 1 : 0.5;  // a synthetic image alone; two images to align, half and half
   if (changed) pick("look-window").value = /\b(ears?|labyrinth|temporal bone|tooth|teeth|dental|implants?)\b/.test(about) ? "-400,1600" : /\b(lungs?|thorax|chest)\b/.test(about) ? "-1000,250" : "-175,275";
   const methods = [...new Set(set.board.map(l => l.method))].filter(m => m !== "identity")

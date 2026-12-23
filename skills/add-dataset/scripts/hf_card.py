@@ -62,14 +62,14 @@ it. Its direction, origin and spacing are the store's transformation to the worl
 A derived dataset (`in <source>` below) has no images of its own: its descriptor's `from` names its source's cases. A dataset whose terms forbid derivatives or redistribution, or ask each user to
 register (`ask`), holds its descriptor, licence, `prepare.py` and checksums alone: each user builds its cases. Test sets
 over 20 GB stay on the reference machine. Each dataset is described by `<dataset>/dataset.json` beside its cases: its licence
-(`licence`, `spdx`, `use`: the most restrictive of its holders' latest statements), where it comes from, its cases and
-its truth. Commercial and non-commercial data never share a repository: `fideus-labs/fidopt` holds the datasets of `use`
-`open`, `fideus-labs/fidopt-restrictive` the others.
+(`license`, the most restrictive of its holders' latest statements), where it comes from, its cases and
+its truth. Open data and the rest never share a repository: `fideus-labs/fidopt` holds the datasets whose licence leaves any
+use, `fideus-labs/fidopt-restrictive` the others.
 
 ## Datasets
 
-`use`: `open` allows commercial use, `non-commercial` excludes it, `ask` means the cases are not redistributed (built
-by each user). `here`: whether the test and development cases are in this copy.
+`use`: `open` allows any use, commercial included, `restricted` what the licence allows, `ask` means the cases are not
+redistributed (built by each user). `here`: whether the test and development cases are in this copy.
 """
 
 
@@ -118,7 +118,7 @@ def main() -> None:
     if corpus.UNREAD:  # its card would say it holds nothing
         raise SystemExit(f"{', '.join(sorted(corpus.UNREAD))} could not be read: no card written")
     for repo in corpus.CORPORA.values():
-        card(repo, sorted({n for t in tracks.values() for n in t["datasets"] if corpus.corpus_of(corpus.descriptor(n).get("use", "ask")) == repo}))
+        card(repo, sorted({n for t in tracks.values() for n in t["datasets"] if corpus.corpus_of(corpus.descriptor(n)["license"]) == repo}))
 
 
 def card(repo: str, names: list[str]) -> None:
@@ -144,8 +144,7 @@ def card(repo: str, names: list[str]) -> None:
         else:
             here = " / ".join("–" if n == 0 else "yes" if g == n else "no" if g is None else f"{g} of {n}"
                               for g, n in zip(got, (test, dev)))
-        licence = str(info.get("licence", "see the source")).replace("|", "/")
-        rows[task].append(f"| `{name}` | {info['title']} | {test} | {dev} | {here} | {licence} | {info.get('use', 'ask')} |")
+        rows[task].append(f"| `{name}` | {info['title']} | {test} | {dev} | {here} | {corpus.licence_name(info['license'])} | {corpus.use(info['license'])} |")
     body = []
     for task, unit in UNIT.items():
         body += [f"\n### {task.capitalize()}: {len(rows[task])} datasets, {total[task][0]} test and {total[task][1]} "

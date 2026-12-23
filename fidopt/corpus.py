@@ -58,9 +58,9 @@ import huggingface_hub
 CORPORA = {"open": "fideus-labs/fidopt", "restricted": "fideus-labs/fidopt-restrictive"}
 
 
-def corpus_of(use: str) -> str:
-    """The corpus repository of a dataset's ``use``: an ``ask`` dataset's descriptor lies with the non-commercial ones."""
-    return CORPORA["open" if use == "open" else "restricted"]
+def corpus_of(license: str) -> str:
+    """The corpus repository of a dataset of this licence: those open to any use have their own."""
+    return CORPORA["open" if use(license) == "open" else "restricted"]
 #: The folders of a corpus repository that are not read to know its datasets: the cases themselves
 CASES = {"development", "test", "examples"}
 #: The folder of a corpus repository that holds the tools the prepare scripts share
@@ -331,6 +331,19 @@ def written(path: Path) -> dict:
         return json.loads(path.read_text())
     except ValueError as error:
         raise SystemExit(f"{path} is not JSON: {error}") from None
+
+
+#: What each file people write says, one name a fact: docs/files.md shows it
+CONTRACT = Path(__file__).parent / "contract.json"
+
+
+def flaws(kind: str, info: dict) -> list[str]:
+    """What is wrong with what a file of this kind says (contract.json), its licences among those licences.json lists."""
+    from jsonschema import Draft202012Validator  # here: few commands need it
+    contract = Draft202012Validator({**json.loads(CONTRACT.read_text()), "$ref": f"#/$defs/{kind}"})
+    parts = {part for key in ("license", "training_license") if isinstance(info.get(key), str) for part in info[key].split(" AND ")}
+    return ([f"{'.'.join(map(str, e.absolute_path)) or 'it'}: {e.message}"[:300] for e in contract.iter_errors(info)]
+            + [f"{part} is not in {LICENCES}, with its name and the use it leaves" for part in sorted(parts - {"NONE", *licences()})])
 
 
 def descriptor(dataset: str) -> dict:

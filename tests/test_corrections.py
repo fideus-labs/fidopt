@@ -46,7 +46,7 @@ def test_the_open_pull_requests_that_add_a_correction_are_listed_the_first_first
 def test_the_corrections_of_each_corpus_repository_are_listed(hub, monkeypatch):
     """A dataset under non-commercial terms is corrected in its own corpus repository, read beside the open one."""
     restrictive = [types.SimpleNamespace(num=2, title="t", author="kim", url="u", created_at=datetime(2026, 11, 4, tzinfo=timezone.utc))]
-    monkeypatch.setattr(corrections, "_pulls", lambda repository: iter(restrictive if repository == corrections.CORPORA["non-commercial"] else []))
+    monkeypatch.setattr(corrections, "_pulls", lambda repository: iter(restrictive if repository == corrections.CORPORA["restricted"] else []))
     monkeypatch.setattr(corrections, "_diff", lambda repository, pr: "+++ b/corrections/Closed/c3/a/correction.json\n")
     assert [(c["repository"], c["pr"], c["corrections"]) for c in corrections.listed()] == [
         ("fideus-labs/fidopt-restrictive", 2, ["corrections/Closed/c3/a"])]

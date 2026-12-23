@@ -106,7 +106,7 @@ const rankedOn = track => trackBoard(track).filter(line => line.rank != null && 
 // checked against a program's output are ranked apart, never mixed in).
 const MODALITY = {us: "US", mr: "MR", pet: "PET", cbct: "CBCT", ct: "CT", microct: "micro-CT", fluorescence: "Fluorescence", spect: "SPECT",
                   fundus: "Fundus", xray: "X-ray", photo: "Photograph", shg: "SHG", brightfield: "Bright field",
-                  chlorophyll: "Chlorophyll fluorescence", optical: "Optical", sar: "SAR", em: "EM", "electron microscopy": "EM",
+                  chlorophyll: "Chlorophyll fluorescence", optical: "Optical", sar: "SAR", em: "EM",
                   histology: "Histology", microscopy: "Microscopy", dermoscopy: "Dermoscopy", endoscopy: "Endoscopy"};
 // the words of an anatomy that place it in each region
 const REGION = {head: /^head|brain|cortex|tongue|eye|orbit/, thorax: /thorax|lung|heart|breast|whole body/, abdomen: /abdomen|liver|colon|whole body/,
@@ -114,14 +114,14 @@ const REGION = {head: /^head|brain|cortex|tongue|eye|orbit/, thorax: /thorax|lun
 // The structures a dataset's labels name, in words: "kidney left".
 const structuresOf = d => typeof SETS[d].truth?.labels === "object" ? Object.values(SETS[d].truth.labels).map(n => n.replaceAll("_", " ")) : [];
 // The words a dataset is found by: its name, its anatomy, its images and its structures.
-const wordsOf = d => { const set = SETS[d]; return `${d} ${set.title} ${set.anatomy} ${set.modalities.join(" ")} ${structuresOf(d).join(" ")}`.toLowerCase(); };
+const wordsOf = d => { const set = SETS[d]; return `${d} ${set.title} ${set.anatomy.join(" ")} ${set.modalities.join(" ")} ${structuresOf(d).join(" ")}`.toLowerCase(); };
 // The grades of what a board ranks: its labels and landmarks, not the other label sets it only shows.
 const rankedGrades = d => ["labels", "landmarks", "target"].map(k => SETS[d].truth.quality?.[k]).filter(Boolean);
 // Do its terms let anyone use it, whatever the use (its corpus repository follows).
-const isOpen = d => (SETS[d]?.use ?? "open") === "open";
+const isOpen = d => !SETS[d]?.restriction;
 // How a dataset is found on the datasets page: every dataset of the corpus, whatever its licence, by what it is.
-const FAMILY = {xr: "xray", pet: "nuclear", spect: "nuclear", fluorescence: "microscopy", em: "microscopy", shg: "microscopy", brightfield: "microscopy",
-                histology: "microscopy", "electron microscopy": "microscopy", fundus: "photo", optical: "photo", sar: "photo", dermoscopy: "photo", endoscopy: "photo"};
+const FAMILY = {pet: "nuclear", spect: "nuclear", fluorescence: "microscopy", em: "microscopy", shg: "microscopy", brightfield: "microscopy",
+                histology: "microscopy", fundus: "photo", optical: "photo", sar: "photo", dermoscopy: "photo", endoscopy: "photo"};
 const family = modality => FAMILY[modality] ?? modality;
 const BROWSE = {
   task: {title: "Task", options: TASKS, of: d => [SETS[d].task]},
@@ -130,7 +130,7 @@ const BROWSE = {
              of: d => [...new Set(SETS[d].modalities.map(family))]},
   region: {title: "Region", options: {head: "Head and neck", thorax: "Thorax", abdomen: "Abdomen", pelvis: "Pelvis", spine: "Spine", limbs: "Limbs",
                                       cell: "Cells", other: "Other"},
-           of: d => (found => found.length ? found : ["other"])(Object.keys(REGION).filter(r => REGION[r].test(SETS[d].anatomy)))},
+           of: d => (found => found.length ? found : ["other"])(Object.keys(REGION).filter(r => SETS[d].anatomy.some(a => REGION[r].test(a))))},
   // the best grade of what ranks it: a synthesis is checked against a real image, that nobody annotated
   truth: {title: "Ground truth", options: {people: "By people", checked: "Checked by people", image: "A real image", released: "As released", program: "By a program"},
           of: d => { const held = rankedGrades(d); return [held.every(grade => MADE.has(grade)) ? "program" : SETS[d].task === "synthesis" ? "image"
@@ -218,7 +218,7 @@ const METHOD_FACETS = {
   modality: {...BROWSE.modality, of: m => m.modalities ? [...new Set(m.modalities.map(family))] : Object.keys(BROWSE.modality.options)},
   region: {title: "Region", options: Object.fromEntries([...new Set(KNOWN.flatMap(k => about(k).anatomy ?? []))].sort().map(x => [x, x[0].toUpperCase() + x.slice(1)])),
            of: m => m.anatomy ?? Object.keys(METHOD_FACETS.region.options)},
-  licence: {title: "Licence", options: {open: "Open", other: "Other"}, of: m => [m.open ? "open" : "other"]},
+  licence: {title: "Licence", options: {open: "Open", other: "Other"}, of: m => [m.restriction ? "other" : "open"]},
 };
 const SORTS = {name: "Name", ranked: "Datasets ranked on"};
 const methodsMatching = choice => KNOWN.filter(k => Object.entries(METHOD_FACETS)

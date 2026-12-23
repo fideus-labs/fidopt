@@ -30,6 +30,8 @@ dependencies = [
     "requests",
     # the scores' one copy is read as Parquet from Hugging Face (published.py)
     "pyarrow",
+    # what a descriptor or an app.json says is checked against fidopt/contract.json
+    "jsonschema",
 ]
 
 [project.optional-dependencies]
@@ -52,7 +54,7 @@ package-dir = { "" = "." }  # an editable install found from the folder that hol
 
 [tool.setuptools.package-data]
 # web/edge (KonfAI Edge, 18 MB) stays out: only fidopt site reads it, from a clone of the repository
-fidopt = ["web/*", "runners/*.py"]
+fidopt = ["contract.json", "web/*", "runners/*.py"]
 "fidopt.evaluation" = ["*.yml"]
 
 [tool.pytest.ini_options]
@@ -92,7 +94,7 @@ segmentation-models-pytorch = "==0.5.0"
 pytest = "==9.1.1"
 # the organisers' code of the CVPR 2025 interactive segmentation challenge, which tests/test_prompted.py holds prompted.py to
 connected-components-3d = "*"
-# what tests/test_site.py checks the API's answers against its OpenAPI description with
+# fidopt/contract.json, and what tests/test_site.py checks the API's answers against its OpenAPI description with
 jsonschema = "==4.26.0"
 referencing = "==0.37.0"
 # what the add-dataset skill draws a dataset's thumbnail with (skills/add-dataset/scripts/thumbs.py)

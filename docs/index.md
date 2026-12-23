@@ -42,6 +42,7 @@ review
 
 protocol
 contract
+files
 commands
 api
 environment

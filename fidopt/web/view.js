@@ -26,9 +26,12 @@ const tag = (text, tone = "", tip) => `<span class="tag ${tone}"${attrs({title: 
 const unopen = why => why ? tag(why, "warn", "Its licence, or the licence of the data it learnt from, is not among the open ones.") : "";
 // A place, in its colour.
 const pos = p => p == null ? "" : `<span class="pos p${Math.min(p, 4)}">${p}</span>`;
+// A licence in words, each part linked to its text, and what its holders say where that does not tell it.
+const licenceOf = info => info.license.split(" AND ").map(part => D.licences[part] ?? {name: part})
+  .map(l => l.url ? `<a href="${esc(l.url)}" rel="noopener">${esc(l.name)}</a>` : esc(l.name)).join(" and ");
 // What keeps a dataset off the official board, the research one ranking it: its licence, or the maintainers' word to come.
 const apart = dataset => SETS[dataset].admitted ? "" : isOpen(dataset) ? tag("unofficial", "warn", "Brought to the benchmark, not accepted yet: ranked on the research board only.")
-  : tag(SETS[dataset].use, "warn", `${SETS[dataset].licence ?? "Its licence"}: ranked on the research board only.`);
+  : tag(SETS[dataset].restriction, "warn", "Not an open licence: ranked on the research board only.");
 const copyable = (text, shown = esc(text)) => `<div class="copyable"><pre>${shown}</pre><button class="chip copy" type="button" data-script>Copy</button></div>`;
 const scroll = (table, cls = "") => `<div class="scroll"><table${attrs({class: cls || null})}>${table}</table></div>`;
 // Names in a sentence: "A", "A and B", "A, B and C".
@@ -166,7 +169,7 @@ const runBox = (name, config, way = "terminal", over = false) => {
     + `</div></section>`;
 };
 // What a dataset is, in a line: its cases, its modalities, its region.
-const kind = d => `${noun(d, SETS[d].cases.length)} · ${esc(SETS[d].modalities.map(m => MODALITY[m] ?? m).join(" – "))} · ${esc(SETS[d].anatomy)}`;
+const kind = d => `${noun(d, SETS[d].cases.length)} · ${esc(SETS[d].modalities.map(m => MODALITY[m] ?? m).join(" – "))} · ${esc(SETS[d].anatomy.join(", "))}`;
 const setCard = dataset => { const set = SETS[dataset]; return `<a class="shot" href="#/dataset/${esc(dataset)}" data-find="${esc(wordsOf(dataset))}">`
   + picture(dataset) + `<div><b>${esc(set.title)}</b><span>${kind(dataset)}</span>`
   + `<span class="tags">${tag(TASKS[set.task])}${apart(dataset)}</span><span>${grades(dataset)}</span></div></a>`; };

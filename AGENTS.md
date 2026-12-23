@@ -6,8 +6,8 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
 
 **The data and the rows measured on it**, on Hugging Face:
 
-- The corpus, one dataset repository a licence: `fideus-labs/fidopt` (`"use": "open"`) and
-  `fideus-labs/fidopt-restrictive` (`"use": "non-commercial"`). What each holds: `docs/add-dataset.md`, "On Hugging Face";
+- The corpus, one dataset repository a licence: `fideus-labs/fidopt` (an open licence) and
+  `fideus-labs/fidopt-restrictive` (any other). What each holds: `docs/add-dataset.md`, "On Hugging Face";
   nothing about a dataset is outside its folder. A structure `structures.json` lacks is added there first. The built
   corpus under `$FIDOPT_DATA`.
   The corrections readers open on it as pull requests: one that is accepted is merged, and the new reference
@@ -32,8 +32,9 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
   `.fabro/sync.sh` writes from it: neither is edited here, a change goes to fidfab and comes back with
   `git subtree pull`. `docker/`: the sandbox image its runs work in (`CONTRIBUTING.md`).
 
-A change to an interface between the parts — a descriptor field, the run contract, the row keys, the layout of a
-case — is written in `docs/` or `PROTOCOL.md` before anything relies on it.
+A change to an interface between the parts — the run contract, the row keys, the layout of a case — is written in
+`docs/` or `PROTOCOL.md` before anything relies on it; what a descriptor, an `app.json` or another declared file says,
+in `fidopt/contract.json`, which `fidopt lint` checks and the documentation shows.
 
 ## Git
 

@@ -82,39 +82,17 @@ own name:
   "license": "MIT",
   "task": "registration",
   "trained_on": [],
+  "training_license": "CC-BY-4.0",
   "device": "gpu",
+  "dimensions": [3],
   "source": "https://...",
   "version": "1.2.3",
   "paper": "Author et al., Venue 2025"
 }
 ```
 
-Most apps need no more than these. Every key:
-
-| Key | What it says |
-|---|---|
-| `license` | Required. An SPDX identifier, for the code and for the weights; where they are under different licences, both joined by `AND` (`"MIT AND Apache-2.0"`), or in words where one has none (`"Apache-2.0 (code); weights: no licence stated"`). What it changes on the boards: [the protocol](protocol.md), section 5. |
-| `trained_on` | Required. The datasets on whose test cases it cannot be judged, its weights having seen them: it is never run there. `[]` says its weights saw no test case of the corpus, as for a method without weights. Without the key, `fidopt check` fails and `fidopt run` takes development cases only. |
-| `tta` | The test-time copies it is run with. |
-| `edge` | The KonfAI Edge element that runs it in the browser with no graph (`"impact-reg"`), read on the repository's main branch, which a browser runs; an app whose folder holds the graph that `konfai-apps bundle --onnx` writes needs none. |
-| `device` | Required. `"gpu"` or `"cpu"`: what it is run on. An app of the repository that does not say it is not a method of the benchmark. |
-| `source`, `version`, `paper` | The authors' code, the version of it the app runs, and what to cite. |
-| `original` | What `konfai-apps compare` found beside the authors' own tool, a sentence each, on the same cases and the same machine: `{"result": "The same labels on 3 cases, voxel for voxel.", "time": "44 s a case, 61 s with the authors' code, on the CPU.", "memory": "3.1 GB of RAM, 10.9 GB with the authors' code."}`. The method's page shows them; one not measured is left out. |
-| `training_licence` | The licence of the data its weights learnt from, an SPDX expression, its parts joined by `AND` (`CC-BY-NC-4.0`), marked beside its results where it is not open ([the protocol](protocol.md), section 5). |
-| `set` | Settings the benchmark gives the app at every run, as `konfai-apps` takes them (`["masks=true"]`). `{registration}`, `{fixed_modality}` and `{moving_modality}` stand for the pair's. |
-| `modalities` | The modalities it takes (`["ct", "mr"]`); for a synthesis, its source and its target (`["mr", "ct"]`). It runs on the datasets of those. |
-| `anatomy` | The regions it is made for (`["brain"]`), where nothing else says it: it runs on the datasets of those. |
-| `dimensions` | `[2, 3]` says it takes 2D datasets too (3D only by default). |
-| `channels` | The channels it reads, in its order (`["t1", "t1c", "t2", "flair"]`, or `["t1"]`): it runs on the datasets whose `"channels"` hold all of them and is given those, in that order, one channel as a single image. A method without the key, or naming one channel, runs on single-image datasets. |
-| `monomodal` | `true` keeps a method that compares intensities directly off pairs of two modalities or two contrasts. |
-| `rigid` | `true` says it can run its rigid stage alone: a dataset scored as a rigid registration is run only by such a method ([the run contract](contract.md)). |
-| `max_side` | The longest axis its tool takes: a large image is given at a level within it. |
-| `datasets` | The only datasets it is run on, where it was configured for them. |
-| `tier` | `2` marks settings chosen for a task (below). |
-| `presets_only` | `true` where the app is run through its presets only. |
-| `protocols` | A segmentation app that takes prompts: the protocols it takes (`["box", "click"]`, [the protocol](protocol.md)). It runs on the datasets with lesions, under each of them, and is ranked on their boards only. |
-| `box` | Which box a prompted app takes of the protocol's: `"volume"` (the default, the middle slice's box over the lesion's slices) or `"slice"` (on the middle slice alone). |
-| `corrections` | `false` for a prompted app that takes no corrective click ([the protocol](protocol.md), "Segmentation from prompts"). |
+Most apps need no more than these, `training_license` beside them when the app holds weights. [What each file says](files.md)
+lists every key.
 
 A segmentation runs where the dataset's ground truth holds at least one of the structures its `terminology` names (names
 matched as in scoring); a prompted one, where it holds lesions. A registration whose `FixedMask` input is required runs only on the datasets that give masks.
@@ -123,8 +101,7 @@ matched as in scoring); a prompted one, where it holds lesions. A registration w
 
 A preset of the app (`"presets"` in its `app.json`, a description and the settings it gives) is a method of its own,
 `<repository>:<App>#<preset>`, shown on the app's card and page. It is described as the app is, changed by what the
-preset itself says (any key of the table above, and `"masks": "required"` or `"structures"` for a preset that needs
-masks or writes some of the app's structures only):
+preset itself says ([its keys](files.md)):
 
 ```json
 {
@@ -133,7 +110,7 @@ masks or writes some of the app's structures only):
     "challenge": {
       "description": "The organisers' settings.",
       "set": ["iterations=200"],
-      "tier": 2,
+      "tuned": true,
       "datasets": ["SomeDataset"],
       "source": "https://..."
     }
@@ -141,12 +118,11 @@ masks or writes some of the app's structures only):
 }
 ```
 
-A preset's `"set"` is the settings `konfai-apps` runs it with, whoever runs it; the app's own `"set"`, in the table
-above, is what the benchmark adds at every run.
+A preset's `"set"` is the settings `konfai-apps` runs it with, whoever runs it; the app's own `"set"` is what the benchmark adds at every run.
 
 Settings chosen for a task, by a challenge's organisers or by the authors for their entry, go in a preset of their own
-with `"tier": 2`, its source and the datasets it was configured for (`"datasets"`): [the protocol](protocol.md), "Two
-tiers".
+with `"tuned": true`, its source and the datasets it was configured for (`"datasets"`): [the protocol](protocol.md),
+"Defaults are ranked".
 
 ## Check and run
 

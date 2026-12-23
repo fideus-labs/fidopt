@@ -8,12 +8,10 @@ import json
 import re
 from pathlib import Path
 
-from . import build, corpus, published, run
-from .corpus import datasets, descriptor
+from . import corpus, published, run
+from .corpus import datasets, descriptor, flaws
 
 
-#: What each file says, one shape for all: docs/descriptors.md is made from it
-CONTRACT = json.loads((Path(__file__).parent / "contract.json").read_text())
 OTHER = re.compile(r"""(?:folder|sibling)\(\s*["']([\w.-]+)["']|(?<![.\w])\.\./(?!\.\.?/)([\w.-]+)/""")  # another dataset's folder a prepare.py names
 USE = {"open": "any purpose, under the licence's conditions", "restricted": "what the licence allows: it is not an open one",
        "ask": "not redistributed: each user builds the cases from the provider's files, under the provider's terms"}
@@ -48,25 +46,16 @@ def licence(name: str) -> str:
                       *(f"- {u}" for u in info.get("origin", []))]) + "\n"
 
 
-def said(kind: str, info: dict) -> list[str]:
-    """What is wrong with what a file of this kind says (contract.json), its licences among those licences.json lists."""
-    from jsonschema import Draft202012Validator  # here: no other command needs it
-    parts = " AND ".join(info[k] for k in ("license", "training_license") if isinstance(info.get(k), str)).split(" AND ")
-    return ([f"{'.'.join(map(str, e.absolute_path)) or 'it'}: {e.message}"[:300] for e in Draft202012Validator({**CONTRACT, "$ref": f"#/$defs/{kind}"}).iter_errors(info)]
-            + [f"{part} is not in licences.json, with its name and the use it leaves" for part in parts if part and part != "NONE" and part not in corpus.licences()])
-
-
 def dataset(name: str) -> list[str]:
     """What is wrong with the dataset, one sentence a problem."""
     # each file it reads, fetched alone from the hub (corpus.dataset_file), not the dataset's whole folder
     info, found, known, file = descriptor(name), [], set(datasets()), lambda relative: corpus.dataset_file(name, relative)
-    if found := said("dataset", info):  # the rest reads what these say
+    if found := flaws("dataset", info):  # the rest reads what these say
         return found
     if not file("LICENSE.md").exists() or file("LICENSE.md").read_text() != licence(name):
         found.append("its LICENSE.md is missing or not the one its descriptor writes (fidopt lint --fix)")
     if "from" not in info and re.search(r"\bBY\b", info["license"]) and not info.get("credit"):
         found.append("its licence asks to credit the creators, and its descriptor names none (credit)")
-    found += build.unbuildable(info)
     for track, spec in info["tracks"].items():
         whole = corpus.tracks()[track]
         if spec != {k: whole.get(k) for k in spec} or whole.keys() - spec.keys() - {"datasets", "task"}:
@@ -81,6 +70,8 @@ def dataset(name: str) -> list[str]:
         other, _, test_case = test.partition("/")
         if other in known and test_case not in descriptor(other)["cases"]:
             found.append(f"its case {case} shares a subject with {test}, which is no test case")
+    if (theirs := file(corpus.LEADERBOARDS)).exists():
+        found += [f"{corpus.LEADERBOARDS}: {p}" for board in json.loads(theirs.read_text()) for p in flaws("leaderboard", board)]
     if "from" in info:  # its cases are another dataset's images: no files, no checksums of its own
         source_name = info["from"]["dataset"]
         if source_name not in known:
@@ -120,7 +111,7 @@ def dataset(name: str) -> list[str]:
 def method(name: str) -> list[str]:
     if "#" in name:  # a preset: its app's file says it
         return []
-    return said("app", corpus.written(run._manifest(name))) + (["its folder's name holds --, which separates the parts of a method's name in a path"] if "--" in name.rpartition(":")[2] else [])
+    return flaws("app", corpus.written(run._manifest(name))) + (["its folder's name holds --, which separates the parts of a method's name in a path"] if "--" in name.rpartition(":")[2] else [])
 
 
 def lint(names: list[str], fix: bool = False) -> int:
@@ -134,9 +125,10 @@ def lint(names: list[str], fix: bool = False) -> int:
         methods = run.methods()
         apps = {m.partition("#")[0] for m in methods}
         found += [(m, p) for m in methods for p in method(m)]
-        found += [(f"note {note.get('method')} on {note.get('dataset')}", "names no method, no dataset or nothing")
-                  for note in published.notes()
-                  if note.get("method", "").partition("#")[0] not in apps or note.get("dataset") not in datasets() or not note.get("note")]
+        found += [(f"note {note.get('method')} on {note.get('dataset')}", p) for note in published.notes() for p in flaws("note", note) or (
+            [] if note["method"].partition("#")[0] in apps and note["dataset"] in datasets() else ["names no method or no dataset"])]
+        found += [(f"machine {m}", p) for m, card in published.machines().items() for p in flaws("machine", card)]
+        found += [(f"licence {k}", p) for k, v in corpus.licences().items() for p in flaws("licence", v)]
     for what, problem in found:
         print(f"{what}: {problem}")
     if not found:

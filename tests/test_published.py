@@ -46,7 +46,7 @@ def hub(monkeypatch, tmp_path):
     monkeypatch.setattr(fidopt.run, "described", lambda method: method != "unpublished")  # every other method published
     monkeypatch.setattr(fidopt.run, "undeclared", lambda method: False)
     monkeypatch.setattr(published, "task", lambda info: "registration")
-    monkeypatch.setattr(published, "descriptor", lambda name: {"cases": ["a", "b"], "use": "non-commercial" if name == "r" else "open"})
+    monkeypatch.setattr(published, "descriptor", lambda name: {"cases": ["a", "b"], "license": "CC-BY-NC-4.0" if name == "r" else "CC-BY-4.0"})
     monkeypatch.setattr(tables, "descriptor", lambda name: {"cases": ["a", "b"]})
     monkeypatch.setattr(tables, "builds", lambda name, cases: dict.fromkeys(cases))  # no build recorded
     monkeypatch.setattr(published, "builds", lambda name, cases: dict.fromkeys(cases))
@@ -127,7 +127,7 @@ def test_a_datasets_rows_go_to_the_repository_of_its_licence_and_are_read_from_t
     """Commercial and non-commercial data never share a repository: neither do their scores."""
     sent = published.publish(tree(hub / "local", {**ROWS, **R}))
     assert sorted(sent) == sorted(published.REPOS.values())
-    assert {key[2] for key in published._hub(published.REPOS["non-commercial"], None)[0]} == {"r"}
+    assert {key[2] for key in published._hub(published.REPOS["restricted"], None)[0]} == {"r"}
     assert {key[2] for key in published._hub(published.REPOS["open"], None)[0]} == {"x"}
     assert published.rows("r")[("ants", "m")]["a"]["tre"] == 4.0 and published.scored() == {"x", "r"}
 
@@ -136,7 +136,7 @@ def test_nothing_is_sent_while_one_repository_cannot_be_read(hub, monkeypatch):
     """Every table is read before the first commit: no repository gets the rows while another's table is unknown."""
     read = published._hub
     def unreadable(repository, at):
-        if repository == published.REPOS["non-commercial"]:
+        if repository == published.REPOS["restricted"]:
             raise OSError("no access")
         return read(repository, at)
     monkeypatch.setattr(published, "_hub", unreadable)
@@ -147,8 +147,8 @@ def test_nothing_is_sent_while_one_repository_cannot_be_read(hub, monkeypatch):
 
 def test_an_ask_datasets_rows_lie_with_the_non_commercial_ones(monkeypatch):
     """A dataset whose cases are not redistributed keeps its scores in the restrictive repository, never the open one."""
-    monkeypatch.setattr(published, "descriptor", lambda name: {"use": "ask"})
-    assert published.repo("y") == published.REPOS["non-commercial"]
+    monkeypatch.setattr(published, "descriptor", lambda name: {"license": "LicenseRef-no-redistribution"})
+    assert published.repo("y") == published.REPOS["restricted"]
 
 
 def test_a_folder_named_by_fidopt_results_stands_alone(hub, monkeypatch):

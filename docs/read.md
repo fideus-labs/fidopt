@@ -31,8 +31,8 @@ Until one has, the order is provisional, and the page says so.
 *Read before comparing*, at the top of a dataset's page, says where its ground truth falls short.
 
 The **official board** ranks the datasets whose licence is open, commercial use included, once the maintainers have accepted
-them. The **research board** ranks every dataset, and marks the ones that are `non-commercial` or `unofficial` (not
-accepted yet). The two hold the same scores.
+them. The **research board** ranks every dataset, and marks those whose
+licence is not open, with that licence, and those not accepted yet (`unofficial`). The two hold the same scores.
 
 fidopt is a **preview**: methods and datasets are still being added, so a board can change from one week to the next. To
 quote a result, give the date and the page's address.

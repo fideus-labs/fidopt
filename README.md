@@ -95,13 +95,13 @@ Parquet tables read with pandas or DuckDB.
 Every dataset is rebuilt from its provider's files and checked file by file (`fidopt verify`). Its test and
 development case names are public in the partition manifests, of the
 [open datasets](https://huggingface.co/datasets/fideus-labs/fidopt/blob/main/partitions.json) and of the
-[non-commercial ones](https://huggingface.co/datasets/fideus-labs/fidopt-restrictive/blob/main/partitions.json): leave
+[others](https://huggingface.co/datasets/fideus-labs/fidopt-restrictive/blob/main/partitions.json): leave
 them out of training, along with the same subjects' other scans and their copies in other collections. Development cases are for tuning,
 test cases for the final evaluation ([how they are drawn](https://docs.fidopt.io/protocol.html)). Images stay on their
 native grids: nothing is resampled.
 
 The corpus lives on Hugging Face, one repository a licence: the datasets open to commercial use in
-[fideus-labs/fidopt](https://huggingface.co/datasets/fideus-labs/fidopt), those for non-commercial research in
+[fideus-labs/fidopt](https://huggingface.co/datasets/fideus-labs/fidopt), the others in
 `fideus-labs/fidopt-restrictive`. Each dataset is a folder there, its built cases and their ground truth included, to
 download or to build again from the provider's files ([what the folder holds](https://docs.fidopt.io/add-dataset.html#on-hugging-face)).
 The datasets, track by track,

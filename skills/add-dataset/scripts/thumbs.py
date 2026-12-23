@@ -49,7 +49,7 @@ def points(path, grid: sitk.Image) -> np.ndarray:
 def window(values: np.ndarray, info: dict, hounsfield: bool) -> tuple[float, float]:
     """A CT in Hounsfield units: a lung, bone or soft-tissue window; anything else (a CBCT too): its 0.5th to 99.5th
     percentiles."""
-    text = (info.get("anatomy", "") + " " + info.get("title", "")).lower()
+    text = (" ".join(info["anatomy"]) + " " + info.get("title", "")).lower()
     if hounsfield:
         if re.search(BONE, text):
             return -400.0, 1600.0

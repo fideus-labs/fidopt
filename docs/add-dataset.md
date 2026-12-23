@@ -62,14 +62,12 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
   "title": "BUS-BRA, breast ultrasound tumours outlined by hand",
   "description": "A 2D breast ultrasound image of a biopsy-proven tumour, outlined by hand: one image a patient.",
   "task": "segmentation",
-  "anatomy": "breast",
+  "license": "CC-BY-4.0",
+  "anatomy": ["breast"],
   "modalities": ["us"],
   "dimension": 2,
   "unit": "px",
   "origin": ["https://zenodo.org/records/8231412", "https://doi.org/10.1002/mp.16812"],
-  "licence": "CC BY 4.0 (the Zenodo record)",
-  "spdx": "CC-BY-4.0",
-  "use": "open",
   "credit": "Gómez-Flores et al., BUS-BRA, Medical Physics 2024",
   "split": "30 test patients drawn with seed 2026 among the 1,064, and 30 development patients.",
   "draw": {"seed": 2026, "count": 30},
@@ -88,87 +86,29 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
 
 `fidopt draw` adds `cases` and `development`.
 
-| Key | What it holds |
-|---|---|
-| `title`, `description` | the dataset's name, and one sentence on what a case is |
-| `task` | `registration` (the default), `segmentation` or `synthesis` |
-| `modalities`, `anatomy` | `["ct", "ct"]`, `"lung"`; for synthesis, the source then the target ([the codes](contract.md)) |
-| `setting` | for a registration, what the two images are of, in a few words: `same patient`, `inter-patient`, `atlas to subject` |
-| `origin` | the dataset's own pages, papers and code |
-| `licence`, `spdx`, `use` | the licence in words, as an SPDX expression, and `open`, `non-commercial` or `ask` |
-| `licence_note` | what the statements of terms say, where they differ or leave a doubt |
-| `credit` | the creators and the citation the provider asks for, as its LICENSE.md gives them (an attribution licence asks it) |
-| `cases`, `development` | the test and development case names |
-| `draw` | how they were drawn: `seed`, `count` (a tenth of the subjects, rounded, 10 to 30), `strata` (`{"site_a": ["a_*"], "site_b": ["p1", "p2"]}`: each source's cases, drawn in proportion: one by one, or by the beginning of their names where every case the provider has under it belongs there), `held_out` (the names left out of the pool, the reason in `split`), and `name` when the draw was made under another dataset name |
-| `split` | two or three sentences on how the cases were chosen |
-| `truth` | what results are checked against (below) and its `quality`: `expert`, `semi-automatic`, `automatic`, `synthetic` or `provider` |
-| `source` | `layout`: which file of a case folder is which image |
-| `notes` | short facts a reader needs: where the ground truth falls short, how aligned the pairs start |
-| `unofficial` | `true` while the maintainers have not accepted the dataset: it is shown tagged unofficial and ranked on the research board only. It leaves the descriptor when the pull request is merged ([Contributing](contributing.md)) |
+[What each file says](files.md) lists every key, those of `source.layout` and of `truth` too. What a table cannot say:
 
-The `layout` names a case folder's files:
-
-- **Registration:** `fixed`, `moving`, and optionally `fixed_mask`, `moving_mask`, `fixed_labels`, `moving_labels`,
-  `fixed_landmarks`, `moving_landmarks` (see `LiverDIRQA`). Landmark files come with how they are written:
-  `"landmarks": {"unit": "mm"}` for LPS world coordinates, or `{"unit": "voxel", "first_index": 0}`; `"skip_columns": 1`
-  drops a leading column that is no coordinate. Row n of the fixed file and row n of the moving file are a pair.
-- **Segmentation** (`"task": "segmentation"`): `image`, `labels`, and optionally `mask` (given to methods) and
-  `ignore` (taken out of both the ground truth and the prediction before scoring, never given to methods).
-- **Any:** `"hu_offset": -1024` is added to every image the layout names but a `target`: for CTs their provider stores
-  without their Hounsfield offset.
-- **Synthesis** (`"task": "synthesis"`): `image` (the source), `target` (the real image of the target modality, on the
-  source's grid) and `mask`.
-
-The `truth`:
-
-- `labels`: label values to names, `{"1": "spleen", "2": "kidney_right"}`, with the names of the
-  [vocabulary](https://huggingface.co/datasets/fideus-labs/fidopt/blob/main/structures.json)
-  (TotalSegmentator's spelling where it has the structure); one it lacks is named the same way, and added there.
-  `labels_about` says in one sentence where they come from. Each structure is scored by name. `tolerance_mm`, one
-  number or one a structure (1 mm by default), is how far a contour may be and still count in the surface Dice: what
-  two people who outline the structure differ by, when a paper says it; in pixels where the unit is `px`.
-- `landmarks`: what the points are.
-- `target` (synthesis): what the target image is. `dynamic_range` sets the PSNR and SSIM range (CT's 4095 by
-  default). `"geometry": true` on a CT target also reports the organs a segmentation app finds on the synthetic and real images,
-  shown and never ranked.
-- `other_labels`: a second label set, shown and never ranked: `{"<set>": ["<fixed file>", "<moving file>"]}`.
-
-Optional keys:
-
-- **Alignment**, for every registration. `"aligned": true` when the provider delivers the pair aligned. Otherwise `"aligned": false`, and `"alignment"` is
-  `"image-centres"`, `"elastix-translation"` or `"elastix-rigid"`, the elastix ones with `-centred`, or
-  `"elastix-rigid-oriented"` (3D only). [The protocol](protocol.md#alignment) says what each does, and how the build
-  holds the start against the ground truth and redoes it. `<Name>/alignment/checked.json` keeps each pair's verdict. A start
-  once made is kept: after an image changed, delete `alignment/` before the build. The rows of a
-  redone pair no longer stand until every method, `identity` included, is run on it again ([Protocol](protocol.md),
-  "What is kept").
+- **Labels** take the names of the [vocabulary](https://huggingface.co/datasets/fideus-labs/fidopt/blob/main/structures.json)
+  (TotalSegmentator's spelling where it has the structure); one it lacks is named the same way, and added there. Each
+  structure is scored by name.
+- **An alignment** the build gives is held against the ground truth and redone where it is off ([the
+  protocol](protocol.md#alignment)). `<Name>/alignment/checked.json` keeps each pair's verdict. A start once made is
+  kept: after an image changed, delete `alignment/` before the build. The rows of a redone pair no longer stand until
+  every method, `identity` included, is run on it again ([Protocol](protocol.md), "What is kept").
 - **Derived datasets.** `"from": {"dataset": "AMOS_CTCT", "images": ["fixed", "moving"]}` makes each image of a
   registration pair a segmentation case, named `<pair>/<side>`, with no file copied; `"labels": "<set>"` takes the
   source's other label set. `"from": {"dataset": ..., "source": "moving", "target": "fixed"}` makes each pair a
-  synthesis case. Cases, development cases, labels, licence and `origin` follow the source unless the descriptor says otherwise.
-  A derived dataset's folder holds its descriptor and its `LICENSE.md` alone, in the repository of its source.
-- **Several images of one modality** (BraTS's T1, T1Gd, T2 and FLAIR): one vector image from `prepare.py`, its
-  components named in `"channels"` from `t1`, `t1c`, `t1ir`, `t2`, `flair`, `pd`, `dwi`, `adc`. A method runs on it
-  when it names channels the image holds, and is given those.
-- **Two contrasts of one modality** (a T1 and a T2 MR): `"contrasts"`, fixed first. Methods that compare
-  intensities directly are not run on them.
-- **2D images:** `"dimension": 2` and `"unit"`, the unit of the provider's pixel size (`"µm"`, `"m"`), or `"px"`
-  when it gives none. Images stay as delivered, colour included.
-- **Subjects shared with another dataset:** `"shared_subjects"`: `"datasets"`, those that hold the same subjects under the
-  same case names (each names the other), and `"cases"`, a case and the test case it shares a subject with
-  (`{"p7": "OtherSet/p7"}`). The same images as another dataset's: `"copy_of"`, its name, and a track ranks one of the
-  two.
-- **Measures shown and not ranked:** `"unranked": ["hd95"]`.
-- **A known deformation** applied to the moving image: `"warp"` ([the protocol](protocol.md)).
-- **Development cases taken from elsewhere:** `"development_source"` (below, "Build").
-- **For the maintainers:** `"official"`, a challenge's own way to score; `"showcase"`, a place among the home page's pictures.
-- **Images too large for memory** (whole slides, light-sheet volumes): `"large": true`. They are built block by
-  block from a MetaImage, an uncompressed NIfTI or an OME-Zarr store, their axes the world axes.
-
-`licence`, `spdx` and `use` record the most restrictive of the holders' latest statements (the `add-dataset` skill,
-rule 1); which board ranks the dataset follows from them ([Protocol](protocol.md), "Two boards"). Images and
-annotations under different licences join with `AND`: `"CC-BY-3.0 AND CC-BY-4.0"`. Other terms are
-`"LicenseRef-<terms>"`, no stated licence `"NOASSERTION"`.
+  synthesis case. Cases, development cases, labels, licence, `origin`, region and unit follow the source unless the
+  descriptor says otherwise. A derived dataset's folder holds its descriptor and its `LICENSE.md` alone, in the
+  repository of its source.
+- **Several images of one modality** (BraTS's T1, T1Gd, T2 and FLAIR) are one vector image from `prepare.py`, its
+  components named in `channels`.
+- **2D images** stay as delivered, colour included.
+- **The licence** is the most restrictive of the holders' latest statements (the `add-dataset` skill, rule 1), an SPDX
+  expression: images and annotations under different licences join with `AND`, `"CC-BY-3.0 AND CC-BY-4.0"`. Other terms
+  are `"LicenseRef-<terms>"`. One that `licences.json`, at the root of `fideus-labs/fidopt`, does not list is added
+  there, with its name, its text and the use it leaves: that use says which board ranks the dataset and which
+  repository holds it ([Protocol](protocol.md), "Two boards").
 
 ## The `prepare.py` interface
 
@@ -273,16 +213,16 @@ off the case's, and refused.
 
 ## On Hugging Face
 
-The corpus is one dataset repository a licence, never mixed: `fideus-labs/fidopt` holds the datasets whose descriptor
-says `"use": "open"`, `fideus-labs/fidopt-restrictive` those that say `"non-commercial"` or `"ask"`. A dataset whose
-`use` is `ask` holds there its descriptor, `LICENSE.md`, `prepare.py` and checksums alone: its cases are never
+The corpus is one dataset repository a licence, never mixed: `fideus-labs/fidopt` holds the datasets whose
+licence leaves any use, `fideus-labs/fidopt-restrictive` the others: `licences.json` says the use each licence leaves,
+`open`, `restricted` or `ask`. A dataset whose licence says `ask` holds there its descriptor, `LICENSE.md`, `prepare.py` and checksums alone: its cases are never
 uploaded, each user builds them. Each dataset is a folder `<name>/`: `dataset.json`, `LICENSE.md`, `prepare.py`,
 `checksums.json`, `checksums_development.json`, `alignment/`, `transforms/` (how a synthesis target was registered to
 its source), `provenance/`, `thumb.webp`, and its cases, `test/<case>/` and `development/<case>/`. At the root of each
 repository are its card and `partitions.json` (each dataset's test and development cases, and the bytes they take,
 which `fidopt datasets` shows), written after a merge (`hf_card.py`), never by hand; at the root of
-`fideus-labs/fidopt`, the maintainers' surveys too (the screening lists, `truth_tools.json`) and the vocabulary of
-structures (`structures.json`). fidopt reads the descriptors from there, without the cases, and `fidopt get` the built
+`fideus-labs/fidopt`, the maintainers' surveys too (the screening lists, `truth_tools.json`) and the vocabularies of
+structures (`structures.json`) and of licences (`licences.json`). fidopt reads the descriptors from there, without the cases, and `fidopt get` the built
 cases.
 
 A dataset is proposed as a pull request on the corpus repository of its licence, never on this repository. Copy the built
@@ -290,7 +230,7 @@ cases into its folder as `test/` and `development/`, then, with a free Hugging F
 
 ```bash
 hf auth login
-# fideus-labs/fidopt-restrictive for a non-commercial dataset
+# fideus-labs/fidopt-restrictive for a dataset whose licence is not open
 hf upload fideus-labs/fidopt /path/to/<name> <name> --repo-type dataset --create-pr --commit-message "Add <name>"
 ```
 

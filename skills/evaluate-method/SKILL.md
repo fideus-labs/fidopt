@@ -41,7 +41,7 @@ fidopt table --track <track> --json
 ```
 
 The dataset's `dataset.json` holds the rest (`<name>/dataset.json` on `fideus-labs/fidopt`, or
-`fideus-labs/fidopt-restrictive` for a non-commercial one): where the data comes from (`origin`, `access`), its truth,
+`fideus-labs/fidopt-restrictive` when its licence is not open): where the data comes from (`origin`), its truth,
 its licence. A method never runs on a dataset its weights saw (`trained_on` in its `app.json`). A segmentation that writes
 some of a dataset's structures is scored on those, and ranked only among lines scored on the same ones: elsewhere it is
 shown under the ranking, structure by structure beside the others ([the protocol](https://docs.fidopt.io/protocol.html), "Rank").
