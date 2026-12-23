@@ -252,7 +252,8 @@ its cases from a registration dataset's pairs); an image of a test pair is a tes
 development pair a development case, never the reverse.
 
 **A segmentation is scored by structure, by name.** The dataset names its labels; the method writes its own
-labels and their names; the two meet through `fidopt/structures.json` (one name for `oesophagus` and
+labels and their names; the two meet through
+the [vocabulary](https://huggingface.co/datasets/fideus-labs/fidopt/blob/main/structures.json) (one name for `oesophagus` and
 `esophagus`; `kidneys` made of `kidney_left` and `kidney_right`, `lungs` of `lung_left` and `lung_right`). Dice, HD95 and the surface Dice (at the descriptor's
 `truth.tolerance_mm`, one for all or one a structure, 1 mm unless it says otherwise) are computed for every structure the dataset names, with
 KonfAI's criteria as for registration. A structure the case's ground truth holds and the method
@@ -277,7 +278,7 @@ its descriptor (`<name>/transforms/`). No image stands in for a failed case: the
 ranked, until the case is produced. On every synthesis, `identity`, the source as given in its own units (of a source of
 several sequences, the first), is the floor a method has to beat, across modalities too: a CBCT as it is against its CT,
 an MR against a CT. Unlike the zero field, it is ranked. A dataset whose target is a CT may ask for the anatomy kept
-(`truth.geometry`): the segmentation app that `fidopt/evaluation/synthesis.yml` names segments the synthetic and the
+(`truth.geometry`): the segmentation app the vocabulary names (`reader`) segments the synthetic and the
 real image, and the Dice and HD95 of its structures are shown beside the line, never ranked, the reference being a
 program's reading of the real image.
 

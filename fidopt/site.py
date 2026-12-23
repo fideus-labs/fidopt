@@ -69,7 +69,6 @@ CSP = ("default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' {
        "connect-src 'self' data: blob: https://huggingface.co https://*.huggingface.co https://*.hf.co "
        "https://*.s3.amazonaws.com https://*.s3-accelerate.amazonaws.com; "
        "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'")
-IMPACT_REG = "VBoussot/ImpactReg"  # the presets <impact-reg> runs, as impact-reg-konfai names their repository
 SITE = "https://fidopt.io/"  # where cloudflare.config.ts serves it: the addresses of the sitemap, robots.txt and llms.txt
 DOCS = "https://docs.fidopt.io/"
 # The app's pages also written plain besides each leaderboard, dataset and method, as (title, what it is).
@@ -227,10 +226,11 @@ def previews(cards: dict, out: Path) -> dict:
 
 def edged(cards: dict) -> list:
     """The apps KonfAI Edge runs in the browser from Hugging Face: one whose folder holds the graph and the manifest
-    that konfai-apps bundle --onnx writes, and the presets of IMPACT_REG, which <impact-reg> runs with no graph."""
-    found = {card["app"] for card in cards.values() if card["app"].split(":")[0] == IMPACT_REG}
-    for repository, root in _read(cards, ["*/manifest.json"], "graphs"):
-        found |= {f"{repository}:{p.parent.name}" for p in root.glob("*/manifest.json") if "konfai_edge_manifest" in p.read_text()}
+    that konfai-apps bundle --onnx writes, and one whose app.json names the element that runs it with no graph
+    (``"edge"``). Both as the repository is now, which is what a browser runs."""
+    found = set()
+    for repository, root in _read(cards, ["*/manifest.json", "*/app.json"], "graphs"):
+        found |= {f"{repository}:{p.parent.name}" for p in root.glob("*/*.json") if p.name in ("manifest.json", "app.json") and {"konfai_edge_manifest", "edge"} & set(json.loads(p.read_text()))}
     return sorted(found & {card["app"] for card in cards.values()})
 
 

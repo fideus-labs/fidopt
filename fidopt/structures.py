@@ -2,23 +2,24 @@
 
 A segmentation method writes its own label ids with its own names (its ``terminology``); a dataset names its labels
 in its descriptor (``truth.labels``, id to name). Names are matched after normalisation (case, punctuation, a side
-written first or last), through the aliases of ``structures.json`` (one name for ``oesophagus`` and
+written first or last), through the aliases of ``structures.json``, at the root of the corpus repository (one name for ``oesophagus`` and
 ``esophagus``), and its merges (``kidneys`` is ``kidney_left`` and ``kidney_right``). The canonical names are
 TotalSegmentator's where it has the structure, in its spelling: ``kidney_right``, ``lung_upper_lobe_left``.
 """
 import json
 import re
-from pathlib import Path
 
 import numpy as np
 
+from .corpus import common
+
 SIDES = {"left": "left", "right": "right", "l": "left", "r": "right", "lt": "left", "rt": "right", "lh": "left", "rh": "right"}
-STRUCTURES = Path(__file__).with_name("structures.json")
 PREFIXES = {"ctx"}  # FreeSurfer's cortical parcels, ctx-lh-superiorfrontal
 
 
-def _table() -> dict:
-    return json.loads(STRUCTURES.read_text())
+def vocabulary() -> dict:
+    """The names' ``aliases`` and ``merges``, and the ``reader``: the app that segments them in a CT."""
+    return json.loads(common("structures.json").read_text())
 
 
 def normalise(name: str) -> str:
@@ -40,7 +41,7 @@ def match(labels: dict, terminology: dict) -> dict[int, list[int]]:
     """For each label of the dataset (``labels``, id to name), the ids of the method (``terminology``, id to name)
     that make up that structure: one, several through a merge, or none when the method does not produce it. Where the
     dataset names a structure and one of its parts (sacrum and vertebrae_S1), the whole comes first."""
-    table = _table()
+    table = vocabulary()
     produced: dict[str, list[int]] = {}
     for method_id, name in terminology.items():
         produced.setdefault(canonical(name, table), []).append(int(method_id))

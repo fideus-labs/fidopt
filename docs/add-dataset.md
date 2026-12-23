@@ -123,14 +123,15 @@ The `layout` names a case folder's files:
 
 The `truth`:
 
-- `labels`: label values to names, `{"1": "spleen", "2": "kidney_right"}`, with the names of `fidopt/structures.json`
+- `labels`: label values to names, `{"1": "spleen", "2": "kidney_right"}`, with the names of the
+  [vocabulary](https://huggingface.co/datasets/fideus-labs/fidopt/blob/main/structures.json)
   (TotalSegmentator's spelling where it has the structure); one it lacks is named the same way, and added there.
   `labels_about` says in one sentence where they come from. Each structure is scored by name. `tolerance_mm`, one
   number or one a structure (1 mm by default), is how far a contour may be and still count in the surface Dice: what
   two people who outline the structure differ by, when a paper says it; in pixels where the unit is `px`.
 - `landmarks`: what the points are.
 - `target` (synthesis): what the target image is. `dynamic_range` sets the PSNR and SSIM range (CT's 4095 by
-  default). `"geometry": true` on a CT target also reports TotalSegmentator's organs on the synthetic and real images,
+  default). `"geometry": true` on a CT target also reports the organs a segmentation app finds on the synthetic and real images,
   shown and never ranked.
 - `other_labels`: a second label set, shown and never ranked: `{"<set>": ["<fixed file>", "<moving file>"]}`.
 
@@ -273,7 +274,8 @@ uploaded, each user builds them. Each dataset is a folder `<name>/`: `dataset.js
 `checksums_development.json`, `alignment/`, `transforms/` (how a synthesis target was registered to its source),
 `provenance/`, `thumb.webp`, and its cases, `test/<case>/` and `development/<case>/`; a `PENDING.md` marks a split not
 uploaded. At the root of each repository are its card and `partitions.json`, written from the descriptors after a merge (`hf_card.py`), never by hand; at the
-root of `fideus-labs/fidopt`, the maintainers' surveys too (the screening lists, `truth_tools.json`). fidopt reads the
+root of `fideus-labs/fidopt`, the maintainers' surveys too (the screening lists, `truth_tools.json`) and the vocabulary of structures
+(`structures.json`). fidopt reads the
 descriptors from there, without the cases, and `fidopt get` the built cases.
 
 A dataset is proposed as a pull request on the corpus repository of its licence, never on this repository. Copy the built

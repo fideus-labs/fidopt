@@ -74,7 +74,7 @@ descriptor key.
 3. **Download only the drawn cases** to a scratch folder (`FIDOPT_WORK`, not `/tmp`). Keep 60 GB free. One or two
    streams to a host at a time; never retry a 403.
 4. **Look**, further than the page asks: one grid for image, mask and truth, plausible spacing, label values against the
-   descriptor and named as in `fidopt/structures.json`, landmarks inside the images; render one overlay and look at it.
+   descriptor and named as in the corpus's `structures.json`, landmarks inside the images; render one overlay and look at it.
    A baseline worse than doing nothing is a fault to explain.
 5. **Review.** A reviewer who did not build the dataset checks it with `review.md`. Admit only READY or
    FIXED-AND-READY.

@@ -31,7 +31,7 @@ import numpy as np
 import SimpleITK as sitk
 import yaml
 
-from .. import large, store
+from .. import large, store, structures
 from ..corpus import Case, descriptor, root
 
 #: The evaluation of each task, as KonfAI's evaluator runs it: ``evaluation/<task>.yml``.
@@ -372,7 +372,7 @@ def blocks_synthesis(dataset: str, cases: list[Case], organs: Path | None = None
     values = {"mask": "MASK" if any(case.mask for case in cases) else "BODY",
               "dynamic_range": "None" if truth.get("dynamic_range") is None else float(truth["dynamic_range"])}
     # the anatomy kept, segmented on both images, when the dataset asks for it
-    return configuration("synthesis", [("target", values), *([("geometry", {"organs": str(organs)})] if organs else [])])
+    return configuration("synthesis", [("target", values), *([("geometry", {"organs": str(organs), "reader": structures.vocabulary()["reader"]})] if organs else [])])
 
 
 def rows_synthesis(dataset: str, report: dict, staged: dict[str, dict]) -> dict[str, dict]:
@@ -405,10 +405,9 @@ def _organs(cases: list[Case]) -> dict[Case, Path]:
     from importlib.metadata import version
 
     from ..run import _fetched, stamp
-    chain = yaml.safe_load((EVALUATIONS / "synthesis.yml").read_text())["geometry"]["groups"]["TARGET"]["TARGET_STRUCTURES"]
-    app = chain["konfai_apps.transforms:KonfAIInference"]
+    app = structures.vocabulary()["reader"]
     found = _fetched(f"{app['repo_id']}:{app['model_name']}")
-    ran = [chain, found.parent.parent.name if found else None, version("konfai"), version("konfai-apps")]
+    ran = [app, found.parent.parent.name if found else None, version("konfai"), version("konfai-apps")]
     return {case: root() / "organs" / case.dataset / f"{case.slug}.{hashlib.sha256(json.dumps([stamp(case.target), *ran]).encode()).hexdigest()[:16]}.mha"
             for case in cases}
 

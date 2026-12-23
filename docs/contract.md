@@ -38,7 +38,8 @@ channel the method names in its `app.json`, in the method's order) and `Mask` (t
 second input). Output `Segmentation`.
 
 - **Output.** The label map on the image's grid, in the method's own label ids, each named in `app.json`'s
-  `terminology` (`{"1": {"name": "spleen", "color": "#4B79EA"}}`) as `fidopt/structures.json` names it,
+  `terminology` (`{"1": {"name": "spleen", "color": "#4B79EA"}}`) as the
+  [vocabulary](https://huggingface.co/datasets/fideus-labs/fidopt/blob/main/structures.json) names it,
   TotalSegmentator's spelling where it has the structure (`kidney_right`, `lung_upper_lobe_left`). The benchmark
   matches names, never ids, and scores them as [the protocol](protocol.md) says ("A segmentation is scored by
   structure, by name"). The engine returns `[1, k, j, i]`.

@@ -7,6 +7,7 @@ points in the contract's order (i, j, k), and not when it reads them reversed, w
 import json
 import sys
 import textwrap
+from collections import namedtuple
 from unittest import mock
 
 import numpy as np
@@ -260,6 +261,28 @@ def test_a_step_that_times_out_stops_the_session_and_fails_its_case_steps_not_th
     row, final = scored("stand_in", case, work, 1, "box")
     assert row["error"].startswith("step 0: no answer after") and row["dice_steps"] == [0.0] * (prompted.CORRECTIONS + 1)
     assert not sitk.GetArrayFromImage(final).any()  # the map of a case that stopped is empty
+
+
+def test_each_target_is_scored_at_the_tolerance_of_its_structure(tmp_path, monkeypatch):
+    """Two cases, and the same id a liver in one and a tumour in the other: each surface Dice at its own structure's
+    tolerance, 3 mm and 0.5 mm, for a mask 2 voxels of 1 mm off."""
+    monkeypatch.setattr(prompted, "descriptor", lambda _: {"truth": {"tolerance_mm": {"liver": 3.0, "tumour": 0.5}}})
+    truth = np.zeros((24, 24, 24), np.uint16)
+    truth[4:12, 4:12, 2:10], truth[4:12, 4:12, 14:20] = 1, 2
+    outputs, Named = {}, namedtuple("Named", "name slug")
+    for name, structures in (("a", ("liver", "tumour")), ("b", ("tumour", "liver"))):
+        folder = tmp_path / name
+        folder.mkdir()
+        sitk.WriteImage(sitk.GetImageFromArray(truth), str(folder / "TARGETS.mha"))
+        for step in range(prompted.CORRECTIONS + 1):
+            sitk.WriteImage(sitk.GetImageFromArray(np.roll(truth, 2, 0)), str(folder / f"STEP{step}.mha"))
+        (folder / "targets.json").write_text(json.dumps([{"id": i, "structure": s} for i, s in enumerate(structures, 1)]))
+        outputs[Named(name, name)] = folder / "SEG.nii.gz"
+    rows, _ = prompted.evaluate("any", outputs)
+    for row in rows.values():
+        score = {t["structure"]: t for t in row["per_target"]}
+        assert score["liver"]["dice"] == score["tumour"]["dice"] == [0.75] * (prompted.CORRECTIONS + 1)
+        assert score["liver"]["sdice"][-1] == 1 and 0.2 < score["tumour"]["sdice"][-1] < 0.9
 
 
 def test_a_mask_off_the_image_s_grid_or_unreadable_fails_its_step(tmp_path):

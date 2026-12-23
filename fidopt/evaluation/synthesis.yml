@@ -18,7 +18,7 @@ target:
       TARGET;${mask}:
         SSIM: {dynamic_range: "${dynamic_range}"}
 
-geometry:  # the anatomy kept: TotalSegmentator's KonfAI port (its total task at 3 mm) run on the synthetic and on the real
+geometry:  # the anatomy kept: the app the vocabulary names (structures.json, "reader") run on the synthetic and on the real
   # image, then Dice and HD95 over the structures of the real one, as SynthRAD 2025 scores it and ImpactSynth's own
   # evaluation does. Shown, never ranked: the reference is a program's reading of the real image. A dataset whose
   # target is a CT asks for it (truth.geometry). The real image's structures are saved under ${organs}, and read from
@@ -26,10 +26,10 @@ geometry:  # the anatomy kept: TotalSegmentator's KonfAI port (its total task at
   groups:
     SYN:
       SYN_STRUCTURES:
-        konfai_apps.transforms:KonfAIInference: {repo_id: VBoussot/TotalSegmentator-KonfAI, model_name: total-3mm, checkpoints_name: [M297.safetensors], number_of_tta: 0, number_of_mc: 0, per_channel: false}
+        konfai_apps.transforms:KonfAIInference: "${reader}"
     TARGET:
       TARGET_STRUCTURES:
-        konfai_apps.transforms:KonfAIInference: {repo_id: VBoussot/TotalSegmentator-KonfAI, model_name: total-3mm, checkpoints_name: [M297.safetensors], number_of_tta: 0, number_of_mc: 0, per_channel: false}
+        konfai_apps.transforms:KonfAIInference: "${reader}"
         Save: {dataset: "${organs}:mha", group: TARGET_STRUCTURES}
   whole:
     SYN_STRUCTURES:

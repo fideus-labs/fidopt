@@ -123,7 +123,7 @@ const WHERE = {edge: "Browser", slicer: "3D Slicer", terminal: "Terminal", pytho
 // In the browser, for an app KonfAI Edge runs from Hugging Face (D.edge), in three steps: an image (the reader's, or the
 // first case of a dataset the method is ranked on), the run, then the app's evaluation of what it made against that
 // case's truth; what was given and what the run made in a viewer of the box, to save (viewer.js, edge). KonfAI Edge's elements run
-// it, unseen: the app, or IMPACT-Reg's presets by <impact-reg>.
+// it, unseen: the app, or a registration run with no graph by <impact-reg>.
 const NIFTI = "One file: .nii.gz, .nii, .mha or .nrrd. A DICOM series: open it in 3D Slicer and save it as .nii.gz first.";
 const inBrowser = (method, task, repo) => { const named = Object.values(METHODS[base(method)].labels ?? {}), ranked = ORDER.filter(d => SETS[d].board.some(l => l.method === method));
   const dataset = ranked.find(d => Object.values(SETS[d].truth?.labels ?? {}).some(n => named.includes(n))) ?? ranked[0], pair = task === "registration";

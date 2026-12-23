@@ -69,7 +69,7 @@ const MEANS = {
   mae: "<b>MAE</b>: mean absolute error of a synthetic image against its target, inside the body, in the image's units.",
   psnr: "<b>PSNR</b>: the same by signal-to-noise ratio, higher is better.",
   ssim: "<b>SSIM</b>: the same by structural similarity, 1 is perfect.",
-  seg_dice: "<b>Anatomy Dice</b> and <b>HD95</b>: TotalSegmentator run on the synthetic and on the target image, the structures compared; shown, not ranked.",
+  seg_dice: "<b>Anatomy Dice</b> and <b>HD95</b>: the anatomy a segmentation method finds in the synthetic and in the target image, compared; shown, not ranked.",
 };
 // The legend of the measures some results hold.
 const legend = lines => Object.keys(MEANS).filter(k => lines.some(l => l[k] != null)).map(k => MEANS[k]).join(" ");

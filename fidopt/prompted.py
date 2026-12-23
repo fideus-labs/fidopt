@@ -70,7 +70,7 @@ PROTOCOLS = ("box", "click")
 CORRECTIONS = 5  #: the clicks after the first prompt, as the challenge gives
 SMALLEST_ML = 0.1  #: a lesion below this volume is not a target
 MOST = 10  #: the targets a case gives at most: one patient's many lesions do not outweigh the other patients'
-#: the structures that are lesions, by their name in structures.json
+#: the structures that are lesions, by their name in the vocabulary (structures.py)
 LESION = re.compile(r"(^|_)(lesion|tumou?r|nodule|cancer|sarcoma|schwannoma|myoma|lymph_node|metastas[ie]s)(_|$)")
 #: a set whose lesion is split into sub-regions (BraTS): the target a person prompts is the whole tumour, a structure
 #: no such set names yet
@@ -464,8 +464,8 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
 
 def evaluate(dataset: str, outputs: dict, gpu: str = "cpu") -> tuple[dict[str, dict], str]:
     """Each case's six maps against its targets (``produce`` keeps them beside ``outputs``), scored by KonfAI's evaluator
-    (evaluation/prompted.yml): each target's Dice and its surface Dice at the tolerance of its structure, one run per
-    tolerance. Then, as the challenge has it, a surface Dice at 0 where the Dice is 0.2 or less. A case's values, for
+    (evaluation/prompted.yml): each target's Dice and its surface Dice at the tolerance of its structure.
+    Then, as the challenge has it, a surface Dice at 0 where the Dice is 0.2 or less. A case's values, for
     each step:
 
     - ``dice_steps`` and ``sdice_steps``: the means over the case's targets;
@@ -478,36 +478,32 @@ def evaluate(dataset: str, outputs: dict, gpu: str = "cpu") -> tuple[dict[str, d
     close()
     tolerance = functools.partial(evaluation.tolerance, descriptor(dataset)["truth"])
     found = {case: json.loads((path.parent / "targets.json").read_text()) for case, path in outputs.items()}
-    values, records = {}, []  # (tolerance, case folder, metric, target): KonfAI's value
+    labels: dict[float, set] = {}  # the targets each tolerance scores
+    for t in (t for held in found.values() for t in held):
+        labels.setdefault(tolerance(t["structure"]), set()).add(t["id"])
+    scale = {mm: "SurfaceDice" + (f"#{n}" if n > 1 else "") for n, mm in enumerate(sorted(labels), 1)}  # as evaluation.configuration names them
     with tempfile.TemporaryDirectory(prefix="fidopt_eval_", dir=os.environ.get("FIDOPT_WORK")) as scratch:
         work = Path(scratch)
-        for index, mm in enumerate(sorted({tolerance(t["structure"]) for held in found.values() for t in held})):
-            folder, labels = work / "Dataset" / str(index), set()
-            for case, path in outputs.items():
-                ids = [t["id"] for t in found[case] if tolerance(t["structure"]) == mm]
-                labels.update(ids)
-                for step in range(CORRECTIONS + 1) if ids else ():
-                    _stage(path.parent / f"STEP{step}.mha", path.parent / "TARGETS.mha",
-                           ids if len(ids) < len(found[case]) else None, folder / f"{case.slug}__s{step}")
-            blocks = [("labels", {"labels": sorted(labels)}), ("surface", {"tolerance_mm": mm, "labels": sorted(labels)})]
-            runs = [(f"{name}{index}", run, [folder]) for name, run in evaluation.configuration("prompted", blocks).items()]
-            # each tolerance's report read alone: a target's id is another case's target in another tolerance's run
-            report, record = evaluation._konfai(runs, {}, gpu, work)
-            records.append(record)
-            for key, per_case in report["case"].items():
-                parts = key.split(":")
-                if len(parts) == 4 and parts[2] in ("Dice", "SurfaceDice"):
-                    values.update({(mm, name, parts[2], int(parts[3])): value for name, value in per_case.items()})
-    record = "---\n".join(records)
+        for case, path in outputs.items():
+            for step in range(CORRECTIONS + 1) if found[case] else ():
+                folder = work / "Dataset" / f"{case.slug}__s{step}"
+                folder.mkdir(parents=True)
+                (folder / "PRED.mha").symlink_to((path.parent / f"STEP{step}.mha").resolve())
+                (folder / "TRUTH.mha").symlink_to((path.parent / "TARGETS.mha").resolve())
+        blocks = [("labels", {"labels": sorted(set().union(*labels.values()))}),
+                  *(("surface", {"tolerance_mm": mm, "labels": sorted(labels[mm])}) for mm in sorted(labels))]
+        runs = [(name, run, [work / "Dataset"]) for name, run in evaluation.configuration("prompted", blocks).items()] if labels else []
+        report, record = evaluation._konfai(runs, {}, gpu, work)
+    values = {(*key.split(":")[2:], name): value for key, per_case in report["case"].items() for name, value in per_case.items()}
     rows = {}
     for case, held in found.items():
-        def score(step: int, metric: str, target: dict) -> float:  # read in its tolerance's run; not held there: 0
-            value = values.get((tolerance(target["structure"]), f"{case.slug}__s{step}", metric, target["id"]))
+        def score(step: int, metric: str, target: dict) -> float:  # not held: 0
+            value = values.get((metric, str(target["id"]), f"{case.slug}__s{step}"))
             return 0.0 if value is None or np.isnan(value) else float(value)
         per_target = []
         for t in held:
             dice = [score(step, "Dice", t) for step in range(CORRECTIONS + 1)]
-            sdice = [round(score(step, "SurfaceDice", t), 5) if d > 0.2 else 0.0 for step, d in enumerate(dice)]
+            sdice = [round(score(step, scale[tolerance(t["structure"])], t), 5) if d > 0.2 else 0.0 for step, d in enumerate(dice)]
             per_target.append({**t, "dice": [round(d, 5) for d in dice], "sdice": sdice})
         dice_steps = [round(float(np.mean([t["dice"][s] for t in per_target])), 5) for s in range(CORRECTIONS + 1)]
         sdice_steps = [round(float(np.mean([t["sdice"][s] for t in per_target])), 5) for s in range(CORRECTIONS + 1)]
@@ -516,19 +512,3 @@ def evaluate(dataset: str, outputs: dict, gpu: str = "cpu") -> tuple[dict[str, d
                            "dice_auc": auc(dice_steps), "sdice_auc": auc(sdice_steps),
                            "dice_steps": dice_steps, "sdice_steps": sdice_steps, "per_target": per_target}
     return rows, record
-
-
-def _stage(step: Path, targets: Path, ids: list[int] | None, folder: Path) -> None:
-    """One step's map and the targets' as a case folder for KonfAI: the maps as they are kept, or, for ``ids``, each
-    keeping those targets alone."""
-    folder.mkdir(parents=True)
-    for source, name in ((step, "PRED"), (targets, "TRUTH")):
-        if ids is None:
-            (folder / f"{name}.mha").symlink_to(source.resolve())
-            continue
-        image = sitk.ReadImage(str(source))
-        array = sitk.GetArrayFromImage(image)
-        staged = sitk.GetImageFromArray(np.where(np.isin(array, ids), array, 0).astype(np.uint16))
-        staged.CopyInformation(image)
-        # compressed: a large CT's case is six steps of two maps, mostly zeros, and the folder holds every case
-        sitk.WriteImage(staged, str(folder / f"{name}.mha"), True)
