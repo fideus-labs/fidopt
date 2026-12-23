@@ -69,7 +69,6 @@ CSP = ("default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' {
        "connect-src 'self' data: blob: https://huggingface.co https://*.huggingface.co https://*.hf.co "
        "https://*.s3.amazonaws.com https://*.s3-accelerate.amazonaws.com; "
        "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'")
-IMPACT_REG = "VBoussot/ImpactReg"  # the presets <impact-reg> runs, as impact-reg-konfai names their repository
 SITE = "https://fidopt.io/"  # where cloudflare.config.ts serves it: the addresses of the sitemap, robots.txt and llms.txt
 DOCS = "https://docs.fidopt.io/"
 # The app's pages also written plain besides each leaderboard, dataset and method, as (title, what it is).
@@ -225,10 +224,10 @@ def previews(cards: dict, out: Path) -> dict:
     return found
 
 
-def edged(cards: dict) -> list:
+def edged(content: dict) -> list:
     """The apps KonfAI Edge runs in the browser from Hugging Face: one whose folder holds the graph and the manifest
-    that konfai-apps bundle --onnx writes, and the presets of IMPACT_REG, which <impact-reg> runs with no graph."""
-    found = {card["app"] for card in cards.values() if card["app"].split(":")[0] == IMPACT_REG}
+    that konfai-apps bundle --onnx writes, and one whose app.json names the element that runs it with no graph (``"edge"``)."""
+    cards, found = content["known"], {app for app, info in content["methods"].items() if info.get("edge")}
     for repository, root in _read(cards, ["*/manifest.json"], "graphs"):
         found |= {f"{repository}:{p.parent.name}" for p in root.glob("*/manifest.json") if "konfai_edge_manifest" in p.read_text()}
     return sorted(found & {card["app"] for card in cards.values()})
@@ -433,7 +432,7 @@ def build(out: Path) -> Path:
             shutil.copyfile(found, out / "thumbs" / f"{name}.webp")  # its content: the cache's file is read-only, a build is run again
             content["thumbs"].append(name)
     content["previews"] = previews(content["known"], out)
-    content["edge"] = edged(content["known"])
+    content["edge"] = edged(content)
     # the Hugging Face OAuth app a reader signs in with to open a correction as a pull request (web/contribute.js): a client
     # id is public; without one, the page says how to open it on Hugging Face by hand
     content["hf_client"] = os.environ.get("FIDOPT_HF_CLIENT_ID", "")

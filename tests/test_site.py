@@ -622,6 +622,14 @@ def test_every_page_draws_for_every_task(drawn_data):
     assert value(json.dumps(content), "calls.length", DRAW) > len(content["datasets"]) + len(content["tracks"])
 
 
+def test_an_app_runs_in_the_browser_by_its_graph_or_the_element_its_app_json_names(monkeypatch, tmp_path):
+    (tmp_path / "Graph").mkdir()
+    (tmp_path / "Graph" / "manifest.json").write_text('{"konfai_edge_manifest": 6}')
+    monkeypatch.setattr(site, "_snapshot", lambda repository, patterns: tmp_path)
+    methods = {"me/Apps:Graph": {}, "me/Apps:Element": {"edge": "impact-reg"}, "me/Apps:Neither": {}}
+    assert site.edged({"methods": methods, "known": {site.slug(app): {"app": app} for app in methods}}) == ["me/Apps:Element", "me/Apps:Graph"]
+
+
 def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsys):
     """A method's picture is its app's own, <app>/preview.webp in the app's repository: written beside the datasets'
     thumbnails, shown on the method's card and, on its page, beside the command that runs it. A method whose app carries

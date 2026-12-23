@@ -99,6 +99,7 @@ Most apps need no more than these. Every key:
 | `license` | Required. An SPDX identifier, for the code and for the weights; where they are under different licences, both joined by `AND` (`"MIT AND Apache-2.0"`), or in words where one has none (`"Apache-2.0 (code); weights: no licence stated"`). What it changes on the boards: [the protocol](protocol.md), section 5. |
 | `trained_on` | Required. The datasets on whose test cases it cannot be judged, its weights having seen them: it is never run there. `[]` says its weights saw no test case of the corpus, as for a method without weights. Without the key, `fidopt check` fails and `fidopt run` takes development cases only. |
 | `tta` | The test-time copies it is run with. |
+| `edge` | The KonfAI Edge element that runs it in the browser with no graph (`"impact-reg"`); an app whose folder holds the graph that `konfai-apps bundle --onnx` writes needs none. |
 | `device` | Required. `"gpu"` or `"cpu"`: what it is run on. An app of the repository that does not say it is not a method of the benchmark. |
 | `source`, `version`, `paper` | The authors' code, the version of it the app runs, and what to cite. |
 | `training_licence` | The licence of the data its weights learnt from, an SPDX expression, its parts joined by `AND` (`CC-BY-NC-4.0`), marked beside its results where it is not open ([the protocol](protocol.md), section 5). |
