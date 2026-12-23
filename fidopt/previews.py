@@ -84,7 +84,7 @@ def write_field(u, spacing, origin, unit: str, meta: dict, path: Path) -> None:
     unit), the row beside the OME metadata."""
     from konfai.utils.ome_zarr import write_ome_zarr
     shutil.rmtree(path, ignore_errors=True)
-    write_ome_zarr(path, u, spacing=spacing, origin=origin, displacement_field=True)  # declares millimetres
+    write_ome_zarr(path, u, spacing=spacing, origin=origin, displacement_field=True, chunks=u.shape)  # declares millimetres
     document = Path(path, "zarr.json")
     meta_json = json.loads(document.read_text())
     for system in meta_json["attributes"]["ome"]["multiscales"][0]["coordinateSystems"]:

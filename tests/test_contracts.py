@@ -2172,6 +2172,7 @@ def test_a_result_image_is_the_field_as_konfai_writes_one_and_a_map_with_its_row
     u = group[ome["multiscales"][0]["datasets"][0]["path"]][:]
     assert u.dtype == np.float16 and u.ndim == 4 and u.shape[0] == 3 and max(u.shape[1:]) == 128, u.shape
     assert np.allclose(u[:, 64, 64, 64], [4.0, -2.0, 1.5]), u[:, 64, 64, 64]  # u_z, u_y, u_x: the axes' order (RFC-5)
+    assert group[ome["multiscales"][0]["datasets"][0]["path"]].chunks == u.shape  # read whole, in one request
     assert ome["version"] == "0.6" and is_displacement_field(path) and "konfai" not in group.attrs  # KonfAI reads it as a field
     assert group.attrs["fidopt"]["built"] == "0123abcd" and group.attrs["fidopt"]["machine"] == "box"
     seg = zarr.open_group(str(root / "out/box/s/Pairs/a__b/labels.ome.zarr"), mode="r")
