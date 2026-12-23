@@ -197,7 +197,8 @@ for case, folder in wanted():
 
 It fetches the cases it is given and no more, and builds any case its pool lists, not only the
 descriptor's: `--count` and `--train` ask for others. A dataset that shares another's code has its own `prepare.py`,
-which runs that code on itself (`fidopt.corpus.sibling("<name>")`). `"fetch": "RAW OUT"`,
+which runs that code on itself (`fidopt.corpus.sibling("<name>")`); the script it reuses keeps its call of `pool` and its
+loop under `if __name__ == "__main__":`. `"fetch": "RAW OUT"`,
 under the descriptor's `source`, says that the script downloads its data itself, without an account.
 `fidopt get <dataset>` then downloads, prepares and builds the dataset's development cases in one command; it never
 builds a test case. Declare `"fetch"` once `fidopt get <dataset> && fidopt verify --dev <dataset>` passes on a clean machine.
