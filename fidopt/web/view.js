@@ -8,18 +8,14 @@ const attrs = object => Object.entries(object).filter(([, v]) => v != null && v 
 const methodLink = (method, dataset, runner = true) => { if (method === "identity") return esc(title(method, dataset));
   const [name, how] = named(method);
   return `<a href="#/method/${esc(known(method))}" title="${esc(title(method))}">${esc(name)}</a>`
-    + (how && runner ? tag(how) : "") + byFidLab(base(method)); };
-// A method FidLab made, tagged so wherever it is named, the tag leading to the experiment that made its app.
-const byFidLab = name => { if (METHODS[name]?.by !== "FidLab") return "";
-  const e = madeIn(name), tip = "Made by FidLab, an agentic research lab, and judged here like any other method";
-  return e ? `<a class="tag" href="#/contribute/fidlab/${esc(e.experiment)}" title="${tip}: the experiment that made it">FidLab</a>` : tag("FidLab", "", tip); };
+    + (how && runner ? tag(how) : ""); };
 const setLink = (dataset, text) => `<a href="#/dataset/${esc(dataset)}">${esc(text ?? SETS[dataset].title)}</a>`;
 // A link that opens the viewer where it is; the address it carries reopens it from anywhere.
 const viewLink = (dataset, pair = SETS[dataset].cases[0], method = "identity") => `#/dataset/${dataset}/view/${slug(pair ?? "")}/${methodSlug(method)}`;
 const viewAttrs = (dataset, pair = SETS[dataset].cases[0], method = "identity") =>
   attrs({href: viewLink(dataset, pair, method), "data-view": [dataset, pair, method].join("|")});
-// Only a web address is a link: a value from elsewhere (an app.json's source, a list on Hugging Face, a FidLab report's
-// paper) may be javascript:, shown as text.
+// Only a web address is a link: a value from elsewhere (an app.json's source, a list on Hugging Face)
+// may be javascript:, shown as text.
 const web = url => /^https?:\/\//i.test(url ?? "");
 const links = urls => (urls || []).map(url => web(url)
   ? `<a href="${esc(url)}" rel="noopener">${esc(url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a>` : esc(url)).join("<br>");
@@ -109,7 +105,7 @@ const thumb = (d, lazy = false) => { const task = SETS[d]?.task;
   return !D.thumbs.includes(d) ? "" : `<img class="face" src="thumbs/${esc(d)}.webp" width="512" height="512"${lazy ? ` loading="lazy"` : ""} alt="${esc(SETS[d].title)}: the `
     + `${task === "segmentation" ? "" : `${IMAGES[task][0]} `}image of its first test ${NOUN[task]}">`; };
 const methodTags = name => { const m = about(name), [, how] = named(appAt(name));
-  return tag(TASKS[m.task ?? "registration"]) + tag(m.device.toUpperCase()) + (how ? tag(how) : "") + byFidLab(appAt(name)); };
+  return tag(TASKS[m.task ?? "registration"]) + tag(m.device.toUpperCase()) + (how ? tag(how) : ""); };
 // A method's picture under a line the reader moves: a result as its app shows it on one side, what it was made from on
 // the other (preview_input.webp; the same result in grey for an app that carries one picture).
 const ACROSS = {registration: ["Aligned", "Before"], synthesis: ["Result", "Input"]};

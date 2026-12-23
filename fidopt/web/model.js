@@ -6,10 +6,6 @@ if (SCREENING) D.screening = [];
 // so do the rows of the challenges' own leaderboards, which a dataset's page alone shows: a board without its rows waits
 const THEIRS = typeof D.leaderboards === "string" ? D.leaderboards : null;
 const SETS = D.datasets, TRACKS = D.tracks, METHODS = D.methods;
-// FidLab's published experiments, the latest first (site.py), and the one that made a method's app: a FidLab app enters
-// the boards as a method of its own, whose app.json says "by": "FidLab".
-const FIDLAB = D.fidlab ?? [];
-const madeIn = name => FIDLAB.find(e => e.app_repo === name);
 // Where the rest of the project is: the code, the corpus, the documentation on its own host.
 const LINKS = {code: "https://github.com/fideus-labs/fidopt", data: "https://huggingface.co/datasets/fideus-labs/fidopt", docs: "https://docs.fidopt.io/"};
 

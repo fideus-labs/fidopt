@@ -20,10 +20,6 @@ at SITE, and an address that is no file gets 404.html with the status 404 (web/w
 page carries its facts as JSON-LD, each one also in the page's words. Each page is also written in Markdown beside its
 HTML (as_markdown.py), which the site's Worker (web/worker.mjs) serves to a reader that asks for it, Accept: text/markdown.
 
-FidLab's published experiments come from its Hugging Face repositories, ``fideus-labs/fidlab-<task>``, each read at
-its latest revision (a repository not made yet: nothing published). Contribute lists them, #/contribute/fidlab/NAME
-shows one.
-
 A dataset's thumbnail is <name>/thumb.webp beside its descriptor. Without one its card shows its modalities.
 A method's picture is the one its app carries of a result, <app>/preview.webp in the app's repository on Hugging Face,
 with the picture of what that result was made from where the app carries it too, <app>/preview_input.webp.
@@ -85,10 +81,6 @@ PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of pro
          "about": ("About", "Why the exchange exists, the principles it holds to and who keeps it."),
          "contact": ("Contact", "Who keeps fidopt and how to reach them: an issue, a correction, or a message to Fideus Labs."),
          "privacy": ("Privacy", "What the site keeps of a visit: nothing but what a reader's own browser keeps, and what goes to Hugging Face.")}
-FIDLAB = [f"fideus-labs/fidlab-{t}" for t in published.TASKS]  # the repositories of FidLab's published experiments
-# what a page of one reads, and the type it reads it as (None: may be null)
-NEEDS = {"experiment": str, "published": (str, type(None)), "lever": str, "question": (str, type(None)), "datasets": list,
-         "decision": dict, "test": dict, "walls": (dict, type(None))}
 PARTS = ("data", "pairs", "truth")  # the parts of a page an address can name: #/dataset/NAME/data
 # What no page, the API nor this file reads, left out of the data: of a dataset's descriptor (its family stays: FidLab
 # reads it), of an entry of the screening, of an app's facts or a preset's.
@@ -118,46 +110,10 @@ def kept(facts: dict, kind: str) -> dict:
     return {k: v for k, v in facts.items() if k not in UNREAD[kind]}
 
 
-def _snapshot(repository: str, patterns=("experiments/*.json", "experiments/*.md")) -> Path:
-    """Files of a repository at its latest revision (a FidLab repository's experiments, unless told), from the local
-    cache once fetched."""
+def _snapshot(repository: str, patterns) -> Path:
+    """Files of a repository at its latest revision, from the local cache once fetched."""
     from huggingface_hub import snapshot_download
     return Path(snapshot_download(repository, allow_patterns=list(patterns)))
-
-
-def fidlab() -> list:
-    """FidLab's published experiments, the latest first: each report (schema 1) of the repositories of FIDLAB, with its
-    repository, its revision, its report.md and its fidelity grid. A repository not made yet publishes nothing; one
-    that cannot be read, or a report this fidopt cannot read, is said and left out. The report's files are those of the
-    contract's layout, ``experiments/<experiment>.md`` and ``.fidelity.json``, whatever paths it names."""
-    from huggingface_hub.errors import RepositoryNotFoundError
-    found = []
-    for repository in FIDLAB:
-        try:
-            root = _snapshot(repository)
-        except RepositoryNotFoundError:  # not made yet: nothing published
-            continue
-        except Exception as error:  # the network, offline without it in the cache
-            print(f"fidopt: FidLab's experiments of {repository} could not be read ({type(error).__name__}): they are not shown.", file=sys.stderr)
-            continue
-        folder, at = root / "experiments", root.name  # the snapshot's folder is named by its revision
-        for path in sorted(p for p in folder.glob("*.json") if not p.name.endswith(".fidelity.json")):
-            try:
-                report = json.loads(path.read_text())
-                grid = path.with_name(f"{path.stem}.fidelity.json")
-                grid = json.loads(grid.read_text()) if grid.is_file() else None
-                markdown = path.with_suffix(".md")
-                markdown = markdown.read_text() if markdown.is_file() else None
-            except (OSError, ValueError) as error:  # UnicodeDecodeError is a ValueError
-                print(f"fidopt: {repository} {path.name} could not be read ({type(error).__name__}): it is not shown.", file=sys.stderr)
-                continue
-            if not (isinstance(report, dict) and report.get("schema") == 1 and report.get("experiment") == path.stem
-                    and all(k in report and isinstance(report[k], kind) for k, kind in NEEDS.items())):
-                print(f"fidopt: {repository} {path.name} is not a report of schema 1: it is not shown.", file=sys.stderr)
-                continue
-            found.append({**report, "repo": repository, "revision": at, "markdown": markdown,
-                          "fidelity": grid if isinstance(grid, dict) and grid.get("schema") == 1 else None})
-    return sorted(found, key=lambda e: e["published"] or "", reverse=True)  # null in a report built locally
 
 
 def data() -> dict:
@@ -221,8 +177,7 @@ def data() -> dict:
         "methods": described, "known": known(described),
         "machines": published.machines(),
         "screening": [kept(entry, "screening") for entry in json.loads(common("screening.json").read_text())],
-        "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "previews": {}, "edge": [],
-        "fidlab": fidlab()})
+        "tools": json.loads(common("truth_tools.json").read_text()), "thumbs": [], "previews": {}, "edge": []})
 
 
 def drawn(text: str, routes: list) -> dict:

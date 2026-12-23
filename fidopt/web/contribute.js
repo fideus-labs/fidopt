@@ -1,14 +1,12 @@
-// Contributing: the page for it, FidLab's published experiments, and a dataset's ground truth with its corrections.
-//   #/contribute                     the ways in, how what is brought becomes ranked, FidLab, where the details are
+// Contributing: the page for it, and a dataset's ground truth with its corrections.
+//   #/contribute                     the ways in, how what is brought becomes ranked, where the details are
 //   #/dataset/NAME/truth[/CASE]      the ground truth's versions, and a correction of a case as a pull request on the
 //                                    corpus on Hugging Face
 const DOCS = (page, part = "") => `${LINKS.docs}${page}.html${part && `#${part}`}`;
 const WAYS = [["Bring a method", "Its port to a KonfAI app at a fixed version, giving what its authors' code gives: a pull request on the apps repository of its task on Hugging Face, with its licence and its paper. See first how it does on the development cases, on your machine: nothing is sent.",
     `<div class="actions"><a class="btn primary" href="${DOCS("add-method")}" rel="noopener">How to bring a method</a><a class="btn" href="${DOCS("evaluate")}" rel="noopener">Evaluate it first</a></div>`],
   ["Bring a dataset", "Images anyone can get, with what checks a result and a licence that lets others use it: a pull request on the corpus on Hugging Face.",
-    `<a class="btn primary" href="${DOCS("add-dataset")}" rel="noopener">How to bring a dataset</a>`],
-  ["Audit a ground truth", "Where a dataset's ground truth is wrong, say so and send the corrected file: at the bottom of the dataset's page.",
-    `<a class="btn" href="#/contribute/audit">Ground truths to audit</a>`]];
+    `<a class="btn primary" href="${DOCS("add-dataset")}" rel="noopener">How to bring a dataset</a>`]];
 // The ground truths to audit, on #/contribute: the datasets of a challenge (its organisers' results published beside
 // it). Every other dataset's page ends with its ground truth too.
 function audits() {
@@ -18,9 +16,7 @@ function audits() {
     return `<tr><td class="name">${setLink(d)}${tag("challenge")}</td><td>${TASKS[SETS[d].task]}</td><td class="small">${v ? `version of ${esc(v.date ?? "")}` : "as released"}</td>`
       + `<td><a class="chip" href="#/dataset/${esc(d)}/truth">Audit it</a></td></tr>`; }).join("")}</tbody>`);
 }
-const WALLS = ["a protocol frozen before any result", "a noise floor its gains must clear", "independent reviews", "a sandbox without the ground truth",
-  "a person at the gates", "the hidden test cases, read once"];
-pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(part) : banner("", "Contribute", "Bring a method or a dataset, or audit the ground truth that results are checked against: under the same rules for everyone.")
+pages.contribute = () => banner("", "Contribute", "Bring a method or a dataset, or audit the ground truth that results are checked against: under the same rules for everyone.")
   + `<div class="wrap contribute"><section><div class="tasks">${WAYS.map(([title, what, go]) =>
       `<article><h3>${title}</h3><p>${what}</p>${go}</article>`).join("")}</div></section>
     <section><h2>From a pull request to the leaderboards <span class="dim">Everything is decided on Hugging Face, by who maintains the repository.</span></h2><div class="steps">
@@ -29,89 +25,7 @@ pages.contribute = (name, part) => name === "fidlab" && part ? experimentPage(pa
         <div><b>3 · Accepted</b><h3>Ranked as every other</h3><p>The method is ranked; the dataset joins the official board when its licence admits it. A pull request closed unmerged says why.</p></div></div></section>
     <section id="audit"><h2>Ground truths to audit <span class="dim">The challenges' datasets.</span></h2>${audits()}
       <p class="small">Every dataset's page ends with its ground truth. An accepted correction makes a new version of it.</p></section>
-    <section id="fidlab"><div class="two"><div><h2>FidLab <span class="dim">FidLab closes the loop.</span></h2>
-        <p>FidLab is an agentic research lab: an agent develops, tunes and reproduces methods under walls it cannot cross. fidopt judges its methods like any other: a pull request adds one, and fidopt runs it on the same test cases and ranks it by the same rules.</p></div>
-      <div><h3>The walls</h3>${list(WALLS.map(w => w[0].toUpperCase() + w.slice(1) + "."))}</div></div>
-      <h3>What it published</h3>${experimentsTable()}</section>
     <p class="small">In the documentation: <a href="${DOCS("review")}" rel="noopener">what a correction holds</a>, <a href="${DOCS("protocol")}" rel="noopener">the protocol</a> and <a href="${DOCS("results-format")}" rel="noopener">the results' format</a>.</p></div>`;
-// FidLab's published experiments (site.py reads them at the latest revision of FidLab's repositories): a table on
-// #/contribute, and a page for each, #/contribute/fidlab/NAME. Each answer in a word, with what the word means.
-const LEVERS = {tune: "the settings of an existing method, chosen on the development cases", develop: "a method made on the development cases",
-  reproduce: "a paper's method, made again from its text and held to its claim", rebuild: "a paper's method, made again from its text and held to its authors' code"};
-const DECIDED = {better: ["better", "good", "The decision rule confirmed the pick on the development cases."],
-  "not better": ["not better", "warn", "The decision rule refused the pick: a null result, reported as much as the rest."],
-  none: ["none", "", "No candidate reached the decision rule."]};
-const tested = e => !e.test.read ? ["not read", "", "The hidden test cases were not read: nothing was picked, or a person chose to record the result only."]
-  : e.test.verdict === "confirmed" ? ["confirmed", "good", "The hidden test cases, read once, confirm the pick."]
-  : ["not confirmed", "warn", "The hidden test cases, read once, do not confirm the pick."];
-const OUTCOMES = {holds: ["good", "Reproduced (parity with the code or the paper reached), and the decision rule confirms the claimed gain on the hidden test cases."],
-  "does not hold": ["warn", "Reproduced, but the decision rule refuses the claimed gain."],
-  "not reproducible": ["warn", "No parity within the budget of versions: what the text leaves out is listed."],
-  "matches the code": ["good", "Made again from the paper alone, it gives what the authors' code gives."],
-  "differs from the code": ["warn", "Made again from the paper alone, it does not give what the authors' code gives: the largest gaps are listed."]};
-const worded = ([word, tone, means]) => tag(word, `${tone} lead`, means);
-const decided = e => DECIDED[e.decision.verdict] ?? [e.decision.verdict, "", ""];
-const outcome = r => [r.outcome, ...(OUTCOMES[r.outcome] ?? ["", ""])];
-const experimentsTable = () => !FIDLAB.length ? `<p class="small">Nothing is published yet. Each experiment FidLab publishes will be listed here, with its question, its answer and how it was held.</p>`
-  : scroll(`<thead><tr><th>Published</th><th>Lever</th><th>Question</th><th>Decision</th><th>Hidden test</th><th>Reproduction</th></tr></thead><tbody>${FIDLAB.map(e =>
-    `<tr><td class="small">${esc(e.published?.slice(0, 10))}</td><td>${esc(e.lever)}</td><td class="wide"><a href="#/contribute/fidlab/${esc(e.experiment)}">${esc(e.question)}</a></td>`
-    + `<td>${worded(decided(e))}</td><td>${worded(tested(e))}</td><td>${e.reproduction ? worded(outcome(e.reproduction)) : ""}</td></tr>`).join("")}</tbody>`)
-  + `<p class="small">Decision: <b>better</b>, the decision rule confirmed the pick on the development cases; <b>not better</b>, it refused it; <b>none</b>, no candidate reached it. `
-  + `The hidden test cases are read once, at the end, and confirm the pick or not.</p>`;
-// A measure as the site shows it, one it does not know as it comes.
-const measureName = (k, d) => METRIC[k] ? esc(label(k, d)) : esc(k);
-const valued = (k, v) => v == null ? "" : METRIC[k] ? shown(k, v) : esc(v);
-const dated = at => esc(String(at ?? "").replace("T", " ").slice(0, 16));
-function experimentPage(name) {
-  const e = FIDLAB.find(x => x.experiment === name);
-  if (!e) return pages.missing();
-  const d = e.decision, test = tested(e), r = e.reproduction, w = e.walls, means = e.test.means ?? {};
-  const own = METHODS[e.app_repo] && e.app_repo, [repo, folder] = (e.app_repo ?? "").split(":");
-  const named = m => METHODS[base(m)] ? methodLink(m) : `<code>${esc(m)}</code>`, sets = e.datasets.map(x => SETS[x] ? setLink(x) : esc(x));
-  const rows = [...new Set([...Object.keys(e.dev ?? {}), ...Object.keys(means)])].flatMap(x => {
-    const dev = e.dev?.[x] ?? {}, held = means[x] ?? {};
-    return [...new Set([dev.pick, dev.reference, held.pick, held.reference].flatMap(v => Object.keys(v ?? {})))].map(k =>
-      `<tr><td class="name">${SETS[x] ? setLink(x) : esc(x)}</td><td>${measureName(k, x)}</td><td class="n">${esc(dev.cases ?? "")}</td>`
-      + [dev.pick, dev.reference, held.pick, held.reference].map(v => `<td class="n">${valued(k, v?.[k])}</td>`).join("") + `</tr>`); });
-  const grid = e.fidelity?.points ?? [], counts = e.fidelity?.counts ?? r?.fidelity ?? {};
-  return banner(`<a href="#/contribute">Contribute</a> · <a href="#/contribute/fidlab">FidLab</a>`, esc(e.question),
-      `A ${esc(e.lever)}: ${esc(LEVERS[e.lever] ?? e.lever)}. ${esc(decided(e)[2])} ${esc(test[2])}`,
-      `<div class="chips"><span>${esc(e.lever)}</span>${e.task ? `<span>${esc(TASKS[e.task] ?? e.task)}</span>` : ""}${e.published ? `<span>published <b>${esc(e.published.slice(0, 10))}</b></span>` : ""}${sets.map(x => `<span>${x}</span>`).join("")}</div>`)
-    + `<div class="wrap contribute">
-    <section><h2>The answer <span class="dim">Decided on the development cases, then held to the hidden test cases.</span></h2>${facts([
-      ["Decision", `${worded(decided(e))} <span class="small">${esc(decided(e)[2])}</span>`], ["Hidden test", `${worded(test)} <span class="small">${esc(test[2])}</span>`],
-      [d.verdict === "better" ? "Pick" : "Best candidate", d.pick && `<code>${esc(d.pick)}</code>`], ["Reference", named(e.reference)], ["Measure", typeof d.measure === "string" ? measureName(d.measure, e.datasets[0])
-        : d.measure && Object.entries(d.measure).map(([x, k]) => `${esc(SETS[x]?.title ?? x)}: ${measureName(k, x)}`).join("<br>")],
-      ["P(better)", d.p_better != null && esc(num(d.p_better, 2))],
-      ["Gain", d.gain != null && `${esc(num(d.gain, 2))} <span class="small">in units of the noise floor; above 0 is better</span>`]])}
-      ${rows.length ? scroll(`<thead><tr><th>Dataset</th><th>Measure</th><th class="n">Cases</th><th class="n">Development: pick</th><th class="n">Reference</th>`
-        + `<th class="n">Test: pick</th><th class="n">Reference</th></tr></thead><tbody>${rows.join("")}</tbody>`) : ""}</section>
-    <section><h2>How it was held <span class="dim">The protocol was frozen before any result; the walls are those of its runs.</span></h2>${facts([
-      ["Protocol frozen", e.protocol?.frozen ? dated(e.protocol.frozen) : "date unknown"], ["At FidLab's commit", e.protocol?.commit && `<code>${esc(e.protocol.commit.slice(0, 12))}</code>`],
-      ["Walls", w.walls_up ? "Every wall was up before each run." : (w.walls_up === false ? "" : "Not checked: these runs predate the check. ")
-        + ((w.down ?? []).length ? `Down: ${esc(w.down.join(", "))}.` : w.walls_up === false ? "Some were down." : "")],
-      ["Reviews not run as planned", (w.reviews_replaced ?? []).length ? w.reviews_replaced.map(esc).join("<br>") : "None"],
-      ["Runner refusals", esc(w.refusals ?? 0)], ["Runs", esc((w.runs ?? []).length)]])}</section>
-    <section><h2>The app</h2>${!e.app ? `<p class="small">This experiment made no app.</p>`
-      : !e.app_repo ? `<p>${esc(e.app.split(":").pop())}: made, and not published, no version of it having passed the decision rule.</p>`
-      : `<p>${own ? `${methodLink(own)}: admitted to fidopt, run on the test cases and ranked here like any other method.`
-        : `<a href="https://huggingface.co/${esc(repo)}/tree/${esc(e.revision)}/${esc(folder)}" rel="noopener">${esc(e.app_repo)}</a> on Hugging Face: not on fidopt's boards; a pull request to fidopt admits it.`}</p>`
-        + (e.app_digest ? `<p class="small">The bundle the runner scored: sha256 <code class="digest">${esc(e.app_digest)}</code>.</p>` : "")}</section>
-    ${r ? `<section><h2>The reproduction <span class="dim">${esc(r.held_to === "code" ? "Held to the authors' code." : "Held to the paper's claim.")}</span></h2>
-      <p>${worded(outcome(r))} ${esc(outcome(r)[2])}</p>${facts([["Paper", r.paper && links([r.paper])],
-        ["Parity", r.parity && `${r.parity.matches ? "reached" : "not reached"}${r.parity.versions ? `, in ${esc(r.parity.versions)} version${r.parity.versions === 1 ? "" : "s"}` : ""}`],
-        ["Fidelity", Object.entries(counts).filter(([k]) => k !== "points").map(([k, n]) => `${esc(n)} ${esc(k)}`).join(", ")]])}
-      ${Object.keys(r.parity?.datasets ?? {}).length ? scroll(`<thead><tr><th>Dataset</th><th>Parity</th><th>Measure</th><th>Tolerance</th></tr></thead><tbody>${Object.entries(r.parity.datasets).map(([x, p]) =>
-        `<tr><td class="name">${SETS[x] ? setLink(x) : esc(x)}</td><td>${p.matches ? tag("matches", "good lead") : tag("does not match", "warn lead")}</td><td>${esc(p.measure ?? "")}</td><td class="small wide">${esc(p.tolerance ?? "")}</td></tr>`).join("")}</tbody>`) : ""}
-      ${(r.missing ?? []).length ? `<h3>${r.held_to === "code" ? "The largest gaps" : "What the text leaves out"}</h3>${list(r.missing.map(esc))}` : ""}
-      ${grid.length ? `<h3>The fidelity grid <span class="dim">Each point of the paper, as the method made again holds it.</span></h3>`
-        + scroll(`<thead><tr><th>Point</th><th>Stage</th><th>Verdict</th><th>Where the paper says it</th><th>Note</th></tr></thead><tbody>${grid.map(x =>
-          `<tr><td class="name">${esc(x.id)}</td><td>${esc(x.stage)}</td><td>${tag(x.verdict, `${{faithful: "good", missing: "warn"}[x.verdict] ?? ""} lead`)}</td><td class="small">${esc(x.where)}</td><td class="small wide">${esc(x.note)}</td></tr>`).join("")}</tbody>`)
-        + `<p class="small"><b>Faithful</b>: the code does what the paper says. <b>Declared</b>: the code decides a point the paper leaves open, or departs from it, and says so. <b>Missing</b>: the code departs from the paper without saying so, or does not do it.</p>` : ""}
-      ${fold("What a reproduction's outcome means", list([...Object.entries(OUTCOMES)].map(([k, [, means]]) => `<b>${esc(k)}</b>: ${esc(means)}`))
-        + `<p class="small">Held to the paper's claim, a reproduction holds, does not hold, or is not reproducible; held to the authors' code with no claim tested, it matches the code or differs from it.</p>`)}</section>` : ""}
-    ${e.markdown ? `<section><h2>The report <span class="dim">As the experiment wrote it.</span></h2><div class="prose" id="report"><pre>${esc(e.markdown.replace(/^# .*\n+/, ""))}</pre></div></section>` : ""}</div>`;
-}
 const slug = name => name.replaceAll("/", "__");  // a case's name in an address
 // A dataset's ground truth, at the bottom of its page (#/dataset/NAME/truth[/CASE]): its versions and the one the
 // leaderboard ranks, a correction to send, and the corrections proposed.

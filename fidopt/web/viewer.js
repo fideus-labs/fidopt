@@ -36,8 +36,7 @@ async function engine() {  // not named niivue: that is the library's global
   return look.made.catch(error => { look.made = null; throw error; });
 }
 
-// Images read live from Hugging Face, with the visitor's own read-only token where a repository asks for one, kept in
-// this browser only (the page holds none): the case's images from the corpus, a method's field from the scores, each in the
+// Images read live from Hugging Face: the case's images from the corpus, a method's field from the scores, each in the
 // repository of the dataset's licence (corpusOf), never mixed (docs/results-format.md). A case is drawn as its levels arrive (STAGES): every store at its coarsest pyramid level
 // first (one chunk), then within a quarter of a million voxels, then at its finest level within VOXELS voxels and SIDE
 // a side; each handed to NiiVue as a NIfTI built in memory, so that images on different grids overlay by their headers.
@@ -46,15 +45,9 @@ const HF = dataset => { const corpus = `${HUB}/datasets/${corpusOf(dataset)}/res
 const ZARRITA = "/npm/zarrita-0.7.5/esm.js";
 const VOXELS = 2 ** 24, SIDE = 512, STAGES = [[0, 0], [2 ** 21, 256], [VOXELS, SIDE]];  // voxels and side of each stage
 const live = {zarr: null, pyramids: new Map(), stores: new Map(), fields: new Map()};
-const hfToken = () => { try { return localStorage.getItem("fidopt-hf-token") || ""; } catch { return ""; } };
-const hfRead = address => fetch(address, {headers: hfToken() ? {Authorization: `Bearer ${hfToken()}`} : {}});  // without a token, as anyone
 // What is read once a visit, by its key; a read that failed is forgotten, so that the next one tries again.
 const once = (cache, key, read) => { if (!cache.has(key)) cache.set(key, read().catch(error => { cache.delete(key); throw error; })); return cache.get(key); };
 const absent = error => /NotFound/.test(error.name + error._tag);  // zarrita's word for a file that is not there
-function setToken(value) {
-  try { value ? localStorage.setItem("fidopt-hf-token", value) : localStorage.removeItem("fidopt-hf-token"); } catch { /* storage refused */ }
-  Object.values(live).forEach(cache => cache instanceof Map && cache.clear());
-}
 
 // zarrita's store contract (get, getRange) over a Hugging Face repository, each file read whole, once a store: a level is
 // read whole, and Hugging Face's storage serves a shard in one request (4.5 MB in about a second) far faster than its 36
@@ -63,7 +56,7 @@ function setToken(value) {
 class HFStore {
   constructor(base) { this.base = base; this.files = new Map(); }
   get(key) {
-    if (!this.files.has(key)) this.files.set(key, hfRead(this.base + key.slice(1)).then(bytes));
+    if (!this.files.has(key)) this.files.set(key, fetch(this.base + key.slice(1)).then(bytes));
     return this.files.get(key);
   }
   async getRange(key, range) {
@@ -333,7 +326,7 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
     read(hf.corpus, files.base, channels), read(hf.corpus, files.moving, channels),
     on ? read(hf.corpus, files.labels_fixed) : null, on ? read(hf.corpus, files.labels_moving) : null,
     stored ? read(hf.results, stored, channels) : null, stored && on ? read(hf.corpus, files.ignore) : null, fieldPath ? readField(hf.results, fieldPath, row) : null,
-    ...sides.map(side => files[`points_${side}`] ? hfRead(hf.corpus + files[`points_${side}`]).then(reply => reply.ok ? reply.text() : null) : null)]);
+    ...sides.map(side => files[`points_${side}`] ? fetch(hf.corpus + files[`points_${side}`]).then(reply => reply.ok ? reply.text() : null) : null)]);
   if (!base) return null;
   const levels = [base, moving, fixedLabels, movingLabels, result].map(image => image?.level ?? "").join();
   if (levels === drawn) return {same: true, levels};
@@ -383,16 +376,6 @@ function unseen(message, again) {
   if (again) note.append(Object.assign(document.createElement("button"), {type: "button", textContent: "Try again", onclick: () => show()}));
 }
 
-// Where the visitor gives their token: once, kept in this browser.
-function askToken(message) {
-  clearView();
-  const note = pick("look-note");
-  note.hidden = false;
-  note.innerHTML = `${esc(message)} Your own read-only token reads them, kept in this browser only: <a href="https://huggingface.co/settings/tokens" rel="noopener">create one</a> with access to fideus-labs/fidopt, then paste it here.
-    <span class="token"><input id="look-token" type="password" autocomplete="off" placeholder="hf_..." aria-label="Hugging Face token"> <button id="look-token-save" type="button">Use it</button></span>`;
-  pick("look-token-save").onclick = () => { setToken(pick("look-token").value.trim()); show(); };
-}
-
 // The scores of the chosen method on this pair, each with its change against no registration.
 function scores(dataset, pair, method) {
   const result = lineIn(dataset, method)?.rows[pair], reference = zero(dataset)?.rows[pair];
@@ -424,7 +407,6 @@ async function show() {
   pick("look-next").disabled = look.index === set.cases.length - 1 && at === ORDER.length - 1;
   pick("look-base").textContent = words.base;
   pick("look-row").innerHTML = scores(dataset, pair, wanted);
-  pick("look-forget").hidden = !hfToken();
   pick("look-correct").href = `#/dataset/${dataset}/truth/${slug(pair)}`;
   history.replaceState(null, "", viewLink(dataset, pair, wanted));
   // the case read live from Hugging Face, and a method's field from fidopt-results when that row has one
@@ -452,7 +434,6 @@ async function show() {
     }
   } catch (error) {
     if (turn !== look.shown) return;
-    if (/401|403|Unauthorized|Forbidden/.test(String(error))) return askToken(hfToken() ? "This token cannot read the images." : "Hugging Face asks for a token to read the images of this case.");
     if (/Float16/.test(String(error))) return unseen("This browser cannot read the stored fields (no Float16Array): try a recent Chrome, Firefox or Safari.");
     unseen(`The images could not be shown: ${failed(error)}.`, true);
   }
@@ -727,6 +708,5 @@ function wireViewer() {
   pick("look-dataset").onchange = event => openViewer(event.target.value, SETS[event.target.value].cases[0]);
   pick("look-canvas").onkeydown = event => { const by = {ArrowUp: 1, ArrowDown: -1}[event.key]; if (by && look.nv) { event.preventDefault(); look.nv.moveCrosshairInVox(0, 0, by); } };
   pick("look-close").onclick = () => pick("look").close();
-  pick("look-forget").onclick = () => { setToken(""); show(); };
   pick("look").onclose = () => history.replaceState(null, "", look.origin || "#/");
 }
