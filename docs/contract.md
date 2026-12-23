@@ -9,8 +9,8 @@ registration, an empty map or an empty mask; a synthesis has nothing to stand in
 Inputs `Fixed`, `Moving` and, when the dataset gives them, `FixedMask`, `MovingMask` (KonfAI gives
 a mask of ones when none is given, which `ExternalNet` hands on as `None`). Output `DisplacementField`.
 
-- **Input.** The two images (the corpus's OME-Zarr stores; of a large case, a level of them as NIfTI) and the masks the dataset
-  allows; their modalities (`ct`, `cbct`, `fluorescence`, `fundus`, `microct`, `mr`, `pet`, `spect`, `us`, `xray`,
+- **Input.** The two images (the corpus's OME-Zarr stores; of a large case, a level of them as NIfTI) and, when the app
+  declares inputs for them, the dataset's masks; their modalities (`ct`, `cbct`, `fluorescence`, `fundus`, `microct`, `mr`, `pet`, `spect`, `us`, `xray`,
   `photo`, `dermoscopy`, `endoscopy`, `microscopy`, `histology`, `brightfield`, `shg`, `em`, `chlorophyll`, `optical`, `sar`), if the tool needs them, are read off the
   intensities or given as settings. The pair is already aligned ([the protocol](protocol.md#alignment)), so run only
   your deformable stage. The exception is a dataset scored as a rigid registration (`"registration": "rigid"` in its
@@ -67,7 +67,7 @@ the prompts itself is a `konfai.network.prompted.PromptedNet`, whose docstring s
 - **An app that stops** is started again for the next case.
 
 `fidopt check <method> --on <dataset> <case>` runs the session of each protocol on one case and prints the Dice of
-every step.
+every step: OK when every step answers and the last mask overlaps the target.
 
 ## Synthesis
 

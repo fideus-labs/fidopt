@@ -93,7 +93,7 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
 | `title`, `description` | the dataset's name, and one sentence on what a case is |
 | `task` | `registration` (the default), `segmentation` or `synthesis` |
 | `modalities`, `anatomy` | `["ct", "ct"]`, `"lung"`; for synthesis, the source then the target ([the codes](contract.md)) |
-| `setting` | for a registration: `same patient`, `inter-patient`, `atlas to subject` |
+| `setting` | for a registration, what the two images are of, in a few words: `same patient`, `inter-patient`, `atlas to subject` |
 | `origin` | the dataset's own pages, papers and code |
 | `licence`, `spdx`, `use` | the licence in words, as an SPDX expression, and `open`, `non-commercial` or `ask` |
 | `licence_note` | what the statements of terms say, where they differ or leave a doubt |
@@ -135,7 +135,7 @@ The `truth`:
 
 Optional keys:
 
-- **Alignment.** `"aligned": true` when the provider delivers the pair aligned. Otherwise `"aligned": false`, and `"alignment"` is
+- **Alignment**, for every registration. `"aligned": true` when the provider delivers the pair aligned. Otherwise `"aligned": false`, and `"alignment"` is
   `"image-centres"`, `"elastix-translation"` or `"elastix-rigid"`, the elastix ones with `-centred`, or
   `"elastix-rigid-oriented"` (3D only). [The protocol](protocol.md#alignment) says what each does, and how the build
   holds the start against the ground truth and redoes it. `<Name>/alignment/checked.json` keeps each pair's verdict. A start
@@ -172,14 +172,15 @@ annotations under different licences join with `AND`: `"CC-BY-3.0 AND CC-BY-4.0"
 
 ## The `prepare.py` interface
 
-A `prepare.py` turns the provider's files into one folder a case. It has one interface, written as the two usage
-lines of its docstring, so that one command can run any of them:
+A `prepare.py` turns the provider's files into one folder a case. It has one interface, two usage lines that its
+docstring holds as they are here, four spaces before each, so that one command can run any of them:
 
-```bash
-# the cases named, by default the descriptor's test and development cases
-python prepare.py RAW OUT [CASE ...]
-# every case the provider holds, one empty folder each, for the draw
-python prepare.py --pool OUT
+```python
+"""What it prepares, from where.
+
+    python prepare.py RAW OUT [CASE ...]  the cases named, by default the descriptor's test and development cases
+    python prepare.py --pool OUT          every case the provider holds, one empty folder each, for the draw
+"""
 ```
 
 `RAW` is a folder the script keeps what it downloads in, and reads what a provider only gives by hand; `OUT` receives
@@ -205,7 +206,7 @@ builds a test case. Declare `"fetch"` once `fidopt get <dataset> && fidopt verif
 A module a script needs beyond fidopt's own dependencies goes into the `prepare` extra of `pyproject.toml`
 (`pip install 'fidopt[prepare]'`), and the script imports it only to prepare cases, so that `--pool` runs without it.
 
-Where a dataset's labels are a further step, a third line, `python prepare.py --labels OUT [CASE ...]`, makes them on
+Where a dataset's labels are a further step, a third line of the docstring, `python prepare.py --labels OUT [CASE ...]`, makes them on
 the cases already in `OUT`, and `fidopt get` runs it.
 
 ## Build

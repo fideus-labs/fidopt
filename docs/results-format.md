@@ -25,7 +25,7 @@ an error in its row has no folder. A new run of the case replaces its folder.
 
 - Zarr v3, compressed with zstd. A field is a preview, one array in one chunk, small enough to read whole.
 - The world frame is the case images' physical space as fidopt reads them: ITK's LPS axes, in the dataset's unit
-  (millimetres, or the `unit` of a 2D dataset).
+  (millimetres unless its descriptor's `unit` says otherwise).
 - The group's attributes include `fidopt`, the row the store belongs to:
 
   ```json
@@ -72,8 +72,8 @@ it. KonfAI reads it back as a field (`konfai.utils.ome_zarr.is_displacement_fiel
   world bounding box. Isotropic spacing, the longest side at most 128 samples in 3D, 512 in 2D. The method's full field
   is sampled at these points (linear interpolation); the viewer interpolates linearly between samples.
 - **Geometry:** the dataset's `scale` is `[1, s, s, s]`, the sample spacing, and its `translation` `[0, z, y, x]`, the
-  world position of the first sample along LPS z, y, x. The axes declare the dataset's unit: `millimeter`,
-  `micrometer`, or none for a dataset in pixels (`px`), which NGFF has no length unit for.
+  world position of the first sample along LPS z, y, x. The axes declare the dataset's unit by its name in
+  NGFF (`millimeter`, `micrometer`), or none for a dataset in pixels (`px`), which NGFF has no length unit for.
 
 A 2D field drops the `z` axis everywhere.
 
