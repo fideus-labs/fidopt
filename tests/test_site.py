@@ -623,11 +623,11 @@ def test_every_page_draws_for_every_task(drawn_data):
 
 
 def test_an_app_runs_in_the_browser_by_its_graph_or_the_element_its_app_json_names(monkeypatch, tmp_path):
-    (tmp_path / "Graph").mkdir()
-    (tmp_path / "Graph" / "manifest.json").write_text('{"konfai_edge_manifest": 6}')
+    for name, file, held in (("Graph", "manifest.json", '{"konfai_edge_manifest": 6}'), ("Element", "app.json", '{"edge": "impact-reg"}'), ("Neither", "app.json", "{}")):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / file).write_text(held)
     monkeypatch.setattr(site, "_snapshot", lambda repository, patterns: tmp_path)
-    methods = {"me/Apps:Graph": {}, "me/Apps:Element": {"edge": "impact-reg"}, "me/Apps:Neither": {}}
-    assert site.edged({"methods": methods, "known": {site.slug(app): {"app": app} for app in methods}}) == ["me/Apps:Element", "me/Apps:Graph"]
+    assert site.edged({app: {"app": f"me/Apps:{app}"} for app in ("Graph", "Element", "Neither")}) == ["me/Apps:Element", "me/Apps:Graph"]
 
 
 def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsys):

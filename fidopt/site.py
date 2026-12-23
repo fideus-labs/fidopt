@@ -224,12 +224,13 @@ def previews(cards: dict, out: Path) -> dict:
     return found
 
 
-def edged(content: dict) -> list:
+def edged(cards: dict) -> list:
     """The apps KonfAI Edge runs in the browser from Hugging Face: one whose folder holds the graph and the manifest
-    that konfai-apps bundle --onnx writes, and one whose app.json names the element that runs it with no graph (``"edge"``)."""
-    cards, found = content["known"], {app for app, info in content["methods"].items() if info.get("edge")}
-    for repository, root in _read(cards, ["*/manifest.json"], "graphs"):
-        found |= {f"{repository}:{p.parent.name}" for p in root.glob("*/manifest.json") if "konfai_edge_manifest" in p.read_text()}
+    that konfai-apps bundle --onnx writes, and one whose app.json names the element that runs it with no graph
+    (``"edge"``). Both as the repository is now, which is what a browser runs."""
+    found = set()
+    for repository, root in _read(cards, ["*/manifest.json", "*/app.json"], "graphs"):
+        found |= {f"{repository}:{p.parent.name}" for p in root.glob("*/*.json") if {"konfai_edge_manifest", "edge"} & set(json.loads(p.read_text()))}
     return sorted(found & {card["app"] for card in cards.values()})
 
 
@@ -432,7 +433,7 @@ def build(out: Path) -> Path:
             shutil.copyfile(found, out / "thumbs" / f"{name}.webp")  # its content: the cache's file is read-only, a build is run again
             content["thumbs"].append(name)
     content["previews"] = previews(content["known"], out)
-    content["edge"] = edged(content)
+    content["edge"] = edged(content["known"])
     # the Hugging Face OAuth app a reader signs in with to open a correction as a pull request (web/contribute.js): a client
     # id is public; without one, the page says how to open it on Hugging Face by hand
     content["hf_client"] = os.environ.get("FIDOPT_HF_CLIENT_ID", "")
