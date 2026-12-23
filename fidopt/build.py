@@ -10,7 +10,7 @@ voxel is kept as delivered, with its type. A 2D image (``"dimension": 2``) stays
 colours or bands one vector a pixel, its spacing the provider's pixel size or 1 (``"unit"``): a method that needs one
 value a pixel makes it itself.
 
-A pair that is not delivered aligned (``"aligned": false`` in the descriptor) is given one starting alignment here, so
+A pair that is not delivered aligned (``alignment`` in the descriptor, but ``provider``) is given one starting alignment here, so
 that every method starts from the same one: the transform <name>/alignment/<case>.tfm beside the descriptor, applied in the headers
 alone. The moving image, its mask, label maps and ignore region keep their own grid and every voxel, their origin and
 direction moved so that what they showed at T(x) sits at x; the landmarks follow, y to T^-1(y). A header holds a
@@ -765,8 +765,6 @@ def unbuildable(info: dict) -> list[str]:
         if not layout.keys() & {"fixed_landmarks", "moving_landmarks"} or how.get("unit") == "mm" or how.get("unit") == "voxel" and "first_index" in how:
             continue
         found.append('its layout names landmark files and not how they are written: "landmarks": {"unit": "mm"}, or {"unit": "voxel", "first_index": 0}')
-    if task(info) == "registration" and not info.get("aligned") and "from" not in info and info.get("alignment") not in ALIGNMENTS:
-        found.append(f'its pairs are not aligned, and its "alignment" is not one of {", ".join(ALIGNMENTS)}')
     return found
 
 
@@ -854,13 +852,13 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
         try:
             build_one(layout or info["source"]["layout"], source / name, here)
             told = doubts(here, info)
-            if task(info) == "registration" and not info["aligned"]:  # a pair alone is aligned here
+            if info.get("alignment", "provider") != "provider":  # a pair alone is aligned here
                 if record and (kept := _known(dataset, here, f"{name}.tfm")).exists():
                     told.append(f"its start is the one kept in {kept}: delete the folder if an image changed")
                 place(here, alignment(dataset, name, here, info["alignment"]))
             if info.get("warp"):
                 warp_one(dataset, name, here, info["warp"], secret)
-            if task(info) == "registration" and not info["aligned"]:  # on the case as kept, as on one built before the check
+            if info.get("alignment", "provider") != "provider":  # on the case as kept, as on one built before the check
                 start = check(dataset, name, here)
                 if "corrected" in start:
                     told.append(f"its start left the truth's points {start['start']} apart, for {start['truth']} at best, and was redone from the "

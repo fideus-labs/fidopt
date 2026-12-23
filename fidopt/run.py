@@ -18,7 +18,7 @@ that covers the fixed image.
 
 Every pair of the corpus is rigidly aligned, by its provider or by the corpus itself (build.py): a method runs its
 deformable stage from there, and no linear stage is put in front of it. A dataset scored as a rigid registration
-(``"registration": "rigid"``: two images of a rigid object, left where their provider put them) is the exception:
+(``"rigid": true``: two images of a rigid object, left where their provider put them) is the exception:
 the runner is given FIDOPT_REGISTRATION=rigid and the app runs its rigid stage alone, and only a method whose app.json
 says ``"rigid": true`` is run on it.
 """
@@ -243,8 +243,8 @@ def described(method: str) -> bool:
 
 
 # what an app.json says for a benchmark, beside what describes the app to konfai-apps (docs/add-method.md)
-FACTS = ("trained_on", "training_licence", "device", "source", "version", "paper", "original", "dimensions", "anatomy", "channels", "monomodal",
-         "rigid", "max_side", "datasets", "set", "tier", "presets_only",
+FACTS = ("trained_on", "license", "license_note", "training_license", "device", "source", "version", "paper", "original", "dimensions", "anatomy", "channels", "monomodal",
+         "rigid", "max_side", "datasets", "set", "tuned", "presets_only",
          "protocols", "corrections", "box")  # a prompted app's (prompted.py)
 
 
@@ -272,14 +272,14 @@ def method_info(method: str) -> dict:
     if preset and preset not in (said.get("presets") or {}):
         raise SystemExit(f"{split(method)[0]} has no preset {preset}: {', '.join(said.get('presets') or {}) or 'it has none'}")
     own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], **{to: " ".join(re.sub(r"<[^>]+>", " ", said.get(key) or "").split()) for to, key in (("summary", "short_description"), ("about", "description"))},  # a catalogue's HTML
-           "licence": said.get("license"), "task": said.get("task"), "modalities": said.get("modalities"), "tta": said.get("tta"),
+           "task": said.get("task"), "modalities": said.get("modalities"), "tta": said.get("tta"),
            "structures": [x["name"] if isinstance(x, dict) else x for x in (said.get("terminology") or {}).values()],
            "labels": {k: x["name"] if isinstance(x, dict) else x for k, x in (said.get("terminology") or {}).items()},  # by the value it writes
            "masks": "required" if ((said.get("inputs") or {}).get("FixedMask") or {}).get("required") else None}
     entry = said["presets"][preset] if preset else {}
     return {**{k: v for k, v in own.items() if v}, **{k: said[k] for k in FACTS if k in said},
-            **({"summary": entry.get("description", ""),  # its other keys as the app's are read: "license" is the licence
-                **{"licence" if k == "license" else k: v for k, v in entry.items() if k not in ("description", "set", "tiles")}} if preset else {})}
+            **({"summary": entry.get("description", ""),
+                **{k: v for k, v in entry.items() if k not in ("description", "set", "tiles")}} if preset else {})}
 
 
 def undeclared(method: str) -> bool:
@@ -309,7 +309,7 @@ def refusal(method: str, dataset: str) -> str | None:
         (lambda: "#" in method or not info.get("presets_only"), "it runs only through one of its presets (METHOD#PRESET)"),
         (lambda: fits, f"it takes {(' to ' if task(data) == 'synthesis' else ', ').join(info.get('modalities') or [])} and {dataset} holds {', '.join(data['modalities'])}"),
         (lambda: data.get("dimension", 3) in info.get("dimensions", [3]), f"{dataset}'s images are {data.get('dimension', 3)}D"),
-        (lambda: data["anatomy"] in info.get("anatomy", [data["anatomy"]]), f"it takes {', '.join(info.get('anatomy', []))}, not {data['anatomy']}"),
+        (lambda: set(data["anatomy"]) <= set(info.get("anatomy", data["anatomy"])), f"it takes {', '.join(info.get('anatomy', []))}, not {', '.join(data['anatomy'])}"),
         (lambda: dataset in info.get("datasets", [dataset]), f"it was configured for {', '.join(info.get('datasets', []))} only"),
         (lambda: dataset not in info.get("trained_on", []),  # its weights saw this dataset's cases
          f"its weights were trained on {dataset} (its app.json's trained_on): it is never run there"),
@@ -325,10 +325,10 @@ def refusal(method: str, dataset: str) -> str | None:
         (lambda: bool(info.get("channels")) and set(info["channels"]) <= set(data["channels"]) if data.get("channels")
          else len(info.get("channels", [])) <= 1, f"the channels it reads are not {dataset}'s"),
         # a rigid registration goes to a method that can run its rigid stage alone
-        (lambda: data.get("registration") != "rigid" or info.get("rigid", False), f"{dataset} is a rigid registration, and it has no rigid stage alone"),
+        (lambda: not data.get("rigid") or info.get("rigid", False), f"{dataset} is a rigid registration, and it has no rigid stage alone"),
         # a method that compares intensities takes one intensity space: one contrast, a CBCT being a CT on another
         # scale. Its deformable stage: "rigid": true says its rigid stage takes the dataset's modalities
-        (lambda: not (info.get("monomodal") and data.get("registration") != "rigid" and (len({m.replace("cbct", "ct") for m in data["modalities"]}) > 1
+        (lambda: not (info.get("monomodal") and not data.get("rigid") and (len({m.replace("cbct", "ct") for m in data["modalities"]}) > 1
                                                                                          or len(set(data.get("contrasts", ()))) > 1)),
          f"it compares intensities, and {dataset} pairs two modalities or contrasts"))
     return next((why for test, why in rules if not test()), None)
@@ -590,7 +590,7 @@ def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> t
     given = work.parent / f"{work.name}_inputs"  # the levels of a large case it can hold; else the stores as they are
     images = large.inputs(case, given, method_info(method)) if case.large else \
         [str(path or "") for path in (case.fixed, case.moving, case.fixed_mask, case.moving_mask)]
-    rigid = {"FIDOPT_REGISTRATION": "rigid"} if descriptor(case.dataset).get("registration") == "rigid" else {}
+    rigid = {"FIDOPT_REGISTRATION": "rigid"} if descriptor(case.dataset).get("rigid") else {}
     masks = images[2:] if any(images[2:]) and takes(method, 4) else ["", ""]
     code, cost, log = _launch(method, [*images[:2], str(work), *modalities, *masks], work, gpu, timeout, rigid)
     if code == 0 and (work / "DVF.nii.gz").exists():

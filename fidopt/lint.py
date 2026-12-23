@@ -6,46 +6,32 @@
 """
 import json
 import re
+from pathlib import Path
 
 from . import build, corpus, published, run
 from .corpus import datasets, descriptor
 
 
-#: The words of docs/contract.md and docs/add-dataset.md
-MODALITIES = {"ct", "cbct", "fluorescence", "fundus", "microct", "mr", "pet", "spect", "us", "xray", "photo", "dermoscopy", "endoscopy",
-              "microscopy", "histology", "brightfield", "shg", "em", "chlorophyll", "optical", "sar"}
-QUALITIES = {"expert", "semi-automatic", "automatic", "synthetic", "provider"}
+#: What each file says, one shape for all: docs/descriptors.md is made from it
+CONTRACT = json.loads((Path(__file__).parent / "contract.json").read_text())
 OTHER = re.compile(r"""(?:folder|sibling)\(\s*["']([\w.-]+)["']|(?<![.\w])\.\./(?!\.\.?/)([\w.-]+)/""")  # another dataset's folder a prepare.py names
-USE = {"open": "any purpose, under the licence's conditions", "non-commercial": "non-commercial research only",
+USE = {"open": "any purpose, under the licence's conditions", "restricted": "what the licence allows: it is not an open one",
        "ask": "not redistributed: each user builds the cases from the provider's files, under the provider's terms"}
-#: The legal code of the licences that are not Creative Commons'
-LEGAL = {"PDDL-1.0": "https://opendatacommons.org/licenses/pddl/1-0/", "ODC-By-1.0": "https://opendatacommons.org/licenses/by/1-0/",
-         "ODbL-1.0": "https://opendatacommons.org/licenses/odbl/1-0/"}
 TCIA = ("Data from The Cancer Imaging Archive, under its Data Usage Policy "
         "(https://www.cancerimagingarchive.net/data-usage-policies-and-restrictions/): cite each collection as it asks, "
         "and do not use the data to identify or contact the participants.")
-
-
-def legal(part: str) -> str:
-    """Where the legal code of one SPDX licence is: Creative Commons' own page for a CC licence."""
-    if part == "CC0-1.0":
-        return "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
-    if found := re.fullmatch(r"CC-(BY(?:-NC)?(?:-SA|-ND)?)-(\d\.\d)", part):
-        return f"https://creativecommons.org/licenses/{found[1].lower()}/{found[2]}/legalcode"
-    return LEGAL.get(part, f"https://spdx.org/licenses/{part}.html")
 
 
 def licence(name: str) -> str:
     """The dataset's LICENSE.md, written from its descriptor: what anyone who takes its files must know, as an
     attribution licence asks it (the creators and their citation, the licence's legal code, what was changed)."""
     info = descriptor(name)
-    parts = info.get("spdx", "NOASSERTION").split(" AND ")
-    terms = " AND ".join(p if p.startswith("LicenseRef-") or p == "NOASSERTION" else f"[{p}]({legal(p)})" for p in parts)
-    lines = [f"# {info['title']}", "", f"Licence: {info.get('licence', 'not stated')}", "", f"SPDX: {terms}", "",
-             f"Use in fidopt: {USE[info.get('use', 'ask')]}"]
+    parts, known = info["license"].split(" AND "), corpus.licences()
+    terms = " and ".join(f"[{known[p]['name']}]({known[p]['url']})" if "url" in known[p] else known[p]["name"] for p in parts)
+    lines = [f"# {info['title']}", "", f"Licence: {terms} (SPDX: {info['license']})", "", f"Use: {USE[corpus.use(info['license'])]}"]
     if credit := info.get("credit"):
         lines += ["", f"Credit: {credit}"]
-    if note := info.get("licence_note"):
+    if note := info.get("license_note"):
         lines += ["", note]
     if "from" in info:
         made = [f"Its cases are images of {info['from']['dataset']}'s, under its terms."]
@@ -62,43 +48,31 @@ def licence(name: str) -> str:
                       *(f"- {u}" for u in info.get("origin", []))]) + "\n"
 
 
-def unknown(info: dict) -> list[str]:
-    """What is wrong with the modalities a descriptor or an app.json names: a method runs where the words are the same."""
-    odd = set(info.get("modalities", [])) - MODALITIES
-    return [f"its modalities hold {', '.join(sorted(odd))}: one of {', '.join(sorted(MODALITIES))} is expected (docs/contract.md)"] if odd else []
+def said(kind: str, info: dict) -> list[str]:
+    """What is wrong with what a file of this kind says (contract.json), its licences among those licences.json lists."""
+    from jsonschema import Draft202012Validator  # here: no other command needs it
+    parts = " AND ".join(info[k] for k in ("license", "training_license") if isinstance(info.get(k), str)).split(" AND ")
+    return ([f"{'.'.join(map(str, e.absolute_path)) or 'it'}: {e.message}"[:300] for e in Draft202012Validator({**CONTRACT, "$ref": f"#/$defs/{kind}"}).iter_errors(info)]
+            + [f"{part} is not in licences.json, with its name and the use it leaves" for part in parts if part and part != "NONE" and part not in corpus.licences()])
 
 
 def dataset(name: str) -> list[str]:
     """What is wrong with the dataset, one sentence a problem."""
     # each file it reads, fetched alone from the hub (corpus.dataset_file), not the dataset's whole folder
     info, found, known, file = descriptor(name), [], set(datasets()), lambda relative: corpus.dataset_file(name, relative)
-    registration = corpus.task(info) == "registration"
+    if found := said("dataset", info):  # the rest reads what these say
+        return found
     if not file("LICENSE.md").exists() or file("LICENSE.md").read_text() != licence(name):
         found.append("its LICENSE.md is missing or not the one its descriptor writes (fidopt lint --fix)")
-    if missing := ({"title", "anatomy", "modalities", "truth", "cases", "origin"} | ({"setting", "aligned"} if registration else set())) - info.keys():
-        found.append(f"its descriptor lacks {', '.join(sorted(missing))}")
-    if not info.get("spdx") or corpus.open_terms(info["spdx"]) != (info.get("use") == "open"):
-        found.append("its spdx and its use disagree")
-    if "from" not in info and re.search(r"(?i)\bBY\b", info.get("spdx", "")) and not info.get("credit"):
+    if "from" not in info and re.search(r"\bBY\b", info["license"]) and not info.get("credit"):
         found.append("its licence asks to credit the creators, and its descriptor names none (credit)")
-    if info.get("dimension", 3) not in (2, 3) or not isinstance(info.get("unit", "mm"), str):
-        found.append("its dimension is not 2 or 3, or its unit is not a word")
-    found += unknown(info)
-    if odd := {grade for key in ("truth", "development_source") for grade in info.get(key, {}).get("quality", {}).values()} - QUALITIES:
-        found.append(f"its quality holds {', '.join(sorted(odd))}: one of {', '.join(sorted(QUALITIES))} is expected")
     found += build.unbuildable(info)
-    tracks = info.get("tracks", {})
-    if not isinstance(tracks, dict) or not all(isinstance(spec, dict) and spec.get("title") for spec in tracks.values()):
-        found.append('its "tracks" is not {track: {"title": ...}}')
-    else:
-        for track, spec in tracks.items():
-            whole = corpus.tracks()[track]
-            if spec != {k: whole.get(k) for k in spec} or whole.keys() - spec.keys() - {"datasets", "task"}:
-                found.append(f"its track {track} is not defined as the track's other datasets define it")
-            if corpus.task(whole) != corpus.task(info):
-                found.append(f"its track {track} is a {corpus.task(whole)} track, and the dataset is of {corpus.task(info)}")
-    if not isinstance(info.get("family", ""), str):
-        found.append('its "family" is not a name')
+    for track, spec in info["tracks"].items():
+        whole = corpus.tracks()[track]
+        if spec != {k: whole.get(k) for k in spec} or whole.keys() - spec.keys() - {"datasets", "task"}:
+            found.append(f"its track {track} is not defined as the track's other datasets define it")
+        if corpus.task(whole) != corpus.task(info):
+            found.append(f"its track {track} is a {corpus.task(whole)} track, and the dataset is of {corpus.task(info)}")
     shared = info.get("shared_subjects", {})  # a dataset not on the hub (not published) is named, never checked
     for other in shared.get("datasets", []):
         if other in known and name not in descriptor(other).get("shared_subjects", {}).get("datasets", []):
@@ -114,8 +88,8 @@ def dataset(name: str) -> list[str]:
         source = descriptor(source_name)
         if "from" in source:
             found.append(f"its source {source_name} takes its cases from another")
-        if info.get("use") != source.get("use"):
-            found.append(f"its use is not {source_name}'s: it goes beside its source, in the repository of its licence")
+        if (corpus.use(info["license"]) == "open") != (corpus.use(source["license"]) == "open"):
+            found.append(f"its licence is not {source_name}'s: it goes beside its source, in the repository of its licence")
         for key in ("cases", "development"):  # its own list, when it has one, holds images of the source's pairs of that key
             pairs = {c.rsplit("/", 1)[0] if "images" in info["from"] else c for c in info.get(key, [])}
             if not pairs <= set(source.get(key, [])):
@@ -132,24 +106,21 @@ def dataset(name: str) -> list[str]:
         found.append(f"{', '.join(sorted(both)[:5])}: both a test and a development case")
     if out := (cases | development) & set(info.get("draw", {}).get("held_out", [])):
         found.append(f"{', '.join(sorted(out)[:5])}: held out of the draw (draw.held_out), and yet a case")
-    if "official" in info and (not file("official_zero.json").exists()
-                               or set(json.loads(file("official_zero.json").read_text())["cases"]) != set(info.get("cases", []))):
-        found.append("official_zero.json does not hold its test cases")
+    if "challenge_measures" in info and (not file("challenge_zero.json").exists()
+                                         or set(json.loads(file("challenge_zero.json").read_text())["cases"]) != set(info.get("cases", []))):
+        found.append("challenge_zero.json does not hold its test cases")
     script = file("prepare.py")
     if not script.exists() or not corpus.standard_prepare(script):
         found.append("it has no prepare.py of its own on the one interface (docs/add-dataset.md, The prepare.py interface)")
     elif absent := sorted({a or b for a, b in OTHER.findall(script.read_text())} - known - {name}):
         found.append(f"its prepare.py reads the folder of {', '.join(absent)}, which is no dataset of the corpus")
-    if (fetch := info.get("source", {}).get("fetch")) and (fetch != "RAW OUT" or info.get("access", "open") != "open"):
-        found.append('its source.fetch is not "RAW OUT" on data open to anyone')
     return found
 
 
 def method(name: str) -> list[str]:
-    info = run.method_info(name)
-    if info.get("device") not in ("cpu", "gpu") or not info.get("title") or not set(info.get("dimensions", [3])) <= {2, 3}:
-        return ["its app.json lacks a device (cpu or gpu) or a display_name, or its dimensions are not 2 or 3"]
-    return unknown(info) + (["its folder's name holds --, which separates the parts of a method's name in a path"] if "--" in name.rpartition(":")[2] else [])
+    if "#" in name:  # a preset: its app's file says it
+        return []
+    return said("app", corpus.written(run._manifest(name))) + (["its folder's name holds --, which separates the parts of a method's name in a path"] if "--" in name.rpartition(":")[2] else [])
 
 
 def lint(names: list[str], fix: bool = False) -> int:

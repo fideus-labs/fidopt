@@ -46,7 +46,7 @@ from string import Template
 import huggingface_hub
 
 from . import __version__, api, as_markdown, published, tables, truth
-from .corpus import LEADERBOARDS, admitted, restricted_licence, common, dataset_file, datasets, descriptor, slug, task, tracks
+from .corpus import LEADERBOARDS, admitted, common, dataset_file, datasets, descriptor, licences, restriction, slug, task, tracks
 from .run import applies, method_info, methods, refusal, split
 from .prompted import PROTOCOLS, protocols
 
@@ -76,8 +76,8 @@ PLAIN = (*published.TASKS, "datasets", "methods", "about", "contact", "privacy")
 PARTS = ("truth",)  # the parts of a page an address can name: #/dataset/NAME/truth
 # What no page, the API nor this file reads, left out of the data: of a dataset's descriptor (its family stays: FidLab
 # reads it), of an app's facts or a preset's.
-UNREAD = {"descriptor": {"source", "draw", "licence_note", "shared_subjects", "large", "warp", "development_source"},
-          "app": {"tta", "training_licence", "monomodal", "rigid", "max_side", "datasets", "box", "channels", "tier"}}
+UNREAD = {"descriptor": {"source", "draw", "license_note", "shared_subjects", "large", "warp", "development_source"},
+          "app": {"tta", "training_license", "license_note", "monomodal", "rigid", "max_side", "datasets", "box", "channels", "tuned"}}
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
 const fs = require("fs"), vm = require("vm"), {data, routes} = JSON.parse(fs.readFileSync(0, "utf8"));
@@ -129,14 +129,14 @@ def data() -> dict:
             if all("error" in row for row in rows.values()):  # failed on every case it ran: it says nothing, and is not shown
                 continue
             entry = shown_line((method, machine), line, rows, name, name)
-            if "official" in info:
-                entry["official"] = tables.official(name, method, rows)
+            if "challenge_measures" in info:
+                entry["challenge_measures"] = tables.challenge_measures(name, method, rows)
             board.append(entry)
-        sets[name] = {**kept(info, "descriptor"), "task": task(info), "admitted": admitted(name),
+        sets[name] = {**kept(info, "descriptor"), "task": task(info), "admitted": admitted(name), "restriction": restriction(info),
                       "board": board, "applicable": [m for m in shown if applies(m, name) and not protocols(m)],
                       "saw": [m for m in shown if "trained_on" in (refusal(m, name) or "")],  # kept off it: their weights saw its cases
                       "ignore": "ignore" in info.get("source", {}).get("layout", {})}  # a region neither map is scored in
-        if not info.get("aligned", True) and (n := tables.redone(name, info["cases"])):
+        if info.get("alignment", "provider") != "provider" and (n := tables.redone(name, info["cases"])):
             sets[name]["redone"] = n
         # the board of each protocol prompted methods ran under on it (prompted.py): their lines, never the board's
         prompts = {}
@@ -159,13 +159,13 @@ def data() -> dict:
         app, _, preset = split(method)
         if app not in described:
             facts = method_info(app)
-            described[app] = {**kept(facts, "app"), "open": (marked := restricted_licence(facts)) is None, "marked": marked, "presets": {}}
+            described[app] = {**kept(facts, "app"), "restriction": restriction(facts), "presets": {}}
         if preset:
             described[app]["presets"][preset] = kept(method_info(method), "app")
     return finite({
         "version": __version__, "generated": datetime.date.today().isoformat(), "datasets": sets, "tracks": boards,
         "methods": described, "known": known(described),
-        "machines": published.machines(),
+        "machines": published.machines(), "licences": licences(),
         "thumbs": [], "previews": {}, "edge": []})
 
 
@@ -236,15 +236,17 @@ def described(content: dict, route: str) -> dict | None:
     """The schema.org facts of a dataset's or a method's page, each one also in its words as the app draws it (a
     dataset's licence and source under About the data)."""
     kind, _, name = route.partition("/")
+    texts = content["licences"]
+    legal = lambda info: [texts.get(part, {}).get("url") or {"@type": "CreativeWork", "name": texts.get(part, {}).get("name", part)}
+                          for part in (info.get("license") or "").split(" AND ") if part]
     if kind == "dataset":
-        d, spdx = content["datasets"][name], content["datasets"][name]["spdx"]
-        single = re.fullmatch(r"[\w.+-]+", spdx) and spdx != "NOASSERTION" and not spdx.startswith("LicenseRef-")
+        d = content["datasets"][name]
         facts = {"@type": "Dataset", "name": d["title"], "description": d["description"], "isBasedOn": d["origin"],
-                 "license": f"https://spdx.org/licenses/{spdx}.html" if single else {"@type": "CreativeWork", "name": d["licence"]}}
+                 "license": legal(d)}
     elif kind == "method":
         m = api._app(content, name)[1]
         facts = {"@type": "SoftwareApplication", "name": m["title"], "description": m.get("summary"), "softwareVersion": m.get("version"),
-                 "license": m.get("licence") and {"@type": "CreativeWork", "name": m["licence"]}, "sameAs": m.get("source"), "citation": m.get("paper")}
+                 "license": legal(m), "sameAs": m.get("source"), "citation": m.get("paper")}
     else:
         return None
     return {"@context": "https://schema.org", **{k: v for k, v in facts.items() if v}, "url": f"{SITE}{route}/"}
@@ -306,7 +308,7 @@ def listed(content: dict) -> list:
     return [("Docs", docs), ("API", apis), ("Run a method", run),
             ("Leaderboards", [(t["title"], f"{t.get('task') or 'registration'}/{k}", f"{(t.get('task') or 'registration').capitalize()} leaderboard.")
                               for k, t in content["tracks"].items()]),
-            ("Methods", [(m["title"], f"method/{k}", m["summary"] + (f" Licence: {m['marked']}." if m.get("marked") else "")) for k in content["known"] for m in [api._app(content, k)[1]]]),
+            ("Methods", [(m["title"], f"method/{k}", m["summary"] + (f" Licence: {m['restriction']}." if m.get("restriction") else "")) for k in content["known"] for m in [api._app(content, k)[1]]]),
             ("Datasets", [(d["title"], f"dataset/{k}", d["description"]) for k, d in content["datasets"].items()])]
 
 

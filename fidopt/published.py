@@ -22,10 +22,10 @@ from pathlib import Path
 
 import huggingface_hub
 
-from .corpus import builds, descriptor, results, task, unslug
+from .corpus import builds, descriptor, results, task, unslug, use
 
 #: The scores of the datasets of each ``use``, as the corpus splits them (corpus.CORPORA)
-REPOS = {"open": "fideus-labs/fidopt-results", "non-commercial": "fideus-labs/fidopt-results-restrictive"}
+REPOS = {"open": "fideus-labs/fidopt-results", "restricted": "fideus-labs/fidopt-results-restrictive"}
 #: The tables that could not be read: the boards then hold this machine's rows alone, and fidopt table exits 1
 UNREAD: set[str] = set()
 TASKS = ("registration", "segmentation", "synthesis")
@@ -52,7 +52,7 @@ def board(name: str) -> tuple[str, str | None]:
 
 def repo(dataset: str) -> str:
     """The repository of the dataset's scores and result images (``dataset`` may name a protocol's board)."""
-    return REPOS["open" if descriptor(board(dataset)[0]).get("use", "open") == "open" else "non-commercial"]  # ask: with the restrictive
+    return REPOS["open" if use(descriptor(board(dataset)[0]).get("license")) == "open" else "restricted"]  # ask: with the restrictive
 
 
 def kept_apart() -> bool:

@@ -91,25 +91,26 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
         held = corpus.download(dataset, split)
         if set(wanted) <= set(held):
             print(f"{dataset}: {len(wanted)} {split} cases in {corpus.root() / dataset / split}, {'built here' if local else 'as the corpus repository keeps them'}, under "
-                  f"{info.get('licence', info.get('spdx'))}")
+                  f"{corpus.licence_name(info['license'])}")
             return
-        if test and (info.get("use") == "ask" or local):  # cases no repository sends
-            raise SystemExit(f"{dataset}: " + ("its terms keep its cases off the corpus repository" if info.get("use") == "ask"
+        closed = corpus.use(info["license"]) == "ask"
+        if test and (closed or local):  # cases no repository sends
+            raise SystemExit(f"{dataset}: " + ("its terms keep its cases off the corpus repository" if closed
                              else f"a local copy ({corpus.folder(dataset).parent})") + f": its test cases are built here, "
                              f"fidopt build {dataset} --from OUT, OUT the folder its prepare.py writes")
         if test:
             raise SystemExit(f"{dataset}: the corpus repository holds {len(set(wanted) & set(held))} of its {len(wanted)} test cases "
                              "built; the others come with its next version")
     script = corpus.folder(dataset) / "prepare.py"
-    if not info["source"].get("fetch") or info.get("access", "open") != "open":
+    if not info["source"].get("fetch"):
         raise SystemExit(f"{dataset} is not fetched by a command yet. Its data: {', '.join(info.get('origin', [])[:2])} "
-                         f"(access: {info.get('access', 'open')}). {script} says how to prepare it; then fidopt build "
+                         f". {script} says how to prepare it; then fidopt build "
                          f"{dataset} --from OUT {'--train' if train else '--dev'}" + f" --count {count}" * bool(count)
                          + f" --avoid {avoid}" * bool(avoid) + " --skip-shared" * skip_shared + ".")
     if not script.exists():  # its folder fetched without it: offline, the hub's copy unread
         raise SystemExit(f"{dataset}: its {script.name} is not on this machine and the corpus repository could not be read "
                          f"(offline?): fidopt get {dataset} brings it once online")
-    print(f"{dataset}: {info.get('licence', info.get('spdx'))}. You download it from its provider, under that licence.", flush=True)
+    print(f"{dataset}: {corpus.licence_name(info['license'])}. You download it from its provider, under that licence.", flush=True)
     # absolute: prepare.py runs in its own folder, and reads OUT and RAW from there
     work = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())).resolve() / "fidopt-prepared" / dataset
     out, raw, pool, here = work / "out", work / "raw", work / "pool", work / "script" / dataset
@@ -333,7 +334,7 @@ def main() -> None:
         listed = [{"name": name, "task": corpus.task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),
                    "modalities": info.get("modalities"), "dimension": info.get("dimension", 3),
                    "cases": len(info.get("cases", [])), "development": len(info.get("development", [])), "bytes": held.get(name),
-                   "spdx": info.get("spdx"), "use": info.get("use"), "tracks": info.get("tracks", []),
+                   "license": info.get("license"), "tracks": info.get("tracks", []),
                    "structures": list(labels(info).values())}
                   for name in corpus.datasets() if a.task in (None, corpus.task(info := corpus.descriptor(name)))
                   and (not a.structure or any(match(labels(info), sided).values()))]
@@ -341,11 +342,11 @@ def main() -> None:
             print(json.dumps(listed))
         if not listed:
             sys.exit(f"no dataset holds {a.structure}" if a.structure else 1)  # which repository could not be read is said above
-        kind = lambda d: f"{d['anatomy'] or ''}, {' + '.join(dict.fromkeys(d['modalities'] or ()))}"
-        w, wk, ws = (max([0, *(len(said(d) or "") for d in listed)]) + 2 for said in (lambda d: d["name"], kind, lambda d: d["spdx"]))
+        kind = lambda d: f"{', '.join(d['anatomy'] or ())}, {' + '.join(dict.fromkeys(d['modalities'] or ()))}"
+        w, wk, ws = (max([0, *(len(said(d) or "") for d in listed)]) + 2 for said in (lambda d: d["name"], kind, lambda d: d["license"]))
         for d in [] if a.json else listed:
             print(f"{d['name']:{w}s}{d['task']:14s}{kind(d):{wk}s}{d['cases']:>5d} test{d['development']:>4d} dev  "
-                  f"{corpus.weight(d['bytes']) if d['bytes'] else '':>8s}  {d['spdx'] or '':{ws}s}{d['title'] or ''}")
+                  f"{corpus.weight(d['bytes']) if d['bytes'] else '':>8s}  {d['license'] or '':{ws}s}{d['title'] or ''}")
     elif a.command == "get":
         if a.test and (a.count or a.train):
             raise SystemExit("--test downloads the test cases as they are: it goes alone")
@@ -484,9 +485,9 @@ def main() -> None:
             parser.error("--research goes with --track")
         names = a.dataset or [d for d in corpus.datasets() if tables.scored(d)]
         if a.parity:
-            if not (official := [d for d in names if "official" in corpus.descriptor(d)]):
+            if not (measured := [d for d in names if "challenge_measures" in corpus.descriptor(d)]):
                 parser.error("--parity checks a Learn2Reg task's zero field against the organisers': none among these datasets")
-            sys.exit(0 if all([tables.parity(d) for d in official]) else 1)
+            sys.exit(0 if all([tables.parity(d) for d in measured]) else 1)
         if a.track and a.track not in corpus.tracks():
             close = difflib.get_close_matches(a.track, corpus.tracks(), n=3)
             parser.error(f"no track {a.track}: " + (f"did you mean {', '.join(close)}?" if close else "fidopt table --track lists them"))

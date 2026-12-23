@@ -30,8 +30,8 @@ def _method(ref: str, known: dict) -> str | None:
 def _line(line: dict, known: dict, protocol: str | None = None) -> dict:
     return {"method": _method(line["method"], known), "run": line["method"], "protocol": protocol, "machine": line.get("machine"), "date": line.get("date"),
             "cases": line.get("cases"), "of": line.get("of"), "failed": line.get("failed"), "coverage": line.get("coverage"), "rank": line.get("rank"),
-            "places": line.get("places"), "tied": bool(line.get("tied")), "tuned": line.get("tier", 1) > 1,
-            "below_zero": bool(line.get("below_zero")), "licence": line.get("licence"), "scores": {k: line[k] for k in SCORES if line.get(k) is not None},
+            "places": line.get("places"), "tied": bool(line.get("tied")), "tuned": bool(line.get("tuned")),
+            "below_zero": bool(line.get("below_zero")), "restriction": line.get("restriction"), "scores": {k: line[k] for k in SCORES if line.get(k) is not None},
             "intervals": {k: v for k, v in (line.get("ci") or {}).items() if v is not None},
             "cost": {k: line[k] for k in COST if line.get(k) is not None}, "notes": line.get("notes") or []}
 
@@ -42,8 +42,8 @@ def _links(site: str, route: str, path: str) -> dict:
 
 def _dataset(site: str, name: str, d: dict) -> dict:
     return {"name": name, "title": d["title"], "task": d["task"], "description": d.get("description", ""),
-            "modalities": d.get("modalities", []), "region": d.get("anatomy"), "setting": d.get("setting"),
-            "licence": d.get("licence"), "spdx": d.get("spdx"), "use": d.get("use"), "official": bool(d.get("admitted")), "unit": d.get("unit", "mm"),
+            "modalities": d.get("modalities", []), "region": d.get("anatomy", []), "setting": d.get("setting"),
+            "license": d.get("license"), "restriction": d.get("restriction"), "admitted": bool(d.get("admitted")), "unit": d.get("unit", "mm"),
             "test_cases": len(d.get("cases", [])), "leaderboards": list(d.get("tracks") or {}),
             **_links(site, f"dataset/{name}", f"datasets/{name}")}
 
@@ -56,7 +56,7 @@ def _app(content: dict, name: str) -> tuple[str, dict]:
 def _method_summary(site: str, content: dict, name: str, ranked: int) -> dict:
     app, m = _app(content, name)
     return {"name": name, "app": app, "title": m.get("title", name), "summary": m.get("summary", ""),
-            "task": m.get("task") or "registration", "licence": m.get("licence"), "open": bool(m.get("open")), "restriction": m.get("marked"),
+            "task": m.get("task") or "registration", "license": m.get("license"), "restriction": m.get("restriction"),
             "version": m.get("version"), "device": m.get("device"), "modalities": m.get("modalities", []),
             "source": m.get("source"), "paper": m.get("paper"), "presets": list(m.get("presets") or {}), "datasets_ranked": ranked,
             **_links(site, f"method/{name}", f"methods/{name}")}
@@ -85,7 +85,7 @@ def files(content: dict, site: str, docs: str) -> dict[str, object]:
         "openapi": f"{site}openapi.json", "documentation": f"{docs}api",
         "leaderboards": f"{site}{ROOT}/leaderboards.json", "datasets": f"{site}{ROOT}/datasets.json", "methods": f"{site}{ROOT}/methods.json"}}
     out[f"{ROOT}/leaderboards.json"] = {"generated": content["generated"], "leaderboards": [_track(site, k, t) for k, t in content["tracks"].items()]}
-    closed = {line["method"]: line.get("licence") for d in content["datasets"].values() for line in d["board"]}  # a preset's own
+    closed = {line["method"]: line.get("restriction") for d in content["datasets"].values() for line in d["board"]}  # a preset's own
     for k, t in content["tracks"].items():
         out[f"{ROOT}/leaderboards/{k}.json"] = {
             **_track(site, k, t), "note": t.get("note"), "truth": t.get("truth"),
@@ -127,6 +127,8 @@ _links_schema = {"url": {**_url, "description": "The page, in HTML."}, "markdown
 _object = lambda properties, required=None, description="": {  # noqa: E731
     "type": "object", "description": description, "properties": properties, "required": required or list(properties)}
 TASK = {"type": "string", "enum": ["registration", "segmentation", "synthesis"]}
+LICENSE = {"type": ["string", "null"], "description": "The licence, as SPDX identifiers joined by AND."}
+RESTRICTION = {"type": ["string", "null"], "description": "What is not open in its licence, or in that of the data it learnt from; null when it is open."}
 SCHEMAS = {
     "Index": _object({"name": _str, "version": _str, "fidopt": {**_str, "description": "The version of fidopt that wrote the site."},
                       "generated": {**_str, "format": "date"}, "openapi": _url, "documentation": _url,
@@ -139,14 +141,12 @@ SCHEMAS = {
     "Standing": _object({"method": _nullable(_str), "run": _str,
                          "rank": {"type": ["number", "null"], "description": "The mean of its places on the leaderboard's official datasets; null when it has no result on every one."},
                          "ranks": {**_numbers, "description": "Its place on each dataset it is ranked on, of those of the official board (official); the leaderboard's other datasets are on the research board."},
-                         "restriction": {"type": ["string", "null"], "description": "Why its licence is not an open one, when it is not."}},
+                         "restriction": RESTRICTION},
                         description="A method on a leaderboard, best first: the methods ranked on every dataset, then the others."),
     "DatasetSummary": _object({
         "name": _str, "title": _str, "task": TASK, "description": _str, "modalities": _strings,
-        "region": _nullable(_str), "setting": _nullable(_str), "licence": _nullable(_str),
-        "spdx": {"type": ["string", "null"], "description": "The licence as an SPDX expression."},
-        "use": {"type": ["string", "null"], "description": "open, or non-commercial."},
-        "official": {**_bool, "description": "Ranked on the official leaderboards (an open licence); otherwise on the research board only."},
+        "region": _strings, "setting": _nullable(_str), "license": LICENSE, "restriction": RESTRICTION,
+        "admitted": {**_bool, "description": "Ranked on the official leaderboards (an open licence); otherwise on the research board only."},
         "unit": {**_str, "description": "What its distances are in: mm, µm, nm or m, or px where the provider gives no pixel size."},
         "test_cases": _int, "leaderboards": _strings, **_links_schema}),
     "Dataset": {"allOf": [_ref("DatasetSummary"), _object({
@@ -174,7 +174,7 @@ SCHEMAS = {
         "tied": {**_bool, "description": "The test cannot tell it from the line above."},
         "tuned": {**_bool, "description": "Run with settings chosen for the task: shown, never ranked."},
         "below_zero": {**_bool, "description": "A registration whose main measure does not beat the zero field's: shown, never ranked."},
-        "licence": {"type": ["string", "null"], "description": "Why its licence is not an open one, when it is not."},
+        "restriction": RESTRICTION,
         "scores": {**_numbers, "description": "The mean of each measure: dice, sdice, hd95 and tre (in the dataset's unit), rtre, sdlogj, folds (a share, "
                                                "0 to 1), mae, psnr, ssim; for a synthesis with a CT target, seg_dice and seg_hd95 (mm), the Dice and HD95 of its organs, shown and "
                                                "never ranked; for a prompted method, dice_first (from the first prompt), dice_auc and sdice_auc (over its "
@@ -185,8 +185,7 @@ SCHEMAS = {
         description="A method's result on a dataset, as its leaderboard shows it."),
     "MethodSummary": _object({
         "name": _str, "app": {**_str, "description": "Its KonfAI app: repository:App on Hugging Face."}, "title": _str, "summary": _str,
-        "task": TASK, "licence": _nullable(_str), "open": {**_bool, "description": "Its licence, and that of the data its weights learnt from, are open ones."},
-        "restriction": {"type": ["string", "null"], "description": "Why it is not open, when it is not."},
+        "task": TASK, "license": LICENSE, "restriction": RESTRICTION,
         "version": _nullable(_str), "device": _nullable(_str), "modalities": _strings, "source": _nullable(_str), "paper": _nullable(_str),
         "presets": _strings, "datasets_ranked": _int, **_links_schema}),
     "Method": {"allOf": [_ref("MethodSummary"), _object({

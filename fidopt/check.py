@@ -24,7 +24,7 @@ from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
 from . import evaluation, fields, prompted, store
-from .corpus import RESULTS, Case, datasets, descriptor, method_licences, present, restricted_licence, slug, task
+from .corpus import RESULTS, Case, datasets, descriptor, licence_name, present, restriction, slug, task
 from .run import _failed, _launch, method_info, of, refusal, takes, undeclared
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
@@ -39,13 +39,11 @@ OF_THE_GRID = ("in voxels", "direction forgotten", "spacing forgotten", "spacing
 
 
 def licence(method: str) -> bool:
-    """Is the licence the method's app.json declares (``license``, an SPDX identifier) one the benchmark admits, and
-    the licence of the data its weights learnt from (``training_licence``) one a dataset of the official board may carry?"""
-    declared_licence = str(method_info(method).get("licence", "")).strip()
-    why = restricted_licence({**method_info(method), "licence": declared_licence})
-    print(f"{method}, licence: {declared_licence or 'none declared'}; " + ("open" if why is None else
-          f"{why}, not among the open ones ({', '.join(sorted(method_licences(task(method_info(method)))))}): ranked, its licence marked beside its results"
-          if why == declared_licence else f"{why}: ranked, that licence marked beside its results"))
+    """Is the method open: its licence, and that of the data its weights learnt from (``license`` and
+    ``training_license`` in its app.json)?"""
+    info = method_info(method)
+    why = restriction(info)
+    print(f"{method}, licence: {licence_name(info.get('license'))}; " + ("open" if why is None else f"marked beside its results: {why}"))
     return why is None
 
 
@@ -54,7 +52,7 @@ def declared(method: str) -> bool:
     saw, where it is never run? A name the corpus does not hold is told: misspelt, it would stop no run."""
     info = method_info(method)
     seen, asked = info.get("trained_on", []), info.get("protocols", [])
-    lacks = [key for key, said in (("license", info.get("licence")), ("device", info.get("device") in ("cpu", "gpu")),
+    lacks = [key for key, said in (("license", info.get("license")), ("device", info.get("device") in ("cpu", "gpu")),
                                    ("trained_on, an empty list when none", not undeclared(method) and isinstance(seen, list)),
                                    (f"protocols among {', '.join(prompted.PROTOCOLS)}", isinstance(asked, list) and all(p in prompted.PROTOCOLS for p in asked)),
                                    ("box, volume or slice", info.get("box") in (None, "volume", "slice"))) if not said]
