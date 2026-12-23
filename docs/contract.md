@@ -13,8 +13,8 @@ a mask of ones when none is given, which `ExternalNet` hands on as `None`). Outp
   declares inputs for them, the dataset's masks; their modalities (`ct`, `cbct`, `fluorescence`, `fundus`, `microct`, `mr`, `pet`, `spect`, `us`, `xray`,
   `photo`, `dermoscopy`, `endoscopy`, `microscopy`, `histology`, `brightfield`, `shg`, `em`, `chlorophyll`, `optical`, `sar`), if the tool needs them, are read off the
   intensities or given as settings. The pair is already aligned ([the protocol](protocol.md#alignment)), so run only
-  your deformable stage. The exception is a dataset scored as a rigid registration (`"registration": "rigid"` in its
-  descriptor): its images are left where their provider put them, and it is run only by a method whose `app.json` says `"rigid": true`, a preset that runs its rigid stage alone and writes that
+  your deformable stage. Two exceptions: a network keeps the affine stage its authors run by default; and a dataset scored as a rigid registration (`"registration": "rigid"` in its
+  descriptor) has its images left where their provider put them, and it is run only by a method whose `app.json` says `"rigid": true`, a preset that runs its rigid stage alone and writes that
   transform as the field. A method never sees the ground truth. On a 2D dataset the images are 2D, as the provider
   delivers them, a colour or multiband image one vector a pixel: the app converts it or passes the components on as
   [the protocol](protocol.md) says ("Same inputs").

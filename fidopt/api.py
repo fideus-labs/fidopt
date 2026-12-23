@@ -85,11 +85,12 @@ def files(content: dict, site: str, docs: str) -> dict[str, object]:
         "openapi": f"{site}openapi.json", "documentation": f"{docs}api",
         "leaderboards": f"{site}{ROOT}/leaderboards.json", "datasets": f"{site}{ROOT}/datasets.json", "methods": f"{site}{ROOT}/methods.json"}}
     out[f"{ROOT}/leaderboards.json"] = {"generated": content["generated"], "leaderboards": [_track(site, k, t) for k, t in content["tracks"].items()]}
+    closed = {line["method"]: line.get("licence") for d in content["datasets"].values() for line in d["board"]}  # a preset's own
     for k, t in content["tracks"].items():
         out[f"{ROOT}/leaderboards/{k}.json"] = {
             **_track(site, k, t), "note": t.get("note"), "truth": t.get("truth"),
-            "ranking": [{"method": (name := _method(line["method"], known)), "run": line["method"], "rank": line.get("rank"), "ranks": line.get("ranks", {}),
-                         "restriction": _app(content, name)[1].get("marked") if name else None} for line in t.get("board", [])]}
+            "ranking": [{"method": _method(line["method"], known), "run": line["method"], "rank": line.get("rank"), "ranks": line.get("ranks", {}),
+                         "restriction": closed.get(line["method"])} for line in t.get("board", [])]}
     out[f"{ROOT}/datasets.json"] = {"generated": content["generated"], "datasets": [_dataset(site, k, d) for k, d in content["datasets"].items()]}
     for k, d in content["datasets"].items():
         out[f"{ROOT}/datasets/{k}.json"] = {

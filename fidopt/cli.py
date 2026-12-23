@@ -220,7 +220,7 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--correction", action="append", default=[], metavar="URL", help="a correction pull request it takes (repeatable)")
     p = add("lint", help="Check what a dataset's folder, the methods and the notes on results must hold.")
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset, then every method and note")
-    p.add_argument("--fix", action="store_true", help="write each dataset's LICENSE.md from its descriptor first")
+    p.add_argument("--fix", action="store_true", help="write the named datasets' LICENSE.md from their descriptors first")
 
     p = add("verify", help="Check the corpus against the repository's checksums.")
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset")
