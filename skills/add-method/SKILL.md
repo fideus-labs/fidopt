@@ -67,4 +67,4 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
 
 ## Finish
 
-Open the pull request as `docs/add-method.md`, "Propose it", says, with no AI attribution.
+Open the pull request as `docs/add-method.md`, "Propose it", says.

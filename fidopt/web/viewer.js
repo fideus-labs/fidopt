@@ -664,7 +664,8 @@ async function edgeView(box, volumes, over) {
 // Run: the app on what was given, its result over the image, then its evaluation when there is a truth.
 async function edgeRun(button) {
   const box = button.closest(".edge"), run = box.querySelector("#edge-run"), start = performance.now();
-  button.disabled = box.busy = true;
+  const busy = on => { box.busy = on; box.querySelectorAll("[data-edge-run], [data-edge-case], [data-edge-file]").forEach(x => { x.disabled = on; }); };  // what is given stays what runs
+  busy(true);
   try {
     await customElements.whenDefined(run.localName);
     const pair = box.dataset.task === "registration", keys = Object.keys(run.entries(await run.describe()) ?? {});
@@ -682,7 +683,7 @@ async function edgeRun(button) {
   } catch (error) {
     box.said(failed(error), null);
   } finally {
-    button.disabled = box.busy = false;
+    busy(false);
   }
 }
 // The evaluation of the result against the truth given, its means over the structures said in its step.

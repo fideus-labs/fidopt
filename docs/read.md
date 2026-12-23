@@ -75,7 +75,7 @@ import SimpleITK as sitk
 fixed, moving = sitk.ReadImage("fixed.nii.gz"), sitk.ReadImage("moving.nii.gz")
 transform = sitk.DisplacementFieldTransform(sitk.ReadImage("DisplacementField.mha", sitk.sitkVectorFloat64))
 # or: transform = sitk.ReadTransform("Transform.h5")
-# -1000: what stands outside the moving image, air in a CT
+# -1000: what stands outside the moving image, air in a CT; 0 in an MR, or in a label map (with sitk.sitkNearestNeighbor)
 sitk.WriteImage(sitk.Resample(moving, fixed, transform, sitk.sitkLinear, -1000), "aligned.nii.gz")
 ```
 

@@ -675,8 +675,8 @@ def _unfit(result: sitk.Image, case: Case, name: str, labels: bool = False) -> s
 
 def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image | None]:
     """The result someone computed for the case, <folder>/<case>.nii.gz (a case <pair>/<side> as <pair>__<side>): a
-    registration's field, or with ``voxels`` a Learn2Reg displacement (voxels along the index axes, as [i, j, k, 3]
-    or as a vector image); a segmentation's label map in the dataset's label ids (``truth.labels``) or a synthesis's
+    registration's field, or with ``voxels`` a Learn2Reg displacement (voxels along the index axes, as [i, j, k, 3],
+    [i, j, 2] in 2D, or as a vector image); a segmentation's label map in the dataset's label ids (``truth.labels``) or a synthesis's
     image in the target modality, either on the case image's grid."""
     path, kind = folder / f"{case.slug}.nii.gz", task(descriptor(case.dataset))
     if not path.exists():
@@ -693,10 +693,10 @@ def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image 
         if case.large:  # on a grid of its own: in voxels of which grid?
             raise ValueError(f"{path}: a large case takes a field in mm, not in voxels.")
         image = store.read(path)
-        array = sitk.GetArrayFromImage(image)  # (3, k, j, i) for a 4D file, (k, j, i, 3) for a vector image
-        array = array.transpose(3, 2, 1, 0) if image.GetDimension() == 4 else array.transpose(2, 1, 0, 3)
-        if array.shape != (*fixed.GetSize(), 3):
-            raise ValueError(f"{path}: a displacement of shape {(*fixed.GetSize(), 3)} is expected, got {array.shape}.")
+        n, array = fixed.GetDimension(), sitk.GetArrayFromImage(image).T  # (i, j, k, 3) for a 4D file, (3, i, j, k) for a vector image
+        array = array if image.GetDimension() > n else np.moveaxis(array, 0, -1)
+        if array.shape != (*fixed.GetSize(), n):
+            raise ValueError(f"{path}: a displacement of shape {(*fixed.GetSize(), n)} is expected, got {array.shape}.")
         return {}, fields.from_voxels(array, fixed)
     except (ValueError, RuntimeError) as error:
         return {"error": str(error)[-300:]}, None

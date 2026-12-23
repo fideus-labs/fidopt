@@ -106,10 +106,10 @@ def told(errors: dict[str, float]) -> tuple[str, str]:
     written, best = errors["as written"], min((k for k in errors if k != "as written"), key=errors.get)
     if written < ACCURATE and errors[best] > APART:
         return "OK", ""
-    if errors[best] + MARGIN < written:
+    if errors[best] < APART and errors[best] + MARGIN < written:
         return "FAILED", f"read {best}, the field comes closer to t than as written: a wrong convention"
     return "UNDECIDED", (f"read {best}, the field lands within {APART} mm of t too: the convention is not told apart" if written < ACCURATE
-                         else f"the field misses t by {written:.2f} mm (more than {ACCURATE} mm) and no reading finds it: the "
+                         else f"the field misses t by {written:.2f} mm (more than {ACCURATE} mm) and no reading comes near it: the "
                               "method did not register this pair closely enough to tell its convention")
 
 

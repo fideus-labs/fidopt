@@ -98,7 +98,7 @@ def on_own(row: dict, own: set[str]) -> dict:
     kept = {n: v for n, v in row["per_structure"].items() if n in own or n in row.get("spurious", [])}
     produced = [v[1] for v in kept.values() if v[1] is not None]
     return {**row, "dice": float(np.mean([v[0] for v in kept.values()])) if kept else None,
-            "sdice": float(np.mean([v[2] for v in kept.values()])) if kept else None,
+            "sdice": float(np.mean(shares)) if (shares := [v[2] for v in kept.values()]) and None not in shares else None,
             "hd95": float(np.mean(produced)) if produced else None}
 
 
@@ -384,7 +384,7 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
         main = next(m for m in MAIN if m in columns and m not in info.get("unranked", ()))
         print(f"  <zero: no better than identity on {METRICS[main][0].replace('mm', unit)}: shown, not ranked")
     if any("rank" not in v and not v.get("below_zero") and m != "identity" for (m, _), v in lines):
-        print("  no rank: a case missing or every case failed, settings chosen for the task, or not the structures of the lines ranked")
+        print("  no rank: a case missing or every case failed, another machine's run of it ranked, settings chosen for the task, or not the structures of the lines ranked")
     if any(machine == "submitted" for (_, machine), _ in lines):
         print("  submitted: results computed elsewhere, scored by fidopt score")
     if "seg_dice" in columns:

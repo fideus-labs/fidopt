@@ -415,6 +415,8 @@ def main() -> None:
             raise SystemExit("\n".join(stops))
     elif a.command == "score":
         from .run import run
+        if a.name.strip() in ("", "identity"):
+            parser.error("name the method: a name of its own, identity being no registration")
         if a.voxels and corpus.task(corpus.descriptor(a.dataset)) != "registration":
             parser.error("--voxels reads displacements: a registration dataset's")
         if not a.dev:

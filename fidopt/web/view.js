@@ -128,7 +128,7 @@ const WHERE = {edge: "Browser", slicer: "3D Slicer", terminal: "Terminal", pytho
 const NIFTI = "One file: .nii.gz, .nii, .mha or .nrrd. A DICOM series: open it in 3D Slicer and save it as .nii.gz first.";
 const inBrowser = (method, task, repo) => { const named = Object.values(METHODS[base(method)].labels ?? {}), ranked = ORDER.filter(d => SETS[d].board.some(l => l.method === method));
   const dataset = ranked.find(d => Object.values(SETS[d].truth?.labels ?? {}).some(n => named.includes(n))) ?? ranked[0], pair = task === "registration";
-  const file = (key, text) => `<label class="chip">${text}<input type="file" data-edge-file="${key}" accept=".nii,.gz,.mha,.nrrd" hidden></label>`;
+  const file = (key, text) => `<label class="chip">${text}<input type="file" data-edge-file="${key}" accept=".nii,.gz,.mha,.nrrd"></label>`;
   return `<div class="edge" data-task="${esc(task)}"><p class="small">KonfAI Edge runs the model in this browser: your images stay on this machine. The first run downloads the model, often hundreds of megabytes, and this browser keeps it.</p><ol class="flow">`
     + `<li><b>Image</b><div class="picks">${dataset ? `<button class="chip" type="button" data-edge-case="${esc(dataset)}" data-script>First case of ${esc(SETS[dataset].title)}</button>` : ""}`
     + (pair ? file("fixed", "Your fixed image") + file("moving", "Your moving image") : file("image", "Your image")) + `</div><small data-edge-given>${NIFTI}</small></li>`
@@ -161,7 +161,7 @@ const runBox = (name, config, way = "terminal", over = false) => {
         "https://github.com/vboussot/SlicerKonfAI#-quick-start", "How to install it")
       : way === "python" ? copyable(`# pip install konfai-apps\n${app.python}`)
       : copyable(`${VENV}\n${app.command}`, esc(VENV) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")))
-    + `<p class="small">${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p>`
+    + `<p class="small">${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}${info.protocols ? `<b>points.fcsv</b> says where the structure is: points of 3D Slicer, each named ${[info.protocols.includes("click") && "<code>positive</code> (on it) or <code>negative</code> (off it)", info.protocols.includes("box") && "<code>box</code> (two opposite corners around it)"].filter(Boolean).join(", or ")}. ` : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p>`
     + (over ? `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Its results on ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>` : "")
     + `</div></section>`;
 };

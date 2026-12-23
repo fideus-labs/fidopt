@@ -102,6 +102,21 @@ def test_a_learn2reg_file_is_read_as_the_same_field(monkeypatch, tmp_path):
     huge.CopyInformation(fixed)
     sitk.WriteImage(huge, f"{tmp_path}/a.nii.gz")
     assert all("non-finite" in run.submitted(Case("x", "a", tmp_path), tmp_path, voxels=voxels)[0]["error"] for voxels in (True, False))
+    flat = sitk.Image(8, 9, sitk.sitkFloat32)  # in 2D, [i, j, 2]
+    flat.SetSpacing((0.5, 2.0))
+    shutil.rmtree(tmp_path / "fixed.ome.zarr"), store.write(flat, f"{tmp_path}/fixed.ome.zarr")
+    sitk.WriteImage(sitk.JoinSeries([sitk.Image(8, 9, sitk.sitkFloat32) + v for v in (1.0, 3.0)]), f"{tmp_path}/a.nii.gz")
+    row, read = run.submitted(Case("x", "a", tmp_path), tmp_path, voxels=True)
+    assert not row and read[4, 4] == (0.5, 6.0)
+
+
+def test_a_result_computed_elsewhere_takes_a_name_of_its_own(monkeypatch, tmp_path, capsys):
+    hub(monkeypatch, tmp_path, {"Any": {}})
+    for name in ("", "identity"):
+        monkeypatch.setattr(sys, "argv", ["fidopt", "score", name, "Any", "--outputs", str(tmp_path)])
+        with pytest.raises(SystemExit):
+            cli.main()
+        assert "a name of its own" in capsys.readouterr().err
 
 
 def test_the_corpus_rigid_moves_image_labels_and_landmarks_together(tmp_path):
@@ -2475,6 +2490,7 @@ def test_check_passes_a_convention_only_when_the_field_tells_it():
     assert check.told({"as written": 0.3, "negated": 9.0, "components reversed": 6.0})[0] == "OK"
     assert check.told({"as written": 9.0, "negated": 0.3, "components reversed": 6.0})[0] == "FAILED"
     assert check.told({"as written": 4.25, "negated": 9.0, "components reversed": 4.88})[0] == "UNDECIDED"
+    assert check.told({"as written": 5.6, "negated": 6.5, "components reversed": 4.9})[0] == "UNDECIDED"  # hardly registered: no reading is near
     assert check.led({"as written": 0.70, "negated": 0.40, "in voxels": 0.70, "zero field": 0.56}, 0.01) == "OK"
     assert check.led({"as written": 0.72, "negated": 0.40, "in voxels": 0.78, "zero field": 0.56}, 0.01).startswith("FAILED: read in voxels")
     assert check.led({"as written": 0.40, "negated": 0.70, "zero field": 0.56}, 0.01).startswith("FAILED")
