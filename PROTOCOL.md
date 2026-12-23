@@ -68,7 +68,9 @@ as most providers publish theirs, and anyone can score a method on them. Where a
 cases, they are rebuilt from the provider's download. A line on the boards is a run of the method's KonfAI app on
 the test cases by the maintainers, on a reference machine: nobody else's rows are published. That a method never saw a test case's ground truth rests on its authors, as on
 any public dataset. Each must say what its weights saw (`"trained_on"` in its `app.json`, shown on its page): it is
-not run on those datasets, nor on any test case until it says so. `fidopt get` builds development and training cases
+not run on those datasets, nor on any test case until it says so. What counts is what was trained to give the method's
+result: a frozen network it only reads features from, as a registration may compare two images on a segmentation
+network's features, is not counted, whatever images that network learned from. `fidopt get` builds development and training cases
 only (the test cases it brings come built from the corpus repository), so that none is tuned on by accident, and an agent that follows fidopt's skills runs the test cases once, at
 the end, and never chooses anything on them.
 
@@ -87,6 +89,10 @@ publishes what would let a method learn it (the generator of a synthetic deforma
   `semi-automatic`: methods close to that registration may be favoured.
 - Automatic keypoints are not a ground truth. When a metric is a method's own output, the scores' `notes.json` takes it out
   of that method's line.
+- A synthesis is compared voxel by voxel with a real image, often brought into place by a registration (`truth.target`
+  says which), whose errors its scores then hold. A method trained on pairs aligned by the same registration may have
+  learned those errors and be favoured: so may the maintainers' own ImpactSynth, trained on pairs aligned with
+  IMPACT-Reg, on the datasets the corpus aligned with it.
 
 **What a main leaderboard needs.** The ground truth is made or checked by people on both images (`expert` or
 `semi-automatic`), dense enough to separate methods (a median of ten landmark pairs a case, or labels covering the
@@ -260,7 +266,9 @@ would otherwise help the line. A failed case is an empty map.
 
 **A synthesis is scored inside the body.** The synthetic image against the real image of the target modality,
 where the dataset's mask (or the real image's Otsu body) is: the mean absolute error in the target's units, the PSNR and
-the SSIM at the descriptor's dynamic range, with KonfAI's criteria, as SynthRAD scores them. How the real image was brought onto the source
+the SSIM at the descriptor's dynamic range, with KonfAI's criteria. The mean absolute error is SynthRAD's; the PSNR and the
+SSIM do not compare with the challenge's, which first clips both images to a fixed range of Hounsfield units and, for the
+SSIM, shifts them to start at 0: here the values are taken as they are. How the real image was brought onto the source
 image's grid is the dataset's own: its transforms are kept beside its descriptor (`<name>/transforms/`). No image stands in
 for a failed case: the line is incomplete, shown and not ranked, until the case is produced. On every synthesis,
 `identity`, the source as given in its own units (of a source of several sequences, the first), is the floor a method

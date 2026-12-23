@@ -62,7 +62,7 @@ fetched by hash, `NiftyReg` builds with cmake, `Deeds` with make, `Demons` impor
 runs the authors' command, `BrainMorph` builds its own torch environment with uv),
 [fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation) (`MONAI_WholeBody` is a port of a MONAI bundle),
 [fidopt-synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis), and Valentin Boussot's own apps
-([VBoussot/ImpactSeg](https://huggingface.co/VBoussot/ImpactSeg), `VBoussot/TotalSegmentator-KonfAI`,
+([VBoussot/TotalSegmentator-KonfAI](https://huggingface.co/VBoussot/TotalSegmentator-KonfAI),
 `VBoussot/ImpactSynth`: the same `app.json` and output conventions).
 
 An agent can do this for you: [the skills](skills.md).
