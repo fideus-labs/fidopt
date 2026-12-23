@@ -49,12 +49,22 @@ def chosen(dataset: str, pool: Path, count: int | None, train: bool, avoid: Path
     development cases brought up to ``count``, else the descriptor's; a case that shares a subject with a test case is
     left out (``skip_shared``) or warned of."""
     listed = [p.name for p in pool.iterdir() if p.is_dir()] if count or train else []
-    avoided = (avoid.read_text().split() if avoid else []) + (list(corpus.shared(dataset, listed)) if skip_shared else [])
+    avoided = avoid.read_text().split() if avoid else []
+    if unknown := sorted(set(avoided) - set(listed)):  # a slip would let the case be trained on
+        raise SystemExit(f"{avoid}: no case of {dataset} at its provider is named {', '.join(unknown)}")
+    avoided += corpus.shared(dataset, listed) if skip_shared else []
     names = corpus.trainable(dataset, listed, avoided) if train else corpus.grow(dataset, pool, count, avoided) if count else corpus.development_cases(dataset)
     if skip_shared:  # the descriptor's own development cases too
         return [n for n in names if n not in corpus.shared(dataset, names)]
     corpus.warn_shared(dataset, names)
     return names
+
+
+def untrain(dataset: str, names: list[str]) -> None:
+    """A case built to train on before, and no longer one of ``names``, goes."""
+    for case in (corpus.root() / dataset / "train").glob("*"):
+        if case.is_dir() and not case.name.startswith(".") and case.name not in names:
+            shutil.rmtree(case)
 
 
 def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path | None = None,
@@ -131,7 +141,9 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
             prepare("--labels", str(out), *todo)
         # development and training cases are laid out as the development split is, when it comes from elsewhere
         build(dataset, out, todo, False, info.get("development_source", {}).get("layout"), split)
-    if count and not train:
+    if train:
+        untrain(dataset, names)
+    elif count:
         corpus.keep(dataset, names)  # listed once built
     shutil.rmtree(work, ignore_errors=True)
     print(f"{dataset}: {len(todo)} cases built in {corpus.root() / dataset / split}, {len(names) - len(todo)} already there")
@@ -348,9 +360,7 @@ def main() -> None:
                 raise SystemExit("--train goes alone with --avoid FILE")
             names = chosen(a.dataset, a.source, None, True, a.avoid, a.skip_shared)
             build(a.dataset, a.source, names, False, info.get("development_source", {}).get("layout"), "train")
-            for case in (corpus.root() / a.dataset / "train").glob("*"):  # a case built before that may no longer be trained on goes
-                if case.is_dir() and not case.name.startswith(".") and case.name not in names:
-                    shutil.rmtree(case)
+            untrain(a.dataset, names)
         elif a.count:
             built = set(corpus.development_cases(a.dataset))
             names = chosen(a.dataset, a.source, a.count, False, a.avoid, a.skip_shared)
@@ -431,6 +441,8 @@ def main() -> None:
             parser.error("name the method: a name of its own, identity being no registration")
         if a.voxels and corpus.task(corpus.descriptor(a.dataset)) != "registration":
             parser.error("--voxels reads displacements: a registration dataset's")
+        if not any(a.fields.glob("*.nii.gz")):  # before the zero field is scored
+            raise SystemExit(f"no <case>.nii.gz in {a.fields}")
         if not a.dev:
             corpus.warn_exposed(a.dataset)
         cases = on_development(a.dataset) if a.dev else None

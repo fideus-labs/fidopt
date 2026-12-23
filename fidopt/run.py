@@ -665,12 +665,15 @@ def synthesize(method: str, case: Case, work: Path, gpu: str, timeout: float) ->
 
 def _unfit(result: sitk.Image, case: Case, name: str, labels: bool = False) -> str | None:
     """Why a label map (``labels``) or a synthetic image cannot be scored: off the case image's grid; for a label map,
-    a value that is not a label (label_map_flaw), for an image one that float32 cannot hold."""
+    a value that is not a label (label_map_flaw), for an image other channels than the target's or a value that float32
+    cannot hold."""
     if error := fields.off_grid(result, store.read(case.image), name):
         return error
     values = sitk.GetArrayViewFromImage(result)
     if labels:
         return f"{name} is not a label map: {flaw}" if (flaw := label_map_flaw(values)) else None
+    if (channels := result.GetNumberOfComponentsPerPixel()) != (asked := store.read(case.target).GetNumberOfComponentsPerPixel()):
+        return f"{name} has {channels} channels for the target's {asked}"
     return None if np.isfinite(values).all() else f"{name} holds non-finite values"
 
 

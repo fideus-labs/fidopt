@@ -47,7 +47,7 @@ def grid(path: str) -> tuple:
 
 
 def main(task: str, *arguments: str) -> None:
-    runner = shlex.split(os.environ.get("FIDOPT_APP_RUNNER") or str(Path(sys.executable).parent / "konfai-apps"))
+    runner = shlex.split(os.environ.get("FIDOPT_APP_RUNNER", "")) or [str(Path(sys.executable).parent / "konfai-apps")]
     if not shutil.which(runner[0]):
         sys.exit(f"no konfai-apps at {runner[0]}: run fidopt setup")
     if not (app := os.environ.get("FIDOPT_APP")):

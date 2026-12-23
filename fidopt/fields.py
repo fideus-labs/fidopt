@@ -28,9 +28,10 @@ def off_grid(output, image, name: str) -> str | None:
     if output.GetSize() != image.GetSize() or not np.allclose(output.GetSpacing(), image.GetSpacing(), rtol=1e-4):
         return (f"{name} is not on the image's grid: size {output.GetSize()}, spacing {tuple(output.GetSpacing())} for "
                 f"{image.GetSize()}, {tuple(image.GetSpacing())}")
-    if not np.allclose(output.GetOrigin(), image.GetOrigin(), rtol=0, atol=1e-2) or \
-            not np.allclose(output.GetDirection(), image.GetDirection(), atol=1e-4):
-        return f"{name} is not on the image's grid: origin {output.GetOrigin()}, direction {output.GetDirection()}"
+    if not np.allclose(output.GetOrigin(), image.GetOrigin(), rtol=0, atol=1e-2):
+        return f"{name} is not on the image's grid: origin {output.GetOrigin()} for {image.GetOrigin()}"
+    if not np.allclose(output.GetDirection(), image.GetDirection(), atol=1e-4):
+        return f"{name} is not on the image's grid: direction {output.GetDirection()} for {image.GetDirection()}"
     return None
 
 
