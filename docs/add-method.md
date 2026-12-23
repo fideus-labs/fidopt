@@ -99,6 +99,7 @@ Most apps need no more than these. Every key:
 | `edge` | The KonfAI Edge element that runs it in the browser with no graph (`"impact-reg"`), read on the repository's main branch, which a browser runs; an app whose folder holds the graph that `konfai-apps bundle --onnx` writes needs none. |
 | `device` | Required. `"gpu"` or `"cpu"`: what it is run on. An app of the repository that does not say it is not a method of the benchmark. |
 | `source`, `version`, `paper` | The authors' code, the version of it the app runs, and what to cite. |
+| `original` | What `konfai-apps compare` found beside the authors' own tool, a sentence each, on the same cases and the same machine: `{"result": "The same labels on 3 cases, voxel for voxel.", "time": "44 s a case, 61 s with the authors' code, on the CPU.", "memory": "3.1 GB of RAM, 10.9 GB with the authors' code."}`. The method's page shows them; one not measured is left out. |
 | `training_licence` | The licence of the data its weights learnt from, an SPDX expression, its parts joined by `AND` (`CC-BY-NC-4.0`), marked beside its results where it is not open ([the protocol](protocol.md), section 5). |
 | `set` | Settings the benchmark gives the app at every run, as `konfai-apps` takes them (`["masks=true"]`). `{registration}`, `{fixed_modality}` and `{moving_modality}` stand for the pair's. |
 | `modalities` | The modalities it takes (`["ct", "mr"]`); for a synthesis, its source and its target (`["mr", "ct"]`). It runs on the datasets of those. |
