@@ -80,8 +80,8 @@ def dataset(name: str) -> list[str]:
         found.append("its dimension is not 2 or 3, or its unit is not a word")
     if odd := set(info.get("modalities", [])) - MODALITIES:
         found.append(f"its modalities hold {', '.join(sorted(odd))}: one of {', '.join(sorted(MODALITIES))} is expected (docs/contract.md)")
-    if odd := set(info.get("truth", {}).get("quality", {}).values()) - QUALITIES:
-        found.append(f"its truth.quality holds {', '.join(sorted(odd))}: one of {', '.join(sorted(QUALITIES))} is expected")
+    if odd := {grade for key in ("truth", "development_source") for grade in info.get(key, {}).get("quality", {}).values()} - QUALITIES:
+        found.append(f"its quality holds {', '.join(sorted(odd))}: one of {', '.join(sorted(QUALITIES))} is expected")
     found += build.unbuildable(info)
     tracks = info.get("tracks", {})
     if not isinstance(tracks, dict) or not all(isinstance(spec, dict) and spec.get("title") for spec in tracks.values()):

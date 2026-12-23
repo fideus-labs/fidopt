@@ -65,7 +65,7 @@ def imaged(machine: str, method: str, dataset: str) -> set[str] | None:
 def displacements(field: sitk.Image, fixed, path: Path, meta: dict, unit: str = "millimeter") -> None:
     """fidopt's field (u_x, u_y, u_z at each point of its grid) sampled on a world-aligned isotropic grid over the box of
     ``fixed`` (anything with its size, spacing, origin and direction), stored as KonfAI writes one: an OME-Zarr 0.6
-    displacement field (RFC-5), its components in ITK's order (u_x, u_y(, u_z)) on the first axis, in ``unit`` (none
+    displacement field (RFC-5), in ``unit`` (none
     declared for pixels, no NGFF length unit), the row beside the OME metadata."""
     size, spacing, origin, direction = (np.array(getattr(fixed, "Get" + name)(), float) for name in ("Size", "Spacing", "Origin", "Direction"))
     n = len(size)

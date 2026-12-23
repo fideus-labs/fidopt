@@ -405,7 +405,7 @@ def main() -> None:
                 rows = run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout,
                            again=a.dev and a.method != "identity", protocol=protocol)  # identity: on_development ran it
                 if not a.dev:
-                    print(f"its rows: {rows.resolve()}; fidopt table {a.dataset}, from this folder, shows them beside the published ones")
+                    print(f"its rows: {rows.resolve()}; fidopt table {a.dataset}, from this folder, shows them")
             except NothingRecorded as stop:  # one that failed everywhere does not keep the next protocol from running
                 stops.append(stop)
         if stops:
@@ -427,7 +427,7 @@ def main() -> None:
             from . import tables
             tables.show(a.dataset, dev=True)
         else:
-            print(f"its rows: {rows.resolve()}; fidopt table {a.dataset}, from this folder, shows them beside the published ones")
+            print(f"its rows: {rows.resolve()}; fidopt table {a.dataset}, from this folder, shows them")
     elif a.command == "table":
         from . import tables
         from .corpus import descriptor, tracks

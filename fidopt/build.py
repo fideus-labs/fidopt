@@ -774,9 +774,11 @@ def record_fingerprints(dataset: str) -> None:
 def unbuildable(info: dict) -> list[str]:
     """What keeps a registration dataset's cases from being built as its descriptor says (fidopt lint, and the build
     before any case is touched)."""
-    layout, found = info.get("source", {}).get("layout", {}), []
-    how = layout.get("landmarks", {})
-    if (layout.keys() & {"fixed_landmarks", "moving_landmarks"}) and not (how.get("unit") == "mm" or how.get("unit") == "voxel" and "first_index" in how):
+    found = []
+    for layout in (info.get(source, {}).get("layout", {}) for source in ("source", "development_source")):
+        how = layout.get("landmarks", {})
+        if not layout.keys() & {"fixed_landmarks", "moving_landmarks"} or how.get("unit") == "mm" or how.get("unit") == "voxel" and "first_index" in how:
+            continue
         found.append('its layout names landmark files and not how they are written: "landmarks": {"unit": "mm"}, or {"unit": "voxel", "first_index": 0}')
     if task(info) == "registration" and not info.get("aligned") and "from" not in info and info.get("alignment") not in ALIGNMENTS:
         found.append(f'its pairs are not aligned, and its "alignment" is not one of {", ".join(ALIGNMENTS)}')
@@ -802,7 +804,9 @@ def doubts(folder: Path, info: dict) -> list[str]:
                 found.append(f"{labels.name} is empty")
             elif isinstance(names, dict) and (more := sorted({int(v) for v in values} - {0, *map(int, names)})):
                 found.append(f"{labels.name} holds {', '.join(map(str, more[:5]))}{' …' if len(more) > 5 else ''}, which truth.labels does not name: never scored")
-        if (rows := truth / f"{side}_landmarks.csv").exists():
+        if (rows := truth / f"{side}_landmarks.csv").exists() and not rows.stat().st_size:
+            found.append(f"no {side} landmark was read in its file")
+        elif rows.exists():
             points.append(np.loadtxt(rows, delimiter=",", ndmin=2))
             size, spacing, origin, direction = (np.array(getattr(grid, "Get" + name)(), float) for name in ("Size", "Spacing", "Origin", "Direction"))
             index = np.linalg.solve(direction.reshape(len(size), -1), (points[-1] - origin).T).T / spacing
@@ -890,7 +894,7 @@ def verify(dataset: str, dev: bool = False) -> bool:
         print(f"{dataset}: no development case")
         return True
     if not (folder(dataset) / file).exists():
-        raise SystemExit(f"{dataset}: no {file} to verify against: fidopt build {dataset} --from OUT --record writes it")
+        raise SystemExit(f"{dataset}: no {file} to verify against: fidopt build {dataset} --from OUT --record{' --dev' if dev else ''} writes it")
     expected = json.loads((folder(dataset) / file).read_text())
     recorded = folder(dataset) / "fingerprints_development.json"
     marks = json.loads(recorded.read_text()) if dev and recorded.exists() else {}

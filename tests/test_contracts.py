@@ -1000,6 +1000,7 @@ def test_a_command_stopped_leaves_no_process_of_its_app(tmp_path):
         with pytest.raises(SystemExit):
             run.measure(["sleep", "61.7"], dict(os.environ), tmp_path / "log", 60)
     finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, before)
     assert not [p for p in psutil.Process().children() if p.status() != psutil.STATUS_ZOMBIE and "61.7" in p.cmdline()]
 
@@ -2264,6 +2265,7 @@ def test_a_build_says_what_a_person_must_look_at(monkeypatch, tmp_path, capsys):
     with pytest.raises(SystemExit, match="each row is a pair"):
         build.build("Pairs", tmp_path / "raw", None, False)
     assert build.unbuildable({**info, "aligned": False, "alignment": "elastix-rigd"}) and not build.unbuildable(info)
+    assert build.unbuildable({**info, "development_source": {"layout": {"fixed_landmarks": "f.csv"}}})  # the development cases' own layout
 
 
 def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(monkeypatch, tmp_path, capsys):
