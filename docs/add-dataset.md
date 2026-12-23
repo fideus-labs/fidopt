@@ -183,10 +183,21 @@ python prepare.py --pool OUT
 ```
 
 `RAW` is a folder the script keeps what it downloads in, and reads what a provider only gives by hand; `OUT` receives
-one folder a case. It reads its sources through `fidopt.fetch` (`from fidopt.fetch import open_zip`: a zip or a tar at an address, of which
-only the files asked for are downloaded; TCIA series; Imaging Data Commons files). It fetches the cases it is given and no more, and builds any case its pool lists, not only the
+one folder a case. `fidopt.fetch` holds what every script needs: `pool(cases)` answers `--pool` and ends, `wanted()` gives each
+case asked for with its folder in `OUT`, and the sources are read by `open_zip` (a zip at an address, of which only the files
+asked for are downloaded, refused when it is not of the `size` pinned), `open_tar`, `tcia_series`, `idc_file` and
+`download_file`:
+
+```python
+cases = {...}  # all the provider holds
+pool(cases)
+for case, folder in wanted():
+    ...  # write the case's files in folder
+```
+
+It fetches the cases it is given and no more, and builds any case its pool lists, not only the
 descriptor's: `--count` and `--train` ask for others. A dataset that shares another's code has its own `prepare.py`,
-which runs that code on itself (found with `fidopt.corpus.folder("<name>") / "prepare.py"`). `"fetch": "RAW OUT"`,
+which runs that code on itself (`fidopt.corpus.sibling("<name>")`). `"fetch": "RAW OUT"`,
 under the descriptor's `source`, says that the script downloads its data itself, without an account.
 `fidopt get <dataset>` then downloads, prepares and builds the dataset's development cases in one command; it never
 builds a test case. Declare `"fetch"` once `fidopt get <dataset> && fidopt verify --dev <dataset>` passes on a clean machine.

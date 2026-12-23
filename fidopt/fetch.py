@@ -2,13 +2,15 @@
 requests, so that only the members asked for are downloaded, a series from TCIA and a file of the Imaging Data Commons. A script imports it from
 fidopt, installed beside it:
 
-    from fidopt.fetch import open_zip
+    from fidopt.fetch import open_zip, pool, wanted
 
 A URL needs requests; a local file, the standard library only.
 """
-import io
 import hashlib
+import io
+import json
 import shutil
+import sys
 import tarfile
 import time
 import zipfile
@@ -123,9 +125,30 @@ def download_file(path: Path, url: str, md5: str) -> Path:
     return path
 
 
-def open_zip(where: str | Path, expires: float | None = None) -> zipfile.ZipFile:
-    """The zip at a local path, or at a URL (see Remote)."""
-    return zipfile.ZipFile(io.BufferedReader(Remote(str(where), expires), 1 << 16) if _url(where) else where)
+def pool(cases) -> None:
+    """What ``prepare.py --pool OUT`` asks: an empty folder for each of ``cases``, all the provider holds, and the end."""
+    if sys.argv[1] == "--pool":
+        for case in cases:
+            (Path(sys.argv[2]) / case).mkdir(parents=True, exist_ok=True)
+        sys.exit()
+
+
+def wanted():
+    """Each case ``prepare.py RAW OUT [CASE ...]`` asks for, with its folder made in OUT: those named, else the
+    descriptor's test and development cases."""
+    info = json.loads(Path(sys.argv[0]).with_name("dataset.json").read_text())
+    for case in sys.argv[3:] or info["cases"] + info["development"]:
+        folder = Path(sys.argv[2]) / case
+        folder.mkdir(parents=True, exist_ok=True)
+        yield case, folder
+
+
+def open_zip(where: str | Path, expires: float | None = None, size: int | None = None) -> zipfile.ZipFile:
+    """The zip at a local path, or at a URL (see Remote); refused when it is not of the ``size`` pinned, in bytes."""
+    archive = zipfile.ZipFile(io.BufferedReader(Remote(str(where), expires), 1 << 16) if _url(where) else where)
+    if size is not None and archive.fp.seek(0, io.SEEK_END) != size:
+        raise SystemExit(f"{where} is not the archive pinned ({size} bytes)")
+    return archive
 
 
 def open_tar(where: str | Path) -> tarfile.TarFile:

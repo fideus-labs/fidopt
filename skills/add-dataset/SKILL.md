@@ -55,7 +55,7 @@ descriptor key.
    registration kept in `<Name>/transforms/` and graded `automatic`.
 7. **`prepare.py`.** Turns the provider's files into one folder a case, nothing more, on the one interface every
    dataset has (`docs/add-dataset.md`, "The `prepare.py` interface": its usage lines, `"fetch"`, the `prepare`
-   extra). It fetches through `fidopt.fetch` (`from fidopt.fetch import open_zip`), reads archives by HTTP ranges,
+   extra). It fetches through `fidopt.fetch` (`pool`, `wanted`, `open_zip`), reads archives by HTTP ranges,
    pins a version, commit, ETag or checksum for every file, and holds no local path and no secret. What a provider
    only gives by hand is read from `RAW`, the script saying which file to put there.
    Subjects that another dataset tests, or several cases a subject, are declared (`shared_subjects`, on the page).

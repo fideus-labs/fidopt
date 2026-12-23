@@ -192,13 +192,22 @@ def writable(dataset: str) -> Path:
 
 
 @functools.cache
-def tool(name: str):
-    """A module the prepare scripts share, the maintainers' (tools/<name>.py at the root of a corpus repository)."""
+def _module(path: Path):
     import importlib.util
-    spec = importlib.util.spec_from_file_location(f"fidopt_tools.{name}", common(f"{TOOLS}/{name}.py"))
+    spec = importlib.util.spec_from_file_location(f"{path.parent.name}_{path.stem}", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def tool(name: str):
+    """A module the prepare scripts share, the maintainers' (tools/<name>.py at the root of a corpus repository)."""
+    return _module(common(f"{TOOLS}/{name}.py"))
+
+
+def sibling(dataset: str):
+    """The prepare.py of ``dataset``, whose functions another dataset's reuses."""
+    return _module(folder(dataset) / "prepare.py")
 
 
 def common(name: str) -> Path:

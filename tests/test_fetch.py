@@ -1,6 +1,9 @@
+import zipfile
+
+import pytest
 import requests
 
-from fidopt import fetch
+from fidopt import corpus, fetch
 
 
 class Reply:
@@ -78,3 +81,34 @@ def test_a_download_is_kept_once_its_md5_is_the_one_published(monkeypatch, tmp_p
     with pytest.raises(OSError, match="1.dcm"):
         fetch.download_file(path, "https://example.org/again", "0" * 32)
     assert path.exists() and len(fetched) == 2
+
+
+def test_a_prepare_script_makes_the_pool_or_the_cases_asked(tmp_path, monkeypatch):
+    """--pool: a folder a case of the provider, and the end; else the cases named, by default the descriptor's."""
+    (tmp_path / "dataset.json").write_text('{"cases": ["a"], "development": ["b"]}')
+    script, out = str(tmp_path / "prepare.py"), tmp_path / "out"
+    monkeypatch.setattr("sys.argv", [script, "--pool", str(out)])
+    with pytest.raises(SystemExit) as end:
+        fetch.pool(["a", "b", "c"])
+    assert end.value.code is None and sorted(p.name for p in out.iterdir()) == ["a", "b", "c"]
+    monkeypatch.setattr("sys.argv", [script, "raw", str(out)])
+    fetch.pool(["d"])
+    assert list(fetch.wanted()) == [("a", out / "a"), ("b", out / "b")] and not (out / "d").exists()
+    monkeypatch.setattr("sys.argv", [script, "raw", str(out), "e"])
+    assert list(fetch.wanted()) == [("e", out / "e")] and (out / "e").is_dir()
+
+
+def test_an_archive_of_another_size_is_refused(tmp_path):
+    with zipfile.ZipFile(tmp_path / "a.zip", "w") as archive:
+        archive.writestr("x", "1")
+    size = (tmp_path / "a.zip").stat().st_size
+    assert fetch.open_zip(tmp_path / "a.zip", size=size).read("x") == b"1"
+    with pytest.raises(SystemExit, match="not the archive pinned"):
+        fetch.open_zip(tmp_path / "a.zip", size=size + 1)
+
+
+def test_a_prepare_script_reuses_a_siblings(tmp_path, monkeypatch):
+    (tmp_path / "A").mkdir()
+    (tmp_path / "A" / "prepare.py").write_text("def twice(x):\n    return 2 * x\n")
+    monkeypatch.setattr(corpus, "folder", lambda dataset: tmp_path / dataset)
+    assert corpus.sibling("A").twice(2) == 4 and corpus.sibling("A") is corpus.sibling("A")
