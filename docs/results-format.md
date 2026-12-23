@@ -62,10 +62,9 @@ holds it, the lesions it was not given at 0.
 
 `field.ome.zarr` holds the method's field as KonfAI writes a displacement field: an OME-Zarr 0.6 image whose first
 axis is the displacement's components, typed `displacement` as [RFC-5](https://ngff.openmicroscopy.org/rfc/5/) types
-it. KonfAI reads it back as a field (`konfai.utils.ome_zarr.is_displacement_field`).
+it. KonfAI reads it back as a field (`konfai.utils.ome_zarr.is_displacement_field`). Its convention is
+[the protocol](protocol.md#2-the-field-and-its-convention)'s.
 
-- **Convention:** fidopt's (PROTOCOL, section 2). The fixed point `x` corresponds to `x + u(x)` in the moving image,
-  `u` in world units.
 - **Array `scale0/image`:** shape `[3, z, y, x]` (2D: `[2, y, x]`), float16, one plane a component, in the order of
   the axes: `u_z, u_y, u_x`. fidopt's fields and ITK give `u_x, u_y, u_z`: reverse them. KonfAI reads them in ITK's
   order, in millimetres.
@@ -75,8 +74,6 @@ it. KonfAI reads it back as a field (`konfai.utils.ome_zarr.is_displacement_fiel
 - **Geometry:** the dataset's `scale` is `[1, s, s, s]`, the sample spacing, and its `translation` `[0, z, y, x]`, the
   world position of the first sample along LPS z, y, x. The axes declare the dataset's unit: `millimeter`,
   `micrometer`, or none for a dataset in pixels (`px`), which NGFF has no length unit for.
-- **Attributes of the group:** `ome`, as KonfAI's `write_ome_zarr(..., displacement_field=True)` writes it, and
-  `fidopt`, the row the store belongs to.
 
 A 2D field drops the `z` axis everywhere.
 

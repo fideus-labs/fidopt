@@ -71,16 +71,9 @@ CSP = ("default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' {
        "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'")
 SITE = "https://fidopt.io/"  # where cloudflare.config.ts serves it: the addresses of the sitemap, robots.txt and llms.txt
 DOCS = "https://docs.fidopt.io/"
-# The app's pages also written plain besides each leaderboard, dataset and method, as (title, what it is).
-PLAIN = {"registration": ("Registration", "Its leaderboards, one per kind of problem: align a moving image onto a fixed one."),
-         "segmentation": ("Segmentation", "Its leaderboards, one per kind of problem: outline the structures of an image."),
-         "synthesis": ("Synthesis", "Its leaderboards, one per kind of problem: make the image of another modality from a source image."),
-         "datasets": ("The datasets", "Every dataset of the corpus by task, kind of image, region and licence, and the public datasets looked at."),
-         "methods": ("Methods", "Every method with its version, its licence and the number of datasets it is ranked on."),
-         "about": ("About", "Why the exchange exists, the principles it holds to and who keeps it."),
-         "contact": ("Contact", "Who keeps fidopt and how to reach them: an issue, a correction, or a message to Fideus Labs."),
-         "privacy": ("Privacy", "What the site keeps of a visit: nothing but what a reader's own browser keeps, and what goes to Hugging Face.")}
-PARTS = ("data", "pairs", "truth")  # the parts of a page an address can name: #/dataset/NAME/data
+# The app's pages also written plain besides each leaderboard, dataset and method, named by what they say themselves.
+PLAIN = (*published.TASKS, "datasets", "methods", "about", "contact", "privacy")
+PARTS = ("truth",)  # the parts of a page an address can name: #/dataset/NAME/truth
 # What no page, the API nor this file reads, left out of the data: of a dataset's descriptor (its family stays: FidLab
 # reads it), of an app's facts or a preset's.
 UNREAD = {"descriptor": {"source", "draw", "licence_note", "shared_subjects", "large", "warp", "development_source"},
@@ -259,7 +252,7 @@ def described(content: dict, route: str) -> dict | None:
 
 def rooted(page: str, root: str, written: set) -> str:
     """A drawn page's links from root, the folder it is written in: a route written plain links to its page
-    (#/dataset/NAME/data to dataset/NAME/#data), any other opens the app on it."""
+    (#/dataset/NAME/truth to dataset/NAME/#truth), any other opens the app on it."""
     def address(m):
         route, (parent, _, part) = m[1], m[1].rpartition("/")
         return (f'href="{root}{route}/"' if route in written else f'href="{root}{parent}/#{part}"' if parent in written and part in PARTS
@@ -310,7 +303,7 @@ def listed(content: dict) -> list:
              f"and with no key ({DOCS}api)."), ("Its OpenAPI description", f"{SITE}openapi.json", "OpenAPI 3.1: every operation, "
              "its parameters and the JSON Schema of what it returns."),
             ("Its catalogue", f"{SITE}.well-known/api-catalog", "RFC 9727: the API, its description and its documentation.")]
-    return [("The benchmark", [(title, route, what) for route, (title, what) in PLAIN.items()]), ("Docs", docs), ("API", apis), ("Run a method", run),
+    return [("Docs", docs), ("API", apis), ("Run a method", run),
             ("Leaderboards", [(t["title"], f"{t.get('task') or 'registration'}/{k}", f"{(t.get('task') or 'registration').capitalize()} leaderboard.")
                               for k, t in content["tracks"].items()]),
             ("Methods", [(m["title"], f"method/{k}", m["summary"]) for k in content["known"] for m in [api._app(content, k)[1]]]),
@@ -435,6 +428,10 @@ def build(out: Path) -> Path:
     # id is public; without one, the page says how to open it on Hugging Face by hand
     content["hf_client"] = os.environ.get("FIDOPT_HF_CLIENT_ID", "")
     text, sections = json.dumps(content, separators=(",", ":")), listed(content)
+    written = [*PLAIN, *(a for _, rows in sections for _, a, _ in rows if not a.startswith("https:"))]  # the routes written plain
+    pages, template = drawn(text, ["home", *written, "missing"]), Template((WEB / "page.html").read_text())
+    words = lambda pattern, route: html.unescape(said(pattern, pages[route]))
+    sections = [("The benchmark", [(words(r"<h1>(.*?)</h1>", r), r, words(r'<p class="lede">(.*?)</p>', r)) for r in PLAIN]), *sections]
     script = "\n".join((WEB / name).read_text() for name in SCRIPTS)
     for former in [*out.glob("data.*.json"), *out.glob("leaderboards.*.json"), *out.glob("app.*.js")]:  # a former build's
         former.unlink()
@@ -451,8 +448,6 @@ def build(out: Path) -> Path:
     files |= {"__DATAFILE__": named("data", light, "json"), "__APPFILE__": named("app", script, "js")}
     for name, body in ((files["leaderboards"], boards), (files["__DATAFILE__"], light), (files["__APPFILE__"], script)):
         (out / name).write_text(body)
-    written = [a for _, rows in sections for _, a, _ in rows if not a.startswith("https:")]  # the routes listed, written plain
-    pages, template = drawn(text, ["home", *written, "missing"]), Template((WEB / "page.html").read_text())
     # home drawn in the page, so that it shows before the data comes; the plain pages listed where no script runs
     page = (WEB / "index.html").read_text().replace("/*STYLE*/", (WEB / "style.css").read_text())
     page = page.replace("__INDEX__", pages["home"] + f"<noscript>{index(content, sections, 2)}</noscript>")

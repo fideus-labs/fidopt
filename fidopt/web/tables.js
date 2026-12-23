@@ -135,8 +135,8 @@ const ranking = (datasets, lines, here) => {
     + `<p class="small">${legend(datasets.flatMap(ranked))}</p>`) : ""); };
 // Official or research: the same page under the other board, as a link under a ranking or a gallery.
 // The board in force is the whole site's; a heading says when it is the research one (onBoard).
-const boardLink = path => { if (!path) return "";
-  const more = Object.keys(SETS).filter(d => SETS[d].task === inTask && SETS[d].cases.length && !SETS[d].admitted).length, held = `${more} ${TASKS[inTask]?.toLowerCase() ?? ""} dataset${more === 1 ? "" : "s"}`;
+const boardLink = path => {
+  const more = Object.keys(SETS).filter(d => SETS[d].task === inTask && SETS[d].cases.length && !SETS[d].admitted).length, held = `${more} ${TASKS[inTask].toLowerCase()} dataset${more === 1 ? "" : "s"}`;
   return !more && !RESEARCH ? "" : `<p class="small">${RESEARCH
     ? `This is the research board: it also ranks the ${held} the official one leaves out, for their licence or until they are accepted. <a href="${esc(path)}?official">Back to the official board</a>`
     : `The official board leaves out ${held}, for their licence or until they are accepted. <a href="${esc(path)}?research">The research board</a> ranks them too.`}</p>`; };

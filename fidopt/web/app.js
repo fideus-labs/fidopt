@@ -1,5 +1,5 @@
 // The router: the address after "#/" names a page and what it shows; a page is drawn again only when that changes.
-//   #/TASK[/TRACK|/filter/CHOICE[/WORDS]|/together/D1+D2+…]   #/dataset/NAME[/pairs|/data|/truth[/CASE]]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about   ...
+//   #/TASK[/TRACK|/filter/CHOICE[/WORDS]|/together/D1+D2+…]   #/dataset/NAME[/truth[/CASE]]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about   ...
 const HOME = document.title;
 let drawn = "", from = null;  // `from`: the last page drawn that was not a dataset's, the section a dataset's page lights
 async function route() {
@@ -54,7 +54,7 @@ function turn() {
 
 // What a page needs once it is in the document; an address that names a part of it scrolls to that part.
 async function afterDraw(page, name, part, pair) {
-  const at = page === "dataset" ? (part === "truth" && pair ? "correcting" : {pairs: "cases"}[part] ?? part)
+  const at = page === "dataset" ? (part === "truth" && pair ? "correcting" : part)
     : null;
   if (at) pick(at)?.scrollIntoView();
   sortable();

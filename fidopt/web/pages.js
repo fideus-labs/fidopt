@@ -154,11 +154,7 @@ const pages = {
     const run = new Set(sets.flatMap(s => linesOf(s).map(l => known(l.method))));
     const results = sets.reduce((n, s) => n + linesOf(s).filter(l => l.method !== "identity").reduce((m, l) => m + l.cases, 0), 0);
     const count = n => n.toLocaleString("en");
-    // a dozen first cases across the corpus: a chosen few, then one of each kind of image and task in turn
-    const tiles = SHOWCASE.filter(d => SETS[d] && D.thumbs.includes(d));
-    const kinds = Object.values(Object.groupBy(ORDER.filter(d => D.thumbs.includes(d) && !tiles.includes(d)), d => family(SETS[d].modalities[0]) + SETS[d].task));
-    for (let turn = 0; tiles.length < 12 && kinds.some(kind => kind[turn]); turn++) tiles.push(...kinds.map(kind => kind[turn]).filter(Boolean));
-    tiles.length = Math.min(tiles.length, 12);
+    const tiles = SHOWCASE.filter(d => D.thumbs.includes(d)).slice(0, 12);
     // the window under the title: a challenge's leaderboard, the first of those featured, beside a dozen of the
     // corpus's images; app.js shows another of them every few seconds
     const shown = featured()[0];

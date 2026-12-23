@@ -249,10 +249,7 @@ with `"apart"`, the reason a track is shown apart, `"truth"` and `"task"` when i
 and the family of datasets its development pairs are tuned with (`"family"`), if any.
 `python skills/add-dataset/scripts/thumbs.py <name>` draws its thumbnail, `<name>/thumb.webp`. Before the pull request, `fidopt lint --fix <name>` writes its `LICENSE.md` from the descriptor
 (the licence, its SPDX terms, the use it allows, the note on it, the source), and `fidopt lint <name>`, with
-`FIDOPT_DATASETS` naming the local copy, checks what the folder must hold: the descriptor's fields, its licence, its
-`LICENSE.md` and its `use`, its checksums, its
-`prepare.py` on the one interface, a derived dataset beside its source, its tracks as their other datasets define them,
-subjects shared both ways. It prints "nothing to fix" when all is well.
+`FIDOPT_DATASETS` naming the local copy, says what the folder lacks, or "nothing to fix".
 
 ## Storage
 

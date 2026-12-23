@@ -25,7 +25,7 @@ again; a row of a case it left as it was holds for it too, and the next run says
 never `truth/`. A label map that is scored is never handed over as a mask.
 
 **Built, then checked.** The dataset's `prepare.py` turns the provider's files into one folder a case and changes
-nothing else. `fidopt build` writes the cases, and `fidopt verify` compares every file with the checksums recorded
+nothing else, but for a wrong header or an intensity offset, which it corrects and says. `fidopt build` writes the cases, and `fidopt verify` compares every file with the checksums recorded
 beside the descriptor. Two results are comparable only on the same checksums.
 
 **One storage format.** Every image, mask and label map is an OME-Zarr store (NGFF 0.6, Zarr v3, sharded, lossless),
@@ -60,8 +60,7 @@ training split. A dataset of fewer than 20 subjects has 10 test cases and the re
 a pool are named in the draw's `held_out`, the reason in `split`, so the draw stays reproducible. Growing a split keeps the
 cases drawn first. A dataset whose strata, replayed, no longer give its cases back holds them as a fixed list: its
 descriptor keeps the draw's seed and count without its strata. Where subjects must be paired, they are sorted the same
-way and paired two by two. Development checksums are recorded too (`checksums_development.json`), and
-`fidopt run --dev --set` tries settings on them.
+way and paired two by two. Development checksums are recorded too (`checksums_development.json`).
 
 **The test ground truth.** Everything is public: the test cases and the development cases are on Hugging Face with their ground truth,
 as most providers publish theirs, and anyone can score a method on them. Where a dataset's licence forbids sharing its
@@ -157,9 +156,6 @@ A dataset may be a rigid task instead (`"registration": "rigid"`): its images do
 aligning them would leave nothing to measure. Only methods that can run a rigid stage alone are run on it, in a track
 of its own.
 
-**Frames and headers.** Where a provider's files carry a wrong header or an intensity offset, `prepare.py` fixes it
-and says so.
-
 ## 2. The field and its convention
 
 A method returns its field, the `DisplacementField` of its app, which the runner writes as `OUTDIR/DVF.nii.gz`: a float32 image on the fixed grid with one component per dimension (3, or 2 on a
@@ -244,8 +240,7 @@ terms forbid redistribution or ask each user to register (`"use": "ask"`) keeps 
 `fideus-labs/fidopt-restrictive` without its cases, each user building them, and its scores without result images.
 A dataset brought to the benchmark carries `"unofficial": true` until the maintainers accept it, and stays off the
 official board until then. The research board ranks every dataset, each shown with its terms, including
-those under non-commercial, no-derivatives or research-only terms or with no licence stated: their ground truth is no
-weaker, their terms are.
+those under non-commercial, no-derivatives or research-only terms or with no licence stated.
 
 **A segmentation is scored by structure, by name.** The dataset names its labels; the method writes its own
 labels and their names; the two meet through
@@ -350,8 +345,7 @@ its own.
 read by the same scorer, with no glue of its own. One engine measures every method's time and memory.
 KonfAI streams a volume by patches within the machine's memory, so a large image fits; a gain in the engine speeds up
 every method at once; and each app runs the same from the command line, in 3D Slicer
-or in a web browser, with no environment of its own to install. Agreement with the authors' code is what makes the
-port the method; the port is what makes it runnable by anyone and comparable with every other.
+or in a web browser, with no environment of its own to install.
 
 **Two tiers.** Tier 1 compares each tool's defaults. Tier 2 holds settings chosen for a task, by a challenge's
 organisers, by the authors for their entry, or by anyone who names the cases they tuned on. A tier 2 line is a
@@ -372,9 +366,6 @@ whose tool reads several passes them on, and its description says so.
 (its card, `<machine>/machine.json` of the scores). A machine's rows are written to its folder of `results/`, named
 by `--machine`, else `$FIDOPT_MACHINE`, else the hostname. A method that runs out of
 GPU memory fails the case, never falls back to the CPU.
-
-**Held to the authors' own configuration.** A method is compared with its authors' published script, not with a
-description of it. What a method is, its `app.json` says.
 
 ## 5. Leaderboards
 

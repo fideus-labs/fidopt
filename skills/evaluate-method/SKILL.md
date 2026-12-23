@@ -16,8 +16,6 @@ anything.
 **The shortest way, without an app:** compute your results your own way on the development cases, then `fidopt score`
 scores them ("Results computed elsewhere", in `docs/evaluate.md`). Steps 1 and 2 are the same.
 
-Every command has `--help`; `--json` on `datasets` and `table` is for an agent to read.
-
 ```bash
 # about 15 GB with the methods' environment; without a GPU, less: add
 #   --extra-index-url https://download.pytorch.org/whl/cpu
