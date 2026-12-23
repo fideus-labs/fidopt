@@ -1,10 +1,12 @@
 """Rewrite the card of each corpus repository (corpus.CORPORA: one a licence) from the descriptors and what it holds:
-python skills/add-dataset/scripts/hf_card.py. Run it after a dataset is merged, so that the counts shown are
-the committed partitions; its partition manifest (partitions.json, which also says what each dataset weighs) is written in
-the same commit.
+python skills/add-dataset/scripts/hf_card.py. It commits to their main branch, for a maintainer to run after a dataset is
+merged: it reads the corpus as merged (never FIDOPT_DATASETS), and writes its partition manifest (partitions.json, which
+also says what each dataset weighs) in the same commit.
 """
 
+import argparse
 import json
+import os
 
 from huggingface_hub import CommitOperationAdd, HfApi
 from huggingface_hub.hf_api import RepoFile, RepoFolder
@@ -113,6 +115,8 @@ def manifest(names: list[str]) -> dict:
 
 
 def main() -> None:
+    argparse.ArgumentParser(description=__doc__).parse_args()
+    os.environ.pop("FIDOPT_DATASETS", None)
     for repo in corpus.CORPORA.values():
         card(repo, sorted({n for t in corpus.tracks().values() for n in t["datasets"] if corpus.corpus_of(corpus.descriptor(n).get("use", "ask")) == repo}))
 

@@ -48,16 +48,21 @@ fidopt = "fidopt.cli:main"
 
 [tool.setuptools]
 packages = ["fidopt", "fidopt.evaluation"]
+package-dir = { "" = "." }  # an editable install found from the folder that holds the clone, itself named fidopt
 
 [tool.setuptools.package-data]
 # web/edge (KonfAI Edge, 18 MB) stays out: only fidopt site reads it, from a clone of the repository
 fidopt = ["web/*", "runners/*.py"]
 "fidopt.evaluation" = ["*.yml"]
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
 # The development environment, locked in pixi.lock: `pixi run test`, `pixi run serve`, `pixi run docs`. Its pins are
 # the versions the published rows were scored with; [project] keeps ranges, for `pip install`.
 [tool.pixi.workspace]
 channels = ["conda-forge"]
+requires-pixi = ">=0.87"
 # torch's macOS wheels are built for macOS 14
 platforms = ["linux-64", { subdir = "osx-arm64", macos = "14.0" }, "win-64"]
 
@@ -99,7 +104,7 @@ shibuya = "==2026.7.12"
 
 [tool.pixi.tasks]
 # every test: none needs the corpus or a GPU; the site's tests draw its pages with node
-test = "python -m pytest -q tests"
+test = "python -m pytest -q"
 # the boards (fidopt.io), from the published rows on Hugging Face (fidopt/published.py)
 site = "fidopt site _build/site"
 serve = { cmd = "python -m http.server 8090 -b 127.0.0.1 -d _build/site", depends-on = ["site"] }

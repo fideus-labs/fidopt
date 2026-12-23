@@ -10,7 +10,7 @@ fidopt takes four kinds of contribution, each with its own place and its own gui
 | A correction of a reference | a pull request on the corpus, opened from the dataset's page on [fidopt.io](https://fidopt.io) | [Correct a reference](docs/review.md) |
 | A change to fidopt's code or documentation | a pull request on this repository | below |
 
-Results are not a contribution: every line of a leaderboard is run by the maintainers, on the same machine. Bring the method.
+Results are not a contribution: every line of a leaderboard is run by the maintainers, on a reference machine that its line names. Bring the method.
 
 Spotted a problem? Open an issue: every number can be traced back, so every number can be questioned.
 
@@ -51,7 +51,9 @@ with its `"unofficial": true`; a commit takes it out once the dataset is accepte
 
 ## A change to the code
 
-A change to fidopt's code or documentation is a pull request on this repository. Before the first:
+A change to fidopt's code or documentation is a pull request on this repository, from a branch of your fork, its commits
+[Conventional](https://www.conventionalcommits.org). What two parts rely on (a descriptor's field, a row's key, the layout of
+a case) is changed in `docs/` or `PROTOCOL.md` first. Before opening it, with pixi 0.87 or later:
 
 ```bash
 pixi run test   # the tests; the first run downloads elastix

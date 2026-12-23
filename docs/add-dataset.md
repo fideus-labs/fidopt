@@ -93,7 +93,7 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
 |---|---|
 | `title`, `description` | the dataset's name, and one sentence on what a case is |
 | `task` | `registration` (the default), `segmentation` or `synthesis` |
-| `modalities`, `anatomy` | `["ct", "ct"]`, `"lung"`; for synthesis, the source then the target |
+| `modalities`, `anatomy` | `["ct", "ct"]`, `"lung"`; for synthesis, the source then the target ([the codes](contract.md)) |
 | `setting` | for a registration: `same patient`, `inter-patient`, `atlas to subject` |
 | `origin` | the dataset's own pages, papers and code |
 | `access` | `open`: anyone downloads it, without an account |

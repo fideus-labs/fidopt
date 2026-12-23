@@ -147,7 +147,7 @@ def dataset_name(name: str) -> str:
     lower = {k.lower(): k for k in known}  # a slip of case too: fives for FIVES
     close = [lower[c] for c in difflib.get_close_matches(name.lower(), lower, n=3)]
     raise argparse.ArgumentTypeError(f"no dataset {name!r}: " + (f"did you mean {', '.join(close)}?" if close else
-                                                                 "fidopt datasets lists them"))
+                                                                 "fidopt datasets lists them; one of your own is read where FIDOPT_DATASETS says"))
 
 
 def arguments() -> argparse.ArgumentParser:
@@ -357,6 +357,8 @@ def main() -> None:
     elif a.command == "draw":
         info, pool = corpus.descriptor(a.dataset), [p.name for p in a.source.iterdir() if p.is_dir()]
         key = "development" if a.development else "cases"
+        if a.development and not info.get("cases"):
+            raise SystemExit(f"{a.dataset} has no test case yet: they are drawn first, fidopt draw {a.dataset} --from {a.source}")
         avoid = a.avoid.read_text().split() if a.avoid else []
         info[key] = corpus.development(a.dataset, pool, a.development, avoid) if a.development else corpus.draw(a.dataset, pool)
         if a.development and len(info[key]) < a.development:

@@ -37,7 +37,10 @@ KonfAI releases it, take that version in `pyproject.toml` for `konfai` and `konf
 2. `fidopt/evaluation/<task>.yml`: the criterion where it belongs, streamed when it can be cut into patches.
 3. `fidopt/evaluation/__init__.py`: its key in `_KEYS` or in the rows function of its task.
 4. `tables.METRICS` (title, +1 when higher is better); `tables.MAIN` if it can be a dataset's main measure;
-   `tables.SHOWN` instead if it is shown and never ranked. The page's twin is `METRIC` in `fidopt/web/model.js`.
+   `tables.SHOWN` instead if it is shown and never ranked. `published.NUMBERS`, the measures of a row: its column in the
+   results, the API and the cases on the site. The page's twins are `METRIC` and `MEANS` (its legend) in `fidopt/web/model.js`.
+   A structure's measure is also averaged in `tables.on_own`, for a method that writes some structures only; one that a
+   structure left out does not worsen, as HD95, is never ranked (`unranked` in `corpus.descriptor`).
 5. `tests/reference_scorer.py` computes it independently with SimpleITK and NumPy, and `tests/test_contracts.py`
    checks KonfAI's rows against it on a synthetic case.
 6. PROTOCOL section 3: what it measures, on which voxels, its unit.

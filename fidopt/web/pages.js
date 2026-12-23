@@ -58,7 +58,7 @@ const narrowed = (datasets, words) => datasets.filter(d => words.every(w => `${d
 const shownBy = input => narrowed(input.dataset.list.split("+").filter(Boolean), typed(input.value));
 // How many challenges a gallery shows, the way to tick them all, and the link that ranks them together where a filter
 // leaves a few.
-const shownLine = (task, list, filtered, on = list.filter(d => ranked(d).length).length) => `<div class="shown" id="shown"><p><b>${list.length}</b> challenge${list.length === 1 ? "" : "s"} shown${on < list.length ? `, <b>${on}</b> with a method ranked` : ""}</p>`
+const shownLine = (task, list, filtered, on = list.filter(d => ranked(d).some(l => l.method !== "identity")).length) => `<div class="shown" id="shown"><p><b>${list.length}</b> challenge${list.length === 1 ? "" : "s"} shown${on < list.length ? `, <b>${on}</b> with a method ranked` : ""}</p>`
   + `<button class="link" type="button" id="select-shown" data-script>Select all shown</button>`
   + (filtered && unmixed(list).length >= 2 && list.length <= TOGETHER ? `<a class="btn" href="#/${task}/together/${esc(unmixed(list).join("+"))}">Rank ${list.length > unmixed(list).length ? unmixed(list).length + " of them" : `these ${list.length} datasets`} together</a>` : "") + `</div>`;
 // The bar of the challenges ticked (PICKED), fixed at the bottom of the screen while there is one: how many, the way to
@@ -257,7 +257,7 @@ const pages = {
     const card = k => { const m = about(k), n = rankedSets(k), [name] = named(appAt(k));
       return `<article class="method" data-method="${esc(k)}">${scene(k, ` loading="lazy"`) || `<div class="scene none"><i>${esc(name)}</i></div>`}`
         + `<div><div class="tags">${methodTags(k)}</div><h3><a href="#/method/${esc(k)}">${esc(name)}</a></h3><p>${esc(m.summary)}</p>`
-        + `<footer><span>${n ? `Ranked on ${n} dataset${n > 1 ? "s" : ""}` : "Not ranked yet"}</span><span>${esc(m.licence ?? "")}</span></footer></div></article>`; };
+        + `<footer><span>${n ? `Ranked on ${n} dataset${n > 1 ? "s" : ""}` : "Not ranked yet"}</span><span>${esc(m.licence ?? "")}${m.marked === m.licence ? "" : unopen(m.marked)}</span></footer></div></article>`; };
     return banner("", "Methods", `Each one is a <a href="${DOCS("read", "using-a-method")}" rel="noopener">KonfAI app</a>, the model with what runs it, at a fixed version and held to its authors' own results. Open one to run it yourself.`,
         taskTabs(choice.task, t => link({...choice, task: t}), t => methodsMatching({...choice, task: t}).length, "All tasks"))
       + `<div class="wrap">${browse("methods", facetRows(choice, facets, link, next => methodsMatching(next).length),
@@ -275,10 +275,10 @@ const pages = {
     // its standing on each challenge, the best place first: the place it holds there (or could, where it is tied), among how
     // many, and its score on the dataset's main measure
     const standing = lines.map(([d, l]) => [d, l, ranked(d)]).sort((a, b) => (place(a[2], a[1]) ?? Infinity) - (place(b[2], b[1]) ?? Infinity));
-    // a line's row: its dataset (and preset), then these cells, then what failed and the time
+    // a line's row: its dataset (and preset), then these cells, then the time and the day it ran
     const lineRow = (d, l, cells) => `<tr class="${l.rank == null ? "off" : ""}"><td class="name">${setLink(d)}${l.cases < l.of ? tag(`${l.cases}/${noun(d, l.of)}`, "warn") : ""}</td>`
-      + `${several ? `<td>${esc(l.method.split("#")[1] ?? "Default")}</td>` : ""}${cells}<td class="n">${l.failed ? tag(l.failed, "bad") : "0"}</td><td class="n">${num(l.seconds, 0)}</td></tr>`;
-    const lineHead = cells => `<thead><tr><th>Dataset</th>${several ? `<th>Preset</th>` : ""}${cells}<th class="n">Failed</th><th class="n">Time s</th></tr></thead>`;
+      + `${several ? `<td>${esc(l.method.split("#")[1] ?? "Default")}</td>` : ""}${cells}<td class="n">${num(l.seconds, 0)}</td><td class="small">${esc(l.date)}</td></tr>`;
+    const lineHead = cells => `<thead><tr><th>Dataset</th>${several ? `<th>Preset</th>` : ""}${cells}<th class="n">Time s</th><th>Run on</th></tr></thead>`;
     const row = ([d, l, ranks]) => { const key = mainMetric(d); return lineRow(d, l, ""
       + `<td class="c">${heldPlace(ranks, l)}</td><td class="n">${l.rank == null ? `not ranked<small class="ci">${esc(why(d, l))}</small>` : `of ${ranks.length}`}</td>`
       + `<td class="n">${shown(key, l[key])}</td><td class="small">${esc(label(key, d))} ${arrow(METRIC[key].better)}</td>`
@@ -315,12 +315,12 @@ const pages = {
           "<b>Ground truth made by people.</b> The main leaderboards are scored on what people made: contours and landmarks that experts drew, placed or checked, and for synthesis the real image. Datasets a program annotated are ranked apart, and say so.",
           "<b>Baselines at their best.</b> Each baseline is a KonfAI app at a pinned version, held to its authors' own results and compared with its official configuration. Its authors are invited to check how it runs.",
           "<b>Tuning in plain sight.</b> Defaults compete with defaults. Settings chosen for a task are a line apart, and a method tuned on a dataset's test cases is not ranked there.",
-          "<b>Everything in the open.</b> Every number names its method version, its machine and its date. Failures, results worse than doing nothing and ties the test cannot break are shown as they are."])}
+          "<b>Everything in the open.</b> Every number names its method version, its machine and its date. Results worse than doing nothing and ties the test cannot break are shown as they are; a method has a line on a dataset once it gives a result on every case."])}
           <p>The rules are public and versioned: <a href="${DOCS("protocol")}" rel="noopener">read them in full</a>, or <a href="#/contribute">bring a method</a>.</p></div></section>
       <section><h2>Who keeps it</h2>
           <p>The benchmark is developed by Valentin Boussot and Matt McCormick at <a href="https://fideus.io" rel="noopener">Fideus Labs</a>. Some of the methods ranked are their own (IMPACT-Reg, ImpactSynth, IMPACT-Seg): run and scored as every other.</p>
           <p>The code is released under the Apache 2.0 licence; each dataset and each method keeps its own, named on its page. fidopt stands on the work of the teams who released them.</p>
-          <p><b>A preview.</b> The datasets and the results are still being consolidated: a number can change until the paper that describes the benchmark, with which the code's repository opens. This is fidopt ${esc(D.version)}, generated on ${esc(D.generated)}.</p>
+          <p><b>A preview.</b> The datasets and the results are still being consolidated: a number can change until the paper that describes the benchmark. This is fidopt ${esc(D.version)}, generated on ${esc(D.generated)}.</p>
           <p><b>To cite it</b>, until that paper: “fidopt, https://fidopt.io, version ${esc(D.version)}, ${esc(D.generated)}”, with the authors of the dataset and of the methods you name; their pages say who.</p></section></div>`;
   },
 

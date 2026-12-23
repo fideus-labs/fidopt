@@ -101,7 +101,9 @@ def against(path, dataset: str, name: str, what: str) -> list[str] | None:
         return [str(error)]
     except RuntimeError:
         return [f"{Path(path).name} cannot be read as an image"]
-    if new.GetDimension() == 3:  # the same voxels whatever way a tool stores its axes, as the site takes them
+    if old.GetDimension() == 2 and new.GetDimension() == 3 and new.GetSize()[2] == 1:  # a 2D map a tool wrote as one slice
+        new = new[:, :, 0]
+    if new.GetDimension() == old.GetDimension() == 3:  # the same voxels whatever way a tool stores its axes, as the site takes them
         new = sitk.DICOMOrient(new, sitk.DICOMOrientImageFilter.GetOrientationFromDirectionCosines(old.GetDirection()))
     return [off] if (off := fields.off_grid(new, old, Path(path).name)) else changed(
         *(sitk.GetArrayFromImage(image) for image in (new, old)), descriptor(dataset)["truth"]["labels"])
@@ -110,7 +112,7 @@ def against(path, dataset: str, name: str, what: str) -> list[str] | None:
 def compare(address: str) -> list[str]:
     """What each correction of this pull request changes, its files read at the pull request's head, beside the case on
     this machine (fidopt get DATASET --test). Landmarks, a mask, a target and an archive are for its reviewer's eyes."""
-    if not (found := re.fullmatch(r"(?:https://huggingface\.co/datasets/)?([\w.-]+/[\w.-]+)/discussions/(\d+)/?", address)):
+    if not (found := re.fullmatch(r"(?:https://huggingface\.co/datasets/)?([\w.-]+/[\w.-]+)/discussions/(\d+)/?(?:#.*)?", address)):
         raise SystemExit(f"{address}: not the address of a pull request, https://huggingface.co/datasets/<repository>/discussions/<number>")
     repository, number = found[1], int(found[2])
     fetch = lambda path: Path(huggingface_hub.hf_hub_download(repository, path, repo_type="dataset", revision=f"refs/pr/{number}"))

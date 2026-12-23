@@ -376,6 +376,8 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     for (method, _), v in lines:
         if v.get("coverage", [0, 0])[0] < v.get("coverage", [0, 0])[1]:
             print(f"  {method}: scored on the {v['coverage'][0]} of {v['coverage'][1]} structures it writes (--structures: one by one)")
+        if v.get("licence"):
+            print(f"  {method}: its licence, or that of the data it learnt from, is not an open one: {v['licence']}")
         if v.get("changed"):
             print(f"  {method}: its app is not the one these rows are of: run it again")
     if any(v.get("below_zero") for _, v in lines):

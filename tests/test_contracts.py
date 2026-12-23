@@ -285,6 +285,24 @@ def test_the_draw_follows_the_seed_the_strata_and_leaves_development_out(monkeyp
     assert corpus.draw("x", pool) == drawn
 
 
+def test_a_descriptor_being_written_is_refused_in_words(monkeypatch, tmp_path):
+    """Development cases asked for before the test cases are drawn, and a descriptor that is not JSON yet, named."""
+    hub(monkeypatch, tmp_path, {"Mine": {"draw": {"seed": 1, "count": 10}}})
+    monkeypatch.setattr(sys, "argv", ["fidopt", "draw", "Mine", "--from", str(tmp_path), "--development", "3"])
+    with pytest.raises(SystemExit, match="Mine has no test case yet"):
+        cli.main()
+    (tmp_path / "datasets" / "Mine" / "dataset.json").write_text('{"title": "Mine"')
+    with pytest.raises(SystemExit, match=r"Mine/dataset.json is not JSON: .*line 1"):
+        corpus.descriptor("Mine")
+
+
+def test_the_corpus_card_is_not_published_by_asking_for_help():
+    """The script that commits the corpus's card does nothing but print its help when asked for it."""
+    script = Path(__file__).parents[1] / "skills" / "add-dataset" / "scripts" / "hf_card.py"
+    said = subprocess.run([sys.executable, str(script), "--help"], capture_output=True, text=True, timeout=60, env={**os.environ, "HF_HUB_OFFLINE": "1"})
+    assert said.returncode == 0 and "commits to their main branch" in " ".join(said.stdout.split())
+
+
 def test_more_development_cases_leave_the_test_cases_as_drawn(monkeypatch):
     pool = [f"a{i}" for i in range(14)] + [f"b{i}" for i in range(8)] + [f"c{i}" for i in range(5)] + ["a14", "a15", "a16"]
     spec = {"draw": {"seed": 1, "count": 10, "strata": {k: [n for n in pool if n[0] == k] for k in "abc"}},
@@ -340,7 +358,7 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         hub(monkeypatch, repository, {"Reg": reg, "Empty": {**reg, "development": []}},
             {"zero": {"title": "z", "summary": "z", "device": "cpu"}})  # a method that writes the zero field
         script = repository / "apps" / "zero" / "run.sh"
-        script.write_text(f"#!/bin/sh\nexec {sys.executable} -c 'import sys, SimpleITK as s, numpy as n; from fidopt import store; f = store.read(sys.argv[1]); "
+        script.write_text(f"#!/bin/sh\nexec '{sys.executable}' -c 'import sys, SimpleITK as s, numpy as n; from fidopt import store; f = store.read(sys.argv[1]); "
                           "d = s.GetImageFromArray(n.zeros((*f.GetSize()[::-1], 3), n.float32), isVector=True); "
                           "d.CopyInformation(f); s.WriteImage(d, sys.argv[3] + \"/DVF.nii.gz\")' \"$@\"\n")
         script.chmod(0o755)
@@ -1952,7 +1970,7 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
         (methods / name).mkdir(parents=True)
         (methods / name / "app.json").write_text(json.dumps({**manifest(info), "terminology": {k: {"name": v} for k, v in terminology.items()}}))
     script = methods / "blobs" / "run.sh"
-    script.write_text(f"#!/bin/bash\nexec {sys.executable} - \"$@\" <<'PY'\n"
+    script.write_text(f"#!/bin/bash\nexec '{sys.executable}' - \"$@\" <<'PY'\n"
                       "import json, sys\nimport numpy as np, SimpleITK as sitk\n"
                       "from fidopt import store; image = store.read(sys.argv[1]); a = sitk.GetArrayFromImage(image)\n"
                       "out = np.zeros(a.shape, np.int32); out[a == 200] = 7; out[0, 0, 0] = 10\n"  # one voxel of liver where there is none
@@ -2080,7 +2098,7 @@ def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
         # a method that knows the answer: 5 off in the mask, 50 around it, 1000 in the air
         {"plus5": {"title": "plus5", "task": "synthesis", "device": "cpu", "summary": "", "source": "", "version": "0", "licence": "MIT", "paper": ""}})
     script = root / "apps" / "plus5" / "run.sh"
-    script.write_text(f"#!/bin/bash\nexec {sys.executable} - \"$@\" <<'PY'\n"
+    script.write_text(f"#!/bin/bash\nexec '{sys.executable}' - \"$@\" <<'PY'\n"
                       "import sys\nimport SimpleITK as sitk\n"
                       "from fidopt import store; image = store.read(sys.argv[1], sitk.sitkFloat32)\n"
                       "a = sitk.GetArrayFromImage(image)\nout = 2 * a - 1000 + 50\nout[8:12, 8:16, 8:20] -= 45\nout[a == 0] += 950\n"
@@ -2274,6 +2292,16 @@ def test_a_build_says_what_a_person_must_look_at(monkeypatch, tmp_path, capsys):
     (source / "f.csv").write_text("")
     with pytest.raises(SystemExit, match="no fixed landmark was read"):
         build.build("Pairs", tmp_path / "raw", None, False)
+    truth = tmp_path / "data" / "Pairs" / "test" / "c" / "truth"
+    shutil.rmtree(truth), truth.mkdir()
+    values = np.zeros((10, 9, 8), np.float32)
+    values[0, 0, 0] = np.nan
+    store.write(sitk.GetImageFromArray(values), truth / "target.ome.zarr")
+    assert "target.ome.zarr holds values that are no number" in " ".join(build.doubts(truth.parent, info))
+    store.write(sitk.Image(8, 9, 11, sitk.sitkFloat32), truth / "target.ome.zarr")
+    assert "target.ome.zarr is not on the image's grid" in " ".join(build.doubts(truth.parent, info))
+    shutil.rmtree(truth), truth.mkdir()
+    assert "it holds no ground truth" in build.doubts(truth.parent, info)[0]
     assert build.unbuildable({**info, "aligned": False, "alignment": "elastix-rigd"}) and not build.unbuildable(info)
     assert build.unbuildable({**info, "development_source": {"layout": {"fixed_landmarks": "f.csv"}}})  # the development cases' own layout
 

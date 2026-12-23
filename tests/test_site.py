@@ -294,6 +294,22 @@ def test_a_dataset_shows_its_challenges_own_leaderboards(drawn_data):
     assert "Phase &lt;one&gt;" not in site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"]
 
 
+def test_a_licence_that_is_not_open_is_marked_wherever_its_method_is_ranked(drawn_data):
+    """The licence a method's line is marked with is beside its name in its dataset's table, in the first lines of a
+    card and in a ranking over several datasets; the days its lines ran are on its page; what lines measured on two
+    machines cost is not compared."""
+    content = json.loads(drawn_data)
+    base, app = plain(content, "registration"), next(iter(content["known"]))
+    mine = {**line(content["known"][app]["app"], 1.0, 1, [1, 1]), "licence": "CC-BY-NC-4.0", "date": "2026-12-01"}
+    content["datasets"] = {n: {**base, "title": n, "admitted": True, "previews": {}, "board": [mine, {**line("beta", 2.0, 2, [2, 2]), "machine": second}]}
+                           for n, second in (("SetA", "m"), ("SetB", "other"))}
+    a, b, together, home, method = (site.drawn(json.dumps(content), ["dataset/SetA", "dataset/SetB", "registration/together/SetA+SetB", "registration", f"method/{app}"]).values())
+    for page in (a, b, together, home):
+        assert page.count("CC-BY-NC-4.0") >= 1
+    assert "CC-BY-NC-4.0" in home.split('<ol class="podium">')[1].split("</li>")[0] and "2026-12-01" in method and "Run from 2026-12-01 to 2026-12-01." in a
+    assert '<td class="n best">1</td>' in a and '<td class="n best">1</td>' not in b
+
+
 def test_a_line_no_better_than_the_zero_field_is_shown_marked_and_not_ranked(drawn_data):
     content = json.loads(drawn_data)
     name = next(n for n, s in content["datasets"].items() if s["task"] == "registration" and len(s["cases"]) > 1)

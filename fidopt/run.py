@@ -44,7 +44,7 @@ import psutil
 import SimpleITK as sitk
 
 from . import __version__, fields, large, previews, prompted, published, store, truth
-from .corpus import RESULTS, Case, builds, dataset_file, descriptor, development_results, label_map_flaw, present, results, settings, slug, task
+from .corpus import RESULTS, Case, builds, dataset_file, descriptor, development_results, label_map_flaw, present, results, settings, slug, task, written
 
 #: The Hugging Face repository of each task's apps, an app a folder (<App>/app.json); its apps.json names the apps of
 #: other repositories the task's benchmark runs too
@@ -190,7 +190,7 @@ def _apps_of(local: str | None) -> dict[str, Path]:
         found |= {app: path for app in elsewhere if (path := _fetched(app))}
     if local:
         found |= {f"{repository}:{p.parent.name}": p for p in Path(local).glob("*/app.json")
-                  if (repository := REPOSITORIES.get(task(json.loads(p.read_text()))))}
+                  if (repository := REPOSITORIES.get(task(written(p))))}
     return found
 
 
@@ -232,7 +232,7 @@ def methods() -> list[str]:
     is not a method."""
     found = []
     for app, path in sorted(_apps().items()):
-        said = json.loads(path.read_text())
+        said = written(path)
         if "device" in said:
             found += [*([] if said.get("presets_only") else [app]), *(f"{app}#{preset}" for preset in said.get("presets") or {})]
     return found
@@ -244,7 +244,7 @@ def described(method: str) -> bool:
     if method == "identity" or not (path := _manifest(method)):
         return False
     preset = split(method)[2]
-    return not preset or preset in (json.loads(path.read_text()).get("presets") or {})
+    return not preset or preset in (written(path).get("presets") or {})
 
 
 # what an app.json says for a benchmark, beside what describes the app to konfai-apps (docs/add-method.md)
@@ -273,7 +273,7 @@ def method_info(method: str) -> dict:
             near = [f"{typed}:{entry}" if (entry := m.rpartition(":")[2]) in mine else m for m in near]
         raise SystemExit(f"no method {method}: neither a published app nor one in FIDOPT_APPS ({os.environ.get('FIDOPT_APPS') or 'not set'})"
                          + (f"; did you mean {', '.join(near)}?" if near else ""))
-    said, preset = json.loads(path.read_text()), split(method)[2]
+    said, preset = written(path), split(method)[2]
     if preset and preset not in (said.get("presets") or {}):
         raise SystemExit(f"{split(method)[0]} has no preset {preset}: {', '.join(said.get('presets') or {}) or 'it has none'}")
     own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], **{to: " ".join(re.sub(r"<[^>]+>", " ", said.get(key) or "").split()) for to, key in (("summary", "short_description"), ("about", "description"))},  # a catalogue's HTML

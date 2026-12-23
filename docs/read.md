@@ -28,7 +28,7 @@ Until one has, the order is provisional, and the page says so.
 
 *Read before comparing*, at the top of a dataset's page, says where its ground truth falls short.
 
-The **official board** ranks the datasets whose licence allows a public leaderboard, once the maintainers have accepted
+The **official board** ranks the datasets whose licence is open, commercial use included, once the maintainers have accepted
 them. The **research board** ranks every dataset, and marks the ones that are `non-commercial` or `unofficial` (not
 accepted yet). The two hold the same scores.
 

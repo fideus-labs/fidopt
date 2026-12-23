@@ -771,10 +771,12 @@ def unbuildable(info: dict) -> list[str]:
 
 
 def doubts(folder: Path, info: dict) -> list[str]:
-    """What a person must look at in a case just built: landmarks outside their image (left in voxels, or on RAS axes),
-    a label map off its image's grid, empty, or holding what the descriptor does not name (a large store's voxels are
-    not read). Landmarks that are not pairs are refused."""
-    truth, found, points = folder / "truth", [], []
+    """What a person must look at in a case just built: no ground truth at all, landmarks outside their image (left in
+    voxels, or on RAS axes), a label map or a target off its image's grid, a map empty or holding what the descriptor does
+    not name, a target with a value that is no number (a large store's voxels are not read). Landmarks that are not pairs
+    are refused."""
+    truth, points = folder / "truth", []
+    found = [] if any(truth.iterdir()) else ["it holds no ground truth: the layout names none, or by a key that is not one of docs/add-dataset.md"]
     names = info.get("truth", {}).get("labels")
     for side in ("image", "fixed", "moving"):
         if not (image := folder / f"{side}{store.SUFFIX}").exists():
@@ -789,6 +791,10 @@ def doubts(folder: Path, info: dict) -> list[str]:
                 found.append(f"{labels.name} is empty")
             elif isinstance(names, dict) and (more := sorted({int(v) for v in values} - {0, *map(int, names)})):
                 found.append(f"{labels.name} holds {', '.join(map(str, more[:5]))}{' …' if len(more) > 5 else ''}, which truth.labels does not name: never scored")
+        if (target := truth / f"target{store.SUFFIX}").exists():
+            given = store.read(target)
+            if why := fields.off_grid(given, grid, target.name) or (not np.isfinite(sitk.GetArrayViewFromImage(given)).all() and f"{target.name} holds values that are no number"):
+                found.append(why)
         if (rows := truth / f"{side}_landmarks.csv").exists() and not rows.stat().st_size:
             raise RuntimeError(f"no {side} landmark was read in its file")
         if rows.exists():

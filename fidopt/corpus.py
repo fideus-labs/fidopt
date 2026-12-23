@@ -320,10 +320,18 @@ def sizes() -> dict[str, int]:
             for name, d in json.loads(path.read_text())["datasets"].items() if d.get("bytes")}
 
 
+def written(path: Path) -> dict:
+    """What a JSON file written by hand says, a descriptor or an app.json: one that is not JSON is refused by its name."""
+    try:
+        return json.loads(path.read_text())
+    except ValueError as error:
+        raise SystemExit(f"{path} is not JSON: {error}") from None
+
+
 def descriptor(dataset: str) -> dict:
     """The dataset's descriptor; one derived from another (``from``) with what it takes from it filled in."""
     here = _index().get(dataset) or folder(dataset)  # the descriptor alone: the rest of its folder is not needed
-    info = json.loads((here / "dataset.json").read_text())
+    info = written(here / "dataset.json")
     if "from" in info:
         spec, source = info["from"], descriptor(info["from"]["dataset"])
         sides = spec.get("images", [None])  # one case an image, or one a pair

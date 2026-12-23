@@ -22,6 +22,8 @@ const links = urls => (urls || []).map(url => web(url)
 const facts = pairs => `<dl class="facts">${pairs.filter(([, value]) => value)
   .map(([key, value]) => `<div><dt>${esc(key)}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
 const tag = (text, tone = "", tip) => `<span class="tag ${tone}"${attrs({title: tip})}>${esc(text)}</span>`;
+// What is marked beside a method: its licence, or that of the data it learnt from, when it is not an open one.
+const unopen = why => why ? tag(why, "warn", "Its licence, or the licence of the data it learnt from, is not among the open ones.") : "";
 // A place, in its colour.
 const pos = p => p == null ? "" : `<span class="pos p${Math.min(p, 4)}">${p}</span>`;
 // What keeps a dataset off the official board, the research one ranking it: its licence, or the maintainers' word to come.
@@ -48,9 +50,9 @@ const KIND = {labels: "contours", landmarks: "landmarks", target: "target image"
 const grades = dataset => Object.entries(SETS[dataset].truth.quality || {}).map(([kind, grade]) =>
   `<span class="gt ${esc(grade)}" title="${esc(SETS[dataset].truth[kind + "_about"] ?? (what => typeof what === "object" ? Object.values(what).join(", ") : what)(SETS[dataset].truth[kind]))}">${KIND[kind] ?? esc(kind)} ${GRADE[grade] ?? esc(grade)}</span>`).join(" ");
 // What a dataset's results are checked against, in its provider's words.
-const checkedAgainst = d => { const {truth} = SETS[d];
+const checkedAgainst = d => { const {truth, unit = "mm"} = SETS[d];
   return `<p class="small"><b>Checked against</b> ${grades(d)} ${esc([truth.labels_about ?? (typeof truth.labels === "string" ? truth.labels : ""), truth.landmarks, truth.target,
-    truth.tolerance_mm != null && `surface Dice within ${typeof truth.tolerance_mm === "number" ? `${truth.tolerance_mm} mm` : series(Object.entries(truth.tolerance_mm).map(([name, mm]) => `${mm} mm for ${name.replaceAll("_", " ")}`))}`].filter(Boolean).join(" · "))}</p>`; };
+    truth.tolerance_mm != null && `surface Dice within ${typeof truth.tolerance_mm === "number" ? `${truth.tolerance_mm} ${unit}` : series(Object.entries(truth.tolerance_mm).map(([name, within]) => `${within} ${unit} for ${name.replaceAll("_", " ")}`))}`].filter(Boolean).join(" · "))}</p>`; };
 
 // The task a reader is in: chosen with the same tabs on the leaderboards, the datasets and the methods, and kept from
 // one of these sections to the next, and from one visit to the next. None: every task.
