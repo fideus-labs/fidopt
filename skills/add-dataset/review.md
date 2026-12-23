@@ -9,8 +9,8 @@ For each dataset check, in this order, and stop at the first thing that blocks:
 1. **Source and licence.** Open the deposit's page, the data paper, the challenge's pages and those of every
    collection the images came from yourself, with their dates. The licence and `use` must match the most restrictive
    of the holders' latest statements (rule 1 of the skill). No source that needs an account or a form.
-2. **No image twice.** No patient, subject or image shared with a dataset already in the corpus, none shared between
-   the test and the development cases. Say how you checked. An image-based check counts only if it was shown to find
+2. **One subject, one side.** No patient or subject both a test and a development case, in the dataset or across it and
+   one already in the corpus; those it shares are declared (`shared_subjects`), and no image is copied. Say how you checked. An image-based check counts only if it was shown to find
    a known duplicate pair. A derived dataset keeps its source's split.
    No patient named in a file, a header or on an image.
 3. **Truth.** Who made it, on which images, how dense. Does `quality` say it honestly, does it pass the bar for a main

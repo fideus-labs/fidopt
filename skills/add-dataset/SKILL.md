@@ -40,7 +40,8 @@ descriptor key.
    ranked apart, never dropped, with a truth made as that section says: labels from the corpus's `tools/segment.py`
    (`corpus.tool("segment")`), or a known warp, drawn again from its seed at every build and never stored, whose test
    cases only the maintainers build (`FIDOPT_WARP_SECRET`).
-4. **No image twice.** No subject in two datasets, nor in both the test and development cases of one. Search every
+4. **One subject, one side.** A subject is never a test case and a development case, in one dataset or across two, and
+   one that another dataset holds is declared (`shared_subjects`). Search every
    descriptor and `prepare.py` for the source collection, its DOI and its subject ids. When another task would hold
    the same images, derive the dataset (`"from"`). Settle identity from metadata first (ids, demographics, headers).
    An image-based duplicate check counts only after it finds a known duplicate pair: report both numbers.
