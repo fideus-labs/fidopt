@@ -266,20 +266,20 @@ mean over the structures so scored, and the line says how many of the ground tru
 HD95 is the mean over the structures it produced: shown, never ranked, since a structure left out has no distance and
 would otherwise help the line. A failed case is an empty map.
 
-**A synthesis is scored inside the body.** The synthetic image against the real image of the target modality,
-where the dataset's mask (or the real image's Otsu body) is: the mean absolute error in the target's units, the PSNR and
-the SSIM at the descriptor's dynamic range, with KonfAI's criteria. The mean absolute error is SynthRAD's; the PSNR and the
-SSIM do not compare with the challenge's, which first clips both images to a fixed range of Hounsfield units and, for the
-SSIM, shifts them to start at 0: here the values are taken as they are. How the real image was brought onto the source
-image's grid is the dataset's own: its transforms are kept beside its descriptor (`<name>/transforms/`). No image stands in
-for a failed case: the line is incomplete, shown and not ranked, until the case is produced. On every synthesis,
-`identity`, the source as given in its own units (of a source of several sequences, the first), is the floor a method
-has to beat, across modalities too: a CBCT as it is against its CT, an MR against a CT. Unlike the zero field, it is
-ranked. A dataset whose target is a CT may ask
-for the anatomy kept (`truth.geometry`): the segmentation app that `fidopt/evaluation/synthesis.yml` names segments the
-synthetic and the real image,
-and the Dice and HD95 of its structures are shown beside the line, never ranked, the reference being a program's
-reading of the real image.
+**A synthesis is scored inside the body.** The synthetic image against the real image of the target modality, where the
+dataset's mask (or the real image's Otsu body) is: the mean absolute error in the target's units, the PSNR and the SSIM
+at the descriptor's dynamic range, with KonfAI's criteria. The SSIM is scikit-image's (a uniform window 7 voxels wide),
+both images set to 0 outside the mask, averaged over the mask's voxels at least 3 from the image's border. The mean
+absolute error is SynthRAD's; the PSNR and the SSIM do not compare with the challenge's, which first clips both images
+to a fixed range of Hounsfield units and, for the SSIM, shifts them to start at 0: here the values are taken as they
+are. How the real image was brought onto the source image's grid is the dataset's own: its transforms are kept beside
+its descriptor (`<name>/transforms/`). No image stands in for a failed case: the line is incomplete, shown and not
+ranked, until the case is produced. On every synthesis, `identity`, the source as given in its own units (of a source of
+several sequences, the first), is the floor a method has to beat, across modalities too: a CBCT as it is against its CT,
+an MR against a CT. Unlike the zero field, it is ranked. A dataset whose target is a CT may ask for the anatomy kept
+(`truth.geometry`): the segmentation app that `fidopt/evaluation/synthesis.yml` names segments the synthetic and the
+real image, and the Dice and HD95 of its structures are shown beside the line, never ranked, the reference being a
+program's reading of the real image.
 
 **Parity with Learn2Reg.** `fidopt table --parity` compares the zero field on each dataset taken from the challenge
 with the organisers' own zero-displacement submission (`<name>/official_zero.json` in the dataset's folder). Every

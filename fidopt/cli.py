@@ -95,7 +95,7 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
     if not info["source"].get("fetch") or info.get("access", "open") != "open":
         raise SystemExit(f"{dataset} is not fetched by a command yet. Its data: {', '.join(info.get('origin', [])[:2])} "
                          f"(access: {info.get('access', 'open')}). {script} says how to prepare it; then fidopt build "
-                         f"{dataset} --from OUT --dev.")
+                         f"{dataset} --from OUT " + (f"--train --avoid {avoid}" if train else f"--dev --count {count}" if count else "--dev") + ".")
     if not script.exists():  # its folder fetched without it: offline, the hub's copy unread
         raise SystemExit(f"{dataset}: its {script.name} is not on this machine and the corpus repository could not be read "
                          f"(offline?): fidopt get {dataset} brings it once online")
