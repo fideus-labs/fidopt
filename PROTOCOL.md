@@ -225,7 +225,7 @@ it, and the next `fidopt run` runs the case again. The rows' one copy is the Hug
 (`scores/<task>.parquet`), and `fideus-labs/fidopt-results-restrictive` for the datasets under non-commercial terms: a
 dataset's rows are in the repository of its licence, as its data is. The boards read their latest revision. A run's
 rows stay in `results/<machine>/<method>/<dataset>.json` on the machine that ran it, read over the published ones,
-until a maintainer's `fidopt publish` sends each to its dataset's repository. The result itself is kept for the site's
+until a maintainer's `fidopt publish` sends each whole line, no case missing or failed, to its dataset's repository. The result itself is kept for the site's
 viewer, as `docs/results-format.md` says; nothing on a large dataset.
 
 **A failure is a row.** A case with no field, an invalid field, or a timeout is recorded with its error and counts as

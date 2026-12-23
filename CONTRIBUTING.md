@@ -54,7 +54,7 @@ with its `"unofficial": true`; a commit takes it out once the dataset is accepte
 A change to fidopt's code or documentation is a pull request on this repository. Before the first:
 
 ```bash
-pixi run test   # the tests
+pixi run test   # the tests; the first run downloads elastix
 pixi run docs   # the documentation, built as docs.fidopt.io serves it
 ```
 

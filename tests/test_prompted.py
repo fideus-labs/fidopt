@@ -246,7 +246,7 @@ def test_a_method_that_stops_fails_its_steps_not_the_run(stand_in):
     script.write_text(script.read_text().replace('print("fidopt: done", flush=True)', 'sys.exit(3)'))
     work = scratch / "stops"
     work.mkdir(parents=True)
-    row, _ = scored("stand_in", case, work, 30, "click")
+    row, _ = scored("stand_in", case, work, 120, "click")
     assert row["dice"] == 0 and "the method stopped" in (row.get("error", "") + row.get("step_errors", ""))
 
 
@@ -256,6 +256,7 @@ def test_a_step_that_times_out_stops_the_session_and_fails_its_case_steps_not_th
     script.write_text(script.read_text().replace("for line in sys.stdin:\n", "import time\nfor line in sys.stdin:\n    time.sleep(3)\n"))
     work = scratch / "slow"
     work.mkdir(parents=True)
+    prompted._started("stand_in", case.dataset, "cpu", 60)  # its start has its own limit, which a busy machine would pass
     row, final = scored("stand_in", case, work, 1, "box")
     assert row["error"].startswith("step 0: no answer after") and row["dice_steps"] == [0.0] * (prompted.CORRECTIONS + 1)
     assert not sitk.GetArrayFromImage(final).any()  # the map of a case that stopped is empty

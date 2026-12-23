@@ -306,13 +306,14 @@ def main() -> None:
         from .corpus import descriptor, task
         from .structures import match
         labels = lambda info: found if isinstance(found := info.get("truth", {}).get("labels"), dict) else {}
+        sided = {i: f"{a.structure} {side}" for i, side in enumerate(("", "left", "right"))}  # hippocampus finds the left one too
         listed = [{"name": name, "task": task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),
                    "modalities": info.get("modalities"), "dimension": info.get("dimension", 3),
                    "cases": len(info.get("cases", [])), "development": len(info.get("development", [])),
                    "spdx": info.get("spdx"), "use": info.get("use"), "tracks": info.get("tracks", []),
                    "structures": list(labels(info).values())}
                   for name in datasets() if a.task in (None, task(info := descriptor(name)))
-                  and (not a.structure or any(match(labels(info), {1: a.structure}).values()))]
+                  and (not a.structure or any(match(labels(info), sided).values()))]
         if a.json:
             print(json.dumps(listed))
         if not listed:
@@ -372,7 +373,11 @@ def main() -> None:
         sys.exit(lint(a.dataset, a.fix))
     elif a.command == "verify":
         from .build import verify
-        sys.exit(0 if all([verify(d, a.dev) for d in a.dataset or datasets()]) else 1)
+        from .corpus import root
+        split = "development" if a.dev else "test"
+        if not (named := a.dataset or [d for d in datasets() if (root() / d / split).is_dir()]):
+            raise SystemExit(f"no {split} case under {root()}")
+        sys.exit(0 if all([verify(d, a.dev) for d in named]) else 1)
     elif a.command == "run":
         from .run import described, method_info, refusal, run, undeclared
         method_info(a.method)  # an unknown app is said before anything runs, the zero field of --dev included

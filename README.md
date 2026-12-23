@@ -155,7 +155,7 @@ fidopt get L2R_HippocampusMR --test
 fidopt run fideus-labs/fidopt-registration:Demons L2R_HippocampusMR
 ```
 
-To work on fidopt itself, a clone and `pixi install` give the environment `pixi.lock` holds; `pixi run serve` serves the
+To work on fidopt itself, a clone and `pixi install` (pixi 0.87 or later) give the environment `pixi.lock` holds; `pixi run serve` serves the
 leaderboards on :8090 (without pixi, `fidopt site --help` says how).
 
 Already have results? `fidopt score my_method L2R_HippocampusMR --dev --outputs /path/to/fields` scores them on the

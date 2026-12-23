@@ -991,6 +991,31 @@ def test_a_new_truth_runs_the_cases_it_changed_and_carries_the_others(tmp_path):
         assert {r["case"]: r["truth"] for r in json.loads(rows.read_text())} == {"kept": "B", "corrected": "B"}
 
 
+def test_two_runs_of_a_line_at_once_keep_the_rows_of_both(tmp_path):
+    rows = tmp_path / "box" / "m" / "X.json"
+    rows.parent.mkdir(parents=True)
+    rows.write_text(json.dumps([{"case": "before", "built": "b"}]))
+
+    def built(case):  # called once the file is read: the other run ends then
+        rows.write_text(json.dumps([{"case": "before", "built": "b"}, {"case": "theirs", "built": "b"}]))
+        return "b"
+    with faked(tmp_path, built=built):
+        run.run("m", "X", ["before", "ours"], "cpu", "box", 1.0)
+    assert {r["case"] for r in json.loads(rows.read_text())} == {"before", "ours", "theirs"}
+
+
+def test_verify_without_a_name_checks_the_datasets_on_this_machine(monkeypatch, tmp_path):
+    hub(monkeypatch, tmp_path / "hub", {"Here": {"cases": ["a"]}, "Elsewhere": {"cases": ["a"]}})
+    monkeypatch.setenv("FIDOPT_DATA", str(tmp_path))
+    (tmp_path / "Here" / "test" / "a").mkdir(parents=True)
+    checked = []
+    monkeypatch.setattr(build, "verify", lambda name, dev: checked.append(name) or True)
+    monkeypatch.setattr(sys, "argv", ["fidopt", "verify"])
+    with pytest.raises(SystemExit) as end:
+        cli.main()
+    assert checked == ["Here"] and not end.value.code
+
+
 def test_a_run_is_contained_only_for_an_app_from_a_folder():
     with mock.patch.dict(os.environ, FIDOPT_CONTAINER="img"):
         os.environ.pop("FIDOPT_APPS", None)
@@ -1251,7 +1276,7 @@ def test_the_datasets_of_a_structure_are_found_by_its_names(monkeypatch, tmp_pat
     of = lambda task, truth: {"task": task, "cases": ["a"], "truth": truth}
     hub(monkeypatch, tmp_path, {"Belly": of("segmentation", {"labels": {"1": "spleen", "2": "kidney_left"}}), "Skin": of("segmentation", {"labels": {"1": "lesion"}}),
                                 "Pairs": of("registration", {"landmarks": "points"})})
-    for name in ("Left Kidney", "spleen"):
+    for name in ("Left Kidney", "kidney", "spleen"):  # a name without its side finds either
         monkeypatch.setattr(sys, "argv", ["fidopt", "datasets", "--structure", name, "--json"])
         cli.main()
         assert [(d["name"], d["structures"]) for d in json.loads(capsys.readouterr().out)] == [("Belly", ["spleen", "kidney_left"])]

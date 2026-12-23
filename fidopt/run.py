@@ -856,12 +856,15 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
             previews.result(row, case, method, published.named(dataset, protocol), machine, kept / case.slug / task.output)
         except Exception as error:  # an image for the site never costs the row
             print(f"no result image for {case.name}: {error}", flush=True)
+    ours = lambda r: r["case"] in now and r.get("set") == configuration.get("set")
+    if path.exists():  # another run of the line may have ended since this one started: its rows are kept
+        rows = [r for r in json.loads(path.read_text()) if not ours(r)] + [r for r in rows if ours(r)]
     # a row of a case not rebuilt since holds for the current truth too (a new version rebuilds the cases it changes)
     carried = [r for r in rows if truth_version and r.get("truth") != truth_version and r.get("built") and r["built"] == now.get(r["case"])]
     for row in carried:
         row["truth"] = truth_version
     # no result on any case asked for, with these settings: nothing is recorded, the rows it had are kept
-    mine = [r for r in rows if r["case"] in now and r.get("set") == configuration.get("set")]
+    mine = [r for r in rows if ours(r)]
     failed = bool(pending) and all("error" in r for r in mine)
     if (pending or carried) and not failed:
         path.write_text(json.dumps(rows, indent=1) + "\n")

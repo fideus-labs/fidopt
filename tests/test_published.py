@@ -10,8 +10,9 @@ import pytest
 from fidopt import published, tables
 
 ROWS = {("m", "ants", "x", "a"): {"case": "a", "tre": 2.0, "per_label": {"1": [0.5, None]}, "date": "2026-10-30"},
-        ("m", "ants", "x", "b"): {"case": "b", "error": "failed", "tre": float("nan")},
-        ("m", "demons", "x", "a"): {"case": "a", "tre": 3}}
+        ("m", "ants", "x", "b"): {"case": "b", "hd95": float("nan"), "tre": 4.0},
+        ("m", "demons", "x", "a"): {"case": "a", "tre": 3}, ("m", "demons", "x", "b"): {"case": "b", "tre": 3}}
+R = {("m", "ants", "r", case): {"case": case, "tre": 4.0} for case in "ab"}
 
 
 @pytest.fixture
@@ -78,14 +79,14 @@ def test_the_tables_give_back_the_rows_as_written_and_a_machines_rows_read_over_
     assert published.scored() == {"x"}
     read = published.rows("x")
     assert read[("demons", "m")]["a"] == ROWS[("m", "demons", "x", "a")] and read[("ants", "m")]["a"]["per_label"] == {"1": [0.5, None]}
-    assert read[("ants", "m")]["b"]["error"] == "failed" and read[("ants", "m")]["b"]["tre"] != read[("ants", "m")]["b"]["tre"]
+    assert read[("ants", "m")]["b"]["tre"] == 4.0 and read[("ants", "m")]["b"]["hd95"] != read[("ants", "m")]["b"]["hd95"]
     # an agent's own run, unpublished, beside the baselines; its case replaces the published one
     mine = hub / "mine"
     tree(mine, {("m", "new", "x", "a"): {"case": "a", "tre": 1.0}, ("m", "ants", "x", "a"): {"case": "a", "tre": 9.0}})
     monkeypatch.setattr(tables, "results", lambda: mine)
     board = tables.load("x")
     assert list(board) == [("ants", "m"), ("demons", "m"), ("new", "m")]
-    assert board[("ants", "m")]["a"]["tre"] == 9.0 and board[("ants", "m")]["b"]["error"] == "failed"
+    assert board[("ants", "m")]["a"]["tre"] == 9.0 and board[("ants", "m")]["b"]["tre"] == 4.0
     assert tables.scored("x") and not tables.scored("y")
 
 
@@ -107,7 +108,7 @@ def test_a_commit_that_does_not_hold_the_rows_removes_nothing(hub, monkeypatch):
 
 def test_rows_sent_from_two_machines_at_once_are_never_lost(hub, monkeypatch):
     """The tables are read, then sent whole: what another machine sent in between would go with them."""
-    mine, other = tree(hub / "mine", ROWS), tree(hub / "other", {("n", "ants", "x", "a"): {"case": "a", "tre": 9.0}})
+    mine, other = tree(hub / "mine", ROWS), tree(hub / "other", {("n", "ants", "x", case): {"case": case, "tre": 9.0} for case in "ab"})
     write = published.write
 
     def meanwhile(*arguments):
@@ -119,12 +120,12 @@ def test_rows_sent_from_two_machines_at_once_are_never_lost(hub, monkeypatch):
         published.publish(mine, drop=True)
     assert list(mine.glob("*/*/*.json"))
     published.publish(mine)
-    assert published._hub(published.REPOS["open"], None)[0].keys() == {*ROWS, ("n", "ants", "x", "a")}
+    assert published._hub(published.REPOS["open"], None)[0].keys() == {*ROWS, ("n", "ants", "x", "a"), ("n", "ants", "x", "b")}
 
 
 def test_a_datasets_rows_go_to_the_repository_of_its_licence_and_are_read_from_there(hub):
     """Commercial and non-commercial data never share a repository: neither do their scores."""
-    sent = published.publish(tree(hub / "local", {**ROWS, ("m", "ants", "r", "a"): {"case": "a", "tre": 4.0}}))
+    sent = published.publish(tree(hub / "local", {**ROWS, **R}))
     assert sorted(sent) == sorted(published.REPOS.values())
     assert {key[2] for key in published._hub(published.REPOS["non-commercial"], None)[0]} == {"r"}
     assert {key[2] for key in published._hub(published.REPOS["open"], None)[0]} == {"x"}
@@ -140,7 +141,7 @@ def test_nothing_is_sent_while_one_repository_cannot_be_read(hub, monkeypatch):
         return read(repository, at)
     monkeypatch.setattr(published, "_hub", unreadable)
     with pytest.raises(SystemExit, match="nothing sent"):
-        published.publish(tree(hub / "local", {**ROWS, ("m", "ants", "r", "a"): {"case": "a", "tre": 4.0}}))
+        published.publish(tree(hub / "local", {**ROWS, **R}))
     assert read(published.REPOS["open"], None) == ({}, {})
 
 
@@ -179,13 +180,16 @@ def test_a_table_that_cannot_be_read_is_said_so(hub, monkeypatch, capsys):
 
 def test_rows_that_are_not_a_published_apps_run_on_the_test_cases_are_never_published(hub, monkeypatch):
     """A method not published, a development case, settings of one's own, an app from a folder, a row of another build,
-    rows kept apart (FIDOPT_RESULTS) or sent beside a folder of apps: refused before anything is sent, nothing removed."""
+    a line not whole, rows kept apart (FIDOPT_RESULTS) or sent beside a folder of apps: refused before anything is sent, nothing removed."""
     monkeypatch.setattr(published, "builds", lambda name, cases: {case: "new" for case in cases})
     for i, (rows, said) in enumerate((({**ROWS, ("m", "unpublished", "x", "a"): {"case": "a", "tre": 2.0}}, "unpublished: not a published method"),
                                       ({("m", "ants", "x", "dev1"): {"case": "dev1", "tre": 1.0}}, "not test cases"),
                                       ({("m", "ants", "x", "a"): {"case": "a", "tre": 1.0, "set": ["iterations=5"]}}, "settings of your own"),
                                       ({("m", "ants", "x", "a"): {"case": "a", "tre": 1.0, "apps": "local-1"}}, "from a folder"),
-                                      ({("m", "ants", "x", "a"): {"case": "a", "tre": 1.0, "built": "old"}}, "another build"))):
+                                      ({("m", "ants", "x", "a"): {"case": "a", "tre": 1.0, "built": "old"}}, "another build"),
+                                      ({("m", "ants", "x", "a"): {"case": "a", "tre": 1.0, "built": "new"}}, "1 of its 2 cases missing or failed, b"),
+                                      ({("m", "ants", "x", "a"): {"case": "a", "error": "x", "built": "new"},
+                                        ("m", "ants", "x", "b"): {"case": "b", "tre": 1.0, "built": "new"}}, "missing or failed, a"))):
         with pytest.raises(SystemExit, match=said):
             published.publish(local := tree(hub / str(i), rows), drop=True)
         assert list(local.glob("*/*/*.json"))  # nothing removed

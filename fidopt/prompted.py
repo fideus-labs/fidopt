@@ -240,6 +240,7 @@ class Session:
                 self.lines.put(line[len("fidopt: "):].strip())
             else:
                 self.log.write(line)
+        self.process.wait()  # its end is known (alive) once it is said
         self.lines.put("error the method stopped")
 
     def _sample(self) -> None:
