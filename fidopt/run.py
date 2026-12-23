@@ -793,7 +793,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
             shutil.rmtree(kept / case.slug, ignore_errors=True)
     if source:  # a file no case is named after would be left out without a word
         known_cases = {name.replace("/", "__") for split in ("cases", "development") for name in descriptor(dataset).get(split, [])}
-        if stray := sorted(p.name for p in source.glob("*.nii.gz") if p.name.removesuffix(".nii.gz") not in known_cases | {c.slug for c in wanted}):
+        if stray := sorted(p.name for p in source.iterdir() if p.is_file() and p.name.removesuffix(".nii.gz") not in known_cases | {c.slug for c in wanted}):
             print(f"{source}: {', '.join(stray[:5])}{' ...' * (len(stray) > 5)}: not the name of a case of {dataset}, left out "
                   f"(one <case>.nii.gz a case, {wanted[0].slug}.nii.gz say)", file=sys.stderr)
     costs: dict[str, dict] = {}
