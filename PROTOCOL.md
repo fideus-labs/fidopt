@@ -177,8 +177,8 @@ A wrong sign or axis order gives a plausible wrong score, so the convention is c
 - `fidopt check <method>` registers a synthetic volume shifted by a known translation, on an oblique, axis-permuted,
   anisotropic grid, with the moving image once on the fixed grid and once on another. OK: the field as written
   recovers the translation within 1 mm and, read in voxels or with a wrong sign, component order, frame, direction or spacing, it
-  misses it by more than 2.5 mm. FAILED: a wrong reading comes closer to the translation than the field as written, by
-  more than 0.5 mm. Anything else is undecided: a field that does not recover the translation says nothing of its
+  misses it by more than 2.5 mm. FAILED: a wrong reading recovers the translation within 1 mm, closer than the field as
+  written by more than 0.5 mm. Anything else is undecided: a field that does not recover the translation says nothing of its
   convention, and `--on` a real case decides. A method that takes 2D is also checked on a 2D colour image, three 8-bit components a
   pixel, on a grid of 0.7 by 2.5 mm whose index axes are turned by 215 degrees: the method's conversion to one value
   a pixel, where it makes one, is checked with it.
