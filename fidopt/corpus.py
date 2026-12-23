@@ -665,6 +665,8 @@ def cases(dataset: str, names: list[str] | None = None) -> list[Case]:
     spec = info["from"]
     out = []
     for name in (info["cases"] if names is None else names):  # a pair's image of one side, or a pair's source and target
+        if "images" in spec and "/" not in name:  # the folder's name on disk
+            raise SystemExit(f"{dataset}: no case {name!r}: each is one image of a pair, {info['cases'][0]} say")
         pair, side = (name.rsplit("/", 1) if "images" in spec else (name, spec["source"]))
         labels = f"_{spec['labels']}" if "labels" in spec else ""  # one of the source's other label sets
         files = {"image": f"{side}.ome.zarr", "mask": f"{side}_mask.ome.zarr", "labels": f"truth/{side}_labels{labels}.ome.zarr",
