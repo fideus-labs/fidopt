@@ -626,6 +626,7 @@ def test_an_app_runs_in_the_browser_by_its_graph_or_the_element_its_app_json_nam
     for name, file, held in (("Graph", "manifest.json", '{"konfai_edge_manifest": 6}'), ("Element", "app.json", '{"edge": "impact-reg"}'), ("Neither", "app.json", "{}")):
         (tmp_path / name).mkdir()
         (tmp_path / name / file).write_text(held)
+    (tmp_path / "Neither" / "labels.json").write_text('[{"edge": 1}, 2]')  # another file of the app: not read
     monkeypatch.setattr(site, "_snapshot", lambda repository, patterns: tmp_path)
     assert site.edged({app: {"app": f"me/Apps:{app}"} for app in ("Graph", "Element", "Neither")}) == ["me/Apps:Element", "me/Apps:Graph"]
 

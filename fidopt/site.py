@@ -230,7 +230,7 @@ def edged(cards: dict) -> list:
     (``"edge"``). Both as the repository is now, which is what a browser runs."""
     found = set()
     for repository, root in _read(cards, ["*/manifest.json", "*/app.json"], "graphs"):
-        found |= {f"{repository}:{p.parent.name}" for p in root.glob("*/*.json") if {"konfai_edge_manifest", "edge"} & set(json.loads(p.read_text()))}
+        found |= {f"{repository}:{p.parent.name}" for p in root.glob("*/*.json") if p.name in ("manifest.json", "app.json") and {"konfai_edge_manifest", "edge"} & set(json.loads(p.read_text()))}
     return sorted(found & {card["app"] for card in cards.values()})
 
 
