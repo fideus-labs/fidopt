@@ -16,7 +16,18 @@ from fidopt import corpus
 corpus.dataset_licences = lambda: {"CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0", "BSD-3-Clause"}
 corpus.method_licences = lambda task: {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "CC0-1.0", "Unlicense"}
 
-from fidopt import published, run, tables  # noqa: E402
+from fidopt import published, run, structures, tables  # noqa: E402
+
+# a vocabulary of structures laid out as the hub's structures.json
+VOCABULARY = {
+    "reader": {"repo_id": "me/Apps", "model_name": "Seg"},
+    "aliases": {"esophagus": ["oesophagus"]},
+    "merges": {"kidneys": ["kidney_left", "kidney_right"], "lungs": ["lung_left", "lung_right"],
+               "lung_left": ["lung_upper_lobe_left", "lung_lower_lobe_left"],
+               "lung_right": ["lung_upper_lobe_right", "lung_middle_lobe_right", "lung_lower_lobe_right"],
+               "cerebral_cortex": ["cerebral_cortex_left", "cerebral_cortex_right"],
+               **{f"cerebral_cortex_{side}": [f"insula_{side}", f"cuneus_{side}"] for side in ("left", "right")}}}
+structures.vocabulary = lambda: VOCABULARY
 
 
 @pytest.fixture(autouse=True)

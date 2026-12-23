@@ -1890,7 +1890,7 @@ def test_structures_meet_by_name_through_aliases_and_merges():
     """A dataset's labels and a method's terminology meet by name: spelling, side and aliases aside, a merge gathers
     several of the method's ids, and a structure the method lacks matches nothing."""
     assert structures.normalise("Right Kidney") == structures.normalise("kidney_right") == structures.normalise("Kidney (R)") == "kidney_right"
-    assert structures.canonical("Oesophagus", structures._table()) == "esophagus"
+    assert structures.canonical("Oesophagus", structures.vocabulary()) == "esophagus"
     dataset = {"1": "spleen", "2": "right kidney", "3": "kidneys", "4": "oesophagus", "5": "left lung", "6": "pancreas"}
     method = {"1": "spleen", "2": "kidney_right", "3": "kidney_left", "4": "esophagus", "5": "lung_upper_lobe_left", "6": "lung_lower_lobe_left"}
     assert structures.match(dataset, method) == {1: [1], 2: [2], 3: [2, 3], 4: [4], 5: [5, 6], 6: []}
@@ -1898,10 +1898,6 @@ def test_structures_meet_by_name_through_aliases_and_merges():
     remapped = structures.remap(prediction, structures.match(dataset, method))
     # the right kidney keeps the label that names it alone, the left one goes to the kidneys', the left lobes to 5
     assert remapped.tolist() == [[0, 1, 2], [3, 4, 5], [5, 0, 1]]
-    table = json.loads(structures.STRUCTURES.read_text())
-    names = list(table["aliases"]) + list(table["merges"]) + [p for parts in table["merges"].values() for p in parts]
-    assert all(structures.normalise(structures.normalise(n)) == structures.normalise(n) for n in names)  # stable
-    assert all(structures.canonical(p, table) == structures.normalise(p) for parts in table["merges"].values() for p in parts)
     assert structures.match({"1": "vertebrae_C1", "2": "rib_left_1"}, {"7": "vertebrae_C1", "8": "rib_left_1"}) == {1: [7], 2: [8]}
     lungs = {"1": "lungs"}  # both lungs, from a method's two lungs or from its five lobes
     assert structures.match(lungs, {"3": "lung_left", "4": "lung_right"}) == {1: [3, 4]}

@@ -11,7 +11,8 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
   including `truth.labels`, `spdx`, `use`, the draw, the layout), `LICENSE.md`, `prepare.py`, checksums, `alignment/`,
   `transforms/`, `thumb.webp` and its built cases, nothing about a dataset outside its folder (its tracks and family
   are in its descriptor); at the root of each repository, the card and `partitions.json` (`hf_card.py`), and of
-  `fideus-labs/fidopt`, the screening lists and `truth_tools.json`. The built corpus under `$FIDOPT_DATA`.
+  `fideus-labs/fidopt`, the screening lists, `truth_tools.json` and `structures.json`, the vocabulary
+  of structures a dataset names its labels with (a name it lacks is added there first). The built corpus under `$FIDOPT_DATA`.
   The corrections readers open on it as pull requests: one that is accepted is merged, and the new reference
   versioned (`fidopt corrections`, `fidopt truth`). Skill: `add-dataset`.
 - The scores, one dataset repository a licence as the corpus: `fideus-labs/fidopt-results` and
@@ -29,8 +30,6 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
 - `fidopt/` — the tasks, the contracts, the scorer, the tables, the site; `tests/`.
   Skill: `score-and-boards`.
 - `fideus-labs/fidopt-campaign`, a private repository: one command runs what is not published yet and publishes it.
-- `fidopt/structures.json` — the vocabulary of structures a dataset names its labels with; a name it lacks is added
-  there first.
 - `skills/`, `README.md`, `CONTRIBUTING.md`, `PROTOCOL.md`, `docs/`.
 - `fidfab/`, a git subtree of [fidfab](https://github.com/fideus-labs/fidfab), and `.fabro/workflows/`, which
   `.fabro/sync.sh` writes from it: neither is edited here, a change goes to fidfab and comes back with
