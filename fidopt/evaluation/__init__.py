@@ -76,18 +76,6 @@ def configuration(task: str, blocks: list[tuple[str, dict]]) -> dict[str, tuple[
     return runs
 
 
-def labels(dataset: str, cases: list[Case], suffix: str = "") -> list[int]:
-    """The labels a set is scored on (``""`` the labels, ``"_<set>"`` another set): those the fixed maps of the cases
-    hold, of the main set only those its descriptor declares (``truth.labels``)."""
-    held: set[int] = set()
-    for case in cases:
-        pair = case.labels if not suffix else case.other_labels.get(suffix[1:])
-        if pair:
-            held |= {int(v) for v in np.unique(sitk.GetArrayFromImage(store.read(pair[0])))}
-    declared = descriptor(dataset).get("truth", {}).get("labels") if not suffix else None
-    return sorted((held & {int(k) for k in declared} if declared else held) - {0})
-
-
 def _stage(source: Path, destination: Path) -> None:
     """The image written uncompressed: KonfAI reads a compressed file whole for every region it serves."""
     sitk.WriteImage(store.read(source), str(destination), False)
@@ -130,9 +118,10 @@ def blocks(dataset: str, cases: list[Case], warped: Path, coarse: bool = False) 
     read on its own."""
     chosen = [("field", {"mask": mask}) for mask in ("None", "BODY", *(["FIXED_MASK"] if any(c.fixed_mask for c in cases) else []))]
     sets = ([""] if any(case.labels for case in cases) else []) + [f"_{name}" for case in cases for name in case.other_labels]
+    declared = sorted(map(int, descriptor(dataset).get("truth", {}).get("labels", {})))
     for suffix in dict.fromkeys(sets):
         # onto the field's grid, the fixed image's: a moving map on its own grid is scored there, as the protocol says
-        chosen.append(("labels", {"set": suffix, "labels": labels(dataset, cases, suffix), "warped": str(warped),
+        chosen.append(("labels", {"set": suffix, "labels": suffix == "" and declared or "None", "warped": str(warped),
                                   "grid": f"FIXED_LABELS{suffix}" if coarse else "DVF"}))
     if any(case.landmarks for case in cases):
         chosen.append(("landmarks", {}))
@@ -295,14 +284,14 @@ class _Plain(yaml.SafeDumper):
         return True
 
 
-def _konfai(runs, outputs: dict[Case, Path], gpu: str, work: Path) -> tuple[dict, str]:
-    """Each ``(name, (metrics, transforms), folders)`` of ``runs`` written as KonfAI's ``Evaluation.yml`` and run by
-    ``konfai EVALUATION`` on the case folders under ``folders``, the patches under the memory budget of each process:
+def _konfai(runs: dict, outputs: dict[Case, Path], gpu: str, work: Path) -> tuple[dict, str]:
+    """Each run of ``configuration`` written as KonfAI's ``Evaluation.yml`` and run by ``konfai EVALUATION`` on the case
+    folders under ``Dataset``, and the maps an earlier run saved (``Warped``), the patches under the memory budget of each process:
     the per-case report under the cases' names, and the files KonfAI wrote back, every default resolved, the record
     of how the rows were scored (the scratch folder written ``$WORK``)."""
     report: dict = {"case": {}}
     records = []
-    for name, (metrics, groups), folders in runs:
+    for name, (metrics, groups) in runs.items():
         if not metrics:
             continue
         # each group the criteria read, from the stored group the evaluation makes it from, through its chain; a
@@ -317,7 +306,7 @@ def _konfai(runs, outputs: dict[Case, Path], gpu: str, work: Path) -> tuple[dict
             "metrics": {output: {"targets_criterions": {target: {"criterions_loader": criteria} for target, criteria in targets.items()}}
                         for output, targets in metrics.items()},
             "Dataset": {
-                "dataset_filenames": [f"{folder}:a:mha" for folder in folders if folder.exists()],
+                "dataset_filenames": [f"{folder}:a:mha" for folder in (work / "Dataset", work / "Warped") if folder.exists()],
                 "groups_src": sources,
                 "memory_budget": "auto"}}}, Dumper=_Plain, sort_keys=False))
         import torch  # a CPU build scores on the CPU whatever GPU the method ran on
@@ -346,7 +335,7 @@ def _evaluate(dataset: str, outputs: dict[Case, Path], gpu: str, stage, runs: di
     with tempfile.TemporaryDirectory(prefix="fidopt_eval_", dir=os.environ.get("FIDOPT_WORK")) as scratch:
         work = Path(scratch)
         staged = {case.name: stage(case, output, work / "Dataset" / case.slug) for case, output in outputs.items()}
-        report, record = _konfai([(name, run, [work / "Dataset"]) for name, run in runs.items()], outputs, gpu, work)
+        report, record = _konfai(runs, outputs, gpu, work)
     return rows(dataset, report, staged), record
 
 
@@ -450,10 +439,7 @@ def evaluate_registration(dataset: str, outputs: dict[Case, Path], gpu: str = "c
         staged = {large.scored(case, field, work / "Levels") if case.large else case: field for case, field in outputs.items()}
         for case, field in staged.items():
             stage(case, field, work / "Dataset" / case.slug)
-        runs = blocks(dataset, list(staged), work / "Warped", coarse)
-        # the whole volumes read the warped maps the streamed run saved
-        report, record = _konfai([("streamed", runs["streamed"], [work / "Dataset"]),
-                                  ("whole", runs["whole"], [work / "Dataset", work / "Warped"])], outputs, gpu, work)
+        report, record = _konfai(blocks(dataset, list(staged), work / "Warped", coarse), outputs, gpu, work)
     out = rows(report)
     for case in cases:  # ANHIR's relative error: the TRE over the length of the fixed image's diagonal
         if "tre" in out.get(case.name, {}):

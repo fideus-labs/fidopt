@@ -155,13 +155,7 @@ def correction(segmented: np.ndarray, target: np.ndarray) -> tuple[list[int], bo
       Ties are drawn with seed 42.
     - It is positive where the lesion was missed, negative where the mask spills over.
     """
-    either = np.argwhere(np.logical_or(segmented, target))
-    if not len(either):
-        return None
-    # every error lies where the mask or the lesion is: the same components, in the same order, on that box alone
-    origin = either.min(axis=0)
-    window = tuple(slice(a, b) for a, b in zip(origin, either.max(axis=0) + 1))
-    error = segmented[window] != target[window]
+    error = segmented != target
     if not error.any():
         return None
     parts, _ = ndimage.label(error, structure=BALL)
@@ -174,20 +168,18 @@ def correction(segmented: np.ndarray, target: np.ndarray) -> tuple[list[int], bo
     # ponytail: the challenge halves a crop above 6e7 voxels before the distance transform; no lesion's error reaches it
     distance = ndimage.distance_transform_edt(np.pad(crop, 1))[1:-1, 1:-1, 1:-1] * crop
     peaks = np.argwhere(distance == distance.max())
-    voxel = peaks[np.random.RandomState(42).choice(len(peaks))] + low + origin
+    voxel = peaks[np.random.RandomState(42).choice(len(peaks))] + low
     return [int(v) for v in voxel[::-1]], bool(target[tuple(voxel)])
 
 
 def first(protocol_name: str, instances: np.ndarray, lesion: tuple[slice, ...], target: int, seed: int) -> dict:
     """Target ``target``'s first prompt under a protocol: its box, or one click at its centre. It is drawn on the slices
     the target lies on (``lesion``, its box in ``instances``), and is the one the whole image would give."""
-    along = lesion[0]
-    mask = instances[along] == target
     if protocol_name == "box":
-        drawn = box(mask, int(np.random.RandomState(seed).randint(0, 6)))
+        along = lesion[0]
+        drawn = box(instances[along] == target, int(np.random.RandomState(seed).randint(0, 6)))
         return {"box": {**drawn, **{key: drawn[key] + along.start for key in ("z_min", "z_max", "z_mid")}}}
-    x, y, z = correction(np.zeros_like(mask), mask)[0]
-    return {"point": [x, y, z + along.start]}
+    return {"point": click_of(np.zeros(instances.shape, bool), instances, [lesion], target)[0]}
 
 
 def click_of(last: np.ndarray, instances: np.ndarray, boxes: list, target: int) -> tuple[list[int], bool] | None:
@@ -244,16 +236,11 @@ class Session:
         self.lines.put("error the method stopped")
 
     def _sample(self) -> None:
-        from .run import _gpu_apps, foreign, rss_mb, tree
+        from .run import sampled, tree
         while self.process.poll() is None:
             with contextlib.suppress(psutil.Error):
-                members = tree(self.process.pid)
-                own = {p.pid for p in members}
-                self.peaks["ram_mb"] = max(self.peaks["ram_mb"], rss_mb(members))
-                apps = _gpu_apps(self.gpu) if self.gpu != "cpu" else {}
-                self.peaks["vram_mb"] = max(self.peaks["vram_mb"], sum(mb for pid, mb in apps.items() if pid in own))
                 # a load or a step run while another process was on its GPU: produce runs the case again (run.exclusive)
-                self.shared |= self.busy and bool(foreign(apps, [self.process.pid]))
+                self.shared |= sampled(tree(self.process.pid), self.gpu, self.peaks) and self.busy
             time.sleep(0.5)
 
     def _answer(self, timeout: float) -> str:
@@ -492,8 +479,7 @@ def evaluate(dataset: str, outputs: dict, gpu: str = "cpu") -> tuple[dict[str, d
                 (folder / "TRUTH.mha").symlink_to((path.parent / "TARGETS.mha").resolve())
         blocks = [("labels", {"labels": sorted(set().union(*labels.values()))}),
                   *(("surface", {"tolerance_mm": mm, "labels": sorted(labels[mm])}) for mm in sorted(labels))]
-        runs = [(name, run, [work / "Dataset"]) for name, run in evaluation.configuration("prompted", blocks).items()] if labels else []
-        report, record = evaluation._konfai(runs, {}, gpu, work)
+        report, record = evaluation._konfai(evaluation.configuration("prompted", blocks) if labels else {}, {}, gpu, work)
     values = {(*key.split(":")[2:], name): value for key, per_case in report["case"].items() for name, value in per_case.items()}
     rows = {}
     for case, held in found.items():

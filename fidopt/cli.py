@@ -9,8 +9,7 @@ import socket
 import sys
 from pathlib import Path
 
-from . import __version__
-from .corpus import datasets, results
+from . import __version__, corpus
 
 # a shell that hid every GPU (CUDA_VISIBLE_DEVICES set and empty) keeps them hidden: --gpu then defaults to the CPU
 GPU = "cpu" if os.environ.get("CUDA_VISIBLE_DEVICES") == "" else "0"
@@ -28,18 +27,17 @@ def on_development(dataset: str, wanted: list[str] | None = None, gpu: str = "cp
     ``wanted``: scored apart from the benchmark's rows, no result image sent to the site, and
     ``identity``, the reference a registration's or a synthesis's lines are ranked against, scored first (on ``gpu``)
     where this version of fidopt has not."""
-    from .corpus import descriptor, development_cases, development_results, task
     from .run import run
-    os.environ["FIDOPT_RESULTS"] = str(development_results())
+    os.environ["FIDOPT_RESULTS"] = str(corpus.development_results())
     os.environ.pop("FIDOPT_RESULT_IMAGES", None)
-    if not (cases := development_cases(dataset)):  # an empty list would mean the test cases to run()
+    if not (cases := corpus.development_cases(dataset)):  # an empty list would mean the test cases to run()
         raise SystemExit(f"{dataset} has no development cases: fidopt get {dataset} --count N builds some from its "
                          "provider's data where its prepare.py lists them; else choose on another dataset of its task")
     if outside := sorted(set(wanted or []) - set(cases)):
         raise SystemExit(f"not development cases of {dataset}: {', '.join(outside)}")
     cases = wanted or cases
-    if task(descriptor(dataset)) != "segmentation":  # scored again by another version of fidopt only, a case at a time
-        kept = results() / "none" / "identity" / f"{dataset}.json"
+    if corpus.task(corpus.descriptor(dataset)) != "segmentation":  # scored again by another version of fidopt only, a case at a time
+        kept = corpus.results() / "none" / "identity" / f"{dataset}.json"
         fresh = kept.exists() and all(r.get("fidopt") == __version__ for r in json.loads(kept.read_text()) if r["case"] in cases)
         run("identity", dataset, cases, gpu, "none", 0, again=not fresh)  # it launches nothing: no timeout
     return cases
@@ -49,13 +47,12 @@ def chosen(dataset: str, pool: Path, count: int | None, train: bool, avoid: Path
     """The cases to build, of the provider's (folders of ``pool``): those a method may train on, else the
     development cases brought up to ``count``, else the descriptor's; a case that shares a subject with a test case is
     left out (``skip_shared``) or warned of."""
-    from .corpus import development_cases, grow, shared, trainable, warn_shared
     listed = [p.name for p in pool.iterdir() if p.is_dir()] if count or train else []
-    avoided = (avoid.read_text().split() if avoid else []) + (list(shared(dataset, listed)) if skip_shared else [])
-    names = trainable(dataset, listed, avoided) if train else grow(dataset, pool, count, avoided) if count else development_cases(dataset)
+    avoided = (avoid.read_text().split() if avoid else []) + (list(corpus.shared(dataset, listed)) if skip_shared else [])
+    names = corpus.trainable(dataset, listed, avoided) if train else corpus.grow(dataset, pool, count, avoided) if count else corpus.development_cases(dataset)
     if skip_shared:  # the descriptor's own development cases too
-        return [n for n in names if n not in shared(dataset, names)]
-    warn_shared(dataset, names)
+        return [n for n in names if n not in corpus.shared(dataset, names)]
+    corpus.warn_shared(dataset, names)
     return names
 
 
@@ -73,27 +70,26 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
     import tempfile
 
     from .build import build
-    from .corpus import _FETCHED, CASES, descriptor, download, folder, keep, labels_step, root, standard_prepare
-    info, local = descriptor(dataset), folder(dataset).parent not in _FETCHED  # a local copy (FIDOPT_DATASETS)
+    info, local = corpus.descriptor(dataset), corpus.folder(dataset).parent not in corpus._FETCHED  # a local copy (FIDOPT_DATASETS)
     if "from" in info:  # its cases are another dataset's
         return get(info["from"]["dataset"], count, train, avoid, skip_shared, test)
     if test or not (count or train):
         split, wanted = ("test", info["cases"]) if test else ("development", info.get("development", []))
         if not wanted:
             raise SystemExit(f"{dataset} has no {split} case")
-        held = download(dataset, split)
+        held = corpus.download(dataset, split)
         if set(wanted) <= set(held):
-            print(f"{dataset}: {len(wanted)} {split} cases in {root() / dataset / split}, {'built here' if local else 'as the corpus repository keeps them'}, under "
+            print(f"{dataset}: {len(wanted)} {split} cases in {corpus.root() / dataset / split}, {'built here' if local else 'as the corpus repository keeps them'}, under "
                   f"{info.get('licence', info.get('spdx'))}")
             return
         if test and (info.get("use") == "ask" or local):  # cases no repository sends
             raise SystemExit(f"{dataset}: " + ("its terms keep its cases off the corpus repository" if info.get("use") == "ask"
-                             else f"a local copy ({folder(dataset).parent})") + f": its test cases are built here, "
+                             else f"a local copy ({corpus.folder(dataset).parent})") + f": its test cases are built here, "
                              f"fidopt build {dataset} --from OUT, OUT the folder its prepare.py writes")
         if test:
             raise SystemExit(f"{dataset}: the corpus repository holds {len(set(wanted) & set(held))} of its {len(wanted)} test cases "
                              "built; the others come with its next version")
-    script = folder(dataset) / info["source"].get("prepare", "prepare.py")
+    script = corpus.folder(dataset) / info["source"].get("prepare", "prepare.py")
     if not info["source"].get("fetch") or info.get("access", "open") != "open":
         raise SystemExit(f"{dataset} is not fetched by a command yet. Its data: {', '.join(info.get('origin', [])[:2])} "
                          f"(access: {info.get('access', 'open')}). {script} says how to prepare it; then fidopt build "
@@ -109,7 +105,7 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
     for stale in (out, pool, here):  # what a stopped run prepared goes; what it downloaded (RAW) stays, to be read again
         shutil.rmtree(stale, ignore_errors=True)
     # the dataset's folder in real files: the cache holds links, and a script that resolves its own finds nothing beside it
-    shutil.copytree(script.parent, here, ignore=shutil.ignore_patterns(*CASES))
+    shutil.copytree(script.parent, here, ignore=shutil.ignore_patterns(*corpus.CASES))
 
     def prepare(*last: str) -> None:
         raw.mkdir(parents=True, exist_ok=True)
@@ -121,33 +117,32 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
             raise SystemExit(f"{dataset}: {script.name} stopped" + (", pip install 'fidopt[prepare]'" if optional else ""))
 
     if count or train:
-        if not standard_prepare(script):  # --pool OUT lists every case the provider holds only in the one interface
+        if not corpus.standard_prepare(script):  # --pool OUT lists every case the provider holds only in the one interface
             raise SystemExit(f"{dataset}: its prepare.py does not have the one interface yet (docs/add-dataset.md, \"The prepare.py interface\"): "
                              "it cannot list the provider's cases for --count or --train")
         prepare("--pool", str(pool))
     split = "train" if train else "development"
     names = chosen(dataset, pool, count, train, avoid, skip_shared)
-    todo = [c for c in names if not (root() / dataset / split / c).exists()]
+    todo = [c for c in names if not (corpus.root() / dataset / split / c).exists()]
     if todo:
         prepare(str(raw), str(out), *todo)
-        if labels_step(script):
+        if corpus.labels_step(script):
             prepare("--labels", str(out), *todo)
         # development and training cases are laid out as the development split is, when it comes from elsewhere
         build(dataset, out, todo, False, info.get("development_source", {}).get("layout"), split)
     if count and not train:
-        keep(dataset, names)  # listed once built
+        corpus.keep(dataset, names)  # listed once built
     shutil.rmtree(work, ignore_errors=True)
-    print(f"{dataset}: {len(todo)} cases built in {root() / dataset / split}, {len(names) - len(todo)} already there")
+    print(f"{dataset}: {len(todo)} cases built in {corpus.root() / dataset / split}, {len(names) - len(todo)} already there")
 
 
 def dataset_name(name: str) -> str:
     """A dataset of the corpus. A name that is none is refused with the closest ones, not with the list of all."""
-    known = datasets()
+    known = corpus.datasets()
     if name in known:
         return name
-    from .corpus import UNREAD
-    if UNREAD:  # offline, or a repository this account cannot read: the name may be right
-        raise argparse.ArgumentTypeError(f"no dataset {name!r} here: {' and '.join(sorted(UNREAD))} could not be read (offline, "
+    if corpus.UNREAD:  # offline, or a repository this account cannot read: the name may be right
+        raise argparse.ArgumentTypeError(f"no dataset {name!r} here: {' and '.join(sorted(corpus.UNREAD))} could not be read (offline, "
                                          "or no access), and the datasets there are unknown until then")
     lower = {k.lower(): k for k in known}  # a slip of case too: fives for FIVES
     close = [lower[c] for c in difflib.get_close_matches(name.lower(), lower, n=3)]
@@ -307,17 +302,16 @@ def main() -> None:
     if os.environ.get("FIDOPT_WORK"):  # the folder every command's scratch goes under
         Path(os.environ["FIDOPT_WORK"]).mkdir(parents=True, exist_ok=True)
     if a.command == "datasets":
-        from .corpus import descriptor, sizes, task, weight
         from .structures import match
-        held = sizes()
+        held = corpus.sizes()
         labels = lambda info: found if isinstance(found := info.get("truth", {}).get("labels"), dict) else {}
         sided = {i: f"{a.structure} {side}" for i, side in enumerate(("", "left", "right"))}  # hippocampus finds the left one too
-        listed = [{"name": name, "task": task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),
+        listed = [{"name": name, "task": corpus.task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),
                    "modalities": info.get("modalities"), "dimension": info.get("dimension", 3),
                    "cases": len(info.get("cases", [])), "development": len(info.get("development", [])), "bytes": held.get(name),
                    "spdx": info.get("spdx"), "use": info.get("use"), "tracks": info.get("tracks", []),
                    "structures": list(labels(info).values())}
-                  for name in datasets() if a.task in (None, task(info := descriptor(name)))
+                  for name in corpus.datasets() if a.task in (None, corpus.task(info := corpus.descriptor(name)))
                   and (not a.structure or any(match(labels(info), sided).values()))]
         if a.json:
             print(json.dumps(listed))
@@ -327,15 +321,14 @@ def main() -> None:
         w, wk, ws = (max([0, *(len(said(d) or "") for d in listed)]) + 2 for said in (lambda d: d["name"], kind, lambda d: d["spdx"]))
         for d in [] if a.json else listed:
             print(f"{d['name']:{w}s}{d['task']:14s}{kind(d):{wk}s}{d['cases']:>5d} test{d['development']:>4d} dev  "
-                  f"{weight(d['bytes']) if d['bytes'] else '':>8s}  {d['spdx'] or '':{ws}s}{d['title'] or ''}")
+                  f"{corpus.weight(d['bytes']) if d['bytes'] else '':>8s}  {d['spdx'] or '':{ws}s}{d['title'] or ''}")
     elif a.command == "get":
         if a.test and (a.count or a.train):
             raise SystemExit("--test downloads the test cases as they are: it goes alone")
         get(a.dataset, a.count, a.train, a.avoid, a.skip_shared, a.test)
     elif a.command == "build":
         from .build import build
-        from .corpus import descriptor, development_cases, keep, root
-        info = descriptor(a.dataset)
+        info = corpus.descriptor(a.dataset)
         layout = info.get("development_source", {}).get("layout") if a.dev else None
         names = a.case or (info["development"] if a.dev else None)
         if a.count and not a.dev:
@@ -345,31 +338,30 @@ def main() -> None:
                 raise SystemExit("--train goes alone with --avoid FILE")
             names = chosen(a.dataset, a.source, None, True, a.avoid, a.skip_shared)
             build(a.dataset, a.source, names, False, info.get("development_source", {}).get("layout"), "train")
-            for case in (root() / a.dataset / "train").glob("*"):  # a case built before that may no longer be trained on goes
+            for case in (corpus.root() / a.dataset / "train").glob("*"):  # a case built before that may no longer be trained on goes
                 if case.is_dir() and not case.name.startswith(".") and case.name not in names:
                     shutil.rmtree(case)
         elif a.count:
-            built = set(development_cases(a.dataset))
+            built = set(corpus.development_cases(a.dataset))
             names = chosen(a.dataset, a.source, a.count, False, a.avoid, a.skip_shared)
-            build(a.dataset, a.source, [n for n in names if n not in built or not (root() / a.dataset / "development" / n).exists()],
+            build(a.dataset, a.source, [n for n in names if n not in built or not (corpus.root() / a.dataset / "development" / n).exists()],
                   a.record, layout, "development")
-            keep(a.dataset, names)
+            corpus.keep(a.dataset, names)
         else:
             split = "development" if a.dev else "test"
-            if a.case and (stray := sorted(set(a.case) - set(development_cases(a.dataset) if a.dev else info["cases"]))):
+            if a.case and (stray := sorted(set(a.case) - set(corpus.development_cases(a.dataset) if a.dev else info["cases"]))):
                 raise SystemExit(f"{', '.join(stray[:5])}: not {split} cases of {a.dataset}" + ("" if a.dev else " (--dev builds a development case)"))
             build(a.dataset, a.source, names, a.record, layout, split)
             if "from" not in info:  # another dataset's cases: build said nothing was built
-                print(f"{a.dataset}: {len(info['cases'] if names is None else names)} {split} cases built in {root() / a.dataset / split}")
+                print(f"{a.dataset}: {len(info['cases'] if names is None else names)} {split} cases built in {corpus.root() / a.dataset / split}")
     elif a.command == "draw":
-        from .corpus import descriptor, development, draw, writable
-        info, pool = descriptor(a.dataset), [p.name for p in a.source.iterdir() if p.is_dir()]
+        info, pool = corpus.descriptor(a.dataset), [p.name for p in a.source.iterdir() if p.is_dir()]
         key = "development" if a.development else "cases"
         avoid = a.avoid.read_text().split() if a.avoid else []
-        info[key] = development(a.dataset, pool, a.development, avoid) if a.development else draw(a.dataset, pool)
+        info[key] = corpus.development(a.dataset, pool, a.development, avoid) if a.development else corpus.draw(a.dataset, pool)
         if a.development and len(info[key]) < a.development:
             print(f"{a.dataset}: {len(info[key])} development cases, all the pool gives besides the test cases", file=sys.stderr)
-        (writable(a.dataset) / "dataset.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
+        (corpus.writable(a.dataset) / "dataset.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
         print(*info[key], sep="\n")
     elif a.command == "truth":
         from .truth import add
@@ -379,10 +371,9 @@ def main() -> None:
         sys.exit(lint(a.dataset, a.fix))
     elif a.command == "verify":
         from .build import verify
-        from .corpus import root
         split = "development" if a.dev else "test"
-        if not (named := a.dataset or [d for d in datasets() if (root() / d / split).is_dir()]):
-            raise SystemExit(f"no {split} case under {root()}")
+        if not (named := a.dataset or [d for d in corpus.datasets() if (corpus.root() / d / split).is_dir()]):
+            raise SystemExit(f"no {split} case under {corpus.root()}")
         sys.exit(0 if all([verify(d, a.dev) for d in named]) else 1)
     elif a.command == "run":
         from .run import described, method_info, refusal, run, undeclared
@@ -400,8 +391,7 @@ def main() -> None:
             raise SystemExit(f"{a.method} does not apply to {a.dataset}: {why}")
         cases = on_development(a.dataset, a.case, a.gpu) if a.dev else a.case
         if not a.dev:
-            from .corpus import warn_exposed
-            warn_exposed(a.dataset)
+            corpus.warn_exposed(a.dataset)
         from .prompted import protocols
         from .run import NothingRecorded
         stops, rows = [], None
@@ -422,13 +412,11 @@ def main() -> None:
         if stops:  # the rows are written and shown: a script still has to know that a case has no result
             raise SystemExit("\n".join(stops))
     elif a.command == "score":
-        from .corpus import descriptor, task
         from .run import run
-        if a.voxels and task(descriptor(a.dataset)) != "registration":
+        if a.voxels and corpus.task(corpus.descriptor(a.dataset)) != "registration":
             parser.error("--voxels reads displacements: a registration dataset's")
         if not a.dev:
-            from .corpus import warn_exposed
-            warn_exposed(a.dataset)
+            corpus.warn_exposed(a.dataset)
         cases = on_development(a.dataset) if a.dev else None
         rows, lost = run(a.name, a.dataset, cases, "cpu", "submitted", 0, a.fields, a.voxels, again=True)  # the files may have changed
         if a.dev:
@@ -440,12 +428,12 @@ def main() -> None:
             raise SystemExit(lost)
     elif a.command == "table":
         from . import tables
-        from .corpus import descriptor, tracks
         if a.dev:
-            from .corpus import development_results
+            if a.track is not None or a.research or a.parity:
+                parser.error("--track, --research and --parity read the benchmark's own rows: not with --dev")
             from .site import finite
-            os.environ["FIDOPT_RESULTS"] = str(development_results())
-            names = a.dataset or [d for d in datasets() if any(results().glob(f"*/*/{d}.json"))]
+            os.environ["FIDOPT_RESULTS"] = str(corpus.development_results())
+            names = a.dataset or [d for d in corpus.datasets() if any(corpus.results().glob(f"*/*/{d}.json"))]
             if a.json:
                 print(json.dumps(finite({name: [{"method": method, "machine": machine, **line}
                                                 for (method, machine), line in tables.development_board(name)]
@@ -455,22 +443,22 @@ def main() -> None:
             return
         from .published import kept_apart
         if kept_apart():  # said, or a board without its published lines passes for the benchmark's
-            print(f"FIDOPT_RESULTS is set: only the rows under {results()} are read, not the published ones", file=sys.stderr)
+            print(f"FIDOPT_RESULTS is set: only the rows under {corpus.results()} are read, not the published ones", file=sys.stderr)
         if a.track == "":  # each with its task, its datasets and its title: enough to choose one
-            listed = tracks()
+            listed = corpus.tracks()
             print(json.dumps(sorted(listed)) if a.json else "\n".join(
                 f"{name}  {spec.get('task', 'registration')}, {len(spec['datasets'])} dataset{'s' * (len(spec['datasets']) > 1)}: {spec.get('title', '')}"
                 for name, spec in sorted(listed.items())))
             return
         if a.research and not a.track:  # a dataset's board is one: only a track's has a research form
             parser.error("--research goes with --track")
-        names = a.dataset or [d for d in datasets() if tables.scored(d)]
+        names = a.dataset or [d for d in corpus.datasets() if tables.scored(d)]
         if a.parity:
-            if not (official := [d for d in names if "official" in descriptor(d)]):
+            if not (official := [d for d in names if "official" in corpus.descriptor(d)]):
                 parser.error("--parity checks a Learn2Reg task's zero field against the organisers': none among these datasets")
             sys.exit(0 if all([tables.parity(d) for d in official]) else 1)
-        if a.track and a.track not in tracks():
-            close = difflib.get_close_matches(a.track, tracks(), n=3)
+        if a.track and a.track not in corpus.tracks():
+            close = difflib.get_close_matches(a.track, corpus.tracks(), n=3)
             parser.error(f"no track {a.track}: " + (f"did you mean {', '.join(close)}?" if close else "fidopt table --track lists them"))
         if a.json:
             from .site import finite
@@ -514,6 +502,5 @@ def main() -> None:
                 dataset_name(a.on[0])
             except argparse.ArgumentTypeError as error:
                 parser.error(f"argument --on: {error}")
-            from .corpus import development_results
-            os.environ["FIDOPT_RESULTS"] = str(development_results())  # as a development run: its times are never published
+            os.environ["FIDOPT_RESULTS"] = str(corpus.development_results())  # as a development run: its times are never published
         sys.exit(0 if declared(a.method) and (check_on(a.method, *a.on, a.gpu) if a.on else check(a.method, a.gpu)) else 1)

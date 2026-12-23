@@ -13,8 +13,8 @@ and writes OUTDIR/DVF.nii.gz, the benchmark's field (see fields.py). It is given
 comes as the provider delivers it, a colour photograph one vector a pixel: a method that needs one value a pixel makes
 it itself, and one whose app.json does not name 2D in ``"dimensions"`` is not run on it.
 ``identity`` is the zero field, the "no registration" row.
-On a large dataset (large.py) the app is given the levels of the pair it can hold, or the OME-Zarr stores, and its field
-may be on a coarser grid that covers the fixed image.
+On a large dataset (large.py) the app is given the levels of the pair it can hold, and its field may be on a coarser grid
+that covers the fixed image.
 
 Every pair of the corpus is rigidly aligned, by its provider or by the corpus itself (build.py): a method runs its
 deformable stage from there, and no linear stage is put in front of it. A dataset scored as a rigid registration
@@ -38,13 +38,13 @@ import time
 import uuid
 from pathlib import Path
 
+import huggingface_hub
 import numpy as np
 import psutil
 import SimpleITK as sitk
 
 from . import __version__, fields, large, previews, prompted, published, store, truth
 from .corpus import RESULTS, Case, builds, dataset_file, descriptor, development_results, label_map_flaw, present, results, settings, slug, task
-from .corpus import task as task_of  # run() names its task object `task`
 
 #: The Hugging Face repository of each task's apps, an app a folder (<App>/app.json); its apps.json names the apps of
 #: other repositories the task's benchmark runs too
@@ -176,15 +176,13 @@ def _apps() -> dict[str, Path]:
 
 @functools.cache
 def _apps_of(local: str | None) -> dict[str, Path]:
-    from huggingface_hub import snapshot_download
-    from huggingface_hub.errors import GatedRepoError, LocalEntryNotFoundError, RepositoryNotFoundError
     from konfai_apps.app_repository import split_repo_reference  # the revision konfai-apps runs: after @, else its release's tag
     found = {}
     for repository in REPOSITORIES.values():
         try:
             name, revision = split_repo_reference(repository)
-            root = Path(snapshot_download(name, revision=revision, allow_patterns=["apps.json", "*/app.json"]))
-        except (GatedRepoError, LocalEntryNotFoundError, RepositoryNotFoundError) as error:
+            root = Path(huggingface_hub.snapshot_download(name, revision=revision, allow_patterns=["apps.json", "*/app.json"]))
+        except (huggingface_hub.errors.GatedRepoError, huggingface_hub.errors.LocalEntryNotFoundError, huggingface_hub.errors.RepositoryNotFoundError) as error:
             print(f"fidopt: {repository} could not be read ({type(error).__name__}): its methods are left out", file=sys.stderr)
             continue
         found |= {f"{repository}:{p.parent.name}": p for p in root.glob("*/app.json")}
@@ -200,14 +198,13 @@ def _apps_of(local: str | None) -> dict[str, Path]:
 def _fetched(app: str) -> Path | None:
     """The app.json of an app of Hugging Face (``<repository>[@<revision>]:<App>``), at the revision konfai-apps runs
     it at; None when the name is not an app's, or the hub holds none there."""
-    from huggingface_hub import hf_hub_download
     from konfai_apps.app_repository import split_repo_reference
     repository, colon, entry = app.rpartition(":")
     if not colon:
         return None
     repository, revision = split_repo_reference(repository)
     try:
-        return Path(hf_hub_download(repository, f"{entry}/app.json", revision=revision))
+        return Path(huggingface_hub.hf_hub_download(repository, f"{entry}/app.json", revision=revision))
     except Exception:  # no such app, no access, offline
         return None
 
@@ -252,7 +249,7 @@ def described(method: str) -> bool:
 
 # what an app.json says for a benchmark, beside what describes the app to konfai-apps (docs/add-method.md)
 FACTS = ("trained_on", "training_licence", "device", "source", "version", "paper", "dimensions", "anatomy", "channels", "monomodal",
-         "rigid", "max_side", "ome_zarr", "datasets", "set", "tier", "presets_only",
+         "rigid", "max_side", "datasets", "set", "tier", "presets_only",
          "protocols", "corrections", "box")  # a prompted app's (prompted.py)
 
 
@@ -358,10 +355,9 @@ def configured(method: str) -> dict:
 
 
 def reusable(row: dict, build: str | None, configuration: dict, method: dict) -> bool:
-    """Whether a row stands for this run: of this build of its case (a row that does not say its build proves nothing:
-    rows from before builds were recorded were checked against git and dropped on 2026-10-21), of this configuration,
-    and of the method as it is now (``method``: its ``version``, its ``app``, the app's revision and KonfAI's version
-    as far as they can be read now; a row that does not record them proves nothing either)."""
+    """Whether a row stands for this run: of this build of its case (a row that does not say its build proves nothing),
+    of this configuration, and of the method as it is now (``method``: its ``version``, its ``app``, the app's revision
+    and KonfAI's version as far as they can be read now; a row that does not record them proves nothing either)."""
     return (build is not None and row.get("built") == build and all(row.get(k) == configuration.get(k) for k in ("set", "apps"))
             and all(row.get(k) == v for k, v in method.items()))
 
@@ -454,13 +450,17 @@ def tree(pid: int) -> list[psutil.Process]:
     return [root, *root.children(recursive=True)]
 
 
-def rss_mb(members: list[psutil.Process]) -> float:
-    """The RAM these processes hold, in MB, one gone since it was listed counting for nothing."""
-    total = 0
+def sampled(members: list[psutil.Process], gpu: str, peaks: dict) -> bool:
+    """Raise ``peaks`` to the RAM and the memory of ``gpu`` these processes hold now, in MB, one gone since it was listed
+    counting for nothing. Returns whether another process is on that GPU."""
+    ram, own = 0.0, [p.pid for p in members]
     for member in members:
         with contextlib.suppress(psutil.Error):
-            total += member.memory_info().rss
-    return total / 1e6
+            ram += member.memory_info().rss / 1e6
+    apps = _gpu_apps(gpu) if gpu != "cpu" else {}
+    peaks["ram_mb"] = max(peaks["ram_mb"], ram)
+    peaks["vram_mb"] = max(peaks["vram_mb"], sum(mb for pid, mb in apps.items() if pid in own))
+    return bool(foreign(apps, own))
 
 
 def kill(members: list[psutil.Process]) -> None:
@@ -518,12 +518,8 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
                         inside[0] = int(found) if found.isdigit() else 0
                     roots = [process.pid, *([inside[0]] if inside[0] else [])]
                     members = [member for root in roots for member in tree(root)]
-                    peaks["ram_mb"] = max(peaks["ram_mb"], rss_mb(members))
-                    if gpu == "cpu" or (box and not inside[0]):  # a container's processes are its own once it is found
-                        continue
-                    apps, own = _gpu_apps(gpu), {p.pid for p in members}
-                    peaks["vram_mb"] = max(peaks["vram_mb"], sum(mb for pid, mb in apps.items() if pid in own))
-                    if foreign(apps, roots):  # another process on its GPU: the run's time and memory are not its own
+                    # another process on its GPU: the run's time and memory are not its own (a container's are, once it is found)
+                    if sampled(members, "cpu" if box and not inside[0] else gpu, peaks):
                         shared[0] = True
                         kill(members)
                         return
@@ -586,7 +582,7 @@ def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output:
 
 def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tuple[dict, sitk.Image | None]:
     """The method's field on the case, with what it cost; the cost and an error when it returns none. On a large case
-    the method is given the stores or the levels it can hold (large.inputs) and returns a field that covers the fixed
+    the method is given the levels it can hold (large.inputs) and returns a field that covers the fixed
     image; the zero field is on its coarsest level."""
     fixed = large.grid(case.fixed) if case.large else store.read(case.fixed)
     if method == "identity":
@@ -843,7 +839,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     scored, record = task.evaluate(dataset, outputs, gpu) if outputs else ({}, "")
     truth_version = truth.current(descriptor(dataset))  # the truth these rows are scored against (truth.py)
     from .tables import covered, on_own  # not at the top: tables reads run's
-    own = covered(method, dataset, scored) if task_of(descriptor(dataset)) == "segmentation" and not protocol else None
+    own = covered(method, dataset, scored) if task is TASKS["segmentation"] else None  # not a protocol's
     if source and own is not None and not own:  # scored on no structure, the line would stand beside the others with a Dice of 0
         shutil.rmtree(kept, ignore_errors=True)
         raise NothingRecorded(f"no map in {source} holds a structure of {dataset}, nothing recorded: its label ids are "

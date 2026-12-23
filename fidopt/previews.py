@@ -9,6 +9,7 @@ import os
 import shutil
 from pathlib import Path
 
+import huggingface_hub
 import numpy as np
 import SimpleITK as sitk
 
@@ -48,14 +49,12 @@ def result(row: dict, case: Case, method: str, dataset: str, machine: str, outpu
 def imaged(machine: str, method: str, dataset: str) -> set[str] | None:
     """The cases of a run whose result image exists, under FIDOPT_RESULT_IMAGES or on the hub. None when the hub cannot
     be read."""
-    from huggingface_hub import HfApi
-    from huggingface_hub.errors import EntryNotFoundError
     root = Path(os.environ["FIDOPT_RESULT_IMAGES"])
     where = Path(machine, slug(method), dataset)
     names = {p.name for p in (root / where).glob("*")}
     try:
-        names |= {Path(e.path).name for e in HfApi().list_repo_tree(repo(dataset), path_in_repo=where.as_posix(), repo_type="dataset")}
-    except EntryNotFoundError:
+        names |= {Path(e.path).name for e in huggingface_hub.HfApi().list_repo_tree(repo(dataset), path_in_repo=where.as_posix(), repo_type="dataset")}
+    except huggingface_hub.errors.EntryNotFoundError:
         pass
     except Exception:  # offline: no case is taken for missing
         return None
