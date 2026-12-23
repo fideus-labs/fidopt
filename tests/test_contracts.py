@@ -1011,11 +1011,12 @@ def test_two_runs_of_a_line_at_once_keep_the_rows_of_both(tmp_path):
     rows.write_text(json.dumps([{"case": "before", "built": "b"}]))
 
     def built(case):  # called once the file is read: the other run ends then
-        rows.write_text(json.dumps([{"case": "before", "built": "b"}, {"case": "theirs", "built": "b"}]))
+        rows.write_text(json.dumps([{"case": "before", "built": "b", "again": 1}, {"case": "theirs", "built": "b"}]))
         return "b"
     with faked(tmp_path, built=built):
         run.run("m", "X", ["before", "ours"], "cpu", "box", 1.0)
-    assert {r["case"] for r in json.loads(rows.read_text())} == {"before", "ours", "theirs"}
+    kept = {r["case"]: r for r in json.loads(rows.read_text())}
+    assert set(kept) == {"before", "ours", "theirs"} and kept["before"]["again"]  # reused here, scored again by the other
 
 
 def test_verify_without_a_name_checks_the_datasets_on_this_machine(monkeypatch, tmp_path):
@@ -2267,6 +2268,9 @@ def test_a_build_says_what_a_person_must_look_at(monkeypatch, tmp_path, capsys):
     assert "1 of its 2 moving landmarks are outside" in said and "fixed landmarks are outside" not in said and "holds 4, which truth.labels does not name" in said
     (source / "m.csv").write_text("1,2,3\n")
     with pytest.raises(SystemExit, match="each row is a pair"):
+        build.build("Pairs", tmp_path / "raw", None, False)
+    (source / "f.csv").write_text("")
+    with pytest.raises(SystemExit, match="no fixed landmark was read"):
         build.build("Pairs", tmp_path / "raw", None, False)
     assert build.unbuildable({**info, "aligned": False, "alignment": "elastix-rigd"}) and not build.unbuildable(info)
     assert build.unbuildable({**info, "development_source": {"layout": {"fixed_landmarks": "f.csv"}}})  # the development cases' own layout
