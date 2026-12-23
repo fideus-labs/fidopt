@@ -74,8 +74,9 @@ network's features, is not counted, whatever images that network learned from. `
 only (the test cases it brings come built from the corpus repository), so that none is tuned on by accident, and an agent that follows fidopt's skills runs the test cases once, at
 the end, and never chooses anything on them.
 
-**No image twice.** No subject is in two datasets, across all three tasks, nor in both the test and development cases
-of one. When another task needs the same images, the dataset is derived (`"from"`) instead of copied: it takes its
+**One subject, one side.** A subject may be in several datasets, across the three tasks, and keeps the same side in all of
+them: never a test case in one and a development case in another, nor both in the same dataset. Each descriptor names the
+subjects it shares with others (`"shared_subjects"`). When another task needs the same images, the dataset is derived (`"from"`) instead of copied: it takes its
 source's cases and split. An overlap kept on purpose, such as a challenge's pairs kept beside the dataset they were
 taken from, is named in the descriptor (`"copy_of"`), and a track ranks one of the two only.
 

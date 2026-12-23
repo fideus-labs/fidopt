@@ -54,7 +54,7 @@ challenges that do not close, with one scorer and public leaderboards. It takes 
 keeps it the same for everyone.
 
 - **One corpus, built once.** Datasets for registration, segmentation and synthesis, counted on
-  [fidopt.io](https://fidopt.io/#/datasets), with official splits where they exist and a seeded draw elsewhere, a checksum for every file, no image in two datasets, and every pair aligned the same way for every
+  [fidopt.io](https://fidopt.io/#/datasets), with official splits where they exist and a seeded draw elsewhere, a checksum for every file, no subject tested in one dataset and tuned on in another, and every pair aligned the same way for every
   method. You fetch cases; you do not prepare data.
 - **Ground truth made by people.** Every main track (a group of datasets ranked together) is scored on labels or landmarks that experts drew, placed or
   checked. Labels produced by a network, and deformations we made ourselves, are ranked apart and say so.
