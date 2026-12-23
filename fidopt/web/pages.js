@@ -52,7 +52,7 @@ const galleryLink = (task, values, words = []) => { const v = Object.keys(FACETS
   return v.every(x => x === "all") && !words.length ? `#/${task}` : `#/${task}/filter/${v.join("+")}${words.length ? `/${words.join("+")}` : ""}`; };
 // The words of a search by name, as the address keeps them: letters, digits, "_", "." and "-" only, so that nothing typed
 // there reaches a link or the page as markup; the datasets whose name holds every one.
-const typed = text => String(text ?? "").toLowerCase().split(/[^\p{L}\p{N}_.-]+/u).filter(Boolean);
+const typed = text => String(text ?? "").toLowerCase().split(/[^\p{L}\p{N}_.-]+/u).filter(Boolean).map(word => word === "mri" ? "mr" : word);  // MR, as the datasets say it
 const narrowed = (datasets, words) => datasets.filter(d => words.every(w => `${d} ${SETS[d].title}`.toLowerCase().includes(w)));
 // The challenges a gallery shows: those its filter keeps (held by the search's box) whose name holds every word typed.
 const shownBy = input => narrowed(input.dataset.list.split("+").filter(Boolean), typed(input.value));
@@ -152,7 +152,7 @@ const pages = {
   home() {
     const sets = Object.values(SETS), names = Object.keys(SETS);
     // the methods as the Methods page lists them, and those of them with a result; a method runs in one or more configurations
-    const methods = KNOWN, run = new Set(sets.flatMap(s => linesOf(s).map(l => known(l.method))));
+    const run = new Set(sets.flatMap(s => linesOf(s).map(l => known(l.method))));
     const results = sets.reduce((n, s) => n + linesOf(s).filter(l => l.method !== "identity").reduce((m, l) => m + l.cases, 0), 0);
     const count = n => n.toLocaleString("en");
     // a dozen first cases across the corpus: a chosen few, then one of each kind of image and task in turn
@@ -177,7 +177,7 @@ const pages = {
         <li><b>${count(casesOf(names))}</b><span>test cases</span><small>the same for every method</small></li>
         <li><b>${Object.keys(TASKS).length}</b><span>tasks</span><small>${Object.values(TASKS).join(", ").toLowerCase()}</small></li>
         <li><b>${tally("modality").length}</b><span>kinds of image</span><small>from CT and MR to microscopy</small></li>
-        <li><b>${count(methods.length)}</b><span>methods</span><small>${methods.filter(m => run.has(m)).length} with results, each a port held to its authors' results</small></li>
+        <li><b>${count(KNOWN.length)}</b><span>methods</span><small>${KNOWN.filter(m => run.has(m)).length} with results, each a port held to its authors' results</small></li>
         <li><b>${count(results)}</b><span>results scored</span><small>each with its case, its machine and its date</small></li></ul>
       <section><h2>How it works <span class="dim">The cases, the method, the score.</span></h2><div class="steps">
         <div><b>1 · The cases</b><h3>The same test cases for everyone</h3><p>Each challenge's official test list where there is one, a published random draw elsewhere. A method never reads what it is scored against.</p></div>
@@ -292,8 +292,8 @@ const pages = {
       + ["dice_auc", "dice_first", "dice"].map(k => `<th class="n">${esc(label(k))} ${arrow(METRIC[k].better)}</th>`).join("")) + `<tbody>${prompted.map(promptedRow).join("")}</tbody>`)}</section>` : "";
     return banner(`<a href="#/methods">Methods</a>`, esc(called), esc(m.summary),
         `<div class="chips"><span>${esc(TASKS[task])}</span><span>${esc(m.device.toUpperCase())}</span>${how ? `<span>${esc(how)}</span>` : ""}<span>version <b>${esc(m.version)}</b></span>`
-        + `<span>${esc([m.anatomy?.join(", "), m.modalities?.join(", ").toUpperCase()].filter(Boolean).join(" · ") || "any region, any kind of image")}</span><span>licence <b>${esc(m.licence)}</b></span></div>`
-        + `<div class="actions"><a class="btn primary" href="${esc(appOf(appAt(name)).url)}" rel="noopener">Get the app</a>${web(m.source) ? `<a class="btn" href="${esc(m.source)}" rel="noopener">Source</a>` : ""}</div>`)
+        + `<span>${esc([m.anatomy?.join(", "), m.modalities?.join(", ").toUpperCase()].filter(Boolean).join(" · ") || "any region, any kind of image")}</span></div>`
+        + `<div class="actions"><a class="btn primary" href="${esc(appOf(appAt(name)).url)}" rel="noopener">Get the app</a></div>`)
       + `<div class="wrap">
       ${runBox(name)}
       ${standing.length || !prompted.length ? `<section><h2>On each dataset <span class="dim">Its place and its score. A range is a tie.</span></h2>${standing.length ? scroll(lineHead(`<th class="c">Place</th><th class="n">Ranked</th><th class="n">Score</th>`

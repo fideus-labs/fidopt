@@ -62,7 +62,7 @@ async function afterDraw(page, name, part, pair) {
   if (page === "dataset") drawCorrections();
   const find = pick("find");  // the datasets page's search: the cards whose words hold every word typed
   if (find) find.oninput = () => {
-    const words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = typed(find.value);
     let n = 0;
     for (const card of pick("sets")?.children ?? []) n += !(card.hidden = !words.every(w => card.dataset.find.includes(w)));
     pick("found").textContent = n;
@@ -237,7 +237,7 @@ document.addEventListener("input", event => { if (event.target.matches(".scene i
 // picture follows the pointer.
 document.addEventListener("click", event => {
   const name = event.target.closest(".methods .method")?.dataset.method;
-  if (!name || event.target.closest(".tags a") || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (!name || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
   const over = pick("over");
   over.innerHTML = `<button class="shut" type="button" aria-label="Close">×</button>${runBox(name, undefined, "terminal", true)}`;
@@ -267,7 +267,7 @@ document.addEventListener("click", async event => {  // a command's Copy button
     ...Object.entries(TRACKS).map(([k, t]) => ["Leaderboard", t.title, k, trackLink(k)]),
   ].map(([kind, text, key, href, holds = []]) => ({kind, text, href, words: plain(`${key} ${text}`), holds: plain(holds.join(" "))}));
   const show = () => {
-    const words = input.value.split(/\s+/).map(plain).filter(Boolean);
+    const words = typed(input.value).map(plain).filter(Boolean);
     const named = x => words.every(w => x.words.includes(w)), held = x => !named(x) && words.every(w => `${x.words} ${x.holds}`.includes(w));
     const hits = words.length ? [...items.filter(named), ...items.filter(held)] : [];
     list.innerHTML = hits.slice(0, 8).map(x => `<a href="${esc(x.href)}"><span>${x.kind}</span>${esc(x.text)}</a>`).join("") + (hits.length > 8 ? `<p>The first 8 of ${hits.length}: add a word.</p>` : hits.length ? "" : `<p>Nothing by that name.</p>`);
@@ -283,7 +283,6 @@ document.addEventListener("click", async event => {  // a command's Copy button
   document.addEventListener("click", event => { if (!event.target.closest(".search")) list.hidden = true; });
 }
 pick("menu").onclick = event => event.currentTarget.setAttribute("aria-expanded", String(pick("nav").classList.toggle("open")));
-pick("foot").textContent = `fidopt ${D.version}. Generated on ${D.generated} from the repository's results.`;
 window.addEventListener("hashchange", route);
 window.addEventListener("resize", drawGrid);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) drawGrid(); });

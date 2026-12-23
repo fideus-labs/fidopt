@@ -11,6 +11,7 @@ same region, same kind of patient) to a ranking over many.
 
 Datasets of the same kind of problem are also ranked together, and you can tick several to rank them yourself. A method
 is ranked there only if it has a result on every one of them; the methods left out are named under the table.
+Until one has, the order is provisional, and the page says so.
 
 ## Read a line
 

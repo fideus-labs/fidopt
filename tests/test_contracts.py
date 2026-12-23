@@ -6,6 +6,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import struct
 import subprocess
 import sys
@@ -13,16 +14,23 @@ import types
 from pathlib import Path
 from unittest import mock
 
+import dask.array as da
+import huggingface_hub
 import numpy as np
+import psutil
 import pytest
 import SimpleITK as sitk
+from huggingface_hub import HfApi
+from huggingface_hub.errors import EntryNotFoundError
+from huggingface_hub.hf_api import RepoFile, RepoFolder
 from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
 import reference_scorer as score  # the reference scorer the rows of KonfAI are checked against
-from conftest import SAMPLE, hub, local_hub, manifest, methods_in, sample_hub, scripted
-from fidopt import build, corpus, evaluation, fields, large, run, store, tables
-from fidopt.corpus import Case, descriptor
+from conftest import SAMPLE, boarded, hub, local_hub, manifest, methods_in, sample_hub, scripted
+from fidopt import build, check, cli, corpus, evaluation, fields, large, lint, previews, published, run, site, store, structures, tables, tasks
+from fidopt.corpus import Case, admitted, descriptor, restricted_licence
+from fidopt.run import work_folder
 
 
 def grid(size=(20, 24, 28)) -> sitk.Image:
@@ -38,7 +46,6 @@ def grid(size=(20, 24, 28)) -> sitk.Image:
 def faked(tmp_path, error="x", info=None, built=lambda case: "b"):
     """run.run on dataset X of descriptor ``info``, its cases built as ``built`` says, each produced by a stand-in that
     fails with ``error``: the names of the cases it produced, in order."""
-    from fidopt import tasks
     ran = []
     fake = types.SimpleNamespace(output="DVF.nii.gz", produce=lambda method, case, *rest: ran.append(case.name) or ({"error": error}, None))
     with mock.patch.dict(os.environ, FIDOPT_RESULTS=str(tmp_path), FIDOPT_WORK=str(tmp_path)), \
@@ -335,7 +342,6 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
     """fidopt run --dev runs the development cases, in $FIDOPT_DATA/<dataset>/development, and writes its rows under $FIDOPT_DATA/results, never
     among the benchmark's, running them again each time, whatever an interrupted run kept; fidopt table --dev ranks
     those rows alone. A dataset without development cases, or a test case asked for, is refused."""
-    from fidopt import cli, site  # noqa: F401  # imported before the corpus is patched: each binds it on import
     with contextlib.redirect_stdout(io.StringIO()) as out:
         root = tmp_path
         repository, dev = root / "repository", root / "data"
@@ -459,7 +465,6 @@ def test_shared_subjects_name_the_test_cases_they_share():
 
 
 def test_skip_shared_leaves_out_a_shared_case_of_the_descriptors_development_cases(monkeypatch, tmp_path):
-    from fidopt import cli
     monkeypatch.setattr(corpus, "development_cases", lambda dataset: ["a", "b"])
     monkeypatch.setattr(corpus, "shared", lambda dataset, names: {n: "T/t" for n in names if n == "b"})
     warned = []
@@ -561,7 +566,6 @@ def test_a_tuned_run_hands_its_settings_to_the_app_after_those_its_app_json_give
 
 
 def test_a_run_interrupted_under_other_settings_is_not_resumed():
-    from fidopt.run import work_folder
     plain = work_folder("m", "me/Apps:A#b", "d", {})
     assert plain == "m__me--Apps--A--b__d" and "#" not in work_folder("m", "me/Apps:A#b", "d", {"set": ["a=1"]})
     assert work_folder("m", "x", "d", {"set": ["a=1"]}) != work_folder("m", "x", "d", {"set": ["a=2"]})
@@ -792,9 +796,6 @@ def test_the_source_as_given_is_the_floor_of_every_synthesis(monkeypatch, tmp_pa
 def test_a_result_image_is_found_here_or_on_the_hub(monkeypatch, tmp_path):
     """A segmentation or synthesis row made before its result image is run again: the image is looked for under
     FIDOPT_RESULT_IMAGES and on the hub, a case's '/' kept as '__' in its folder name."""
-    from huggingface_hub import HfApi
-    from huggingface_hub.errors import EntryNotFoundError
-    from fidopt import previews
     root = Path(tmp_path, "images")
     (root / "m" / "x" / "D" / "P1__fixed").mkdir(parents=True)
     monkeypatch.setenv("FIDOPT_RESULT_IMAGES", str(root))
@@ -877,11 +878,10 @@ def test_a_rigid_registration_goes_to_methods_that_run_their_rigid_stage_alone(m
     field; its runner is then told so by FIDOPT_REGISTRATION."""
     data = {"modalities": ["ct", "us"], "anatomy": "spine", "registration": "rigid"}
     monkeypatch.setattr(run, "descriptor", lambda dataset: data)
-    monkeypatch.setattr(run, "method_info", lambda method: {"title": method, "modalities": ["ct", "us"], "rigid": method == "elastix"})
+    says = {"elastix": {"rigid": True}, "greedy": {"rigid": True, "monomodal": True}, "deeds": {}}
+    monkeypatch.setattr(run, "method_info", lambda method: {"title": method, "modalities": ["ct", "us"], **says[method]})
     assert run.applies("elastix", "x") and not run.applies("deeds", "x")
-    monkeypatch.setattr(run, "method_info", lambda method: {"title": method, "modalities": ["ct", "us"], "rigid": True, "monomodal": True})
     assert run.applies("greedy", "x")  # its rigid stage takes CT and ultrasound; its deformable one would not
-    monkeypatch.setattr(run, "method_info", lambda method: {"title": method, "modalities": ["ct", "us"], "rigid": method == "elastix"})
     data.pop("registration")
     assert run.applies("deeds", "x")
     (tmp_path / "run.sh").write_text('#!/bin/bash\necho "mode=$FIDOPT_REGISTRATION"\n')
@@ -993,6 +993,44 @@ def test_a_new_truth_runs_the_cases_it_changed_and_carries_the_others(tmp_path):
         assert {r["case"]: r["truth"] for r in json.loads(rows.read_text())} == {"kept": "B", "corrected": "B"}
 
 
+def test_a_command_stopped_leaves_no_process_of_its_app(tmp_path):
+    before = signal.signal(signal.SIGALRM, lambda *_: sys.exit(143))
+    signal.setitimer(signal.ITIMER_REAL, 0.5)
+    try:
+        with pytest.raises(SystemExit):
+            run.measure(["sleep", "61.7"], dict(os.environ), tmp_path / "log", 60)
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, before)
+    assert not [p for p in psutil.Process().children() if p.status() != psutil.STATUS_ZOMBIE and "61.7" in p.cmdline()]
+
+
+def test_two_runs_of_a_line_at_once_keep_the_rows_of_both(tmp_path):
+    rows = tmp_path / "box" / "m" / "X.json"
+    rows.parent.mkdir(parents=True)
+    rows.write_text(json.dumps([{"case": "before", "built": "b"}]))
+
+    def built(case):  # called once the file is read: the other run ends then
+        rows.write_text(json.dumps([{"case": "before", "built": "b", "again": 1}, {"case": "theirs", "built": "b"}]))
+        return "b"
+    with faked(tmp_path, built=built):
+        run.run("m", "X", ["before", "ours"], "cpu", "box", 1.0)
+    kept = {r["case"]: r for r in json.loads(rows.read_text())}
+    assert set(kept) == {"before", "ours", "theirs"} and kept["before"]["again"]  # reused here, scored again by the other
+
+
+def test_verify_without_a_name_checks_the_datasets_on_this_machine(monkeypatch, tmp_path):
+    hub(monkeypatch, tmp_path / "hub", {"Here": {"cases": ["a"]}, "Elsewhere": {"cases": ["a"]}})
+    monkeypatch.setenv("FIDOPT_DATA", str(tmp_path))
+    (tmp_path / "Here" / "test" / "a").mkdir(parents=True)
+    checked = []
+    monkeypatch.setattr(build, "verify", lambda name, dev: checked.append(name) or True)
+    monkeypatch.setattr(sys, "argv", ["fidopt", "verify"])
+    with pytest.raises(SystemExit) as end:
+        cli.main()
+    assert checked == ["Here"] and not end.value.code
+
+
 def test_a_run_is_contained_only_for_an_app_from_a_folder():
     with mock.patch.dict(os.environ, FIDOPT_CONTAINER="img"):
         os.environ.pop("FIDOPT_APPS", None)
@@ -1045,7 +1083,6 @@ def test_a_method_runs_as_its_app_through_the_runner_of_its_task(monkeypatch, tm
 def test_an_app_json_is_read_at_the_revision_konfai_apps_runs(monkeypatch, tmp_path):
     """trained_on, set and the presets come from the code that runs: the app.json at the revision after @, else at
     konfai-apps' release tag, as konfai-apps takes it (split_repo_reference)."""
-    import huggingface_hub
     from konfai_apps import app_repository
     asked = []
     monkeypatch.setattr(app_repository, "split_repo_reference", lambda repo: (repo.partition("@")[0], repo.partition("@")[2] or "v9"))
@@ -1058,7 +1095,6 @@ def test_an_app_json_is_read_at_the_revision_konfai_apps_runs(monkeypatch, tmp_p
 
 
 def test_weights_learnt_from_data_that_is_not_open_are_shown_apart_and_never_scored_on_that_data(monkeypatch, tmp_path):
-    from fidopt.corpus import restricted_licence
     assert restricted_licence({"licence": "MIT"}) is None and restricted_licence({"licence": "GPL-3.0"}) == "GPL-3.0"
     assert restricted_licence({"licence": "MIT AND Apache-2.0"}) is None and restricted_licence({"licence": "MIT AND GPL-3.0"}) == "MIT AND GPL-3.0"
     assert restricted_licence({"licence": "Apache-2.0", "training_licence": "CC-BY-4.0 AND CC0-1.0"}) is None
@@ -1075,22 +1111,41 @@ def test_a_method_under_a_licence_that_is_not_open_is_ranked_and_marked(monkeypa
     rows = {"a": {"case": "a", "dice": 0.9}, "b": {"case": "b", "dice": 0.8}}
     monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {("open", "m"): rows, ("closed", "m"): rows,
                                                                     ("other", "m"): {"a": {"case": "a", "dice": 0.5}, "b": {"case": "b", "dice": 0.4}}, ("tuned", "m"): rows})
-    monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"], "task": "registration"})
-    monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {})
-    monkeypatch.setattr(tables, "notes", lambda method, dataset: [])
+    boarded(monkeypatch, tmp_path, {"cases": ["a", "b"], "task": "registration"}, dict.fromkeys(("open", "closed", "other", "tuned"), {}))
     monkeypatch.setattr(run, "method_info", lambda method: {"licence": "MIT" if method in ("open", "other") else "CC-BY-NC-4.0",
                                                             **({"tier": 2} if method == "tuned" else {})})
     monkeypatch.setattr(run, "refusal", lambda method, dataset: None)
-    methods_in(monkeypatch, tmp_path)
-    for name in ("open", "closed", "other", "tuned"):
-        (tmp_path / name).mkdir()
-        (tmp_path / name / "app.json").write_text("{}")
     board = tables.board("x")
     assert sorted(k[0] for k, _ in board[:2]) == ["closed", "open"] and board[2][0][0] == "other"
     closed = dict(board)[("closed", "m")]
     assert closed["licence"] == "CC-BY-NC-4.0" and closed["rank"] == 1.5 and "licence" not in dict(board)[("open", "m")]
     tuned = dict(board)[("tuned", "m")]  # a line of the challenge's settings, never ranked, says its licence too
     assert tuned["licence"] == "CC-BY-NC-4.0" and tuned["tier"] == 2 and "rank" not in tuned
+
+
+def test_a_download_stopped_before_its_end_gives_no_case(monkeypatch, tmp_path):
+    here = tmp_path / "hub" / "r1"
+    monkeypatch.setenv("FIDOPT_DATA", str(tmp_path / "data"))
+    monkeypatch.setitem(corpus._FETCHED, here, "me/corpus")
+    monkeypatch.setattr(corpus, "folder", lambda name: here / name)
+    monkeypatch.setattr(corpus, "descriptor", lambda name: {"cases": ["a"]})
+    monkeypatch.setattr(HfApi, "list_repo_tree", lambda *_, **__: [RepoFile(path="D/test/a/image", size=1, oid="0"), RepoFile(path="D/test/a/truth", size=1, oid="0")])
+
+    def got(repo, path, local_dir, **_):
+        (Path(local_dir) / path).parent.mkdir(parents=True, exist_ok=True)
+        (Path(local_dir) / path).touch()
+
+    def cut(repo, path, **more):
+        if path.endswith("truth"):
+            raise OSError("cut")
+        got(repo, path, **more)
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", cut)
+    with pytest.raises(OSError):
+        corpus.download("D", "test")
+    with pytest.raises(SystemExit, match="fidopt get D --test ends it"):
+        corpus.present("D")
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", got)
+    assert corpus.download("D", "test") == ["a"] and [c.name for c in corpus.present("D")] == ["a"]
 
 
 def test_a_run_another_process_interrupts_is_run_again_once_the_gpu_is_free(monkeypatch, tmp_path):
@@ -1114,7 +1169,6 @@ def test_a_slip_in_a_name_or_a_gpu_is_refused_with_what_was_meant(monkeypatch, t
     """A dataset named in another case and a bare app name find what was meant; --gpu takes an index or cpu, refused
     by fidopt before any case runs."""
     import argparse
-    from fidopt import cli
     hub(monkeypatch, tmp_path, {"FIVES": {"task": "segmentation", "cases": ["t"]}}, {"me/Apps:Demons": {}, "fideus-labs/fidopt-synthesis:Mapper": {}})
     with pytest.raises(argparse.ArgumentTypeError, match="did you mean FIVES"):
         cli.dataset_name("fives")
@@ -1230,13 +1284,8 @@ def test_a_child_a_run_started_is_its_own_on_the_gpu_another_process_is_not():
 def test_a_method_writing_part_of_the_structures_is_scored_on_those_its_coverage_shown(monkeypatch, tmp_path):
     """A sub-task that writes the glands of a head and neck set is not scored 0 on the 24 structures it never writes;
     a structure it writes but missed on a case still counts 0."""
-    monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"], "task": "segmentation", "truth": {"labels": {"1": "spleen", "2": "liver", "3": "stomach"}}})
-    monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {})
-    monkeypatch.setattr(tables, "notes", lambda method, dataset: [])
-    methods_in(monkeypatch, tmp_path)
-    for name, structures in (("part", ["spleen", "liver"]), ("all", None)):
-        (tmp_path / name).mkdir()
-        (tmp_path / name / "app.json").write_text(json.dumps(manifest({"structures": structures} if structures else {})))
+    boarded(monkeypatch, tmp_path, {"cases": ["a", "b"], "task": "segmentation", "truth": {"labels": {"1": "spleen", "2": "liver", "3": "stomach"}}},
+            {"part": {"structures": ["spleen", "liver"]}, "all": {}})
     rows = {"a": {"case": "a", "per_structure": {"spleen": [0.9, 2.0, 0.8], "liver": [0.7, 4.0, 0.6], "stomach": [0.0, None, 0.0]}},
             "b": {"case": "b", "per_structure": {"spleen": [0.0, None, 0.0], "liver": [0.8, 3.0, 0.7], "stomach": [0.0, None, 0.0]}}}
     for r in rows.values():
@@ -1248,18 +1297,18 @@ def test_a_method_writing_part_of_the_structures_is_scored_on_those_its_coverage
     # maps computed elsewhere (fidopt score) name no structure: those one of them holds are theirs
     maps = tables.line("x", "maps", {c: {**r, "missing": [n for n, v in r["per_structure"].items() if v[1] is None]} for c, r in rows.items()})
     assert maps["coverage"] == [2, 3] and maps["dice"] == part["dice"] and maps["_lacks"] == part["_lacks"]
+    # maps of other label ids hold none of them: their line is not ranked, and takes no other line's rank
+    wrong = tables.line("x", "wrong", {c: {"case": c, "per_structure": dict.fromkeys(("spleen", "liver", "stomach"), [0.0, None, 0.0]),
+                                           "missing": ["spleen", "liver", "stomach"], "dice": 0.0} for c in "ab"})
+    order = dict(tables.ranked({("part", "m"): part, ("wrong", "m"): wrong}))
+    assert order[("part", "m")]["rank"] == 1 and "rank" not in order[("wrong", "m")]
 
 
 def test_a_structure_no_case_holds_keeps_no_line_off_a_board(monkeypatch, tmp_path):
     """The dataset names three structures, its cases hold two: a line of these two writes all there is to write, and is
     ranked with those that name the third; its coverage is of what the cases hold."""
-    monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"], "task": "segmentation", "truth": {"labels": {"1": "liver", "2": "spleen", "3": "brain"}}})
-    monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {})
-    monkeypatch.setattr(tables, "notes", lambda method, dataset: [])
-    methods_in(monkeypatch, tmp_path)
-    for name, structures in (("two", ["liver", "spleen"]), ("three", ["liver", "spleen", "brain"]), ("one", ["liver"])):
-        (tmp_path / name).mkdir()
-        (tmp_path / name / "app.json").write_text(json.dumps(manifest({"structures": structures})))
+    boarded(monkeypatch, tmp_path, {"cases": ["a", "b"], "task": "segmentation", "truth": {"labels": {"1": "liver", "2": "spleen", "3": "brain"}}},
+            {"two": {"structures": ["liver", "spleen"]}, "three": {"structures": ["liver", "spleen", "brain"]}, "one": {"structures": ["liver"]}})
     rows = lambda dice: {c: {"case": c, "missing": [], "per_structure": {"liver": [dice, 2.0, dice], "spleen": [dice, 2.0, dice]}} for c in "ab"}
     lines = {(m, "here"): tables.line("x", m, rows(d)) for m, d in (("two", 0.9), ("three", 0.8), ("maps", 0.95), ("one", 0.99))}
     assert lines["two", "here"]["coverage"] == [2, 2] and lines["one", "here"]["coverage"] == [1, 2]
@@ -1269,11 +1318,10 @@ def test_a_structure_no_case_holds_keeps_no_line_off_a_board(monkeypatch, tmp_pa
 
 def test_the_datasets_of_a_structure_are_found_by_its_names(monkeypatch, tmp_path, capsys):
     """``fidopt datasets --structure``: by any name the vocabulary knows it by; one nobody holds says so."""
-    from fidopt import cli
     of = lambda task, truth: {"task": task, "cases": ["a"], "truth": truth}
     hub(monkeypatch, tmp_path, {"Belly": of("segmentation", {"labels": {"1": "spleen", "2": "kidney_left"}}), "Skin": of("segmentation", {"labels": {"1": "lesion"}}),
                                 "Pairs": of("registration", {"landmarks": "points"})})
-    for name in ("Left Kidney", "spleen"):
+    for name in ("Left Kidney", "kidney", "spleen"):  # a name without its side finds either
         monkeypatch.setattr(sys, "argv", ["fidopt", "datasets", "--structure", name, "--json"])
         cli.main()
         assert [(d["name"], d["structures"]) for d in json.loads(capsys.readouterr().out)] == [("Belly", ["spleen", "kidney_left"])]
@@ -1431,7 +1479,6 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     """fidopt lint: a whole dataset passes; a descriptor without its fields or its LICENSE.md, a derived one away from its
     source's licence, a track defined two ways, subjects shared one way (with a dataset on the hub), a method without a device, a note on no dataset
     fail. --fix writes the LICENSE.md its descriptor gives, and a licence changed makes it stale."""
-    from fidopt import lint, published
     good = {"title": "t", "anatomy": "lung", "setting": "same patient", "modalities": ["ct", "ct"], "aligned": True, "origin": [],
             "truth": {"labels": {"1": "lung"}}, "cases": ["c1", "c2"], "spdx": "CC-BY-4.0", "use": "open", "access": "open",
             "tracks": {"lung": {"title": "Lung CT"}}, "credit": "A. Author et al., A lung set, Sci Data 2020"}
@@ -1593,7 +1640,6 @@ def large_corpus(monkeypatch, folder: Path, chunks=None, label_voxels=None):
 def test_a_large_image_is_stored_as_levels_that_cover_it(monkeypatch, tmp_path):
     """Level 0 is the provider's pixels and channels; each level halves the axes, rounded up, and covers the image;
     a label map keeps its labels; the checksum of a store is one entry that follows its content."""
-    import dask.array as da
     rgb = np.random.default_rng(0).integers(0, 255, (3, 1001, 777), dtype=np.uint8)
     labels = np.zeros((60, 50, 40), np.uint8)
     labels[10:30, 5:40, 3:20], labels[35:59, 20:49, 25:39] = 3, 7
@@ -1633,7 +1679,6 @@ def test_a_large_pair_is_aligned_block_by_block_as_in_memory(monkeypatch, tmp_pa
         sums = json.loads((corpus.folders()[0] / "Large3D" / "checksums.json").read_text())
         assert sorted(sums) == ["a/fixed.ome.zarr", "a/moving.ome.zarr", "a/truth/fixed_labels.ome.zarr", "a/truth/fixed_landmarks.csv",
                                 "a/truth/moving_labels.ome.zarr", "a/truth/moving_landmarks.csv"]
-    import dask.array as da
     rgb = smooth((900, 1100, 3), top=255)
     slide = sitk.GetImageFromArray(rgb, isVector=True)
     slide.SetSpacing((0.5, 0.5)), slide.SetOrigin((3.0, -7.0))
@@ -1656,7 +1701,6 @@ def test_a_known_warp_on_a_large_case_gives_the_voxels_and_points_of_the_whole_i
     """A known warp drawn on a large case's geometry moves its moving image and labels shard by shard to the voxels
     sitk.Resample gives on the whole image, its displacement crossing many shards; its landmarks land where the warp
     sends them, and its new points are pairs of the warp."""
-    import dask.array as da
     spec = {"amplitude_mm": 6, "spacing_mm": 20, "points": 40}
     with large_corpus(monkeypatch, tmp_path) as folder:
         case = Path(folder) / "a"
@@ -1734,7 +1778,6 @@ def test_a_test_case_s_warp_takes_the_secret_and_a_development_case_s_does_not()
 
 
 def test_a_coarse_field_is_checked_against_the_fixed_image_it_covers(monkeypatch, tmp_path):
-    import dask.array as da
     with large_corpus(monkeypatch, tmp_path) as folder:
         path = Path(folder) / "fixed.ome.zarr"
         large.write(da.zeros((61, 52, 43), np.int16, chunks=16), path, (1.0, 1.1, 1.2), (5.0, -3.0, 2.0))
@@ -1818,7 +1861,6 @@ def test_a_large_case_is_scored_like_score_py_at_its_levels(monkeypatch, tmp_pat
 def test_a_method_is_given_the_levels_it_can_hold(monkeypatch, tmp_path):
     """A method that reads no OME-Zarr gets each image and its mask at the finest level within its memory, as NIfTI;
     one that reads OME-Zarr gets the stores."""
-    import dask.array as da
     with large_corpus(monkeypatch, tmp_path) as folder:
         case = Case("x", "a", Path(folder) / "a")
         for name in ("fixed", "moving", "fixed_mask"):
@@ -1834,7 +1876,6 @@ def test_a_method_is_given_the_levels_it_can_hold(monkeypatch, tmp_path):
 
 def test_a_method_is_admitted_by_its_licence_alone(monkeypatch, tmp_path):
     """The admitted licences are an exact list, read in the app.json the method is run from; nothing else is read."""
-    from fidopt import check
     hub(monkeypatch, tmp_path, methods={"mit": {"licence": "MIT"}, "gpl": {"licence": "GPL-3.0"}, "none": {},
                                         "modified": {"licence": "FireANTs License 1.0 (modified Apache-2.0)"},
                                         "me/Apps:Open": {"licence": "GPL-3.0-only"}})
@@ -1850,7 +1891,6 @@ def test_a_method_is_admitted_by_its_licence_alone(monkeypatch, tmp_path):
 def test_structures_meet_by_name_through_aliases_and_merges():
     """A dataset's labels and a method's terminology meet by name: spelling, side and aliases aside, a merge gathers
     several of the method's ids, and a structure the method lacks matches nothing."""
-    from fidopt import structures
     assert structures.normalise("Right Kidney") == structures.normalise("kidney_right") == structures.normalise("Kidney (R)") == "kidney_right"
     assert structures.canonical("Oesophagus", structures._table()) == "esophagus"
     dataset = {"1": "spleen", "2": "right kidney", "3": "kidneys", "4": "oesophagus", "5": "left lung", "6": "pancreas"}
@@ -2049,7 +2089,6 @@ def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
     monkeypatch.setenv("FIDOPT_DATA", str(root / "data"))
     monkeypatch.setenv("FIDOPT_RESULTS", str(root / "results"))
     row = json.loads(run.run("plus5", "SynTest", None, "cpu", "test", 120).read_text())[0]
-    from fidopt import check
     # the check on the case: its image beats a constant at the median where it is scored, both cases of one run
     assert check.check_on("plus5", "SynTest", row["case"])
     mask = np.zeros(source.shape, np.uint8)
@@ -2100,7 +2139,6 @@ def test_every_address_the_sitemap_names_is_a_page_the_site_writes_and_links(sam
     """robots.txt names the sitemap; each address of the sitemap and of llms-full.txt is a page the site writes, which the
     homepage links in its own HTML: a reader that runs no script finds every one (fidopt site draws them under node).
     llms.txt lists some of them, and llms-full.txt."""
-    from fidopt import site
     out = sample_site
     assert f"Sitemap: {site.SITE}sitemap.xml" in (out / "robots.txt").read_text().splitlines()
     sitemap = re.findall(r"<loc>(.*?)</loc>", (out / "sitemap.xml").read_text())
@@ -2163,7 +2201,6 @@ def test_a_result_image_is_the_field_as_konfai_writes_one_and_a_map_with_its_row
     both carry their row."""
     hub(monkeypatch, tmp_path / "hub", {"Pairs": {"anatomy": "brain", "modalities": ["mr", "mr"]}})
     import zarr
-    from fidopt import previews
     fixed = sitk.Image([300, 200, 90], sitk.sitkUInt8)
     fixed.SetSpacing([0.8, 0.8, 2.5]), fixed.SetOrigin([-120.0, 40.0, 7.0])
     fixed.SetDirection(sitk.VersorTransform((0.0, 0.0, 1.0), 0.3).GetMatrix())
@@ -2203,7 +2240,6 @@ def test_a_result_image_is_the_field_as_konfai_writes_one_and_a_map_with_its_row
 def test_the_research_board_ranks_every_dataset_of_a_track_the_official_one_the_admitted(monkeypatch, tmp_path):
     """Two boards: the official one on the datasets whose licence admits them, the research one on every dataset."""
     sample_hub(monkeypatch, tmp_path)
-    from fidopt.corpus import admitted
     names = list(tables.tracks())
     for name in names:
         official, research = tables.entered(name), tables.entered(name, research=True)
@@ -2211,14 +2247,44 @@ def test_the_research_board_ranks_every_dataset_of_a_track_the_official_one_the_
     assert any(len(tables.entered(name, research=True)) > len(tables.entered(name)) for name in names)
 
 
+def test_a_build_says_what_a_person_must_look_at(monkeypatch, tmp_path, capsys):
+    """Landmarks outside their image, a label map with values the descriptor does not name, a start kept from before: the
+    build says so; landmarks that are no pairs, or whose unit is not said, are refused, as lint says."""
+    layout = {"fixed": "f.mha", "moving": "m.mha", "fixed_labels": "l.mha", "fixed_landmarks": "f.csv", "moving_landmarks": "m.csv"}
+    info = {"cases": ["c"], "modalities": ["ct", "ct"], "aligned": True, "truth": {"labels": {"1": "liver"}}, "source": {"layout": layout}}
+    hub(monkeypatch, tmp_path, {"Pairs": info})
+    monkeypatch.setenv("FIDOPT_DATA", str(tmp_path / "data"))
+    source = tmp_path / "raw" / "c"
+    source.mkdir(parents=True)
+    for name in ("f.mha", "m.mha", "l.mha"):
+        sitk.WriteImage(sitk.Image(8, 9, 10, sitk.sitkUInt8) + (name == "l.mha") * 4, str(source / name))
+    (source / "f.csv").write_text("1,2,3\n4,5,6\n"), (source / "m.csv").write_text("1,2,3\n-4,-5,6\n")
+    with pytest.raises(SystemExit, match="how they are written"):
+        build.build("Pairs", tmp_path / "raw", None, False)
+    layout["landmarks"] = {"unit": "mm"}
+    (tmp_path / "datasets" / "Pairs" / "dataset.json").write_text(json.dumps(info))
+    build.build("Pairs", tmp_path / "raw", None, False)
+    said = capsys.readouterr().out
+    assert "1 of its 2 moving landmarks are outside" in said and "fixed landmarks are outside" not in said and "holds 4, which truth.labels does not name" in said
+    (source / "m.csv").write_text("1,2,3\n")
+    with pytest.raises(SystemExit, match="each row is a pair"):
+        build.build("Pairs", tmp_path / "raw", None, False)
+    (source / "f.csv").write_text("")
+    with pytest.raises(SystemExit, match="no fixed landmark was read"):
+        build.build("Pairs", tmp_path / "raw", None, False)
+    assert build.unbuildable({**info, "aligned": False, "alignment": "elastix-rigd"}) and not build.unbuildable(info)
+    assert build.unbuildable({**info, "development_source": {"layout": {"fixed_landmarks": "f.csv"}}})  # the development cases' own layout
+
+
 def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(monkeypatch, tmp_path, capsys):
 
-    from fidopt import check, cli
-    hub(monkeypatch, tmp_path, datasets={"Any": {}}, methods={"silent": {"title": "S"}, "clean": {"trained_on": []}, "learnt": {"trained_on": ["Seen"]},
+    hub(monkeypatch, tmp_path, datasets={"Any": {}}, methods={"silent": {"licence": "MIT"}, "clean": {"licence": "MIT", "trained_on": []}, "learnt": {"licence": "MIT", "trained_on": ["Any", "Typo"]},
+                                        "unlicensed": {"trained_on": []}, "word": {"licence": "MIT", "trained_on": "Any"},
                                         "presets": {"presets": {"said": {"trained_on": []}, "not": {}}}})
     assert [m for m in ("identity", "silent", "clean", "learnt", "presets#said", "presets#not", "elsewhere") if run.undeclared(m)] == ["silent", "presets#not"]
-    assert not check.trained_on("silent") and check.trained_on("clean") and check.trained_on("learnt")
-    assert "Seen (never run there)" in capsys.readouterr().out
+    assert [m for m in ("silent", "clean", "learnt", "unlicensed", "word") if check.declared(m)] == ["clean", "learnt"]
+    said = capsys.readouterr().out
+    assert "Any, Typo (never run there); not a dataset of the corpus, check the spelling: Typo" in said and "does not say its license " in said
     monkeypatch.setattr(sys, "argv", ["fidopt", "run", "silent", "Any", "--machine", "m"])
     with pytest.raises(SystemExit, match="trained_on"):
         cli.main()
@@ -2229,9 +2295,6 @@ def test_a_revision_of_the_corpus_is_listed_once(tmp_path, monkeypatch):
     and each descriptor), a dataset's other files when it is first used, never its cases; a revision fetched is not
     listed again; one that could not be fetched is, the next time."""
     import httpx2
-    import huggingface_hub
-    from huggingface_hub import HfApi
-    from huggingface_hub.hf_api import RepoFile, RepoFolder
     snapshot, listed, fetched = tmp_path / "snapshots" / "r1", [], []
     hub = {None: [RepoFile(path="screening.json", size=1, oid="0"), RepoFolder(path="D", oid="0")],
            "D": [RepoFile(path="D/dataset.json", size=1, oid="0"), RepoFile(path="D/prepare.py", size=1, oid="0"),
@@ -2265,7 +2328,6 @@ def test_a_revision_of_the_corpus_is_listed_once(tmp_path, monkeypatch):
 
 
 def test_a_licence_links_its_legal_code_and_says_what_its_terms_ask():
-    from fidopt import lint
     assert lint.legal("CC-BY-NC-SA-4.0") == "https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode"
     assert lint.legal("CC-BY-3.0") == "https://creativecommons.org/licenses/by/3.0/legalcode"
     assert lint.legal("CC0-1.0").endswith("publicdomain/zero/1.0/legalcode")
@@ -2364,14 +2426,27 @@ def test_a_warp_that_erases_every_label_scores_the_grid_diagonal():
     assert row["hd95"] == 90.0 and row["per_label"] == {"1": [0.0, None], "2": [0.0, None]}
 
 
+@pytest.mark.parametrize("dimension", [2, 3])
+def test_the_check_names_the_mistake_a_method_made(dimension):
+    """A perfect registration written with each usual mistake: that reading finds the translation."""
+    fixed, _, D = check.pair(dimension)
+    t, s = check.SHIFT[:dimension], np.array(fixed.GetSpacing())
+    along = np.linalg.inv(D) @ t
+    wrote = {"as written": t, "negated": -t, "components reversed": t[::-1], "RAS axes": t * [-1, -1, 1][:dimension], "in voxels": along / s,
+             "direction forgotten": along, "spacing forgotten": D @ (along / s), "spacing reversed": D @ (along / s * s[::-1])}
+    for mistake, u in wrote.items():
+        errors = {k: float(np.linalg.norm(r - t)) for k, r in check.readings(u, s, D).items()}
+        assert errors[mistake] < 1e-6 and check.told(errors)[0] == ("OK" if mistake == "as written" else "FAILED"), (mistake, errors)
+
+
 def test_check_passes_a_convention_only_when_the_field_tells_it():
     """OK when the field as written finds the shift and every wrong reading misses it; FAILED when a wrong reading fits
     better; undecided when the field moved too little to tell (a method that barely registers the pair)."""
-    from fidopt import check
     assert check.told({"as written": 0.3, "negated": 9.0, "components reversed": 6.0})[0] == "OK"
     assert check.told({"as written": 9.0, "negated": 0.3, "components reversed": 6.0})[0] == "FAILED"
     assert check.told({"as written": 4.25, "negated": 9.0, "components reversed": 4.88})[0] == "UNDECIDED"
-    assert check.led({"as written": 0.70, "negated": 0.40, "zero field": 0.56}, 0.01) == "OK"
+    assert check.led({"as written": 0.70, "negated": 0.40, "in voxels": 0.70, "zero field": 0.56}, 0.01) == "OK"
+    assert check.led({"as written": 0.72, "negated": 0.40, "in voxels": 0.78, "zero field": 0.56}, 0.01).startswith("FAILED: read in voxels")
     assert check.led({"as written": 0.40, "negated": 0.70, "zero field": 0.56}, 0.01).startswith("FAILED")
     assert check.led({"as written": 0.559, "components reversed": 0.559, "zero field": 0.558}, 0.01).startswith("UNDECIDED")
 

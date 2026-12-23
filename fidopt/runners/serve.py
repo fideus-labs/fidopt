@@ -72,11 +72,6 @@ def image(path: str, first: bool):
     return shown["grid"], shown["size"], shown["given"]
 
 
-def placed(image: sitk.Image, like: sitk.Image) -> None:
-    """``image`` on the grid of ``like``, whatever their sizes."""
-    image.SetOrigin(like.GetOrigin()), image.SetSpacing(like.GetSpacing()), image.SetDirection(like.GetDirection())
-
-
 def prompts(target) -> tuple[list[list[int]], list[str]]:
     """The target's prompts, each a voxel (i, j, k) and its kind: the box's corners, then the clicks in their order."""
     points, kinds = [], []
@@ -153,7 +148,7 @@ try:
             for target, box, mask in masks(step, grid, given):
                 result[box][mask] = target["id"]  # in order: a later object's mask wins an overlap
             mask = sitk.GetImageFromArray(result)
-            placed(mask, grid)
+            mask.SetOrigin(grid.GetOrigin()), mask.SetSpacing(grid.GetSpacing()), mask.SetDirection(grid.GetDirection())
             sitk.WriteImage(mask, step["out"])
             print("fidopt: done", flush=True)
         except BaseException as error:  # a refusal of KonfAI's is an exit: the step fails, the session goes on

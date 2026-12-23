@@ -252,7 +252,7 @@ def described(method: str) -> bool:
 
 # what an app.json says for a benchmark, beside what describes the app to konfai-apps (docs/add-method.md)
 FACTS = ("trained_on", "training_licence", "device", "source", "version", "paper", "dimensions", "anatomy", "channels", "monomodal",
-         "rigid", "max_side", "ome_zarr", "datasets", "set", "tier", "by", "presets_only",
+         "rigid", "max_side", "ome_zarr", "datasets", "set", "tier", "presets_only",
          "protocols", "corrections", "box")  # a prompted app's (prompted.py)
 
 
@@ -535,10 +535,11 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
         try:
             code = process.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
-            with contextlib.suppress(psutil.Error):  # gone at that moment
-                kill(tree(process.pid))
             code = -9
         finally:
+            if process.poll() is None:  # out of time, or this command stopped
+                with contextlib.suppress(psutil.Error):  # gone at that moment
+                    kill(tree(process.pid))
             if box:
                 subprocess.run(["docker", "kill", box], capture_output=True)
             stop.set()
@@ -792,7 +793,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
             shutil.rmtree(kept / case.slug, ignore_errors=True)
     if source:  # a file no case is named after would be left out without a word
         known_cases = {name.replace("/", "__") for split in ("cases", "development") for name in descriptor(dataset).get(split, [])}
-        if stray := sorted(p.name for p in source.glob("*.nii.gz") if p.name.removesuffix(".nii.gz") not in known_cases | {c.slug for c in wanted}):
+        if stray := sorted(p.name for p in source.iterdir() if p.is_file() and p.name.removesuffix(".nii.gz") not in known_cases | {c.slug for c in wanted}):
             print(f"{source}: {', '.join(stray[:5])}{' ...' * (len(stray) > 5)}: not the name of a case of {dataset}, left out "
                   f"(one <case>.nii.gz a case, {wanted[0].slug}.nii.gz say)", file=sys.stderr)
     costs: dict[str, dict] = {}
@@ -843,6 +844,10 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     truth_version = truth.current(descriptor(dataset))  # the truth these rows are scored against (truth.py)
     from .tables import covered, on_own  # not at the top: tables reads run's
     own = covered(method, dataset, scored) if task_of(descriptor(dataset)) == "segmentation" and not protocol else None
+    if source and own is not None and not own:  # scored on no structure, the line would stand beside the others with a Dice of 0
+        shutil.rmtree(kept, ignore_errors=True)
+        raise NothingRecorded(f"no map in {source} holds a structure of {dataset}, nothing recorded: its label ids are "
+                              + ", ".join(f"{k} {name}" for k, name in descriptor(dataset)["truth"]["labels"].items()))
     for case in pending:
         row = {"case": case.name, **costs[case.name], **scored.get(case.name, {}), **({"built": now[case.name]} if now[case.name] else {}), **configuration}
         row.update(**defined, **({"truth": truth_version} if truth_version else {}),
@@ -851,20 +856,26 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         rows = [r for r in rows if (r["case"], r.get("set")) != (case.name, row.get("set"))] + [row]  # other settings' rows kept
         shown = [f"{k} {100 * row[k]:.4g}%" if k.startswith("folds") else f"{k} {row[k]:.4g}" for k in published.NUMBERS
                  if isinstance(row.get(k), (int, float))]  # the numbers a row holds, as the board shows them; the whole row is in its file
-        print(f"{settings(method, row.get('set'))} on {dataset}/{case.name}: " + (f"FAILED {row['error']}" if "error" in row else ", ".join(shown)), flush=True)
+        print(f"{settings(method, row.get('set'))} on {dataset}/{case.name}: " + (f"FAILED {row['error']}" if "error" in row else ", ".join(shown))
+              + (f"; {row['step_errors']} (its log: {scratch / 'fidopt-logs' / f'{slug(method)}__{dataset}.session.log'})" if "step_errors" in row else ""), flush=True)
         try:  # the site's result image, where FIDOPT_RESULT_IMAGES names a folder, a protocol's under its board's name
             previews.result(row, case, method, published.named(dataset, protocol), machine, kept / case.slug / task.output)
         except Exception as error:  # an image for the site never costs the row
             print(f"no result image for {case.name}: {error}", flush=True)
+    ours = lambda r, cases=now: r["case"] in cases and r.get("set") == configuration.get("set")
+    if path.exists():  # another run of the line may have ended since this one started: its rows are kept
+        fresh = {case.name for case in pending}
+        rows = [r for r in json.loads(path.read_text()) if not ours(r, fresh)] + [r for r in rows if ours(r, fresh)]
     # a row of a case not rebuilt since holds for the current truth too (a new version rebuilds the cases it changes)
     carried = [r for r in rows if truth_version and r.get("truth") != truth_version and r.get("built") and r["built"] == now.get(r["case"])]
     for row in carried:
         row["truth"] = truth_version
     # no result on any case asked for, with these settings: nothing is recorded, the rows it had are kept
-    mine = [r for r in rows if r["case"] in now and r.get("set") == configuration.get("set")]
+    mine = [r for r in rows if ours(r)]
     failed = bool(pending) and all("error" in r for r in mine)
     if (pending or carried) and not failed:
-        path.write_text(json.dumps(rows, indent=1) + "\n")
+        (part := path.with_suffix(".part")).write_text(json.dumps(rows, indent=1) + "\n")
+        part.replace(path)  # whole, for another run that reads it now
     if record and not failed:  # how the rows were scored: KonfAI's resolved Evaluation.yml of the latest run, beside them
         path.with_name(f"{path.stem}.evaluation.yml").write_text(record)
     shutil.rmtree(kept, ignore_errors=True)

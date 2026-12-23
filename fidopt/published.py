@@ -99,7 +99,7 @@ def machines() -> dict[str, dict]:
     """Each reference machine's card, <machine>/machine.json of the scores; none when they cannot be read."""
     from huggingface_hub import HfApi
     try:
-        names = [e.path for e in HfApi().list_repo_tree(REPOS["open"], repo_type="dataset") if "/" not in e.path]
+        names = [e.path for e in HfApi().list_repo_tree(REPOS["open"], repo_type="dataset") if not hasattr(e, "size")]  # the folders
     except Exception as error:  # the network, a missing token
         print(f"fidopt: the machines' cards could not be read ({type(error).__name__})", file=sys.stderr)
         return {}
@@ -193,7 +193,10 @@ def _local(folder: Path) -> tuple[Rows, dict[tuple[str, str, str], str], list[Pa
         machine, method = path.parent.parent.name, unslug(path.parent.name)
         if machine == "submitted":
             continue
-        found |= {(machine, method, path.stem, row["case"]): row for row in json.loads(path.read_text())}
+        try:
+            found |= {(machine, method, path.stem, row["case"]): row for row in json.loads(path.read_text())}
+        except ValueError as error:
+            raise SystemExit(f"{path} is no JSON ({error}): remove it, and run the line again") from None
         files.append(path)
         record = path.with_name(f"{path.stem}.evaluation.yml")
         if record.exists():
@@ -247,10 +250,19 @@ def _refuse_unpublished(found: Rows) -> None:
                          "on the apps repository of its task comes first")
 
 
+def _refuse_partial(found: Rows, held: Rows) -> None:
+    """Stop at a line that is not whole, with the rows the hub holds of it, or that has a failed case."""
+    for line in sorted({key[:3] for key in found}):
+        cases = descriptor(board(line[2])[0])["cases"]
+        if left := [c for c in cases if "error" in found.get((*line, c), held.get((*line, c), {"error": ""}))]:
+            raise SystemExit(f"{'/'.join(line)}: {len(left)} of its {len(cases)} cases missing or failed, {left[0]} the first: only a "
+                             "whole line is published, nothing sent; run it again (fidopt run)")
+
+
 def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
     """Send the rows of ``folder`` (this machine's) to the hub, each to the repository of its dataset, over what it
     holds, a row replacing that of its case; a row of another
-    build of its case than the one its dataset records is refused (stale: run it again). The tables are read back from
+    build of its case than the one its dataset records is refused (stale: run it again), as is a line not whole. The tables are read back from
     each commit and compared before anything is removed. Returns the revision of each repository sent to."""
     if "FIDOPT_RESULTS" in os.environ:  # rows kept apart (a tuning's, a study's) are not the benchmark's
         raise SystemExit("FIDOPT_RESULTS is set: these rows are kept apart from the benchmark's and are never published")
@@ -267,7 +279,8 @@ def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
         try:
             tables[repository] = (at := _head(repository), *_hub(repository, at))
         except Exception as error:  # the network, a missing token: nothing is sent over a table that was not read
-            raise SystemExit(f"{repository} could not be read ({type(error).__name__}: {error}): nothing sent") from None
+            raise SystemExit(f"{repository} could not be read ({type(error).__name__}: {error}): nothing sent. Is HF_TOKEN set?") from None
+    _refuse_partial(found, {key: row for _, held, _ in tables.values() for key, row in held.items()})
     sent = {}
     for repository, (head, held, recorded) in tables.items():
         mine = {key: row for key, row in found.items() if repo(key[2]) == repository}
@@ -280,7 +293,7 @@ def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
             back, recorded_back = _hub(repository, at)
         except Exception as error:  # sending again is harmless: a row replaces that of its case
             raise SystemExit(f"{repository}: {type(error).__name__}: {error}; sent before it: {', '.join(sent) or 'nothing'}; "
-                             "nothing removed, publish again") from None
+                             "nothing removed, publish again (HF_TOKEN must be allowed to write there)") from None
         if back.keys() != merged.keys() or recorded_back != scored_as \
                 or any(not _same(back[key], row) for key, row in merged.items()):
             raise SystemExit(f"{repository} at {at} does not hold the rows sent: nothing removed")

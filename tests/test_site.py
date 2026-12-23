@@ -13,8 +13,8 @@ import jsonschema
 import pytest
 import referencing.jsonschema
 
-from conftest import SAMPLE, described, hub, sample_hub
-from fidopt import published, site, tables
+from conftest import SAMPLE, boarded, described, hub, sample_hub
+from fidopt import published, run, site, tables
 from fidopt.corpus import slug
 from fidopt.site import SCRIPTS, WEB
 
@@ -63,14 +63,10 @@ def drawn_data(tmp_path_factory) -> str:
 def test_an_app_of_any_repository_is_on_the_boards_under_its_own_name(tmp_path, monkeypatch):
     """An app with rows is on the boards under its own name, whatever repository holds it; rows of a dataset its
     app.json does not apply to are kept off them."""
-    from fidopt import run, tables
-    hub(monkeypatch, tmp_path, {"ProstateMRUS": described("P", setting="same patient", modalities=["mr", "us"])},
-        methods={"me/Apps:Elsewhere": {"licence": "Apache-2.0", "datasets": ["Another"]}, APP: METHOD})
+    boarded(monkeypatch, tmp_path, {**described("P", setting="same patient", modalities=["mr", "us"]), "cases": ["a", "b"], "task": "registration"},
+            {"me/Apps:Elsewhere": {"licence": "Apache-2.0", "datasets": ["Another"]}, APP: METHOD}, "ProstateMRUS")
     rows = {"a": {"case": "a", "tre": 4.0}, "b": {"case": "b", "tre": 4.2}}
     monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {(APP, "m"): rows, ("me/Apps:Elsewhere", "m"): rows})
-    monkeypatch.setattr(tables, "descriptor", lambda dataset: {"cases": ["a", "b"], "task": "registration"})
-    monkeypatch.setattr(tables, "reference", lambda dataset, cases=None: {})
-    monkeypatch.setattr(tables, "notes", lambda method, dataset: [])
     assert [key for key, _ in tables.board("ProstateMRUS")] == [(APP, "m")]
     assert run.command(APP) == ([run.python(), str(run.RUNNER / "app.py"), "registration"], {"FIDOPT_APP": APP, "FIDOPT_APP_SET": ""})
 
@@ -79,6 +75,12 @@ def line(method: str, tre: float, rank: float | None = None, places: list | None
     """A line of a dataset's board on two pairs: ranked (its rank, the places it could hold) or not."""
     return {"method": method, "machine": "m", "cases": 2, "of": 2, "failed": 0, "seconds": 1.0, "notes": [], "rows": {},
             "tre": tre, "sdlogj": 0.1, **({"rank": rank, "places": places} if rank else {})}
+
+
+def plain(content: dict, task: str) -> dict:
+    """The site's first dataset of a task with several cases, without an official leaderboard nor a unit of its own."""
+    return {k: v for k, v in next(s for s in content["datasets"].values() if s["task"] == task and len(s["cases"]) > 1).items()
+            if k not in ("official", "leaderboards", "unit", "unranked")}
 
 
 def test_a_challenge_answers_before_its_numbers(drawn_data):
@@ -91,8 +93,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     dataset, the mean rank beside its range; a method's page gives its place on each dataset. No row opens images on a
     click."""
     content = json.loads(drawn_data)
-    base = {k: v for k, v in next(s for s in content["datasets"].values() if s["task"] == "registration" and len(s["cases"]) > 1).items()
-            if k not in ("official", "leaderboards", "unit", "unranked")}
+    base = plain(content, "registration")
     boards = {"SetA": [line("alpha", 2.0, 1.5, [1, 2]), line("beta", 2.1, 2.0, [1, 2]), line("gamma", 3.0, 2.5, [3, 3]), line("identity", 9.0)],
               "SetB": [line("pi", 2.0, 1.5, [1, 2]), line("rho", 2.1, 2.0, [1, 2]), line("sigma", 3.0, 2.5, [3, 3])],
               "SetC": [line("pi", 1.0, 1.0, [1, 1]), line("rho", 2.1, 2.25, [2, 3]), line("sigma", 2.0, 2.5, [2, 3])],
@@ -101,7 +102,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     for name, board in boards.items():
         content["datasets"][name] = {**base, "title": name, "admitted": True, "cases": base["cases"][:2], "previews": {}, "board": board}
     content["tracks"] = {"one": {"title": "One", "datasets": ["SetA", "SetD"]}, "two": {"title": "Two", "datasets": ["SetB", "SetC"]}}
-    content["methods"]["alpha"] = {**METHOD, "title": "alpha", "by": None, "open": True, "presets": {}}
+    content["methods"]["alpha"] = {**METHOD, "title": "alpha", "open": True, "presets": {}}
     content["known"]["alpha"] = {"app": "alpha", "runs": ["alpha"]}
     content["thumbs"] = ["SetA", "SetC"]
     content["datasets"]["SetA"]["applicable"] = ["alpha", "me/Reg:New#one", "me/Reg:New#two"]
@@ -172,8 +173,7 @@ def three_a_task(content: dict) -> str:
     """The site's data with three datasets of each task on two cases (registration0, ...), alpha leading the first two
     and beta the third: alpha has the best mean rank over the first two and over the three."""
     for task in TASKS:
-        base = {k: v for k, v in next(s for s in content["datasets"].values() if s["task"] == task and len(s["cases"]) > 1).items()
-                if k not in ("official", "leaderboards", "unit", "unranked")}
+        base = plain(content, task)
         for i in range(3):
             first, second = ("alpha", "beta") if i < 2 else ("beta", "alpha")
             content["datasets"][f"{task}{i}"] = {**base, "title": f"{task}{i}", "admitted": True, "cases": base["cases"][:2], "previews": {},
@@ -263,8 +263,7 @@ def test_the_home_window_shows_a_challenge_by_its_dataset(drawn_data):
     no picture, and there is no window."""
     content = json.loads(drawn_data)
     assert 'id="featured"' not in site.drawn(drawn_data, ["home"])["home"]  # no dataset ranks three methods here
-    base = next(s for s in content["datasets"].values() if s["task"] == "registration" and len(s["cases"]) > 1)
-    content["datasets"]["Shown"] = {**{k: v for k, v in base.items() if k not in ("official", "leaderboards", "unit", "unranked")}, "title": "Shown & told",
+    content["datasets"]["Shown"] = {**plain(content, "registration"), "title": "Shown & told",
                                     "admitted": True, "previews": {}, "board": [line("alpha", 2.0, 1.0, [1, 1]), line("beta", 3.0, 2.0, [2, 2]), line("pi", 4.0, 3.0, [3, 3])]}
     home = site.drawn(json.dumps(content), ["home"])["home"]
     assert "<span id=\"featured-name\">fidopt's leaderboard · Shown &amp; told</span>" in home
@@ -911,17 +910,20 @@ def test_the_home_page_s_headings_go_down_one_level_at_a_time(sample_site):
     """One h1, the home page's title, and no heading more than one level below the one before it, the list a reader
     without scripts reads (noscript) included: an outline an agent can follow."""
     main = (sample_site / "index.html").read_text().split('<main id="page">')[1].split("</main>")[0]
+    assert ".json" not in re.sub(r"<[^>]*>", "", main)  # its files' names replace no word of it
     levels = [int(h) for h in re.findall(r"<h([1-6])\b", main)]
     assert levels[0] == 1 and levels.count(1) == 1 and len(levels) > 5
     assert all(b <= a + 1 for a, b in zip(levels, levels[1:])), levels
 
 
-def _schema_of(spec: dict, path: str) -> dict:
-    """The JSON Schema of what GET path returns, as the OpenAPI description says, its $refs into the description."""
+def _validator(spec: dict, path: str) -> jsonschema.Draft202012Validator:
+    """The validator of what GET path returns, as the OpenAPI description says, its $refs into the description."""
     for template, item in spec["paths"].items():
         if re.fullmatch(re.sub(r"\\{name\\}", "[^/]+", re.escape(template)), "/" + path):
-            return {"$ref": "urn:fidopt:openapi#/paths/" + template.replace("~", "~0").replace("/", "~1")
-                    + "/get/responses/200/content/application~1json/schema"}
+            schema = {"$ref": "urn:fidopt:openapi#/paths/" + template.replace("~", "~0").replace("/", "~1")
+                      + "/get/responses/200/content/application~1json/schema"}
+            return jsonschema.Draft202012Validator(schema, registry=referencing.Registry().with_resource(
+                "urn:fidopt:openapi", referencing.Resource.from_contents(spec, default_specification=referencing.jsonschema.DRAFT202012)))
     raise AssertionError(f"{path}: no operation of the description")
 
 
@@ -939,11 +941,9 @@ def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(sam
         assert o["description"] and o["summary"] and all(p["schema"]["type"] == "string" and p["required"] for p in o.get("parameters", []))
         assert "schema" in o["responses"]["200"]["content"]["application/json"] and "application/problem+json" in o["responses"]["404"]["content"]
     jsonschema.Draft202012Validator.check_schema({"$defs": spec["components"]["schemas"]})
-    registry = referencing.Registry().with_resource("urn:fidopt:openapi", referencing.Resource.from_contents(
-        spec, default_specification=referencing.jsonschema.DRAFT202012))
     written = sorted(p.relative_to(out).as_posix() for p in (out / "api/v1").rglob("*.json"))
     for path in written:
-        validator = jsonschema.Draft202012Validator(_schema_of(spec, path), registry=registry)
+        validator = _validator(spec, path)
         errors = [f"{list(e.absolute_path)}: {e.message}" for e in validator.iter_errors(json.loads((out / path).read_text()))]
         assert not errors, (path, errors[:3])
     content = json.loads(next(out.glob("data.*.json")).read_text())
@@ -990,10 +990,8 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
     assert prompt["datasets_ranked"] == 0 and files["api/v1/methods/me--Apps--Seg.json"]["datasets_ranked"] == 1
     assert dataset["notes"] == [] and dataset["source"] == ["https://example.org"]  # a descriptor's string, as a list
     spec = site.api.spec(site.SITE, site.DOCS)
-    registry = referencing.Registry().with_resource("urn:fidopt:openapi", referencing.Resource.from_contents(
-        spec, default_specification=referencing.jsonschema.DRAFT202012))
     for path, body in files.items():
-        errors = list(jsonschema.Draft202012Validator(_schema_of(spec, path), registry=registry).iter_errors(body))
+        errors = list(_validator(spec, path).iter_errors(body))
         assert not errors, (path, errors[0].message)
 
 

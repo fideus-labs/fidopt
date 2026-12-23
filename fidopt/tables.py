@@ -30,7 +30,7 @@ METRICS = {"dice": ("Dice", 1), "sdice": ("Surface Dice", 1),
            "mae": ("MAE", -1), "psnr": ("PSNR dB", 1), "ssim": ("SSIM", 1)}
 #: Shown on the boards, never ranked: rTRE, the TRE over a length; the anatomy segmented on a synthetic image, against a
 #: program's reading of the real one.
-ORGANS = {"seg_dice": ("Organs Dice", 1), "seg_hd95": ("Organs HD95 mm", -1)}
+ORGANS = {"seg_dice": ("Anatomy Dice", 1), "seg_hd95": ("Anatomy HD95 mm", -1)}
 SHOWN = {"rtre", *ORGANS}
 #: The measure a dataset is read by, as the site takes it: the first of these its board ranks
 MAIN = ("dice_auc", "dice", "tre", "hd95", "mae", "psnr", "ssim")
@@ -77,11 +77,12 @@ def notes(method: str, dataset: str) -> list[dict]:
 def covered(method: str, dataset: str, rows: dict[str, dict] | None = None) -> set[str] | None:
     """The dataset's structures a segmentation method writes, by its app.json's ``structures`` (names matched as in
     scoring, merges included), or, for maps computed elsewhere (fidopt score), those its ``rows`` found in one of them
-    at least; None when it names none."""
+    at least; None when it does not say."""
     from .run import described, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     from .structures import match
     if not described(method):
-        return {n for r in (rows or {}).values() for n in r.get("per_structure", {}) if n not in r["missing"]} or None
+        scored = [r for r in (rows or {}).values() if "per_structure" in r]
+        return {n for r in scored for n in r["per_structure"] if n not in r["missing"]} if scored else None
     if not method_info(method).get("structures"):
         return None
     labels = {str(k): v for k, v in descriptor(dataset)["truth"]["labels"].items()}
@@ -247,8 +248,7 @@ def official_case(info: dict, row: dict) -> dict:
 
 
 def official(dataset: str, method: str, rows: dict[str, dict]) -> dict:
-    """{metric: {mean, std, 30}} the board's way: std with the board's degrees of freedom, "30" the 30th percentile of
-    the case values. A metric a note says is no result of this method is left out, as on its line."""
+    """{metric: {mean, std}} the board's way: std with the board's degrees of freedom. A metric a note says is no result of this method is left out, as on its line."""
     info, left_out = descriptor(dataset), {m for n in notes(method, dataset) for m in n.get("exclude", [])}
     cases = [official_case(info, rows[c]) for c in info["cases"] if c in rows and "error" not in rows[c]]
     out = {}
@@ -256,8 +256,7 @@ def official(dataset: str, method: str, rows: dict[str, dict]) -> dict:
         values = np.array([c[metric] for c in cases if metric in c and ours not in left_out], dtype=float)
         if len(values) and np.isfinite(values).any():
             with np.errstate(invalid="ignore"):  # an emptied label's infinite HD95 makes the std undefined, as theirs
-                out[metric] = {"mean": float(values.mean()), "std": float(values.std(ddof=info["official"]["std_ddof"])),
-                               "30": float(np.quantile(values, 0.3))}
+                out[metric] = {"mean": float(values.mean()), "std": float(values.std(ddof=info["official"]["std_ddof"]))}
     return out
 
 
@@ -286,8 +285,7 @@ def board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, st
     ``licence`` saying which (corpus.restricted_licence). The rows of a dataset a method's app.json no longer applies to (run before its scope
     was narrowed) are kept and left off the boards. A synthesis board without the source as given on every case ranks
     nothing (ranked). The board of a prompted method's ``protocol`` holds the lines of the methods given its prompts, never the others'."""
-    from .run import applies, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
-    from .run import described  # is it an app, and not a field scored from elsewhere?
+    from .run import applies, described, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     lines = {key: line(dataset, key[0], rows, protocol=protocol) for key, rows in load(dataset, protocol=protocol).items()}
     lines = {key: value for key, value in lines.items()
              if (key[0] != "identity" and not described(key[0])) or applies(key[0], dataset)}
@@ -331,9 +329,9 @@ def show(dataset: str, dev: bool = False, structures: bool = False) -> None:
     """The dataset's board, a segmentation's with the Dice of its ``structures`` one by one, then the board of each
     protocol prompted methods were run under on it."""
     from .prompted import PROTOCOLS
-    for protocol in (None, *PROTOCOLS):
-        lines = development_board(dataset, protocol) if dev else board(dataset, protocol)
-        if lines or not protocol:
+    boards = {p: development_board(dataset, p) if dev else board(dataset, p) for p in (None, *PROTOCOLS)}
+    for protocol, lines in boards.items():
+        if lines or not (protocol or any(boards.values())):
             _show(dataset, lines, dev, protocol)
         if structures and any(drawn := [v.get("structures", {}) for _, v in lines]):
             print("\n  Dice of each structure, a column a line above, in their order")
@@ -388,7 +386,7 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     if any(machine == "submitted" for (_, machine), _ in lines):
         print("  submitted: results computed elsewhere, scored by fidopt score")
     if "seg_dice" in columns:
-        print("  Organs: segmented on the synthetic and on the real image, then compared; shown, not ranked")
+        print("  Anatomy: segmented on the synthetic and on the real image, then compared; shown, not ranked")
     if "sdlogj" in columns:
         print("  SDlogJ: the spread of the log of the field's Jacobian, lower is smoother")
     if lines and task(info) == "synthesis" and not floored(dict(lines)):

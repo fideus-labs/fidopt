@@ -49,7 +49,8 @@ const grades = dataset => Object.entries(SETS[dataset].truth.quality || {}).map(
   `<span class="gt ${esc(grade)}" title="${esc(SETS[dataset].truth[kind + "_about"] ?? (what => typeof what === "object" ? Object.values(what).join(", ") : what)(SETS[dataset].truth[kind]))}">${KIND[kind] ?? esc(kind)} ${GRADE[grade] ?? esc(grade)}</span>`).join(" ");
 // What a dataset's results are checked against, in its provider's words.
 const checkedAgainst = d => { const {truth} = SETS[d];
-  return `<p class="small"><b>Checked against</b> ${grades(d)} ${esc([truth.labels_about ?? (typeof truth.labels === "string" ? truth.labels : ""), truth.landmarks, truth.target].filter(Boolean).join(" · "))}</p>`; };
+  return `<p class="small"><b>Checked against</b> ${grades(d)} ${esc([truth.labels_about ?? (typeof truth.labels === "string" ? truth.labels : ""), truth.landmarks, truth.target,
+    truth.tolerance_mm != null && `surface Dice within ${typeof truth.tolerance_mm === "number" ? `${truth.tolerance_mm} mm` : series(Object.entries(truth.tolerance_mm).map(([name, mm]) => `${mm} mm for ${name.replaceAll("_", " ")}`))}`].filter(Boolean).join(" · "))}</p>`; };
 
 // The task a reader is in: chosen with the same tabs on the leaderboards, the datasets and the methods, and kept from
 // one of these sections to the next, and from one visit to the next. None: every task.
@@ -160,8 +161,7 @@ const runBox = (name, config, way = "terminal", over = false) => {
       : way === "python" ? copyable(`# pip install konfai-apps\n${app.python}`)
       : copyable(`${VENV}\n${app.command}`, esc(VENV) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")))
     + `<p class="small">${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p>`
-    + (over ? `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Its results on ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>`
-      : `<p class="small"><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>`)
+    + (over ? `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Its results on ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>` : "")
     + `</div></section>`;
 };
 // What a dataset is, in a line: its cases, its modalities, its region.

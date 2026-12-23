@@ -8,16 +8,12 @@ const pick = id => document.getElementById(id);
 const COLOURS = {fixed: ["truth", "#2ecc71"], moving: ["result", "#e04fd8"], both: ["both", "#ffffff"]};
 const PHONE = globalThis.matchMedia?.("(max-width: 640px)").matches;
 
-function script(url) {
-  return new Promise((resolve, reject) => {
-    const element = Object.assign(document.createElement("script"), {src: url, onload: resolve});
-    element.onerror = () => reject(new Error("could not load " + url));
-    document.head.appendChild(element);
-  });
-}
-
 // NiiVue itself, once: it draws, and reads the files a reader gives.
-const library = async () => window.niivue || script("/npm/-niivue/niivue-0.69.0/dist/niivue.umd.js");
+const library = async () => window.niivue || new Promise((resolve, reject) => {
+  const src = "/npm/-niivue/niivue-0.69.0/dist/niivue.umd.js", element = Object.assign(document.createElement("script"), {src, onload: resolve});
+  element.onerror = () => reject(new Error("could not load " + src));
+  document.head.appendChild(element);
+});
 // A NiiVue on a canvas, its three planes in a row: the case viewer's and a run box's.
 async function planes(canvas) {
   await library();
@@ -92,13 +88,16 @@ function caseFiles(dataset, pair) {
 // The steps of a level's transformation, or of the store's to the world (NGFF 0.6), by their type.
 const steps = of => Object.fromEntries(of.coordinateTransformations[0].transformations.map(t => [t.type, t[t.type]]));
 
+// A store's group; null when it is absent.
+const openGroup = (z, at) => z.open.v3(at, {kind: "group"}).catch(error => { if (absent(error)) return null; throw error; });
+
 // A store's pyramid, its metadata read once: the group and each level's shape, which follows from
 // level 0's and the scales (every next level halves each spatial axis, rounded up: large.py); null if absent.
 function pyramid(base, path) {
   return once(live.pyramids, base + path, async () => {
     const root = await hfRoot(base), z = live.zarr;
-    let group;
-    try { group = await z.open.v3(root.resolve(path), {kind: "group"}); } catch (error) { if (absent(error)) return null; throw error; }
+    const group = await openGroup(z, root.resolve(path));
+    if (!group) return null;
     const ms = group.attrs.ome.multiscales[0];
     const axes = ms.coordinateSystems[0].axes.map(a => a.name), spatial = axes.map(a => a !== "c" && a !== "t");
     const first = await z.open.v3(root.resolve(`${path}/${ms.datasets[0].path}`), {kind: "array"});
@@ -187,7 +186,7 @@ function nifti(image) {
   const [code, bits] = rgb ? [128, 24] : codes[data.constructor.name];
   const header = new ArrayBuffer(352), view = new DataView(header);
   view.setInt32(0, 348, true);
-  [3, dims[0], dims[1], dims[2] ?? 1, 1, 1, 1, 1].forEach((v, i) => view.setInt16(40 + 2 * i, v, true));
+  [n, dims[0], dims[1], dims[2] ?? 1, 1, 1, 1, 1].forEach((v, i) => view.setInt16(40 + 2 * i, v, true));
   view.setInt16(70, code, true);
   view.setInt16(72, bits, true);
   [1, spacing[0], spacing[1], spacing[2] ?? 1, 0, 0, 0, 0].forEach((v, i) => view.setFloat32(76 + 4 * i, v, true));
@@ -224,8 +223,8 @@ function sample(image, index, nearest) {
 function readField(base, path, row) {
   return once(live.fields, path, async () => {
     const root = await hfRoot(base), z = live.zarr;
-    let group;
-    try { group = await z.open.v3(root.resolve(path), {kind: "group"}); } catch (error) { if (absent(error)) return null; throw error; }
+    const group = await openGroup(z, root.resolve(path));
+    if (!group) return null;
     if (group.attrs.fidopt?.date !== row.date) return null;
     const level = group.attrs.ome.multiscales[0].datasets[0], {scale, translation: start} = steps(level);
     const field = await z.get(await z.open.v3(root.resolve(`${path}/${level.path}`), {kind: "array"}));
@@ -304,14 +303,14 @@ const chosen = value => { const [method, protocol] = value.split("~"); return {m
 const lineIn = (dataset, value) => { const {method, protocol} = chosen(value);
   return lineOf(dataset, method, protocol ? SETS[dataset].prompted?.[protocol] ?? [] : undefined); };
 
+const choiceTitle = value => { const {method, protocol} = chosen(value);
+  return protocol ? `${title(method)} · ${(PROMPTS[protocol] ?? protocol).toLowerCase()}` : title(method); };
+
 // The volumes NiiVue loads for a case, read live, every file at once, each at the level of a stage: [base, over?,
 // label maps, landmarks], with what each shows, the levels read and whether a finer reading is to come; {same: true}
 // when every level is the one the former stage drew (``drawn``). The first stage also asks for the finest levels at
 // once, while the coarser ones are read and drawn: the bandwidth, not the stages one after the other, sets when the
 // full resolution is on screen.
-const choiceTitle = value => { const {method, protocol} = chosen(value);
-  return protocol ? `${title(method)} · ${(PROMPTS[protocol] ?? protocol).toLowerCase()}` : title(method); };
-
 async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "") {
   const set = SETS[dataset], files = caseFiles(dataset, pair), channels = set.channels || [], hf = HF(dataset);
   const read = (base, path, ch) => path ? readStore(base, path, ch, stage) : null;
@@ -527,7 +526,7 @@ function structure() {
   const left = [...look.uncounted].map(v => esc((SETS[look.dataset].truth.labels?.[v] ?? `structure ${v}`).replaceAll("_", " ")));
   pick("look-mode").innerHTML = (look.region ? "The region this dataset does not score is left out. " : "")
     + (k === "differences" ? "In magenta, the voxels where the two label maps disagree." + (left.length ? ` Not counted, one side having none: ${series(left)}.` : "")
-    : k !== "all" ? `Structure ${esc(choice.selectedOptions[0].text)}: ${b ? `white where both have it, green only ${first}, magenta only ${esc(second)}` : `in green, from ${first}`}.`
+    : k !== "all" ? `Structure ${esc(choice.selectedOptions[0].text)}: ${b ? `white where both have it, green only ${first}, magenta only ${esc(second)}` : `in green, from ${first}`}.${pick("look-row").textContent ? " The scores are the means over every structure." : ""}`
     : `Each structure in its own colour, from ${esc(second ?? first)}${named.length > 24 ? "." : `: ${colours(look.nv, named)}`}`);
 }
 
@@ -583,7 +582,7 @@ async function edge(box) {
   // the app's description, which fetches it from Hugging Face: the bar says its download from the start
   said("Fetching the app from Hugging Face...");
   await (edgeLoaded ??= Promise.all([import(EDGE + "js/konfai-elements.js"), import(EDGE + "pkg/impact-reg.js")]));
-  box.querySelector("#edge-run").describe().then(() => box.busy || said("Ready to run.", null), error => said(error.message, null));
+  box.querySelector("#edge-run").describe().then(() => box.busy || said("Ready to run.", null), error => said(failed(error), null));
 }
 const IMAGE = /\.(mha|mhd|nii|nii\.gz|nrrd)$/i;
 // A volume read by the viewer as a NIfTI File, as the engine takes it.
@@ -643,6 +642,14 @@ async function edgeView(box, volumes, over) {
   const segmentation = box.closest(".run") && METHODS[base(box.closest(".run").dataset.config)]?.task === "segmentation";
   const url = file => ({url: URL.createObjectURL(file), name: file.name});
   await box.nv.loadVolumes([...volumes.filter(Boolean).map(url), ...(over ? [{...url(over), opacity: Number(blend.value)}] : [])]);
+  const flat = box.nv.volumes[0].hdr.dims[0] === 2;
+  box.nv.setSliceType(flat ? box.nv.sliceTypeAxial : box.nv.sliceTypeMultiplanar);
+  if (flat && over) {  // NiiVue does not turn a 2D .mha as it turns a volume: the result lies on the image's grid
+    const [image, map] = box.nv.volumes;
+    map.hdr.affine = image.hdr.affine;
+    map.calculateRAS();
+    box.nv.updateGLVolume();
+  }
   blend.parentElement.hidden = !over;
   const key = box.querySelector("[data-edge-key]");
   key.hidden = !(over && segmentation);
@@ -673,7 +680,7 @@ async function edgeRun(button) {
     box.said(`Done in ${seconds} s.`, null);
     if (box.given.truth) await edgeScore(box);
   } catch (error) {
-    box.said(error.message, null);
+    box.said(failed(error), null);
   } finally {
     button.disabled = box.busy = false;
   }
@@ -690,10 +697,10 @@ async function edgeScore(box) {
     box.said("Evaluating...", undefined);
     const {files} = await score.run(), name = Object.keys(files).find(file => file.endsWith("Metric_TRAIN.json"));
     const means = Object.entries(JSON.parse(await files[name].text()).aggregates).filter(([key]) => !/:\d+$/.test(key));
-    line.innerHTML = means.map(([key, {mean}]) => `<b>${esc(key.split(":").at(-1))} ${mean.toFixed(3)}</b>`).join(" · ") + ` against ${esc(box.given.truth.name === "truth.nii" ? "the case's truth" : box.given.truth.name)}`;
+    line.innerHTML = means.map(([key, {mean}]) => `<b>${esc(key.split(":").at(-1))} ${mean.toFixed(3)}</b>`).join(" · ") + ` against ${esc(box.given.truth.name === "truth.nii" ? "the case's truth" : box.given.truth.name)}, by the app's own evaluation, not the leaderboard's`;
     box.said("Evaluated.", null);
   } catch (error) {
-    box.said(error.message, null);
+    box.said(failed(error), null);
   }
 }
 

@@ -64,7 +64,9 @@ def imaged(machine: str, method: str, dataset: str) -> set[str] | None:
 
 def displacements(field: sitk.Image, fixed, path: Path, meta: dict, unit: str = "millimeter") -> None:
     """fidopt's field (u_x, u_y, u_z at each point of its grid) sampled on a world-aligned isotropic grid over the box of
-    ``fixed`` (anything with its size, spacing, origin and direction), as KonfAI writes a displacement field."""
+    ``fixed`` (anything with its size, spacing, origin and direction), stored as KonfAI writes one: an OME-Zarr 0.6
+    displacement field (RFC-5), in ``unit`` (none
+    declared for pixels, no NGFF length unit), the row beside the OME metadata."""
     size, spacing, origin, direction = (np.array(getattr(fixed, "Get" + name)(), float) for name in ("Size", "Spacing", "Origin", "Direction"))
     n = len(size)
     corners = [origin + direction.reshape(n, n) @ (np.array(c) * (size - 1) * spacing) for c in np.ndindex(*[2] * n)]
@@ -73,18 +75,9 @@ def displacements(field: sitk.Image, fixed, path: Path, meta: dict, unit: str = 
     grid = sitk.Image([int(np.floor((h - l) / step)) + 1 for l, h in zip(low, high)], sitk.sitkUInt8)
     grid.SetSpacing([step] * n), grid.SetOrigin(low.tolist())
     sampled = sitk.Resample(field, grid, sitk.Transform(), sitk.sitkLinear, 0.0, sitk.sitkVectorFloat64)
-    u = sitk.GetArrayFromImage(sampled).astype(np.float16)  # [(z,) y, x, u_x, u_y(, u_z)]
-    write_field(np.moveaxis(u, -1, 0), [step] * n, low.tolist(), unit, meta, path)
-
-
-def write_field(u, spacing, origin, unit: str, meta: dict, path: Path) -> None:
-    """A field as KonfAI writes one: ``u`` channel-first in ITK's component order (u_x, u_y(, u_z)) on an axis-aligned
-    grid of ``spacing`` and ``origin`` (x first), stored as an OME-Zarr 0.6 displacement field, the component axis first
-    and typed ``displacement`` (RFC-5), its numbers in ``unit`` as they are (none declared for pixels, no NGFF length
-    unit), the row beside the OME metadata."""
+    u = np.moveaxis(sitk.GetArrayFromImage(sampled).astype(np.float16), -1, 0)
     from konfai.utils.ome_zarr import write_ome_zarr
-    shutil.rmtree(path, ignore_errors=True)
-    write_ome_zarr(path, u, spacing=spacing, origin=origin, displacement_field=True, chunks=u.shape)  # declares millimetres
+    write_ome_zarr(path, u, spacing=[step] * n, origin=low.tolist(), displacement_field=True, chunks=u.shape)  # declares millimetres
     document = Path(path, "zarr.json")
     meta_json = json.loads(document.read_text())
     for system in meta_json["attributes"]["ome"]["multiscales"][0]["coordinateSystems"]:

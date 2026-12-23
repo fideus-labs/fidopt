@@ -48,11 +48,11 @@
 <main id="page">__INDEX__</main>
 <footer class="end"><div class="wrap">
   <div class="about-us"><a class="brand" href="#/"><img src="logo-dark.svg" alt="fidopt"></a>
-    <p>A frictionless research exchange for biomedical image registration, segmentation and synthesis.</p><span id="foot"></span></div>
+    <p>A frictionless research exchange for biomedical image registration, segmentation and synthesis.</p><span id="foot">__FOOT__</span></div>
   <nav aria-label="Leaderboards"><h2>Leaderboards</h2><a href="#/registration">Registration</a><a href="#/segmentation">Segmentation</a><a href="#/synthesis">Synthesis</a></nav>
   <nav aria-label="Corpus"><h2>Corpus</h2><a href="#/datasets">Datasets</a><a href="https://huggingface.co/datasets/fideus-labs/fidopt" rel="noopener">Hugging Face</a></nav>
   <nav aria-label="Methods"><h2>Methods</h2><a href="#/methods">All methods</a><a href="#/contribute">Contribute</a><a href="https://docs.fidopt.io/" rel="noopener">Docs</a></nav>
-  <nav aria-label="About"><h2>About</h2><a href="#/about">About</a><a href="#/contact">Contact</a><a href="#/privacy">Privacy</a><a href="https://fideus.io/terms" rel="noopener">Terms of Use</a><a href="https://docs.fidopt.io/protocol.html" rel="noopener">Protocol</a><a href="https://github.com/fideus-labs/fidopt" rel="noopener">GitHub</a><a href="https://github.com/fideus-labs" rel="noopener">Fideus Labs on GitHub</a><a href="https://docs.fidopt.io/api" rel="noopener">API</a><a href="llms.txt">llms.txt</a></nav>
+  <nav aria-label="About"><h2>About</h2><a href="#/about">About</a><a href="#/contact">Contact</a><a href="#/privacy">Privacy</a><a href="https://fideus.io/terms" rel="noopener">Terms of Use</a><a href="https://docs.fidopt.io/protocol.html" rel="noopener">Protocol</a><a href="https://github.com/fideus-labs/fidopt" rel="noopener">GitHub</a><a href="https://github.com/fideus-labs" rel="noopener">Fideus Labs on GitHub</a><a href="https://docs.fidopt.io/api" rel="noopener">API</a><a href="openapi.json">OpenAPI</a><a href="llms.txt">llms.txt</a><a href="sitemap.xml">Sitemap</a></nav>
 </div></footer>
 <dialog id="over" aria-labelledby="over-title"></dialog>
 <dialog id="look" aria-labelledby="look-title">
@@ -80,7 +80,10 @@
 fetch("__DATAFILE__").then(reply => reply.ok ? reply.text() : Promise.reject(reply.status)).then(text => {
   globalThis.FIDOPT_DATA = text;
   document.body.append(Object.assign(document.createElement("script"), {src: "__APPFILE__", onerror: () => document.documentElement.classList.remove("routing")}));
-}).catch(() => document.documentElement.classList.remove("routing"));  // no data: home, drawn, stays in sight
+}).catch(() => {  // no data: home, drawn, stays in sight
+  document.documentElement.classList.remove("routing");
+  document.querySelector("#page").prepend(Object.assign(document.createElement("p"), {className: "note", textContent: "The results could not be loaded: the site was just updated, or the connection failed. Reload the page."}));
+});
 </script>
 </body>
 </html>

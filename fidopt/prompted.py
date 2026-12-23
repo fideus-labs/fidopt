@@ -240,6 +240,7 @@ class Session:
                 self.lines.put(line[len("fidopt: "):].strip())
             else:
                 self.log.write(line)
+        self.process.wait()  # its end is known (alive) once it is said
         self.lines.put("error the method stopped")
 
     def _sample(self) -> None:
@@ -336,8 +337,6 @@ def _read_mask(path: Path, image) -> tuple[np.ndarray | None, str | None]:
         return None, f"no mask at {path.name}"
     try:
         mask = store.read(path)
-    except ValueError as error:
-        return None, str(error)
     except RuntimeError as error:
         return None, f"{path.name} cannot be read: {str(error).strip().splitlines()[-1][:120]}"
     if mask.GetNumberOfComponentsPerPixel() != 1:

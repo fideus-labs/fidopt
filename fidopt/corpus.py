@@ -265,6 +265,7 @@ def root() -> Path:
 
 #: A dataset's cases by split, as the corpus repositories hold them: $FIDOPT_DATA/<dataset>/<split>/<case>
 SPLITS = ("test", "development", "train")
+PARTIAL = ".downloading"  # in a split's folder while its download runs, and after one that was stopped
 
 
 def development_results() -> Path:
@@ -291,8 +292,11 @@ def download(dataset: str, split: str) -> list[str]:
             print(f"{repo} could not be listed ({type(error).__name__}): {dataset}/{split} as it is here", file=sys.stderr)
             files = []
         if files:
+            (root() / dataset / split).mkdir(parents=True, exist_ok=True)
+            (part := root() / dataset / split / PARTIAL).touch()  # present() refuses its cases until the end
             thread_map(lambda path: hf_hub_download(repo, path, repo_type="dataset", revision=revision, local_dir=root()), files,
                        max_workers=8, desc=f"{dataset}/{split}: {len(files)} files")
+            part.unlink(missing_ok=True)  # another get of the split may have ended first
     got = root() / dataset / split
     return sorted(p.name for p in got.iterdir() if p.is_dir() and not p.name.startswith(".")) if got.is_dir() else []
 
@@ -619,6 +623,9 @@ def present(dataset: str, names: list[str] | None = None) -> list[Case]:
     """The cases asked for, as ``cases`` gives them, each built under FIDOPT_DATA: a case that is not is refused before
     a method runs, which would only fail on it."""
     info, found = descriptor(dataset), cases(dataset, names)
+    if part := next((c.folder.parent for c in found if (c.folder.parent / PARTIAL).exists()), None):
+        raise SystemExit(f"{part} is not whole, its download runs or was stopped: fidopt get {part.parent.name}"
+                         f"{' --test' if part.name == 'test' else ''} ends it")
     if absent := [c.name for c in found if not c.folder.is_dir()]:
         known = set(info["cases"]) | set(info.get("development", []))
         def some(names): return ", ".join(names[:5]) + (f" … ({len(names)} in all)" if len(names) > 5 else "") if names else "none"

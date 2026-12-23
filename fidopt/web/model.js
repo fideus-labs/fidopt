@@ -58,7 +58,7 @@ const SHOWN = new Set(["rtre", "seg_dice", "seg_hd95"]);
 // What each measure says, for a legend of the measures a page shows.
 const MEANS = {
   dice: "<b>Dice</b>: how much the organ contours overlap, 1 is perfect.",
-  sdice: "<b>Surface Dice</b>: the share of the contours' surfaces within a tolerance of each other, 1 is perfect.",
+  sdice: "<b>Surface Dice</b>: the share of the contours' surfaces within a tolerance of each other (1 mm, or the dataset's own, which its page gives), 1 is perfect.",
   dice_first: "<b>First Dice</b>: the Dice of a lesion's first mask, from its box or its click alone.",
   dice_auc: "<b>Dice AUC</b> and <b>SDice AUC</b>: the area under the Dice or surface Dice curve over the five corrective clicks, 4 is perfect.",
   hd95: "<b>HD95</b>: how far apart the contours are, all but the worst 5% of their points within this distance.",
@@ -204,11 +204,12 @@ const appAt = card => D.known[card].app, about = card => METHODS[appAt(card)];
 // A card's configurations, as [what sets it apart, method]: the app as it is, and each of its presets.
 const configurations = card => D.known[card].runs.map(run => [run.split("#")[1] ?? "Default", run]);
 
-// The methods page's filters: each facet's options with what a method answers, a method without a restriction
-// answering every option. The sort: by name, or by the datasets it is ranked on under the board in force.
-// a dataset's lines, its automatic board's and those of each protocol prompted methods ran under
+// A dataset's lines, its automatic board's and those of each protocol prompted methods ran under
 const linesOf = set => [...set.board, ...Object.values(set.prompted ?? {}).flat()];
 const rankedSets = name => entered(Object.keys(SETS)).filter(d => linesOf(SETS[d]).some(l => known(l.method) === name && l.rank != null)).length;
+
+// The methods page's filters: each facet's options with what a method answers, a method without a restriction
+// answering every option. The sort: by name, or by the datasets it is ranked on under the board in force.
 const METHOD_FACETS = {
   task: {title: "Task", options: TASKS, of: m => [m.task ?? "registration"]},
   device: {title: "Runs on", options: {gpu: "GPU", cpu: "CPU", browser: "A browser too"}, of: (m, k) => [m.device, ...(D.edge.includes(appOf(appAt(k)).ref) ? ["browser"] : [])]},

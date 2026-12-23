@@ -53,7 +53,8 @@ produces.
 A prompted app (`PROTOCOL.md`, "Segmentation from prompts") names the protocols it takes in its `app.json`
 (`"protocols": ["box", "click"]`). Inputs `Volume` (`VOLUME`, the image), then `Prompt` (`FIDUCIALS`), and, for an app
 that corrects its last mask, `Previous` (`SEGMENTATION`, not required), which it reads from the session
-(`from_output` in its `Prediction.yml`). Output `Segmentation`: one target's mask on the image's grid.
+(`from_output` in its `Prediction.yml`). Output `Segmentation`: one target's mask on the image's grid. `MedSAM2`, in
+[fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation), is one to start from.
 
 - **One session a run.** The runner (`fidopt/runners/serve.py`) keeps the app open from one step to the next
   (`KonfAIApp.session`): its model loaded once, the case's image held once, each target a case of its own from one

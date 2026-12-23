@@ -79,6 +79,8 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
         return get(info["from"]["dataset"], count, train, avoid, skip_shared, test)
     if test or not (count or train):
         split, wanted = ("test", info["cases"]) if test else ("development", info.get("development", []))
+        if not wanted:
+            raise SystemExit(f"{dataset} has no {split} case")
         held = download(dataset, split)
         if set(wanted) <= set(held):
             print(f"{dataset}: {len(wanted)} {split} cases in {root() / dataset / split}, {'built here' if local else 'as the corpus repository keeps them'}, under "
@@ -95,7 +97,8 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
     if not info["source"].get("fetch") or info.get("access", "open") != "open":
         raise SystemExit(f"{dataset} is not fetched by a command yet. Its data: {', '.join(info.get('origin', [])[:2])} "
                          f"(access: {info.get('access', 'open')}). {script} says how to prepare it; then fidopt build "
-                         f"{dataset} --from OUT --dev.")
+                         f"{dataset} --from OUT {'--train' if train else '--dev'}" + f" --count {count}" * bool(count)
+                         + f" --avoid {avoid}" * bool(avoid) + " --skip-shared" * skip_shared + ".")
     if not script.exists():  # its folder fetched without it: offline, the hub's copy unread
         raise SystemExit(f"{dataset}: its {script.name} is not on this machine and the corpus repository could not be read "
                          f"(offline?): fidopt get {dataset} brings it once online")
@@ -288,6 +291,7 @@ def existing(text: str) -> Path:
 
 def main() -> None:
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # a stop runs the finally blocks: a container is not left running
+    signal.signal(signal.SIGINT, lambda *_: sys.exit(130))
     parser = arguments()
     a, extra = parser.parse_known_args()
     parser = parser.commands.choices[a.command]  # a command's error shows that command's usage
@@ -306,13 +310,14 @@ def main() -> None:
         from .corpus import descriptor, task
         from .structures import match
         labels = lambda info: found if isinstance(found := info.get("truth", {}).get("labels"), dict) else {}
+        sided = {i: f"{a.structure} {side}" for i, side in enumerate(("", "left", "right"))}  # hippocampus finds the left one too
         listed = [{"name": name, "task": task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),
                    "modalities": info.get("modalities"), "dimension": info.get("dimension", 3),
                    "cases": len(info.get("cases", [])), "development": len(info.get("development", [])),
                    "spdx": info.get("spdx"), "use": info.get("use"), "tracks": info.get("tracks", []),
                    "structures": list(labels(info).values())}
                   for name in datasets() if a.task in (None, task(info := descriptor(name)))
-                  and (not a.structure or any(match(labels(info), {1: a.structure}).values()))]
+                  and (not a.structure or any(match(labels(info), sided).values()))]
         if a.json:
             print(json.dumps(listed))
         if not listed:
@@ -372,7 +377,11 @@ def main() -> None:
         sys.exit(lint(a.dataset, a.fix))
     elif a.command == "verify":
         from .build import verify
-        sys.exit(0 if all([verify(d, a.dev) for d in a.dataset or datasets()]) else 1)
+        from .corpus import root
+        split = "development" if a.dev else "test"
+        if not (named := a.dataset or [d for d in datasets() if (root() / d / split).is_dir()]):
+            raise SystemExit(f"no {split} case under {root()}")
+        sys.exit(0 if all([verify(d, a.dev) for d in named]) else 1)
     elif a.command == "run":
         from .run import described, method_info, refusal, run, undeclared
         method_info(a.method)  # an unknown app is said before anything runs, the zero field of --dev included
@@ -396,8 +405,10 @@ def main() -> None:
         stops = []
         for protocol in protocols(a.method) or [None]:  # a prompted method's, one after the other (prompted.py)
             try:  # a development run scores the method as it is now
-                run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout,
-                    again=a.dev and a.method != "identity", protocol=protocol)  # identity: on_development ran it
+                rows = run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout,
+                           again=a.dev and a.method != "identity", protocol=protocol)  # identity: on_development ran it
+                if not a.dev:
+                    print(f"its rows: {rows.resolve()}; fidopt table {a.dataset}, from this folder, shows them")
             except NothingRecorded as stop:  # one that failed everywhere does not keep the next protocol from running
                 stops.append(stop)
         if stops:
@@ -414,10 +425,12 @@ def main() -> None:
             from .corpus import warn_exposed
             warn_exposed(a.dataset)
         cases = on_development(a.dataset) if a.dev else None
-        run(a.name, a.dataset, cases, "cpu", "submitted", 0, a.fields, a.voxels, again=True)  # the files may have changed
+        rows = run(a.name, a.dataset, cases, "cpu", "submitted", 0, a.fields, a.voxels, again=True)  # the files may have changed
         if a.dev:
             from . import tables
             tables.show(a.dataset, dev=True)
+        else:
+            print(f"its rows: {rows.resolve()}; fidopt table {a.dataset}, from this folder, shows them")
     elif a.command == "table":
         from . import tables
         from .corpus import descriptor, tracks
@@ -488,7 +501,7 @@ def main() -> None:
         from .run import setup
         setup()
     elif a.command == "check":
-        from .check import check, check_on, trained_on
+        from .check import check, check_on, declared
         if a.on:
             try:
                 dataset_name(a.on[0])
@@ -496,4 +509,4 @@ def main() -> None:
                 parser.error(f"argument --on: {error}")
             from .corpus import development_results
             os.environ["FIDOPT_RESULTS"] = str(development_results())  # as a development run: its times are never published
-        sys.exit(0 if all([trained_on(a.method), check_on(a.method, *a.on, a.gpu) if a.on else check(a.method, a.gpu)]) else 1)
+        sys.exit(0 if declared(a.method) and (check_on(a.method, *a.on, a.gpu) if a.on else check(a.method, a.gpu)) else 1)
