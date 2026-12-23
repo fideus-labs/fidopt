@@ -294,7 +294,7 @@ function challengeTables(name) {
   const rows = b => scroll(`<thead><tr>${b.columns.map(c => `<th>${cell(c)}</th>`).join("")}</tr></thead>`
       + `<tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody>`, "long")
     + `<p class="small">Source: ${web(b.url) ? `<a href="${esc(b.url)}" rel="noopener">${esc(b.source ?? b.url)}</a>` : esc(b.source ?? "")}.</p>`;
-  const said = b => `Its measures and its entries, some trained or tuned for the task: not results of this benchmark.${b.note ? ` ${esc(b.note)}` : ""}</p>`;
+  const said = b => `Its cases, its measures and its entries, some trained or tuned for the task: nothing here compares with the lines above.${b.note ? ` ${esc(b.note)}` : ""}</p>`;
   const theirs = (set.leaderboards ?? []).filter(b => b.rows), [live, papers] = [theirs.filter(b => b.fetched), theirs.filter(b => !b.fetched)];
   return live.map(b => `<section><h2>${esc(b.title)} <span class="dim">The challenge's official leaderboard.</span></h2>`
       + `<p class="small">Its ${b.rows.length} entries${b.on ? `, on ${esc(b.on)}` : ""}, copied from its page on ${esc(b.fetched)}. ${said(b)}${rows(b)}</section>`).join("")

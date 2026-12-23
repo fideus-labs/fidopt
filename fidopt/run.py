@@ -476,6 +476,7 @@ class NothingRecorded(SystemExit):
 
 
 SHARED, WAIT = -16, 1800  # the code of a run stopped because another process took its GPU; how long a run waits for it
+OVERTIME = 124  # the code of a run stopped at its timeout
 
 
 def shares() -> bool:
@@ -532,7 +533,7 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
         try:
             code = process.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
-            code = -9
+            code = OVERTIME
         finally:
             if process.poll() is None:  # out of time, or this command stopped
                 with contextlib.suppress(psutil.Error):  # gone at that moment
@@ -577,7 +578,9 @@ def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output:
     lines = log.read_text(errors="replace").strip().splitlines()
     raised = [line.strip() for line in lines if re.match(r"\s*[\w.]*(Error|Exception)\b", line)]
     tail = " | ".join(line[:200] for line in dict.fromkeys(raised[:1] + lines[-1:] if raised else lines[-3:]))  # each said from its start
-    reason = f"no {what} after {timeout:.0f} s" if code == -9 else tail or f"exit {code}, no {output}"
+    reason = f"no {what} after {timeout:.0f} s" if code == OVERTIME else tail or f"exit {code}, no {output}"
+    if code in (-9, 137):  # SIGKILL, from the system or in a container
+        reason = f"killed, most likely for lack of memory: {reason}"
     return {**cost, "error": reason}, None
 
 

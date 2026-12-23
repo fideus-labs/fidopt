@@ -1210,6 +1210,13 @@ def test_a_download_stopped_before_its_end_gives_no_case(monkeypatch, tmp_path):
     assert corpus.download("D", "test") == ["a"] and [c.name for c in corpus.present("D")] == ["a"]
 
 
+def test_a_killed_run_is_not_said_to_be_out_of_time(tmp_path):
+    log = tmp_path / "log"
+    why = lambda code: run._failed({}, code, log, 0.2, "field", "DVF.nii.gz")[0]["error"]  # noqa: E731
+    assert why(run.measure(["sleep", "5"], {}, log, 0.2)[0]).startswith("no field after")
+    assert why(run.measure(["sh", "-c", "kill -9 $$"], {}, log, 5)[0]).startswith("killed, most likely for lack of memory")
+
+
 def test_a_run_another_process_interrupts_is_run_again_once_the_gpu_is_free(monkeypatch, tmp_path):
     work, waits, codes = tmp_path / "w", [], [run.SHARED, 0]
     work.mkdir()
