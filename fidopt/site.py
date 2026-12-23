@@ -273,18 +273,17 @@ def rooted(page: str, root: str, written: set) -> str:
     return re.sub(r'<button class="star".*?</button>|<(button|label|p|aside)\b[^>]*\bdata-script\b.*?</\1>', "", page, flags=re.S)
 
 
-def plain(template: Template, content: dict, route: str, page: str, root: str, written: set) -> str:
-    """A drawn page set in web/page.html, its links from root (rooted). Named by its own heading and lede; a page that
+def plain(template: Template, footer: str, content: dict, route: str, page: str, root: str, written: set) -> str:
+    """A drawn page set in web/page.html over index.html's footer, its links from root (rooted). Named by its own heading and lede; a page that
     is no route of written (404.html) has no address of its own, nor Markdown beside it."""
-    page = rooted(page, root, written)
+    page, footer = rooted(page, root, written), rooted(re.sub(r'(href|src)="(?!https:|#)', rf'\1="{root}', footer), root, written)
     ld, (title, what) = described(content, route), PLAIN.get(route, ("", ""))
     data = json.dumps(ld).replace("</", "<\\/")  # outside the f-string: Python 3.11 refuses a backslash in one
     head = (f'<link rel="canonical" href="{SITE}{route}/">\n<link rel="alternate" type="text/markdown" href="index.md">\n'
             if route in written else "") + (
         f'<script type="application/ld+json">{data}</script>\n' if ld else "")
     return template.substitute(title=said(r"<h1>(.*?)</h1>", page) or title, description=said(r'<p class="lede">(.*?)</p>', page) or what,
-                               root=root, head=head, app=f"{root}#/{route if route in written else ''}", version=content["version"],
-                               generated=content["generated"], main=page)
+                               root=root, head=head, app=f"{root}#/{route if route in written else ''}", footer=footer, main=page)
 
 
 def plain_markdown(content: dict, route: str, page: str, written: set) -> str:
@@ -462,8 +461,9 @@ def build(out: Path) -> Path:
     # home drawn in the page, so that it shows before the data comes; the plain pages listed where no script runs
     page = (WEB / "index.html").read_text().replace("/*STYLE*/", (WEB / "style.css").read_text())
     page = page.replace("__INDEX__", pages["home"] + f"<noscript>{index(content, sections, 2)}</noscript>")
-    for key in ("__DATAFILE__", "__APPFILE__"):
-        page = page.replace(key, files[key])
+    for key, value in ({**files, "__FOOT__": f"fidopt {content['version']}. Generated on {content['generated']} from the repository's results."}).items():
+        page = page.replace(key, value)
+    footer = re.search(r'<footer class="end">.*?</footer>', page, re.S)[0]
     (out / "index.html").write_text(page)
     (out / "_headers").write_text(headers(page))
     vendor(out)
@@ -471,9 +471,9 @@ def build(out: Path) -> Path:
         shutil.rmtree(out / kind, ignore_errors=True)
     for route in written:
         (out / route).mkdir(parents=True, exist_ok=True)
-        (out / route / "index.html").write_text(plain(template, content, route, pages[route], "../" * (route.count("/") + 1), set(written)))
+        (out / route / "index.html").write_text(plain(template, footer, content, route, pages[route], "../" * (route.count("/") + 1), set(written)))
         (out / route / "index.md").write_text(plain_markdown(content, route, pages[route], set(written)))
-    (out / "404.html").write_text(plain(template, content, "missing", pages["missing"], "/", set(written)))
+    (out / "404.html").write_text(plain(template, footer, content, "missing", pages["missing"], "/", set(written)))
     (out / "404.md").write_text(MISSING)
     (out / "index.md").write_text(as_markdown.markdown(index(content, sections), SITE) + f"\n---\n\n{HOW}\n")
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

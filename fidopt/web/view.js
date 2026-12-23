@@ -160,8 +160,7 @@ const runBox = (name, config, way = "terminal", over = false) => {
       : way === "python" ? copyable(`# pip install konfai-apps\n${app.python}`)
       : copyable(`${VENV}\n${app.command}`, esc(VENV) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")))
     + `<p class="small">${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p>`
-    + (over ? `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Its results on ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>`
-      : `<p class="small"><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>`)
+    + (over ? `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Its results on ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>` : "")
     + `</div></section>`;
 };
 // What a dataset is, in a line: its cases, its modalities, its region.

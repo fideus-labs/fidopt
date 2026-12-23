@@ -283,7 +283,6 @@ document.addEventListener("click", async event => {  // a command's Copy button
   document.addEventListener("click", event => { if (!event.target.closest(".search")) list.hidden = true; });
 }
 pick("menu").onclick = event => event.currentTarget.setAttribute("aria-expanded", String(pick("nav").classList.toggle("open")));
-pick("foot").textContent = `fidopt ${D.version}. Generated on ${D.generated} from the repository's results.`;
 window.addEventListener("hashchange", route);
 window.addEventListener("resize", drawGrid);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) drawGrid(); });

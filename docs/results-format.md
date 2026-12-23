@@ -78,27 +78,9 @@ it. KonfAI reads it back as a field (`konfai.utils.ome_zarr.is_displacement_fiel
   world position of the first sample along LPS z, y, x. The axes declare the dataset's unit: `millimeter`,
   `micrometer`, or none for a dataset in pixels (`px`), which NGFF has no length unit for.
 - **Attributes of the group:** `ome`, as KonfAI's `write_ome_zarr(..., displacement_field=True)` writes it, and
-  `fidopt`, the row the store belongs to:
+  `fidopt`, the row the store belongs to.
 
-  ```json
-  {"ome": {"version": "0.6", "multiscales": [{
-     "coordinateSystems": [
-       {"name": "intrinsic", "axes": [{"name": "c", "type": "displacement", "discrete": true},
-         {"name": "z", "type": "space", "unit": "millimeter"}, {"name": "y", "type": "space", "unit": "millimeter"},
-         {"name": "x", "type": "space", "unit": "millimeter"}]},
-       {"name": "world", "axes": ["... the same, with their anatomical orientation"]}],
-     "datasets": [{"path": "scale0/image", "coordinateTransformations": [{"type": "sequence", "name": "scale0_to_intrinsic",
-       "input": {"path": "scale0/image"}, "output": {"name": "intrinsic"},
-       "transformations": [{"type": "scale", "scale": [1.0, 4.25, 4.25, 4.25]},
-                           {"type": "translation", "translation": [0.0, 30.5, -130.5, -249.5]}]}]}],
-     "coordinateTransformations": [{"type": "sequence", "name": "intrinsic_to_world",
-       "input": {"name": "intrinsic"}, "output": {"name": "world"},
-       "transformations": [{"type": "rotation", "path": "coordinateTransformations/rotation"},
-                           {"type": "translation", "translation": [0.0, 0.0, 0.0, 0.0]}]}]}]},
-   "fidopt": {"method": "fideus-labs/fidopt-registration:ANTs_SyN", "dataset": "AMOS_CTCT", "case": "amos_0001_amos_0002", "built": "09ef53fcc0b58499"}}
-  ```
-
-  (here 4.25 mm and the corner of an AMOS CT). A 2D field drops the `z` axis everywhere.
+A 2D field drops the `z` axis everywhere.
 
 `fidopt.previews.displacements(field, fixed, path, row)` writes one (`unit=` for a dataset in another unit). A reader
 gives a point of the fixed image outside the field's grid the nearest sample.

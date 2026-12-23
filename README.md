@@ -165,14 +165,10 @@ development cases: fields, label maps or synthetic images, one file a case
 
 ## Get involved
 
-- **Bring your method.** Ported to a KonfAI app and checked by one command, it runs on every leaderboard it
-  applies to. See [Add a method](https://docs.fidopt.io/add-method.html).
-- **Bring a dataset.** A public dataset with a ground truth people made is welcome, especially for anatomies and
-  modalities the corpus lacks: a pull request on the corpus repository of its licence on Hugging Face
-  ([Add a dataset](https://docs.fidopt.io/add-dataset.html)).
-- **Wrote one of these methods?** Check how we run it in its app's `app.json` and `model.py` on Hugging Face.
-  If it differs from how you would run it, tell us: we want every baseline at its best.
-- **Spotted a problem?** Open an issue. Every number can be traced back, so every number can be questioned.
+Bring a method, a dataset, a correction or a change to the code:
+[Contributing](https://docs.fidopt.io/contributing.html) says where each goes. Wrote one of these methods? Check how we
+run it in its app's `app.json` and `model.py` on Hugging Face, and tell us if you would run it otherwise: we want every
+baseline at its best.
 
 ## Acknowledgements
 
