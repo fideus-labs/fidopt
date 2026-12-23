@@ -329,8 +329,8 @@ multiple sclerosis lesions, too many a patient to prompt one by one. Each target
 alone.
 
 **Scored at every step** by KonfAI's evaluator, with the challenge's measures: each target's Dice and its surface Dice
-at the dataset's tolerance (`truth.tolerance_mm`), the surface Dice 0 when the Dice is 0.2 or less. A case's value is
-the mean over its targets: the first mask's Dice (`dice_first`), the areas under the Dice and surface Dice curves over
+at the dataset's tolerance (`truth.tolerance_mm`), the surface Dice 0 when the Dice is 0.2 or less. A case without a
+target enters no mean; any other's value is the mean over its targets: the first mask's Dice (`dice_first`), the areas under the Dice and surface Dice curves over
 the five corrections (`dice_auc`, `sdice_auc`: the trapezoids, at most 4), and the last step's Dice and surface Dice.
 A step that fails counts as an empty mask. The time of a step is the method's, its model loaded once for the whole
 run (`load_seconds`, recorded apart).

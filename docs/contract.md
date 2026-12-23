@@ -55,13 +55,14 @@ A prompted app (`PROTOCOL.md`, "Segmentation from prompts") names the protocols 
 (`"protocols": ["box", "click"]`). Inputs `Volume` (`VOLUME`, the image), then `Prompt` (`FIDUCIALS`), and, for an app
 that corrects its last mask, `Previous` (`SEGMENTATION`, not required), which it reads from the session
 (`from_output` in its `Prediction.yml`). Output `Segmentation`: one target's mask on the image's grid. `MedSAM2`, in
-[fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation), is one to start from.
+[fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation), is one to start from; a network that takes
+the prompts itself is a `konfai.network.prompted.PromptedNet`, whose docstring says how.
 
 - **One session a run.** The runner (`fidopt/runners/serve.py`) keeps the app open from one step to the next
   (`KonfAIApp.session`): its model loaded once, the case's image held once, each target a case of its own from one
   step to the next, and each output written where a click changed it. What the network makes of the image alone, it
   keeps with `konfai.network.prompted.of_image`.
-- **The prompts** are physical points, each labelled with its kind: `box` for each of the box's two opposite corners,
+- **The prompts** are points in mm on the LPS axes, as ITK reads an image, each labelled with its kind: `box` for each of the box's two opposite corners,
   then `positive` or `negative` for each click, in their order. Which box the app is given, and whether it is given
   corrective clicks, its `app.json` says (`"box"`, `"corrections"`: [Add a method](add-method.md)).
 - **Settings** may take the case's `{modality}` (`CT`, `MR`, `PET`).
