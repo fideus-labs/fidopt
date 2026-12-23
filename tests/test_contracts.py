@@ -1603,6 +1603,7 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
         (tmp_path / "datasets" / "Twice" / "prepare.py").write_text(usage + f'READER = folder("{reader}") / "prepare.py"\n')
         assert any("Missing, which is no dataset" in p for p in lint.dataset("Twice")) == found
     assert lint.method("deviceless")
+    assert lint.unknown({"modalities": ["ct", "xr"]}) and not lint.unknown({"modalities": ["ct"]})
     assert "unsaid" not in run.methods()  # an app that does not say what it is run on is not a method
     monkeypatch.setattr(published, "notes", lambda: [{"method": "whole", "dataset": "Nowhere", "note": "n"}])
     with contextlib.redirect_stdout(io.StringIO()) as out:

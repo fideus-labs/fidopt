@@ -62,6 +62,12 @@ def licence(name: str) -> str:
                       *(f"- {u}" for u in info.get("origin", []))]) + "\n"
 
 
+def unknown(info: dict) -> list[str]:
+    """What is wrong with the modalities a descriptor or an app.json names: a method runs where the words are the same."""
+    odd = set(info.get("modalities", [])) - MODALITIES
+    return [f"its modalities hold {', '.join(sorted(odd))}: one of {', '.join(sorted(MODALITIES))} is expected (docs/contract.md)"] if odd else []
+
+
 def dataset(name: str) -> list[str]:
     """What is wrong with the dataset, one sentence a problem."""
     # each file it reads, fetched alone from the hub (corpus.dataset_file), not the dataset's whole folder
@@ -77,8 +83,7 @@ def dataset(name: str) -> list[str]:
         found.append("its licence asks to credit the creators, and its descriptor names none (credit)")
     if info.get("dimension", 3) not in (2, 3) or not isinstance(info.get("unit", "mm"), str):
         found.append("its dimension is not 2 or 3, or its unit is not a word")
-    if odd := set(info.get("modalities", [])) - MODALITIES:
-        found.append(f"its modalities hold {', '.join(sorted(odd))}: one of {', '.join(sorted(MODALITIES))} is expected (docs/contract.md)")
+    found += unknown(info)
     if odd := {grade for key in ("truth", "development_source") for grade in info.get(key, {}).get("quality", {}).values()} - QUALITIES:
         found.append(f"its quality holds {', '.join(sorted(odd))}: one of {', '.join(sorted(QUALITIES))} is expected")
     found += build.unbuildable(info)
@@ -144,7 +149,7 @@ def method(name: str) -> list[str]:
     info = run.method_info(name)
     if info.get("device") not in ("cpu", "gpu") or not info.get("title") or not set(info.get("dimensions", [3])) <= {2, 3}:
         return ["its app.json lacks a device (cpu or gpu) or a display_name, or its dimensions are not 2 or 3"]
-    return ["its folder's name holds --, which separates the parts of a method's name in a path"] if "--" in name.rpartition(":")[2] else []
+    return unknown(info) + (["its folder's name holds --, which separates the parts of a method's name in a path"] if "--" in name.rpartition(":")[2] else [])
 
 
 def lint(names: list[str], fix: bool = False) -> int:
