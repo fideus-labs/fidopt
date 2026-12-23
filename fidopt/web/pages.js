@@ -52,7 +52,7 @@ const galleryLink = (task, values, words = []) => { const v = Object.keys(FACETS
   return v.every(x => x === "all") && !words.length ? `#/${task}` : `#/${task}/filter/${v.join("+")}${words.length ? `/${words.join("+")}` : ""}`; };
 // The words of a search by name, as the address keeps them: letters, digits, "_", "." and "-" only, so that nothing typed
 // there reaches a link or the page as markup; the datasets whose name holds every one.
-const typed = text => String(text ?? "").toLowerCase().split(/[^\p{L}\p{N}_.-]+/u).filter(Boolean);
+const typed = text => String(text ?? "").toLowerCase().split(/[^\p{L}\p{N}_.-]+/u).filter(Boolean).map(word => word === "mri" ? "mr" : word);  // MR, as the datasets say it
 const narrowed = (datasets, words) => datasets.filter(d => words.every(w => `${d} ${SETS[d].title}`.toLowerCase().includes(w)));
 // The challenges a gallery shows: those its filter keeps (held by the search's box) whose name holds every word typed.
 const shownBy = input => narrowed(input.dataset.list.split("+").filter(Boolean), typed(input.value));

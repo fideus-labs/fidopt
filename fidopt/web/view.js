@@ -49,7 +49,8 @@ const grades = dataset => Object.entries(SETS[dataset].truth.quality || {}).map(
   `<span class="gt ${esc(grade)}" title="${esc(SETS[dataset].truth[kind + "_about"] ?? (what => typeof what === "object" ? Object.values(what).join(", ") : what)(SETS[dataset].truth[kind]))}">${KIND[kind] ?? esc(kind)} ${GRADE[grade] ?? esc(grade)}</span>`).join(" ");
 // What a dataset's results are checked against, in its provider's words.
 const checkedAgainst = d => { const {truth} = SETS[d];
-  return `<p class="small"><b>Checked against</b> ${grades(d)} ${esc([truth.labels_about ?? (typeof truth.labels === "string" ? truth.labels : ""), truth.landmarks, truth.target].filter(Boolean).join(" · "))}</p>`; };
+  return `<p class="small"><b>Checked against</b> ${grades(d)} ${esc([truth.labels_about ?? (typeof truth.labels === "string" ? truth.labels : ""), truth.landmarks, truth.target,
+    truth.tolerance_mm && `surface Dice within ${typeof truth.tolerance_mm === "number" ? `${truth.tolerance_mm} mm` : series(Object.entries(truth.tolerance_mm).map(([name, mm]) => `${mm} mm for ${name.replaceAll("_", " ")}`))}`].filter(Boolean).join(" · "))}</p>`; };
 
 // The task a reader is in: chosen with the same tabs on the leaderboards, the datasets and the methods, and kept from
 // one of these sections to the next, and from one visit to the next. None: every task.

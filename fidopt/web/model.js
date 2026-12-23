@@ -58,7 +58,7 @@ const SHOWN = new Set(["rtre", "seg_dice", "seg_hd95"]);
 // What each measure says, for a legend of the measures a page shows.
 const MEANS = {
   dice: "<b>Dice</b>: how much the organ contours overlap, 1 is perfect.",
-  sdice: "<b>Surface Dice</b>: the share of the contours' surfaces within a tolerance of each other, 1 is perfect.",
+  sdice: "<b>Surface Dice</b>: the share of the contours' surfaces within a tolerance of each other (1 mm, or the dataset's own, which its page gives), 1 is perfect.",
   dice_first: "<b>First Dice</b>: the Dice of a lesion's first mask, from its box or its click alone.",
   dice_auc: "<b>Dice AUC</b> and <b>SDice AUC</b>: the area under the Dice or surface Dice curve over the five corrective clicks, 4 is perfect.",
   hd95: "<b>HD95</b>: how far apart the contours are, all but the worst 5% of their points within this distance.",
