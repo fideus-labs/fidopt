@@ -41,7 +41,6 @@ def test_a_range_cut_off_mid_read_is_read_again(monkeypatch):
 def test_a_tcia_series_cut_off_mid_download_is_downloaded_again(monkeypatch, tmp_path):
     """A download that breaks off is started again, and the series is the archive the second one brings."""
     import io
-    import zipfile
     archive = io.BytesIO()
     with zipfile.ZipFile(archive, "w") as files:
         files.writestr("1.dcm", b"dicom")
@@ -70,7 +69,6 @@ def test_a_download_is_kept_once_its_md5_is_the_one_published(monkeypatch, tmp_p
     """A download whose MD5 differs leaves nothing behind; a file already there is not fetched again, but checked."""
     import hashlib
 
-    import pytest
     fetched = []
     monkeypatch.setattr(fetch, "_download", lambda url, out: (fetched.append(url), out.write_bytes(b"data")))
     path = fetch.idc_file(tmp_path, "series/1.dcm", hashlib.md5(b"data").hexdigest())

@@ -9,13 +9,11 @@ import os
 import shutil
 from pathlib import Path
 
-import huggingface_hub
 import numpy as np
 import SimpleITK as sitk
 
 from . import store
 from .corpus import Case, descriptor, slug
-from .published import repo
 UNITS = {"mm": "millimeter", "m": "meter", "µm": "micrometer", "nm": "nanometer", "px": "pixel"}
 
 
@@ -41,24 +39,9 @@ def result(row: dict, case: Case, method: str, dataset: str, machine: str, outpu
         name = "labels.ome.zarr" if output.name.startswith("SEG") else "image.ome.zarr"
         store.write(image, out / name)  # its pyramid: modes for a label map, means for an image
         zarr.open_group(str(out / name), mode="r+").attrs.update({"fidopt": meta})
-    except BaseException:  # a folder half written would pass for the case's image (imaged): the case is run again
+    except BaseException:  # a folder half written would pass for the case's image
         shutil.rmtree(out, ignore_errors=True)
         raise
-
-
-def imaged(machine: str, method: str, dataset: str) -> set[str] | None:
-    """The cases of a run whose result image exists, under FIDOPT_RESULT_IMAGES or on the hub. None when the hub cannot
-    be read."""
-    root = Path(os.environ["FIDOPT_RESULT_IMAGES"])
-    where = Path(machine, slug(method), dataset)
-    names = {p.name for p in (root / where).glob("*")}
-    try:
-        names |= {Path(e.path).name for e in huggingface_hub.HfApi().list_repo_tree(repo(dataset), path_in_repo=where.as_posix(), repo_type="dataset")}
-    except huggingface_hub.errors.EntryNotFoundError:
-        pass
-    except Exception:  # offline: no case is taken for missing
-        return None
-    return {name.replace("__", "/") for name in names}
 
 
 def displacements(field: sitk.Image, fixed, path: Path, meta: dict, unit: str = "millimeter") -> None:

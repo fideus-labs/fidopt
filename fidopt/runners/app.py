@@ -3,8 +3,6 @@ konfai-apps names one: <repository>[@<revision>]:<App>[#<preset>], or an app's f
 (FIDOPT_APP_SET, NAME=VALUE a line, for --set), and runs it through konfai-apps, which reads the app from the cache the
 fetch filled.
 
-    app.py commit
-        prints the commit konfai-apps runs the app at (its name's after @, else its release's tag, else main).
     app.py fetch
         the app, fetched whole into the Hugging Face cache with the apps it needs, its requirements installed
         (konfai-apps download): fidopt does it once a process, before the first case, the app named at the commit its
@@ -19,8 +17,8 @@ fetch filled.
     app.py synthesis IMAGE OUTDIR SOURCE_MODALITY TARGET_MODALITY [MASK]
         writes OUTDIR/SYN.nii.gz, the app's synthetic image on the image's grid, in the target modality's units.
 
-A mask goes to a segmentation or synthesis app when fidopt run gives one: when the dataset has one and the app's
-app.json declares a second input. It runs in the Python of the apps (fidopt setup's, or FIDOPT_APP_PYTHON), with
+A mask goes to the app when fidopt run gives one: when the dataset has one and the app's app.json declares an input for
+it. It runs in the Python of the apps (fidopt setup's, or FIDOPT_APP_PYTHON), with
 konfai-apps beside it, or the command FIDOPT_APP_RUNNER names (another runner of konfai-apps' interface, its arguments
 included: konfai-edge-apps, KonfAI Edge). The GPU is the first CUDA_VISIBLE_DEVICES lists, or none.
 """
@@ -52,11 +50,6 @@ def main(task: str, *arguments: str) -> None:
         sys.exit(f"no konfai-apps at {runner[0]}: run fidopt setup")
     if not (app := os.environ.get("FIDOPT_APP")):
         sys.exit("the app to run is FIDOPT_APP, which fidopt run sets")
-    if task == "commit":
-        from huggingface_hub import HfApi
-        from konfai_apps.app_repository import split_repo_reference
-        repository, revision = split_repo_reference(app.partition("#")[0].rpartition(":")[0])
-        return print(HfApi().model_info(repository, revision=revision).sha)
     if task == "fetch":
         print(f"fetching {app}", flush=True)
         done = subprocess.run([*runner, "download", app], capture_output=True, text=True)

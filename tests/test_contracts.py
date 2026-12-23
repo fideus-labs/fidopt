@@ -21,14 +21,13 @@ import psutil
 import pytest
 import SimpleITK as sitk
 from huggingface_hub import HfApi
-from huggingface_hub.errors import EntryNotFoundError
 from huggingface_hub.hf_api import RepoFile, RepoFolder
 from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
 import reference_scorer as score  # the reference scorer the rows of KonfAI are checked against
 from conftest import SAMPLE, boarded, hub, local_hub, manifest, methods_in, sample_hub, scripted
-from fidopt import build, check, cli, corpus, evaluation, fields, large, lint, previews, prompted, published, run, site, store, structures, tables, tasks
+from fidopt import build, check, cli, corpus, evaluation, fields, large, lint, previews, prompted, published, run, site, store, structures, tables
 from fidopt.corpus import Case, admitted, descriptor, restricted_licence
 from fidopt.run import work_folder
 
@@ -50,7 +49,7 @@ def faked(tmp_path, error="x", info=None, built=lambda case: "b"):
     fake = types.SimpleNamespace(output="DVF.nii.gz", produce=lambda method, case, *rest: ran.append(case.name) or ({"error": error}, None))
     with mock.patch.dict(os.environ, FIDOPT_RESULTS=str(tmp_path), FIDOPT_WORK=str(tmp_path)), \
             mock.patch.object(run, "refusal", lambda *a: None), mock.patch.object(run, "descriptor", lambda d: info or {}), \
-            mock.patch.object(tasks, "of", lambda info: fake), mock.patch.object(run, "built", built), \
+            mock.patch.object(run, "of", lambda info: fake), mock.patch.object(run, "built", built), \
             mock.patch.object(run, "present", lambda d, names: [Case("X", name, tmp_path / "X" / name) for name in names]):
         os.environ.pop("FIDOPT_RESULT_IMAGES", None)
         yield ran
@@ -601,9 +600,9 @@ def test_a_run_with_no_result_on_any_case_asked_for_records_nothing(tmp_path):
 
 def test_a_command_that_leaves_a_case_failed_writes_the_rows_and_exits_with_an_error(tmp_path, monkeypatch):
     with faked(tmp_path) as ran:
-        tasks.of(None).produce = lambda method, case, work, *rest: ran.append(case.name) or (
+        run.of(None).produce = lambda method, case, work, *rest: ran.append(case.name) or (
             {"error": "out of memory"} if case.name == "b" else (work / "DVF.nii.gz").touch() or {}, None)
-        tasks.of(None).evaluate = lambda dataset, outputs, gpu: ({case: {"tre": 1.0} for case in outputs}, "")
+        run.of(None).evaluate = lambda dataset, outputs, gpu: ({case: {"tre": 1.0} for case in outputs}, "")
         path, lost = run.run("m", "X", ["a", "b"], "cpu", "box", 1.0)
         assert lost == "1 of 2 cases failed: b" and ["error" in row for row in json.loads(path.read_text())] == [False, True]
         assert run.run("m", "X", ["a"], "cpu", "box", 1.0, again=True)[1] == ""  # the cases asked for only
@@ -728,8 +727,8 @@ def test_a_label_at_the_border_is_carried_as_itk_resamples(monkeypatch, tmp_path
     assert evaluation.evaluate_registration("x", {case: tmp_path / "DVF.nii.gz"})[0]["a"]["dice"] == score.score(case, field)["dice"] == 1
 
 
-def test_the_mask_goes_to_an_app_that_declares_a_second_input(monkeypatch, tmp_path):
-    hub(monkeypatch, tmp_path, {"Seg": {"task": "segmentation", "cases": ["t"], "modalities": ["ct"]}})
+def test_a_mask_goes_to_an_app_that_declares_an_input_for_it(monkeypatch, tmp_path):
+    hub(monkeypatch, tmp_path, {"Seg": {"task": "segmentation", "cases": ["t"], "modalities": ["ct"]}, "Reg": {"cases": ["t"], "modalities": ["ct", "ct"]}})
     given = []
     (log := tmp_path / "log").write_text("")
     monkeypatch.setattr(run, "_launch", lambda method, inputs, *a: given.append(inputs[-1]) or (1, {}, log))
@@ -740,6 +739,12 @@ def test_the_mask_goes_to_an_app_that_declares_a_second_input(monkeypatch, tmp_p
         (tmp_path / f"{name}.json").write_text(json.dumps({"inputs": inputs}))
         run._on_image(name, case, tmp_path / "work", "cpu", 1, ["ct"], "label map", "SEG.nii.gz")
     assert given == ["", str(case.mask)]
+    monkeypatch.setattr(run.store, "read", lambda path: None)
+    pair = types.SimpleNamespace(dataset="Reg", large=False, fixed="f", moving="m", fixed_mask="fm", moving_mask="mm")
+    for name, inputs in (("pair", ("Fixed", "Moving")), ("masks", ("Fixed", "Moving", "FixedMask", "MovingMask"))):
+        (tmp_path / f"{name}.json").write_text(json.dumps({"inputs": dict.fromkeys(inputs, {})}))
+        run.register(name, pair, tmp_path / "work", "cpu", 1)
+    assert given[2:] == ["", "mm"]
 
 
 def test_a_check_and_a_session_need_this_host_s_python_a_contained_run_the_image_s(monkeypatch, tmp_path):
@@ -869,23 +874,8 @@ def test_the_source_as_given_is_the_floor_of_every_synthesis(monkeypatch, tmp_pa
     monkeypatch.setattr(tables, "reference", lambda dataset, names=None: {c: {"mae": 3.0} for c in cases})
     out = tables.line("T2", "m", {cases[0]: {"mae": 2.0}, cases[1]: {"error": "failed"}}, cases)
     assert (out["cases"], out["failed"], out["mae"]) == (1, 1, 2.0)
-
-
-def test_a_result_image_is_found_here_or_on_the_hub(monkeypatch, tmp_path):
-    """A segmentation or synthesis row made before its result image is run again: the image is looked for under
-    FIDOPT_RESULT_IMAGES and on the hub, a case's '/' kept as '__' in its folder name."""
-    root = Path(tmp_path, "images")
-    (root / "m" / "x" / "D" / "P1__fixed").mkdir(parents=True)
-    monkeypatch.setenv("FIDOPT_RESULT_IMAGES", str(root))
-    monkeypatch.setattr(previews, "repo", lambda dataset: "fideus-labs/fidopt-results")
-    monkeypatch.setattr(HfApi, "list_repo_tree", lambda self, repo, path_in_repo, repo_type: [types.SimpleNamespace(path=f"{path_in_repo}/P3")])
-    assert previews.imaged("m", "x", "D") == {"P1/fixed", "P3"}
-    def absent(self, *a, **k):
-        raise EntryNotFoundError("none")
-    monkeypatch.setattr(HfApi, "list_repo_tree", absent)
-    assert previews.imaged("m", "x", "D") == {"P1/fixed"}
-    monkeypatch.setattr(HfApi, "list_repo_tree", lambda self, *a, **k: 1 / 0)  # offline
-    assert previews.imaged("m", "x", "D") is None
+    partial = tables.line("T2", "m", {cases[0]: {"mae": 2.0, "psnr": 30.0}, cases[1]: {"mae": 4.0}}, cases)  # a measure one case lacks is no mean of the line
+    assert partial["mae"] == 3.0 and "psnr" not in partial
 
 
 def test_a_row_knows_the_build_it_was_scored_on(monkeypatch, tmp_path):
@@ -1283,13 +1273,16 @@ def test_a_slip_in_a_name_or_a_gpu_is_refused_with_what_was_meant(monkeypatch, t
 
 def test_an_app_is_fetched_once_a_process_at_the_commit_its_cases_run(monkeypatch, tmp_path):
     """A run's app comes from Hugging Face once, before its first case (runners/app.py fetch: konfai-apps download),
-    named at the commit the apps' konfai-apps resolves (app.py commit): every case runs that commit, the one its rows
+    named at the commit its app.json was read at: every case runs that commit, the one its rows
     name. Offline, the commit of its last fetch into this cache, nothing fetched, and a clear stop for an app never
     fetched; an app of FIDOPT_APPS runs from its folder, neither fetched nor pinned; settings read from another app.json
     stop it."""
-    hub(monkeypatch, tmp_path / "hub", methods={"me/Apps:X": {}})
+    (tmp_path / "c0ffee" / "X").mkdir(parents=True)  # as the Hugging Face cache lays a commit out
+    (tmp_path / "c0ffee" / "X" / "app.json").write_text("{}")
+    monkeypatch.setattr(run, "_apps", lambda: {"me/Apps:X": tmp_path / "c0ffee" / "X" / "app.json"})
+    monkeypatch.setattr(run, "_fetched", lambda app: None)
     calls = tmp_path / "calls"
-    (tmp_path / "python").write_text(f'#!/bin/sh\ncase "$2" in commit) echo c0ffee ;; fetch) echo "$FIDOPT_APP" >> {calls} ;; esac\n')
+    (tmp_path / "python").write_text(f'#!/bin/sh\necho "$FIDOPT_APP" >> {calls}\n')
     (tmp_path / "python").chmod(0o755)
     (tmp_path / "apps" / "Local").mkdir(parents=True)
     (tmp_path / "apps" / "Local" / "app.json").write_text("{}")
