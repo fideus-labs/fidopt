@@ -10,10 +10,9 @@ from urllib.parse import urljoin
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 SKIP = {"script", "style", "button", "select", "textarea", "template", "svg", "dialog", "noscript", "form"}
-BLOCK = {"p", "div", "section", "article", "header", "footer", "main", "nav", "aside", "details", "figure", "figcaption",
-         "blockquote", "dl", "dt", "dd", "ul", "ol", "summary"}
+BLOCK = {"p", "div", "section", "article", "header", "footer", "main", "nav", "aside", "details", "dl", "dt", "dd", "ul", "ol", "summary"}
 GAPPED = {"a", "span", "small"}  # set apart from their neighbours by CSS: words that meet at their edge are two
-INLINE = {"b": "**", "strong": "**", "i": "_", "em": "_", "code": "`", "kbd": "`", "summary": "**"}
+INLINE = {"b": "**", "i": "_", "code": "`", "summary": "**"}
 
 
 class _Page(HTMLParser):
@@ -76,9 +75,6 @@ class _Page(HTMLParser):
         elif tag == "pre":
             self.flush()
             self.pre = []
-        elif tag == "hr":
-            self.flush()
-            self.emit("---")
         elif tag == "br":
             self.flush()
         elif tag in BLOCK:

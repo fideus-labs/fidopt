@@ -43,6 +43,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from string import Template
 
+import huggingface_hub
+
 from . import __version__, api, as_markdown, published, tables, truth
 from .corpus import LEADERBOARDS, admitted, restricted_licence, common, dataset_file, datasets, descriptor, slug, task, tracks
 from .run import applies, method_info, methods, refusal, split
@@ -85,7 +87,7 @@ PARTS = ("data", "pairs", "truth")  # the parts of a page an address can name: #
 # reads it), of an entry of the screening, of an app's facts or a preset's.
 UNREAD = {"descriptor": {"source", "draw", "licence_note", "shared_subjects", "other_tasks", "large", "stains", "warp", "development_source"},
           "screening": {"size", "published", "other_tasks", "dataset", "spdx", "checked"},
-          "app": {"tta", "training_licence", "monomodal", "rigid", "max_side", "ome_zarr", "datasets", "protocols", "corrections", "box", "channels", "tier"}}
+          "app": {"tta", "training_licence", "monomodal", "rigid", "max_side", "datasets", "protocols", "corrections", "box", "channels", "tier"}}
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
 const fs = require("fs"), vm = require("vm"), {data, routes} = JSON.parse(fs.readFileSync(0, "utf8"));
@@ -111,8 +113,7 @@ def kept(facts: dict, kind: str) -> dict:
 
 def _snapshot(repository: str, patterns) -> Path:
     """Files of a repository at its latest revision, from the local cache once fetched."""
-    from huggingface_hub import snapshot_download
-    return Path(snapshot_download(repository, allow_patterns=list(patterns)))
+    return Path(huggingface_hub.snapshot_download(repository, allow_patterns=list(patterns)))
 
 
 def data() -> dict:
@@ -277,12 +278,12 @@ def plain(template: Template, footer: str, content: dict, route: str, page: str,
     """A drawn page set in web/page.html over index.html's footer, its links from root (rooted). Named by its own heading and lede; a page that
     is no route of written (404.html) has no address of its own, nor Markdown beside it."""
     page, footer = rooted(page, root, written), rooted(re.sub(r'(href|src)="(?!https:|#)', rf'\1="{root}', footer), root, written)
-    ld, (title, what) = described(content, route), PLAIN.get(route, ("", ""))
+    ld = described(content, route)
     data = json.dumps(ld).replace("</", "<\\/")  # outside the f-string: Python 3.11 refuses a backslash in one
     head = (f'<link rel="canonical" href="{SITE}{route}/">\n<link rel="alternate" type="text/markdown" href="index.md">\n'
             if route in written else "") + (
         f'<script type="application/ld+json">{data}</script>\n' if ld else "")
-    return template.substitute(title=said(r"<h1>(.*?)</h1>", page) or title, description=said(r'<p class="lede">(.*?)</p>', page) or what,
+    return template.substitute(title=said(r"<h1>(.*?)</h1>", page), description=said(r'<p class="lede">(.*?)</p>', page),
                                root=root, head=head, app=f"{root}#/{route if route in written else ''}", footer=footer, main=page)
 
 

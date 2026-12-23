@@ -9,7 +9,7 @@ const methodLink = (method, dataset, runner = true) => { if (method === "identit
   const [name, how] = named(method);
   return `<a href="#/method/${esc(known(method))}" title="${esc(title(method))}">${esc(name)}</a>`
     + (how && runner ? tag(how) : ""); };
-const setLink = (dataset, text) => `<a href="#/dataset/${esc(dataset)}">${esc(text ?? SETS[dataset].title)}</a>`;
+const setLink = dataset => `<a href="#/dataset/${esc(dataset)}">${esc(SETS[dataset].title)}</a>`;
 // A link that opens the viewer where it is; the address it carries reopens it from anywhere.
 const viewLink = (dataset, pair = SETS[dataset].cases[0], method = "identity") => `#/dataset/${dataset}/view/${slug(pair ?? "")}/${methodSlug(method)}`;
 const viewAttrs = (dataset, pair = SETS[dataset].cases[0], method = "identity") =>
@@ -22,8 +22,8 @@ const links = urls => (urls || []).map(url => web(url)
 const facts = pairs => `<dl class="facts">${pairs.filter(([, value]) => value)
   .map(([key, value]) => `<div><dt>${esc(key)}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
 const tag = (text, tone = "", tip) => `<span class="tag ${tone}"${attrs({title: tip})}>${esc(text)}</span>`;
-// A place, or the places a tied line could hold ("1–3"), coloured by the place it holds.
-const pos = (p, text = p) => p == null ? "" : `<span class="pos p${Math.min(p, 4)}">${text}</span>`;
+// A place, in its colour.
+const pos = p => p == null ? "" : `<span class="pos p${Math.min(p, 4)}">${p}</span>`;
 // What keeps a dataset off the official board, the research one ranking it: its licence, or the maintainers' word to come.
 const apart = dataset => SETS[dataset].admitted ? "" : isOpen(dataset) ? tag("unofficial", "warn", "Brought to the benchmark, not accepted yet: ranked on the research board only.")
   : tag(SETS[dataset].use, "warn", `${SETS[dataset].licence ?? "Its licence"}: ranked on the research board only.`);
@@ -74,9 +74,8 @@ const PICKED = new Set();
 // A dataset's star, on its card and beside its title: a toggle (app.js), named once, pressed while it is a favorite.
 const star = d => `<button class="star" type="button" data-star="${esc(d)}" aria-pressed="${FAVORITES.has(d)}" aria-label="Favorite" title="Favorite">`
   + `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>`;
-// The bar of sections: each task's leaderboards, the datasets, the methods, the ways to contribute (a reference
-// corrected, what is brought), the rules (a dataset's page lights the leaderboards or the
-// datasets, whichever it was opened from: app.js). A section opens on the task the reader is in.
+// The bar of sections, then the documentation (a dataset's page lights the leaderboards or the datasets, whichever it
+// was opened from: app.js). A section opens on the task the reader is in.
 const SECTIONS = [{to: () => inTask ?? "registration", text: "Leaderboards", here: [...Object.keys(TASKS), "dataset"]},
   {to: () => inTask ? `datasets/${inTask}` : "datasets", text: "Datasets", here: ["datasets"]},
   {to: () => inTask ? `methods/${inTask}` : "methods", text: "Methods", here: ["methods", "method"]},

@@ -268,7 +268,7 @@ const pages = {
 
   method(name) {
     if (!KNOWN.includes(name)) return pages.missing();
-    const m = about(name), [called, how] = named(appAt(name)), several = D.known[name].runs.length > 1 && "Preset";
+    const m = about(name), [called, how] = named(appAt(name)), several = D.known[name].runs.length > 1;
     enter(m.task ?? "registration");
     const lines = Object.keys(SETS).flatMap(d => [...new Set(SETS[d].board.filter(l => known(l.method) === name).map(l => l.method))].map(v => [d, lineOf(d, v)]));
     const task = m.task ?? "registration", reg = task === "registration";
@@ -278,7 +278,7 @@ const pages = {
     // a line's row: its dataset (and preset), then these cells, then what failed and the time
     const lineRow = (d, l, cells) => `<tr class="${l.rank == null ? "off" : ""}"><td class="name">${setLink(d)}${l.cases < l.of ? tag(`${l.cases}/${noun(d, l.of)}`, "warn") : ""}</td>`
       + `${several ? `<td>${esc(l.method.split("#")[1] ?? "Default")}</td>` : ""}${cells}<td class="n">${l.failed ? tag(l.failed, "bad") : "0"}</td><td class="n">${num(l.seconds, 0)}</td></tr>`;
-    const lineHead = cells => `<thead><tr><th>Dataset</th>${several ? `<th>${esc(several)}</th>` : ""}${cells}<th class="n">Failed</th><th class="n">Time s</th></tr></thead>`;
+    const lineHead = cells => `<thead><tr><th>Dataset</th>${several ? `<th>Preset</th>` : ""}${cells}<th class="n">Failed</th><th class="n">Time s</th></tr></thead>`;
     const row = ([d, l, ranks]) => { const key = mainMetric(d); return lineRow(d, l, ""
       + `<td class="c">${heldPlace(ranks, l)}</td><td class="n">${l.rank == null ? `not ranked<small class="ci">${esc(why(d, l))}</small>` : `of ${ranks.length}`}</td>`
       + `<td class="n">${shown(key, l[key])}</td><td class="small">${esc(label(key, d))} ${arrow(METRIC[key].better)}</td>`
