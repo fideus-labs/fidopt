@@ -29,7 +29,8 @@ from .run import _failed, _launch, method_info, refusal, undeclared
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
 #: OK: the field as written finds t within ACCURATE mm and every wrong reading of it misses t by more than APART mm.
-#: FAILED: a wrong reading comes closer to t than the field as written, by more than MARGIN mm. Anything else: undecided.
+#: FAILED: a wrong reading finds t within ACCURATE mm, closer than the field as written by more than MARGIN mm. Anything
+#: else: undecided.
 ACCURATE, APART, MARGIN = 1.0, 2.5, 0.5
 #: On a real case (check_on), the lead the field as written must hold over every other reading: Dice, or mm of TRE
 LEAD = {"dice": 0.01, "tre": 0.5}
@@ -108,10 +109,10 @@ def told(errors: dict[str, float]) -> tuple[str, str]:
     written, best = errors["as written"], min((k for k in errors if k != "as written"), key=errors.get)
     if written < ACCURATE and errors[best] > APART:
         return "OK", ""
-    if errors[best] < APART and errors[best] + MARGIN < written:
+    if errors[best] < ACCURATE and errors[best] + MARGIN < written:
         return "FAILED", f"read {best}, the field comes closer to t than as written: a wrong convention"
     return "UNDECIDED", (f"read {best}, the field lands within {APART} mm of t too: the convention is not told apart" if written < ACCURATE
-                         else f"the field misses t by {written:.2f} mm (more than {ACCURATE} mm) and no reading comes near it: the "
+                         else f"the field misses t by {written:.2f} mm and no reading lands within {ACCURATE} mm of it: the "
                               "method did not register this pair closely enough to tell its convention")
 
 

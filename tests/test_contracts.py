@@ -2496,6 +2496,7 @@ def test_check_passes_a_convention_only_when_the_field_tells_it():
     assert check.told({"as written": 9.0, "negated": 0.3, "components reversed": 6.0})[0] == "FAILED"
     assert check.told({"as written": 4.25, "negated": 9.0, "components reversed": 4.88})[0] == "UNDECIDED"
     assert check.told({"as written": 5.6, "negated": 6.5, "components reversed": 4.9})[0] == "UNDECIDED"  # hardly registered: no reading is near
+    assert check.told({"as written": 3.07, "negated": 9.3, "spacing forgotten": 1.79})[0] == "UNDECIDED"  # a right field that recovers half of t
     assert check.led({"as written": 0.70, "negated": 0.40, "in voxels": 0.70, "zero field": 0.56}, 0.01) == "OK"
     assert check.led({"as written": 0.72, "negated": 0.40, "in voxels": 0.78, "zero field": 0.56}, 0.01).startswith("FAILED: read in voxels")
     assert check.led({"as written": 0.40, "negated": 0.70, "zero field": 0.56}, 0.01).startswith("FAILED")
