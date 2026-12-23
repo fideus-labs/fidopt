@@ -296,7 +296,7 @@ def download(dataset: str, split: str) -> list[str]:
             (part := root() / dataset / split / PARTIAL).touch()  # present() refuses its cases until the end
             thread_map(lambda path: hf_hub_download(repo, path, repo_type="dataset", revision=revision, local_dir=root()), files,
                        max_workers=8, desc=f"{dataset}/{split}: {len(files)} files")
-            part.unlink()
+            part.unlink(missing_ok=True)  # another get of the split may have ended first
     got = root() / dataset / split
     return sorted(p.name for p in got.iterdir() if p.is_dir() and not p.name.startswith(".")) if got.is_dir() else []
 

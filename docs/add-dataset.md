@@ -116,7 +116,8 @@ The `layout` names a case folder's files:
   drops a leading column that is no coordinate. Row n of the fixed file and row n of the moving file are a pair.
 - **Segmentation** (`"task": "segmentation"`): `image`, `labels`, and optionally `mask` (given to methods) and
   `ignore` (taken out of both the ground truth and the prediction before scoring, never given to methods).
-- **Any:** `"hu_offset": -1024` is added to a CT its provider stores without its Hounsfield offset.
+- **Any:** `"hu_offset": -1024` is added to every image the layout names but a `target`: for CTs their provider stores
+  without their Hounsfield offset.
 - **Synthesis** (`"task": "synthesis"`): `image` (the source), `target` (the real image of the target modality, on the
   source's grid) and `mask`.
 

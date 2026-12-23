@@ -873,7 +873,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     mine = [r for r in rows if ours(r)]
     failed = bool(pending) and all("error" in r for r in mine)
     if (pending or carried) and not failed:
-        path.write_text(json.dumps(rows, indent=1) + "\n")
+        (part := path.with_suffix(".part")).write_text(json.dumps(rows, indent=1) + "\n")
+        part.replace(path)  # whole, for another run that reads it now
     if record and not failed:  # how the rows were scored: KonfAI's resolved Evaluation.yml of the latest run, beside them
         path.with_name(f"{path.stem}.evaluation.yml").write_text(record)
     shutil.rmtree(kept, ignore_errors=True)

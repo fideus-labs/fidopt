@@ -347,9 +347,9 @@ function sortBy(th) {
     if (x == null || y == null) return (x == null) - (y == null);
     return (typeof x === "string" ? x.localeCompare(y) : x - y) * (down ? -1 : 1);
   });
-  const host = document.getElementById("results");
+  const host = document.getElementById("results"), at = [...host.querySelectorAll("th")].indexOf(th);
   host.innerHTML = resultsTable(name);
   host.querySelectorAll(`th[data-key="${key}"]`).forEach(cell => cell.setAttribute("aria-sort", down ? "descending" : "ascending"));
   sortable();
-  host.querySelector(`th[data-key="${key}"]`).focus();
+  host.querySelectorAll("th")[at].focus();
 }
