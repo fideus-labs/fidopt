@@ -49,15 +49,16 @@ def finite(path) -> bool:
 
 
 def read(path, pixel: int | None = None) -> sitk.Image:
-    """The image at ``path``, cast to ``pixel`` (a SimpleITK pixel id) when one is asked for. A .nii.gz whose values are
-    not all finite is refused."""
+    """The image at ``path``, cast to ``pixel`` (a SimpleITK pixel id) when one is asked for and it has one channel. A
+    .nii.gz whose values are not all finite is refused."""
     if not stored(path):
         if str(path).endswith(".nii.gz") and not finite(path):
             raise ValueError(f"{Path(path).name} holds non-finite values")
-        return sitk.ReadImage(str(path)) if pixel is None else sitk.ReadImage(str(path), pixel)
-    from . import large
-    image = large.read(path)
-    return image if pixel is None else sitk.Cast(image, pixel)
+        image = sitk.ReadImage(str(path))  # not ReadImage(path, pixel), which makes one channel of several
+    else:
+        from . import large
+        image = large.read(path)
+    return image if pixel is None or image.GetNumberOfComponentsPerPixel() > 1 else sitk.Cast(image, pixel)
 
 
 def geometry(path):

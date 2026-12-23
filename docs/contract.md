@@ -80,4 +80,4 @@ for a segmentation) and `Mask` (as above). Output `Synthetic`; `app.json` names 
 - **Its score** is [the protocol](protocol.md)'s ("A synthesis is scored inside the body").
 
 `fidopt check <method> --on <dataset> <case>` scores the method on one case against an image that knows
-nothing, a constant at the real image's median: OK when it beats it on the mean absolute error.
+nothing, a constant at the real image's median: OK when its mean absolute error is at least 5 % lower.

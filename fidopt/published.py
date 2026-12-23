@@ -132,7 +132,7 @@ def _table(name: str) -> dict[str, dict[tuple[str, str], dict[str, str]]]:
             path = _download(repository, f"scores/{name}.parquet")
         except Exception as error:  # the network, a missing token, a repository this account cannot read
             print(f"fidopt: the published scores of {name} in {repository} could not be read ({type(error).__name__}): "
-                  "only this machine's rows are shown. Is HF_TOKEN set?", file=sys.stderr)
+                  "only this machine's rows are shown. Offline, or HF_TOKEN not set?", file=sys.stderr)
             UNREAD.add(name)
             continue
         for line in _read(path, "case", "row"):

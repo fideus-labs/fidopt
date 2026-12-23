@@ -127,7 +127,7 @@ command that runs it on your images.
 ## Quick start
 
 ```bash
-# fidopt brings torch with CUDA (with the apps' environment, about 15 GB); on a machine without a GPU, take the CPU build:
+# Python 3.11 or later. fidopt brings torch with CUDA (with the apps' environment, about 15 GB); on a machine without a GPU, take the CPU build:
 #   pip install fidopt --extra-index-url https://download.pytorch.org/whl/cpu
 pip install fidopt
 # the environment the methods run in, apart from fidopt's (fidopt setup --help)

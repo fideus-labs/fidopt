@@ -478,6 +478,12 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         sys.argv = ["fidopt", "get", "Reg", "--train", "--avoid", str(root / "avoid.txt")]
         cli.main()
         assert sorted(p.name for p in (dev / "Reg" / "train").iterdir() if p.is_dir()) == left[1:]
+        (root / "avoid.txt").write_text(" ".join(left[:2]))  # one more: the case built for it before goes
+        cli.main()
+        assert sorted(p.name for p in (dev / "Reg" / "train").iterdir() if p.is_dir()) == left[2:]
+        (root / "avoid.txt").write_text(f"{left[0]}, {left[1]}")
+        with pytest.raises(SystemExit, match=f"named {left[0]},"):  # a slip, not a case left in
+            cli.main()
     board = json.loads(printed)
     assert sorted((line["method"], line["cases"], line["of"]) for line in board["Reg"]) == \
         [("elsewhere", 4, 4), ("identity", 4, 4), ("zero", 4, 4)]
@@ -520,7 +526,11 @@ def test_a_result_computed_elsewhere_is_read_whatever_the_task(monkeypatch, tmp_
     sitk.WriteImage(labels * 0.3, str(out / "pair__side.nii.gz"))
     assert "not a label map" in run.submitted(case, out, False)[0]["error"]
     monkeypatch.setattr(run, "descriptor", lambda dataset: {"task": "synthesis"})
+    (target := case.folder / case.files["target"]).parent.mkdir(parents=True, exist_ok=True)
+    store.write(image, str(target))
     assert run.submitted(case, out, False)[0] == {}  # a synthetic image may hold any finite value
+    sitk.WriteImage(sitk.Compose(image, image), str(out / "pair__side.nii.gz"))
+    assert "2 channels for the target's 1" in run.submitted(case, out, False)[0]["error"]
     sitk.WriteImage(grid((8, 9, 11)), str(out / "pair__side.nii.gz"))
     assert "error" in run.submitted(case, out, False)[0]
     moved = image + 0

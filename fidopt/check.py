@@ -213,7 +213,7 @@ def check_segmentation_on(method: str, case: Case, gpu: str = "cpu") -> bool:
 
 
 def check_synthesis_on(method: str, case: Case, gpu: str = "cpu") -> bool:
-    """The method's synthetic image on a case of the corpus, against the real one inside the body: it must beat the
+    """The method's synthetic image on a case of the corpus, against the real one inside the body: it must clearly beat the
     image that knows nothing, a constant at the real image's median where it is scored (the dataset's mask, else the
     real image's body, as the evaluation takes it), on the mean absolute error. The two are cases of one run."""
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
@@ -232,7 +232,7 @@ def check_synthesis_on(method: str, case: Case, gpu: str = "cpu") -> bool:
         rows, nothing = scored[f"{case.name}+SYN"], scored[f"{case.name}+CONSTANT"]
     print(f"{method} on {case.dataset}/{case.name}: MAE {rows['mae']:.4g}, PSNR {rows['psnr']:.2f} dB, SSIM {rows['ssim']:.4f}; "
           f"a constant image: MAE {nothing['mae']:.4g}, SSIM {nothing['ssim']:.4f}")
-    passed = rows["mae"] < nothing["mae"]
+    passed = rows["mae"] < 0.95 * nothing["mae"]  # an image in other units (0 to 1 for a CT) scores as a constant does
     print("OK" if passed else "FAILED")
     return passed
 

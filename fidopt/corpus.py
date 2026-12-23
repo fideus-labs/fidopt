@@ -286,8 +286,8 @@ def download(dataset: str, split: str) -> list[str]:
         except Exception as error:  # the network (huggingface_hub 2 raises httpx2 errors, not OSError), offline mode
             print(f"{repo} could not be listed ({type(error).__name__}): {dataset}/{split} as it is here", file=sys.stderr)
             files = {}
-        if files:
-            (root() / dataset / split).mkdir(parents=True, exist_ok=True)
+        if files and (not (kept := root() / dataset / split).exists() or os.access(kept, os.W_OK)):  # else someone else keeps them
+            kept.mkdir(parents=True, exist_ok=True)
             (part := root() / dataset / split / PARTIAL).touch()  # present() refuses its cases until the end
             thread_map(lambda path: huggingface_hub.hf_hub_download(repo, path, repo_type="dataset", revision=revision, local_dir=root()), files,
                        max_workers=8, desc=f"{dataset}/{split}: {len(files)} files, {weight(sum(files.values()))}")
