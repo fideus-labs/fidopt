@@ -48,7 +48,6 @@ without an app, see [Evaluate your method](evaluate.md).
 |---|---|
 | `model.py` | the network, or the engine that calls a tool and the KonfAI model that hands it the inputs (`RegistrationNet`, `SegmentationNet` or `SynthesisNet`) |
 | the weights | a port's, converted once to a `.safetensors` file |
-| `baselines.py` | for an app that calls a tool: the helpers those apps share, copied as they are from the templates, never edited |
 | `Prediction.yml` | KonfAI's prediction config: the model, the steps before and after it, the method's settings |
 | `app.json` | what the app is and how to cite it; a segmentation's `terminology` names its labels |
 | `requirements.txt` | the packages it needs, pinned: konfai-apps installs them on first use into the environment they run in: the apps' own, with `fidopt run` and with the `konfai-apps` that `fidopt setup` names at its end |
@@ -56,7 +55,7 @@ without an app, see [Evaluate your method](evaluate.md).
 
 The templates of an app that calls a tool are in the repository, under
 [skills/wrap-method/templates](https://github.com/fideus-labs/fidopt/tree/main/skills/wrap-method/templates), a folder a
-task, with `baselines.py` and `requirements.txt` beside them. The published apps are the examples:
+task, with `requirements.txt` beside them. The published apps are the examples:
 [fidopt-registration](https://huggingface.co/fideus-labs/fidopt-registration) (`ANTs_SyN` runs release binaries
 fetched by hash, `NiftyReg` builds with cmake, `Deeds` with make, `Demons` imports a Python package, `UniGradICON`
 runs the authors' command, `BrainMorph` builds its own torch environment with uv),
@@ -194,10 +193,10 @@ free Hugging Face account. `konfai-apps` is the one `fidopt setup` names at its 
 environment: the one `pip` installed with fidopt would put the app's packages among fidopt's.
 
 ```bash
-# the app as one folder: one --support-file for each Python file it imports (baselines.py when it calls a tool),
+# the app as one folder: one --support-file for each Python file of yours,
 # and --checkpoint net.safetensors when it has weights
 konfai-apps bundle MyMethod --out bundled --app-json app.json --config Prediction.yml --requirements requirements.txt \
-  --support-root . --support-file model.py=model.py --support-file baselines.py=baselines.py
+  --support-root . --support-file model.py=model.py
 konfai-apps check bundled/MyMethod
 hf auth login
 # the list of the published methods looked at: add its row, with the keys of the others, when it has none

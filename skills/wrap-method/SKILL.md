@@ -9,15 +9,14 @@ license: Apache-2.0
 **A wrapped app is a stopgap.** A method becomes a whole KonfAI app through KonfAI's `konfai-port` (a port, an
 IMPACT-Reg app, a parameter-free model), and **one network** (a U-Net, a SegResNet, a hypernetwork) is always ported.
 Wrap only a **tool** none of those can carry (ANTs, a pipeline of several networks and steps such as FastSurfer, a
-TensorFlow package): its own code, in an environment the app makes. `konfai-port` names KonfAI's `ExternalNet` for a
-tool too; for fidopt, wrap it with these templates, which hand it the benchmark's contract. Say which features the app
-lacks (`konfai-apps check` lists them). This skill also holds the templates every app uses.
+TensorFlow package): its own code, in an environment the app makes, through KonfAI's `ExternalNet`; these templates
+hand it the benchmark's contract. Say which features the app lacks (`konfai-apps check` lists them).
 
 The app is the method (PROTOCOL.md, section 4): it is held to the results of the authors' own code (step 9).
 
 You produce one folder, the app, named like the method (`ANTs_SyN`, `TotalSegmentator`, `MyMethod`), with the files
 `docs/add-method.md`, "The app", lists; a wrapped app has no weights. Its templates are under `templates/<task>/`
-(`model.py`, `Prediction.yml`, `app.json`), beside `templates/baselines.py` and `templates/requirements.txt`. Read the
+(`model.py`, `Prediction.yml`, `app.json`), beside `templates/requirements.txt`. Read the
 published app closest to your method (`docs/add-method.md` names them) before writing.
 
 What an app is given and what it returns, task by task, is `docs/contract.md`: read your task's section first.
@@ -29,10 +28,10 @@ What an app is given and what it returns, task by task, is `docs/contract.md`: r
    command, a binary), what it needs (a GPU, masks, one modality, weights), what it writes and in which convention
    (voxels or millimetres, which axes, which grid; which label ids mean what; which units). Its licence, code and
    weights, decides whether it can join: `add-method`, step 1.
-2. **Fetch the authors' code at its pin, on first use**, with the helpers of `templates/baselines.py` (a checkout at
-   a commit, a release archive or weights checked by SHA-256, a checkout built once, an environment on its own
-   Python): their docstrings say what each does and where it keeps what it fetches. Never copy or modify the authors'
-   code: wrap it.
+2. **Fetch the authors' code at its pin, on first use**, with KonfAI's `konfai_apps.pinned` (`pinned_source`, a checkout
+   at a commit; `pinned_archive` and `fetch`, a release archive or weights checked by SHA-256). A checkout built once, or
+   an environment on its own Python: as `NiftyReg` and `BrainMorph` of fidopt-registration do. Never copy or modify the
+   authors' code: wrap it.
 3. **Write `model.py`** from `templates/<task>/model.py`: its engine takes SimpleITK images and returns the result in
    the contract, and the template's comments say how to bring the tool's output to it (a field in voxels, along RAS
    axes or as a transform file; a label map or an image on another grid). A field on another grid is resampled

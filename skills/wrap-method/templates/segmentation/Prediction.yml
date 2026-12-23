@@ -3,7 +3,6 @@ Predictor:
     classpath: model:SegmentationNet
     SegmentationNet:
       setting: 1
-      outputs_criterions: None
   Dataset:
     groups_src:
       Volume_0:

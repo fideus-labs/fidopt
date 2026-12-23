@@ -10,7 +10,7 @@ WORK="${2:-${FIDOPT_WORK:-/tmp}/templates-test}"
 T="$HERE/skills/wrap-method/templates"
 rm -rf "$WORK" && mkdir -p "$WORK/apps/Otsu_Body" "$WORK/apps/Half_Image" "$WORK/seg" "$WORK/syn"
 
-cp "$T/baselines.py" "$T/segmentation/Prediction.yml" "$WORK/apps/Otsu_Body/"
+cp "$T/segmentation/Prediction.yml" "$WORK/apps/Otsu_Body/"
 sed -i 's/<App>/Otsu_Body/; s/      setting: 1/      radius: 0/' "$WORK/apps/Otsu_Body/Prediction.yml"
 cat > "$WORK/apps/Otsu_Body/model.py" <<'EOF'
 """Otsu's threshold as a segmentation app: the body as label 1."""
@@ -18,9 +18,7 @@ from typing import Annotated
 
 import numpy as np
 import SimpleITK as sitk
-from konfai.network import network
-
-from baselines import ImageBaselineNet
+from konfai.network.external import ExternalNet
 
 
 class Engine:
@@ -36,15 +34,12 @@ class Engine:
         return sitk.GetArrayFromImage(body)[None].astype(np.float32)
 
 
-class SegmentationNet(ImageBaselineNet):
+class SegmentationNet(ExternalNet):
     def __init__(
         self,
-        optimizer: network.OptimizerLoader = network.OptimizerLoader(),
-        schedulers: dict[str, network.LRSchedulersLoader] = {"default:ReduceLROnPlateau": network.LRSchedulersLoader(0)},
-        outputs_criterions: dict[str, network.TargetCriterionsLoader] = {"default": network.TargetCriterionsLoader()},
         radius: Annotated[int, "closing radius in voxels, 0 for none"] = 0,
     ) -> None:
-        super().__init__(Engine(radius), "Segmentation", 3, optimizer, schedulers, outputs_criterions)
+        super().__init__(Engine(radius), 2, (1,), "Segmentation", 3)
 EOF
 cat > "$WORK/apps/Otsu_Body/app.json" <<'EOF'
 {"display_name": "Otsu body", "short_description": "Otsu's threshold: the body as label 1.", "description": "A check of the segmentation template.",
@@ -55,7 +50,7 @@ cat > "$WORK/apps/Otsu_Body/app.json" <<'EOF'
  "terminology": {"1": {"name": "body", "color": "#4B79EA"}}}
 EOF
 
-cp "$T/baselines.py" "$T/synthesis/Prediction.yml" "$WORK/apps/Half_Image/"
+cp "$T/synthesis/Prediction.yml" "$WORK/apps/Half_Image/"
 sed -i 's/<App>/Half_Image/; s/      setting: 1/      factor: 0.5/' "$WORK/apps/Half_Image/Prediction.yml"
 cat > "$WORK/apps/Half_Image/model.py" <<'EOF'
 """The image times a factor, as a synthesis app."""
@@ -63,9 +58,7 @@ from typing import Annotated
 
 import numpy as np
 import SimpleITK as sitk
-from konfai.network import network
-
-from baselines import ImageBaselineNet
+from konfai.network.external import ExternalNet
 
 
 class Engine:
@@ -76,15 +69,12 @@ class Engine:
         return (sitk.GetArrayFromImage(image)[None] * self._factor).astype(np.float32)
 
 
-class SynthesisNet(ImageBaselineNet):
+class SynthesisNet(ExternalNet):
     def __init__(
         self,
-        optimizer: network.OptimizerLoader = network.OptimizerLoader(),
-        schedulers: dict[str, network.LRSchedulersLoader] = {"default:ReduceLROnPlateau": network.LRSchedulersLoader(0)},
-        outputs_criterions: dict[str, network.TargetCriterionsLoader] = {"default": network.TargetCriterionsLoader()},
         factor: Annotated[float, "what the image is multiplied by"] = 0.5,
     ) -> None:
-        super().__init__(Engine(factor), "Synthetic", 3, optimizer, schedulers, outputs_criterions)
+        super().__init__(Engine(factor), 2, (1,), "Synthetic", 3)
 EOF
 cat > "$WORK/apps/Half_Image/app.json" <<'EOF'
 {"display_name": "Half image", "short_description": "The image times 0.5.", "description": "A check of the synthesis template.",

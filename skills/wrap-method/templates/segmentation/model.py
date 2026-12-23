@@ -11,9 +11,8 @@ from typing import Annotated
 
 import numpy as np
 import SimpleITK as sitk
-from konfai.network import network
-
-from baselines import ImageBaselineNet, pinned_source  # or pinned_archive, built_source, pinned_environment, fetch
+from konfai.network.external import ExternalNet
+from konfai_apps.pinned import pinned_source  # or pinned_archive, fetch
 
 REPOSITORY = "https://github.com/<authors>/<method>"
 COMMIT = "<40-character commit>"  # <what that commit is: a tag, a date>
@@ -37,16 +36,11 @@ class Engine:
         return sitk.GetArrayFromImage(labels)[None].astype(np.float32)  # [1, k, j, i]
 
 
-class SegmentationNet(ImageBaselineNet):
+class SegmentationNet(ExternalNet):
     """<Method>, <the authors' defaults>. <CPU or GPU>."""
 
     def __init__(
         self,
-        optimizer: network.OptimizerLoader = network.OptimizerLoader(),
-        schedulers: dict[str, network.LRSchedulersLoader] = {
-            "default:ReduceLROnPlateau": network.LRSchedulersLoader(0)
-        },
-        outputs_criterions: dict[str, network.TargetCriterionsLoader] = {"default": network.TargetCriterionsLoader()},
         setting: Annotated[int, "<the authors' name for it: what it does>"] = 1,
     ) -> None:
-        super().__init__(Engine(setting), "Segmentation", 3, optimizer, schedulers, outputs_criterions)  # 3: the dimension, 2 for a 2D dataset
+        super().__init__(Engine(setting), 2, (1,), "Segmentation", 3)  # the image, then its mask (None when not given); 3: the dimension, 2 for a 2D dataset

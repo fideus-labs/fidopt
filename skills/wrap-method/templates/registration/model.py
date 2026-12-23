@@ -11,9 +11,8 @@ from typing import Annotated
 
 import numpy as np
 import SimpleITK as sitk
-from konfai.network import network
-
-from baselines import BaselineNet, pinned_source  # or pinned_archive, built_source, pinned_environment, fetch
+from konfai.network.external import ExternalNet
+from konfai_apps.pinned import pinned_source  # or pinned_archive, fetch
 
 REPOSITORY = "https://github.com/<authors>/<method>"
 COMMIT = "<40-character commit>"  # <what that commit is: a tag, a date>
@@ -41,23 +40,19 @@ class Engine:
             # ... run the authors' code (an import from `source`, or a subprocess), read what it writes ...
             field = sitk.ReadImage(str(work / "field.nii.gz"), sitk.sitkVectorFloat32)
         # The contract: mm along the world (ITK, LPS) axes, on the fixed grid, as [D, k, j, i].
-        # A field in voxels along the index axes: field_from_voxels(displacement_ijk, fixed).
+        # A field in voxels along the index axes, [i, j, k, D]: (d @ (np.reshape(fixed.GetDirection(), (3, 3))
+        #     * fixed.GetSpacing()).T).transpose(3, 2, 1, 0).
         # A NIfTI tool's RAS field: multiply the first two components by -1.
         # A transform file: sitk.TransformToDisplacementField(transform, sitk.sitkVectorFloat64, fixed.GetSize(),
         #     fixed.GetOrigin(), fixed.GetSpacing(), fixed.GetDirection()).
         return np.ascontiguousarray(np.moveaxis(sitk.GetArrayFromImage(field), -1, 0), dtype=np.float32)
 
 
-class RegistrationNet(BaselineNet):
+class RegistrationNet(ExternalNet):
     """<Method>, <the authors' defaults>. <CPU or GPU>."""
 
     def __init__(
         self,
-        optimizer: network.OptimizerLoader = network.OptimizerLoader(),
-        schedulers: dict[str, network.LRSchedulersLoader] = {
-            "default:ReduceLROnPlateau": network.LRSchedulersLoader(0)
-        },
-        outputs_criterions: dict[str, network.TargetCriterionsLoader] = {"default": network.TargetCriterionsLoader()},
         setting: Annotated[int, "<the authors' name for it: what it does>"] = 1,
     ) -> None:
-        super().__init__(Engine(setting), 3, optimizer, schedulers, outputs_criterions)  # 3: the dimension, 2 for a 2D dataset
+        super().__init__(Engine(setting), 4, (2, 3), "DisplacementField", 3)  # the pair, then its masks (None when not given); 3: the dimension, 2 for a 2D dataset

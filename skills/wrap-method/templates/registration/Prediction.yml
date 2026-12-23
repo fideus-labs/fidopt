@@ -3,7 +3,6 @@ Predictor:
     classpath: model:RegistrationNet
     RegistrationNet:
       setting: 1
-      outputs_criterions: None
   Dataset:
     groups_src:
       Volume_0:
