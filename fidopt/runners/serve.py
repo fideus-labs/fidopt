@@ -1,4 +1,4 @@
-"""A prompted KonfAI app under the session contract of fidopt/prompted.py (docs/contract.md, "Segmentation from
+"""A prompted KonfAI app under the session contract of fidopt/run/prompted.py (docs/contract.md, "Segmentation from
 prompts"): serve.py --serve.
 
 The app is the method (FIDOPT_APP, with its settings FIDOPT_APP_SET, where {modality} stands for the case's: CT, MR,

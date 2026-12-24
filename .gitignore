@@ -1,7 +1,7 @@
 __pycache__/
 *.egg-info/
 .venv/
-# what this machine ran and did not publish yet (fidopt/published.py: the scores' one copy is on Hugging Face)
+# what this machine ran and did not publish yet (fidopt/boards/published.py: the scores' one copy is on Hugging Face)
 /results/
 # local only, kept on the machines where the campaign runs: the campaign's scripts and the roadmap
 /campaign/

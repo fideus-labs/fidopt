@@ -57,8 +57,8 @@ from pathlib import Path
 import numpy as np
 import SimpleITK as sitk
 
-from . import fields, store
-from .corpus import SPLITS, descriptor, flaws, folder, label_map_flaw, root, task, writable
+from .. import store
+from . import fields, SPLITS, descriptor, flaws, folder, label_map_flaw, root, task, writable
 
 
 def _write(image: sitk.Image, destination: Path) -> None:
@@ -155,7 +155,7 @@ def _kept(dataset: str, case: Path) -> Path:
     """Where a dataset's starts are written: beside its descriptor for the corpus's test and development cases, beside
     the cases (``case``'s split, .alignment) for one built to train on or for a dataset read from the hub, whose copy is
     the cache's and is never written (corpus.writable)."""
-    from .corpus import _FETCHED
+    from . import _FETCHED
     here = folder(dataset)
     return case.parent / ".alignment" if case.parent.name == "train" or here.parent in _FETCHED else here / "alignment"
 
@@ -890,7 +890,7 @@ def verify(dataset: str, dev: bool = False) -> bool:
         counts = collections.Counter(said.values())
         print(f"{dataset}: of {len(expected)} files, " + ", ".join(f"{n} {kind}" for kind, n in counts.items()), flush=True)
         if missing:
-            from .corpus import _FETCHED
+            from . import _FETCHED
             print(f"{dataset}: " + (f"fidopt build {dataset} --from OUT makes the missing cases" if not dev and folder(dataset).parent not in _FETCHED
                                     else f"fidopt get {dataset}{'' if dev else ' --test'} brings the missing cases"), flush=True)
     return not set(wrong) - close

@@ -17,7 +17,9 @@ LICENSES = {k: {"name": k.replace("-", " ").replace("CC BY NC", "CC BY-NC"), "ur
     "ask": ("LicenseRef-no-redistribution",)}.items() for k in ids}
 corpus.licenses = lambda: LICENSES
 
-from fidopt import published, run, structures, tables  # noqa: E402
+from fidopt import run  # noqa: E402
+from fidopt.boards import published, tables  # noqa: E402
+from fidopt.corpus import structures  # noqa: E402
 
 # a vocabulary of structures laid out as the hub's structures.json
 VOCABULARY = {

@@ -11,8 +11,8 @@ A line of a dataset's leaderboard is the one the site shows: its rank (the mean 
 measures), the places it could hold, its scores and their intervals, its cost. A prompted method's lines are on the
 board of their protocol (a box, a click), apart from the leaderboard as on the pages; a method's results are its lines
 on every dataset, each saying its protocol. The scores of each case are not here: they are in the results repositories on Hugging Face."""
-from .corpus import slug
-from .published import NUMBERS
+from ..boards.published import NUMBERS
+from ..corpus import slug
 
 VERSION = "2.0.0"  # the API's, in info.version; its paths say v2, which a change that breaks a reader would move
 ROOT = "api/v2"

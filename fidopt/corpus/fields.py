@@ -9,7 +9,7 @@ errors in that unit.
 import numpy as np
 import SimpleITK as sitk
 
-from . import store
+from .. import store
 
 
 def covers(field: sitk.Image, fixed) -> bool:

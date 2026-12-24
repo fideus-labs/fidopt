@@ -77,5 +77,5 @@ it. KonfAI reads it back as a field (`konfai.utils.ome_zarr.is_displacement_fiel
 
 A 2D field drops the `z` axis everywhere.
 
-`fidopt.previews.displacements(field, fixed, path, row)` writes one (`unit=` for a dataset in another unit). A reader
+`fidopt.run.previews.displacements(field, fixed, path, row)` writes one (`unit=` for a dataset in another unit). A reader
 gives a point of the fixed image outside the field's grid the nearest sample.

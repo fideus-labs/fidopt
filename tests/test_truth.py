@@ -6,7 +6,7 @@ import uuid
 
 import pytest
 
-from fidopt import truth
+from fidopt.corpus import truth
 
 
 @pytest.mark.parametrize("own", [True, False])
@@ -41,7 +41,7 @@ def test_a_leaderboard_ranks_the_newest_version_scored():
 
 
 def test_a_leaderboard_reads_the_rows_of_one_version(monkeypatch, tmp_path):
-    from fidopt import tables
+    from fidopt.boards import tables
     info = {"cases": ["a", "b"], "truth": {"versions": [{"id": "A"}, {"id": "B"}]}}
     monkeypatch.setattr(tables, "descriptor", lambda dataset: info)
     monkeypatch.setattr(tables, "builds", lambda dataset, names: dict.fromkeys(names))

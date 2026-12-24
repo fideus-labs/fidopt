@@ -11,7 +11,7 @@ import re
 
 import numpy as np
 
-from .corpus import common
+from . import common
 
 SIDES = {"left": "left", "right": "right", "l": "left", "r": "right", "lt": "left", "rt": "right", "lh": "left", "rh": "right"}
 PREFIXES = {"ctx"}  # FreeSurfer's cortical parcels, ctx-lh-superiorfrontal

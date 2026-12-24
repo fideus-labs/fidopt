@@ -109,7 +109,7 @@ A dataset that misses a check is ranked apart, never dropped: the corpus makes i
   the maintainers' too, so that nobody can draw it again and read the answer from it: its test cases come built from
   Hugging Face, and such a dataset must let its cases be passed on. A development case's is drawn from the public seed
   alone. The ground truth is exact but the deformation is ours: graded `synthetic`. How it is drawn is
-  in fidopt/build.py.
+  in fidopt/corpus/build.py.
 
 The datasets examined and left out are listed with their reasons in the screening lists (`screening*.json` at the root of the corpus).
 
@@ -309,7 +309,7 @@ Then five corrective clicks, one a step and a lesion: in the largest 26-connecte
 last mask of that lesion gets wrong, on the voxel farthest from that component's edge, in voxels (ties drawn with seed
 42). It is positive where the lesion was missed, negative where the mask spills over; a lesion whose mask is right
 gets none. A method that takes no correction (`"corrections": false`) runs the first step alone, and its first mask
-is scored at every step. `fidopt/prompted.py` draws the boxes and the clicks, and `tests/test_prompted.py` holds them
+is scored at every step. `fidopt/run/prompted.py` draws the boxes and the clicks, and `tests/test_prompted.py` holds them
 to the organizers' code. A box's random margin is drawn per lesion from a seed of its own, so that it does not depend
 on the order cases are run in.
 

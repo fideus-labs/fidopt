@@ -4,7 +4,7 @@
 // depends on Accept says so (Vary: Accept). The Worker runs for the pages and for what is no file; every other file is
 // served without it, and the headers of _headers are the assets' own, kept on what it passes on.
 //
-// The API (fidopt/api.py, /api/v2/, described by /openapi.json) is files too. Under /api/ the Worker runs first: a
+// The API (fidopt/site/api.py, /api/v2/, described by /openapi.json) is files too. Under /api/ the Worker runs first: a
 // request that is no GET or HEAD, or an address that is no file, gets a problem details object (RFC 9457) in JSON,
 // never a page.
 

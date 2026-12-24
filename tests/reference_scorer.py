@@ -10,7 +10,8 @@ import numpy as np
 import SimpleITK as sitk
 from scipy import ndimage
 
-from fidopt import fields, store
+from fidopt.corpus import fields
+from fidopt import store
 from fidopt.corpus import Case
 
 

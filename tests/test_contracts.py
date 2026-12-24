@@ -27,7 +27,10 @@ from scipy.spatial.transform import Rotation
 
 import reference_scorer as score  # the reference scorer the rows of KonfAI are checked against
 from conftest import APP, SAMPLE, boarded, hub, local_hub, manifest, methods_in, sample_hub, scripted
-from fidopt import build, check, cli, corpus, evaluation, fields, large, lint, previews, prompted, published, run, site, store, structures, tables
+from fidopt.corpus import build, fields, large, lint, structures
+from fidopt.run import check, previews, prompted
+from fidopt import cli, corpus, evaluation, run, site, store
+from fidopt.boards import published, tables
 from fidopt.corpus import Case, admitted, descriptor, restriction
 from fidopt.run import work_folder
 

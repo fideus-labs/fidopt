@@ -1,4 +1,4 @@
-"""Segmentation from prompts (fidopt/prompted.py), without the corpus and without a GPU: pytest tests/test_prompted.py.
+"""Segmentation from prompts (fidopt/run/prompted.py), without the corpus and without a GPU: pytest tests/test_prompted.py.
 
 The boxes and the clicks are held to the challenge organizers' own code (cvpr25_reference.py). A whole session runs a
 stand-in method that paints the boxes and the clicks it is given: it improves with its corrections when it reads the
@@ -15,7 +15,8 @@ import pytest
 import SimpleITK as sitk
 from scipy import ndimage
 
-from fidopt import prompted, run, store
+from fidopt.run import prompted
+from fidopt import run, store
 from fidopt.corpus import Case
 
 import cvpr25_reference as reference  # the challenge's own code, with its connected components (cc3d)

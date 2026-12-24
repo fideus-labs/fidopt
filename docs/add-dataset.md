@@ -179,7 +179,7 @@ fidopt run identity <name>
 A network's labels differ by a few voxels from one machine to another. So for a dataset whose `truth.quality` grades
 some ground truth `"automatic"`, `--dev --record` also writes `fingerprints_development.json`: each label count of those label
 maps and of the masks made from them, and the rows of its automatic landmarks. `verify --dev` then accepts such a file
-whose checksum differs when its fingerprint holds within the tolerance stated in `fidopt/build.py`; every other file
+whose checksum differs when its fingerprint holds within the tolerance stated in `fidopt/corpus/build.py`; every other file
 stays exact. Development cases taken from elsewhere grade their ground truth apart in `development_source.quality`, which
 overrides `truth.quality` for them (`{"labels": "automatic", "mask": "automatic"}`: a network's labels and the masks a
 script makes from them, where the test cases carry the provider's).

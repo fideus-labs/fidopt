@@ -16,7 +16,7 @@ dependencies = [
     "scipy",
     "SimpleITK",
     "psutil",
-    # images too large for memory, stored as multiscale OME-Zarr and read a level at a time (fidopt/large.py)
+    # images too large for memory, stored as multiscale OME-Zarr and read a level at a time (fidopt/corpus/large.py)
     "dask[array]",
     "ngff-zarr",
     "zarr>=3",
@@ -49,8 +49,11 @@ Repository = "https://github.com/fideus-labs/fidopt"
 fidopt = "fidopt.cli:main"
 
 [tool.setuptools]
-packages = ["fidopt", "fidopt.evaluation"]
 package-dir = { "" = "." }  # an editable install found from the folder that holds the clone, itself named fidopt
+
+[tool.setuptools.packages.find]
+include = ["fidopt*"]
+namespaces = false  # the folders with an __init__.py: web and runners are fidopt's data
 
 [tool.setuptools.package-data]
 # web/edge (KonfAI Edge, 18 MB) stays out: only fidopt site reads it, from a clone of the repository
@@ -107,7 +110,7 @@ shibuya = "==2026.7.12"
 [tool.pixi.tasks]
 # every test: none needs the corpus or a GPU; the site's tests draw its pages with node
 test = "python -m pytest -q"
-# the boards (fidopt.io), from the published rows on Hugging Face (fidopt/published.py)
+# the boards (fidopt.io), from the published rows on Hugging Face (fidopt/boards/published.py)
 site = "fidopt site _build/site"
 serve = { cmd = "python -m http.server 8090 -b 127.0.0.1 -d _build/site", depends-on = ["site"] }
 # the documentation (docs.fidopt.io); its doctrees beside the pages, not among them

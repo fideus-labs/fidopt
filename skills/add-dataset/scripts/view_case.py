@@ -15,7 +15,8 @@ from pathlib import Path
 
 import SimpleITK as sitk
 
-from fidopt import corpus, large, store
+from fidopt import corpus, store
+from fidopt.corpus import large
 
 VOXELS = 64e6
 SLICER_SCRIPT = r'''

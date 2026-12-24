@@ -37,7 +37,7 @@ jobs:
           pixi-version: v0.87.0
           locked: true
           cache-write: ${{ github.event_name == 'push' && github.ref_name == 'main' }}
-      # the datasets, the methods and the scores are read from Hugging Face (fidopt/corpus.py, run.py, published.py):
+      # the datasets, the methods and the scores are read from Hugging Face (fidopt/corpus, fidopt/run, fidopt/boards/published.py):
       # HF_TOKEN is a fine-grained token that only reads them; a fork's pull request gets no secret, and reads what is public
       # FIDOPT_HF_CLIENT_ID: the Hugging Face OAuth app a reader opens a correction with, a repository variable (a client
       # id is public); unset, the site says how to open the pull request on Hugging Face by hand

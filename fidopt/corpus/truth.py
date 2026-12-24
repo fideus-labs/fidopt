@@ -16,7 +16,7 @@ import re
 import time
 import uuid
 
-from .corpus import writable
+from . import writable
 
 
 def uuid7() -> str:

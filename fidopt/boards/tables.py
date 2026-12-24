@@ -20,8 +20,8 @@ import json
 import numpy as np
 from scipy import stats
 
-from . import published, truth
-from .corpus import admitted, restriction, builds, descriptor, dataset_file, development_cases, folder, results, settings, task, tracks, unslug
+from ..corpus import truth, admitted, restriction, builds, descriptor, dataset_file, development_cases, folder, results, settings, task, tracks, unslug
+from . import published
 
 #: metric: (column title, +1 when higher is better else -1)
 METRICS = {"dice": ("Dice", 1), "sdice": ("Surface Dice", 1),
@@ -78,8 +78,8 @@ def covered(method: str, dataset: str, rows: dict[str, dict] | None = None) -> s
     """The dataset's structures a segmentation method writes, by its app.json's ``structures`` (names matched as in
     scoring, merges included), or, for maps computed elsewhere (fidopt score), those its ``rows`` found in one of them
     at least; None when it does not say."""
-    from .run import described, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
-    from .structures import match
+    from ..corpus.structures import match
+    from ..run import described, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     if not described(method):
         scored = [r for r in (rows or {}).values() if "per_structure" in r]
         return {n for r in scored for n in r["per_structure"] if n not in r["missing"]} if scored else None
@@ -289,7 +289,7 @@ def board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, st
     ``restriction`` saying which (corpus.restriction). The rows of a dataset a method's app.json no longer applies to (run before its scope
     was narrowed) are kept and left off the boards. A synthesis board without the source as given on every case ranks
     nothing (ranked). The board of a prompted method's ``protocol`` holds the lines of the methods given its prompts, never the others'."""
-    from .run import applies, described, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
+    from ..run import applies, described, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     lines = {key: line(dataset, key[0], rows, protocol=protocol) for key, rows in load(dataset, protocol=protocol).items()}
     lines = {key: value for key, value in lines.items()
              if (key[0] != "identity" and not described(key[0])) or applies(key[0], dataset)}
@@ -313,7 +313,7 @@ def development_board(dataset: str, protocol: str | None = None) -> list[tuple[t
     cases = development_cases(dataset)
     if not cases:  # an empty list would mean the test cases to load() and line()
         return []
-    from .run import configured
+    from ..run import configured
     lines = {}
     for key, rows in load(dataset, cases, protocol).items():
         app = key[0].split(" ")[0]  # the app behind a line of settings (run.settings)
@@ -331,7 +331,7 @@ def redone(dataset: str, cases: list[str]) -> int:
 
 def boards(dataset: str, dev: bool = False) -> dict[str | None, list]:
     """The dataset's board (None), then the board of each protocol prompted methods were run under on it."""
-    from .prompted import PROTOCOLS
+    from ..run.prompted import PROTOCOLS
     return {p: development_board(dataset, p) if dev else board(dataset, p) for p in (None, *PROTOCOLS)}
 
 

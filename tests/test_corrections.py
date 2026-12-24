@@ -1,4 +1,4 @@
-"""The corrections readers open as pull requests on the corpus (fidopt/corrections.py), on a hub of folders: the open
+"""The corrections readers open as pull requests on the corpus (fidopt/corpus/corrections.py), on a hub of folders: the open
 ones that add a correction are listed."""
 import json
 import shutil
@@ -11,7 +11,8 @@ import pytest
 import SimpleITK as sitk
 from conftest import hub as corpus_of
 
-from fidopt import corrections, store
+from fidopt.corpus import corrections
+from fidopt import store
 
 OPEN = corrections.CORPORA["open"]
 
