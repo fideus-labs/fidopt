@@ -45,13 +45,15 @@ from string import Template
 
 import huggingface_hub
 
-from . import __version__, api, as_markdown, published, tables, truth
-from .corpus import LEADERBOARDS, admitted, common, dataset_file, datasets, descriptor, licenses, restriction, slug, task, tracks
-from .run import applies, method_info, methods, refusal, split
-from .prompted import PROTOCOLS, protocols
+from .. import __version__
+from ..boards import published, tables
+from ..corpus import truth, LEADERBOARDS, admitted, common, dataset_file, datasets, descriptor, licenses, restriction, slug, task, tracks
+from ..run import applies, method_info, methods, refusal, split
+from ..run.prompted import PROTOCOLS, protocols
+from . import api, as_markdown
 
 ROW = (*api.SCORES, "error", "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
-WEB = Path(__file__).with_name("web")
+WEB = Path(__file__).parents[1] / "web"
 SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "contribute.js", "app.js")
 # The libraries the app loads and the fonts the pages are set in, served by the site itself, so that no script of another
 # host runs where a reader's Hugging Face token is kept, and no reader is known to another host: {their path on

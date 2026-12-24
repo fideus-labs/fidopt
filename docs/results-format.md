@@ -47,7 +47,7 @@ an error in its row has no folder. A new run of the case replaces its folder.
 ## Segmentation and synthesis
 
 `labels.ome.zarr` is the method's label map, in the dataset's label values. `image.ome.zarr` is the synthetic image,
-in its own values. Each is the method's output whole, on its own grid, in the corpus's own format (`fidopt.store.write`:
+in its own values. Each is the method's output whole, on its own grid, in the corpus's own format (`fidopt.corpus.store.write`:
 OME-NGFF 0.6, a pyramid in sharded chunks, its levels made by the most frequent label or by the mean): it can be looked
 at down to its full resolution, and scored again without running the method.
 
@@ -77,5 +77,5 @@ it. KonfAI reads it back as a field (`konfai.utils.ome_zarr.is_displacement_fiel
 
 A 2D field drops the `z` axis everywhere.
 
-`fidopt.previews.displacements(field, fixed, path, row)` writes one (`unit=` for a dataset in another unit). A reader
+`fidopt.run.previews.displacements(field, fixed, path, row)` writes one (`unit=` for a dataset in another unit). A reader
 gives a point of the fixed image outside the field's grid the nearest sample.

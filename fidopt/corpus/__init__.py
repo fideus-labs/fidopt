@@ -341,7 +341,7 @@ def written(path: Path) -> dict:
 
 
 #: What each file people write says, one name a fact: docs/files.md shows it
-CONTRACT = Path(__file__).parent / "contract.json"
+CONTRACT = Path(__file__).parents[1] / "contract.json"
 
 
 def flaws(kind: str, info: dict) -> list[str]:

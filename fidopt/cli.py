@@ -80,7 +80,7 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
     import subprocess  # nosec B404
     import tempfile
 
-    from .build import build
+    from .corpus.build import build
     info, local = corpus.descriptor(dataset), corpus.folder(dataset).parent not in corpus._FETCHED  # a local copy (FIDOPT_DATASETS)
     if "from" in info:  # its cases are another dataset's
         return get(info["from"]["dataset"], count, train, avoid, skip_shared, test)
@@ -167,7 +167,7 @@ def dataset_name(name: str) -> str:
 def listing(task: str | None = None, structure: str | None = None) -> list[dict]:
     """The datasets, of one task and whose labels hold one structure when these are named, each by what its descriptor
     says to choose it."""
-    from .structures import match
+    from .corpus.structures import match
     held = corpus.sizes()
     labels = lambda info: found if isinstance(found := info.get("truth", {}).get("labels"), dict) else {}
     sided = {i: f"{structure} {side}" for i, side in enumerate(("", "left", "right"))}  # hippocampus finds the left one too
@@ -376,7 +376,7 @@ def main() -> None:
             raise SystemExit("--test downloads the test cases as they are: it goes alone")
         get(a.dataset, a.count, a.train, a.avoid, a.skip_shared, a.test)
     elif a.command == "build":
-        from .build import build
+        from .corpus.build import build
         info = corpus.descriptor(a.dataset)
         layout = info.get("development_source", {}).get("layout") if a.dev else None
         names = a.case or (info["development"] if a.dev else None)
@@ -413,13 +413,13 @@ def main() -> None:
         (corpus.writable(a.dataset) / "dataset.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
         print(*info[key], sep="\n")
     elif a.command == "truth":
-        from .truth import add
+        from .corpus.truth import add
         print(json.dumps(add(a.dataset, a.what, a.correction)))
     elif a.command == "lint":
-        from .lint import lint
+        from .corpus.lint import lint
         sys.exit(lint(a.dataset, a.fix))
     elif a.command == "verify":
-        from .build import verify
+        from .corpus.build import verify
         split = "development" if a.dev else "test"
         if not (named := a.dataset or [d for d in corpus.datasets() if (corpus.root() / d / split).is_dir()]):
             raise SystemExit(f"no {split} case under {corpus.root()}")
@@ -443,8 +443,8 @@ def main() -> None:
         cases = on_development(a.dataset, a.case, a.gpu) if a.dev else a.case
         if not a.dev:
             corpus.warn_exposed(a.dataset)
-        from .prompted import protocols
         from .run import NothingRecorded
+        from .run.prompted import protocols
         stops, rows = [], None
         for protocol in protocols(a.method) or [None]:  # a prompted method's, one after the other (prompted.py)
             under = f"{protocol}: " if protocol else ""
@@ -458,7 +458,7 @@ def main() -> None:
             except NothingRecorded as stop:  # one that failed everywhere does not keep the next protocol from running
                 stops.append(f"{under}{stop}")
         if a.dev and rows:
-            from . import tables
+            from .boards import tables
             tables.show(a.dataset, dev=True)
         if stops:  # the rows are written and shown: a script still has to know that a case has no result
             raise SystemExit("\n".join(stops))
@@ -475,14 +475,14 @@ def main() -> None:
         cases = on_development(a.dataset) if a.dev else None
         rows, lost = run(a.name, a.dataset, cases, "cpu", "submitted", 0, a.fields, a.voxels, again=True)  # the files may have changed
         if a.dev:
-            from . import tables
+            from .boards import tables
             tables.show(a.dataset, dev=True)
         else:
             print(f"its rows: {rows.resolve()}; fidopt table {a.dataset}, from this folder, shows them")
         if lost:
             raise SystemExit(lost)
     elif a.command == "table":
-        from . import tables
+        from .boards import tables
         listed = lambda names: {name: [{"method": method, "machine": machine, **({"protocol": p} if p else {}), **line}
                                        for p, lines in tables.boards(name, a.dev).items() for (method, machine), line in lines] for name in names}
         if a.dev:
@@ -496,7 +496,7 @@ def main() -> None:
             for name in [] if a.json else names:
                 tables.show(name, dev=True, structures=a.structures)
             return
-        from .published import kept_apart
+        from .boards.published import kept_apart
         if kept_apart():  # said, or a board without its published lines passes for the benchmark's
             print(f"FIDOPT_RESULTS is set: only the rows under {corpus.results()} are read, not the published ones", file=sys.stderr)
         if a.track == "":  # each with its task, its datasets and its title: enough to choose one
@@ -523,10 +523,10 @@ def main() -> None:
             tables.show_track(a.track, a.research)
         for name in [] if a.track or a.json else names:
             tables.show(name, structures=a.structures)
-        from .published import UNREAD
+        from .boards.published import UNREAD
         sys.exit(1 if UNREAD else 0)  # a board without its published lines must not pass for whole
     elif a.command == "publish":
-        from .published import publish
+        from .boards.published import publish
         sent = publish(drop=a.drop)
         for repository, at in sent.items():
             print(repository, at, flush=True)
@@ -534,7 +534,7 @@ def main() -> None:
         from .site import build
         print(build(a.out), flush=True)
     elif a.command == "corrections":
-        from . import corrections
+        from .corpus import corrections
         if a.pull_request:
             return print("\n".join(corrections.compare(a.pull_request)))
         found = corrections.listed()
@@ -548,7 +548,7 @@ def main() -> None:
         from .run import setup
         setup()
     elif a.command == "check":
-        from .check import check, check_on, declared
+        from .run.check import check, check_on, declared
         if a.on:
             try:
                 dataset_name(a.on[0])

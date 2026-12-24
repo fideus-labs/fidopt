@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from fidopt import published, tables
+from fidopt.boards import published, tables
 
 ROWS = {("m", "ants", "x", "a"): {"case": "a", "tre": 2.0, "per_label": {"1": [0.5, None]}, "date": "2026-10-30"},
         ("m", "ants", "x", "b"): {"case": "b", "hd95": float("nan"), "tre": 4.0},

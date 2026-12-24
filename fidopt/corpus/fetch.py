@@ -2,7 +2,7 @@
 requests, so that only the members asked for are downloaded, a series from TCIA and a file of the Imaging Data Commons. A script imports it from
 fidopt, installed beside it:
 
-    from fidopt.fetch import open_zip, pool, wanted
+    from fidopt.corpus.fetch import open_zip, pool, wanted
 
 A URL needs requests; a local file, the standard library only.
 """

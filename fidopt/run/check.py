@@ -23,9 +23,9 @@ import SimpleITK as sitk
 from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
-from . import evaluation, fields, prompted, store
-from .corpus import RESULTS, Case, datasets, descriptor, flaws, license_name, present, restriction, slug, task, written
-from .run import _failed, _launch, _manifest, method_info, of, refusal, takes
+from .. import evaluation
+from ..corpus import fields, store, RESULTS, Case, datasets, descriptor, flaws, license_name, present, restriction, slug, task, written
+from . import prompted, _failed, _launch, _manifest, method_info, of, refusal, takes
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
 #: OK: the field as written finds t within ACCURATE mm and every wrong reading of it misses t by more than APART mm.

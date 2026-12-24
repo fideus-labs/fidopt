@@ -22,7 +22,7 @@ from pathlib import Path
 
 import huggingface_hub
 
-from .corpus import builds, descriptor, results, task, unslug, use
+from ..corpus import builds, descriptor, results, task, unslug, use
 
 #: The scores of the datasets of each ``use``, as the corpus splits them (corpus.CORPORA)
 REPOS = {"open": "fideus-labs/fidopt-results", "restricted": "fideus-labs/fidopt-results-restrictive"}
@@ -234,7 +234,7 @@ def _refuse_stale(found: Rows) -> None:
 def _refuse_unpublished(found: Rows) -> None:
     """Stop at a row of a method that is not published or does not say what its weights saw; the zero field's and the
     rows scored from files (``fidopt score``, never among them: ``_local``) are not an app's."""
-    from .run import described, undeclared
+    from ..run import described, undeclared
     if tuned := sorted({key[1] for key, row in found.items() if "set" in row or "apps" in row}):
         raise SystemExit(f"{', '.join(tuned)}: rows of settings of your own (--set) or of an app from a folder (FIDOPT_APPS), "
                          "never published: the boards run the published app as its app.json says")

@@ -8,8 +8,9 @@ import json
 import re
 from pathlib import Path
 
-from . import corpus, published, run
-from .corpus import datasets, descriptor, flaws
+from .. import corpus, run
+from ..boards import published
+from . import datasets, descriptor, flaws
 
 
 OTHER = re.compile(r"""(?:folder|sibling)\(\s*["']([\w.-]+)["']|(?<![.\w])\.\./(?!\.\.?/)([\w.-]+)/""")  # another dataset's folder a prepare.py names

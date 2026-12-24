@@ -32,13 +32,12 @@ registration a field, as [the run contract](contract.md) describes it; for segme
 label ids (`truth.labels` of its descriptor), scored on the structures the maps hold; for synthesis the synthetic image, in the target modality's units. A
 label map and a synthetic image are on the case image's grid.
 
-A case's images are OME-Zarr stores; `fidopt.store.read` gives one as a SimpleITK image, its grid with it. A zero field
+A case's images are OME-Zarr stores; `fidopt.corpus.store.read` gives one as a SimpleITK image, its grid with it. A zero field
 for every development pair of a registration dataset, say:
 
 ```python
 import os, SimpleITK as sitk
-from fidopt import store
-from fidopt.corpus import present, development_cases
+from fidopt.corpus import store, present, development_cases
 os.makedirs("fields", exist_ok=True)
 for case in present("L2R_HippocampusMR", development_cases("L2R_HippocampusMR")):
     fixed = store.read(case.fixed)

@@ -41,5 +41,8 @@ written from the descriptor (`fidopt lint --fix DATASET`).
 `FIDOPT_MEMORY`, `FIDOPT_INSPECT`, `FIDOPT_APPS_DIGEST` and `FIDOPT_APP_RUNNER_ARGS` are no longer read
 ([Environment](environment.md)).
 
+**From Python.** The modules are in folders: `fidopt.store` is `fidopt.corpus.store`, and `fidopt.fetch`, which a
+`prepare.py` imports, `fidopt.corpus.fetch`.
+
 **The API.** Its paths say `v2` ([API](api.md)): `license`, `restriction` and `admitted` say what a dataset or a
 method allows, `region` is a list.

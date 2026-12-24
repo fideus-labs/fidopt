@@ -8,7 +8,6 @@ FROM ${BASE_IMAGE}
 # so a run finds this one as its own. fidopt itself is editable: its packages need only exist here, a run brings its
 # own, and a change to the code does not install everything again.
 COPY pyproject.toml pixi.lock README.md LICENSE /workspace/
-RUN mkdir -p fidopt/evaluation \
-    && touch fidopt/__init__.py fidopt/evaluation/__init__.py \
+RUN mkdir fidopt && touch fidopt/__init__.py \
     && pixi install --frozen \
     && find /workspace -mindepth 1 -delete

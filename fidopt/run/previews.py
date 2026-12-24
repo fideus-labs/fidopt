@@ -12,8 +12,7 @@ from pathlib import Path
 import numpy as np
 import SimpleITK as sitk
 
-from . import store
-from .corpus import Case, descriptor, slug, use
+from ..corpus import store, Case, descriptor, slug, use
 UNITS = {"mm": "millimeter", "m": "meter", "µm": "micrometer", "nm": "nanometer", "px": "pixel"}
 
 

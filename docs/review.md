@@ -59,8 +59,7 @@ For an image too large for a browser, or many cases. A test case comes with `fid
 
 ```python
 import SimpleITK as sitk
-from fidopt import store
-from fidopt.corpus import cases
+from fidopt.corpus import store, cases
 
 case = cases("AMOS_CTCT_Seg", ["pair_0192_0193/fixed"])[0]
 sitk.WriteImage(store.read(case.image), "image.nii.gz")

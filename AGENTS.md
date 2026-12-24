@@ -24,7 +24,9 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
 - The apps on Hugging Face, `fideus-labs/fidopt-registration`, `fidopt-segmentation`, `fidopt-synthesis`: a method is
   an app, named as konfai-apps names it, and its `app.json` says what the benchmark must know of it. At the root of each, `apps.json` names the apps kept in other repositories, and `methods/screening.json` is the
   screening of published methods.
-- `fidopt/` — the tasks, the contracts, the scorer, the tables, the site; `tests/`.
+- `fidopt/` — `corpus/` (the datasets: reading, building and correcting them), `run/` (running and checking a method),
+  `evaluation/` (the scorer), `boards/` (the published rows and the tables), `site/` and `web/` (fidopt.io). A new module
+  goes into one of them: only `cli.py` stays at the root. `tests/`.
   Skill: `score-and-boards`.
 - `fideus-labs/fidopt-campaign`, a private repository: one command runs what is not published yet and publishes it.
 - `skills/`, `README.md`, `CONTRIBUTING.md`, `PROTOCOL.md`, `docs/`.

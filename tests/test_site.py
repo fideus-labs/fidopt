@@ -14,7 +14,8 @@ import pytest
 import referencing.jsonschema
 
 from conftest import SAMPLE, boarded, described, hub, sample_hub
-from fidopt import published, run, site, tables
+from fidopt.boards import published, tables
+from fidopt import run, site
 from fidopt.corpus import slug
 from fidopt.site import SCRIPTS, WEB
 
@@ -806,7 +807,7 @@ def test_a_prompted_method_s_lines_are_on_its_page_and_its_dataset_s(drawn_data)
 def test_a_page_in_markdown_keeps_its_headings_lists_tables_and_links():
     """as_markdown: a page's words, its links whole from its address, a table's head of two rows its columns alone,
     and nothing a reader needs a script for."""
-    from fidopt.as_markdown import markdown
+    from fidopt.site.as_markdown import markdown
     page = ('<div class="sub"><h1>Brain <span>MR</span></h1><p class="lede">One <b>test </b>set, <a href="../../dataset/X/">X</a>.</p></div>'
             '<ul class="plain"><li>a<small>3</small></li><li><a href="#/about">About</a><a href="../">Up</a></li></ul>'
             '<table><thead><tr><th colspan="2">Accuracy</th></tr><tr><th>Method</th><th>Dice | ↑</th></tr></thead>'

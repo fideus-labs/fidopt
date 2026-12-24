@@ -63,8 +63,8 @@ import psutil
 import SimpleITK as sitk
 from scipy import ndimage
 
-from . import evaluation, fields, store
-from .corpus import Case, descriptor, label_map_flaw, slug
+from .. import evaluation
+from ..corpus import fields, store, Case, descriptor, label_map_flaw, slug
 
 PROTOCOLS = ("box", "click")
 CORRECTIONS = 5  #: the clicks after the first prompt, as the challenge gives
@@ -83,13 +83,13 @@ BALL = np.ones((3, 3, 3), bool)  # 26-connectivity
 def protocols(method: str) -> list[str]:
     """The protocols a prompted method runs under (``"protocols"`` of its app.json); none for a method that takes no
     prompt, or that is not an app (results computed elsewhere)."""
-    from .run import described, method_info
+    from . import described, method_info
     return [p for p in method_info(method).get("protocols", []) if p in PROTOCOLS] if described(method) else []
 
 
 def task(protocol: str):
     """The task a prompted method's run under ``protocol`` is (run.Task): its sessions, then its steps scored."""
-    from .run import Task
+    from . import Task
     return Task("SEG.nii.gz", functools.partial(produce, protocol=protocol), evaluate)
 
 
@@ -204,7 +204,7 @@ class Session:
     """
 
     def __init__(self, method: str, gpu: str, log: Path, timeout: float, modality: str):
-        from .run import method_info, started
+        from . import method_info, started
         self.method, self.gpu = method, gpu
         arguments, environment = started(method, gpu)
         environment["FIDOPT_MODALITY"] = modality
@@ -236,7 +236,7 @@ class Session:
         self.lines.put("error the method stopped")
 
     def _sample(self) -> None:
-        from .run import sampled, tree
+        from . import sampled, tree
         while self.process.poll() is None:
             with contextlib.suppress(psutil.Error):
                 # a load or a step run while another process was on its GPU: produce runs the case again (run.exclusive)
@@ -276,7 +276,7 @@ class Session:
 
     def kill(self) -> None:
         """Stop the method's process tree now."""
-        from .run import kill, tree
+        from . import kill, tree
         with contextlib.suppress(psutil.Error):  # gone already
             kill(tree(self.process.pid))
         self.process.wait(timeout=60)
@@ -300,7 +300,7 @@ def _started(method: str, dataset: str, gpu: str, timeout: float) -> Session:
     global _session
     if not _session or not _session.alive or (_session.method, _session.gpu) != (method, gpu):
         close()
-        from .run import exclusive
+        from . import exclusive
         exclusive(gpu)
         logs = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())) / "fidopt-logs"
         _session = Session(method, gpu, logs / f"{slug(method)}__{dataset}.session.log", timeout, descriptor(dataset)["modalities"][0])
@@ -357,7 +357,7 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
     A step that fails counts as an empty mask, as in the challenge, and its error is kept (``step_errors``). The case
     fails (``error``) only when no step produced a mask.
     """
-    from .run import channels, method_info
+    from . import channels, method_info
     info = descriptor(case.dataset)
     truth_image = store.read(case.truth_labels)
     truth = sitk.GetArrayFromImage(truth_image)

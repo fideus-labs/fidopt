@@ -22,7 +22,7 @@ import huggingface_hub
 import numpy as np
 import SimpleITK as sitk
 
-from .corpus import CORPORA, descriptor, present
+from . import CORPORA, descriptor, present
 
 ADDED = re.compile(r"^\+\+\+ b/(corrections/\S+/correction\.json)$", re.M)  # a correction a diff adds
 

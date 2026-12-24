@@ -45,15 +45,17 @@ import numpy as np
 import psutil
 import SimpleITK as sitk
 
-from . import __version__, evaluation, fields, large, previews, prompted, published, store, truth
-from .corpus import RESULTS, Case, builds, dataset_file, descriptor, development_results, label_map_flaw, present, results, settings, slug, task, written
+from .. import __version__, evaluation
+from ..boards import published
+from ..corpus import fields, large, store, truth, RESULTS, Case, builds, dataset_file, descriptor, development_results, label_map_flaw, present, results, settings, slug, task, written
+from . import previews, prompted
 
 #: The Hugging Face repository of each task's apps, an app a folder (<App>/app.json); its apps.json names the apps of
 #: other repositories the task's benchmark runs too
 REPOSITORIES = {task: f"fideus-labs/fidopt-{task}" for task in ("registration", "segmentation", "synthesis")}
 #: The runners of the apps (app.py for the three tasks, serve.py for a prompted app's session), and the environment they
 #: run in (runners/venv, made by fidopt setup)
-RUNNER = Path(__file__).resolve().parent / "runners"
+RUNNER = Path(__file__).resolve().parents[1] / "runners"
 
 
 def python() -> str:
@@ -296,7 +298,7 @@ def _has_masks(dataset: str) -> bool:
 
 def refusal(method: str, dataset: str) -> str | None:
     """Why the method does not apply to the dataset, by what its app.json says; None when it applies."""
-    from .tables import covered  # not at the top: tables reads run's
+    from ..boards.tables import covered  # not at the top: tables reads run's
     info, data = method_info(method), descriptor(dataset)
     if method == "identity" and task(data) == "synthesis":  # the source as given: the floor of every synthesis
         return None
@@ -644,7 +646,7 @@ def segment(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tu
     folder, the modality and the mask, and takes back SEG.nii.gz in the method's own ids, which its app.json names
     (``terminology``); the names are matched with the dataset's (structures.match) and the map rewritten. A structure
     the method does not produce is background, and scores 0. An app that names no terminology is not run."""
-    from . import structures
+    from ..corpus import structures
     if not (terminology := method_info(method).get("labels")):  # its label ids could not be named
         return {"error": f"{method}: its app.json names no terminology, the ids and names of the structures it writes"}, None
     cost, prediction = _on_image(method, case, work, gpu, timeout, descriptor(case.dataset)["modalities"][:1], "segmentation", "SEG.nii.gz")
@@ -840,7 +842,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         print(f"scoring {method} on {len(outputs)} case{'s' * (len(outputs) > 1)}", flush=True)
     scored, record = task.evaluate(dataset, outputs, gpu) if outputs else ({}, "")
     truth_version = truth.current(descriptor(dataset))  # the truth these rows are scored against (truth.py)
-    from .tables import covered, on_own  # not at the top: tables reads run's
+    from ..boards.tables import covered, on_own  # not at the top: tables reads run's
     own = covered(method, dataset, scored) if task is TASKS["segmentation"] else None  # not a protocol's
     if source and own is not None and not own:  # scored on no structure, the line would stand beside the others with a Dice of 0
         shutil.rmtree(kept, ignore_errors=True)

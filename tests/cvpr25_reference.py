@@ -1,5 +1,5 @@
 """The prompts of the CVPR 2025 challenge on interactive 3D segmentation (SEGFM3D), as its organizers' code draws them:
-the reference fidopt/prompted.py is checked against.
+the reference fidopt/run/prompted.py is checked against.
 
 Copied from github.com/JunMa11/CVPR-MedSegFMCompetition at 748e862d162e3e3ee8197bd4085b19bbbe0bb8a0:
 - get_boxes.py, ``mask2D_to_bbox`` and ``mask3D_to_bbox``;
