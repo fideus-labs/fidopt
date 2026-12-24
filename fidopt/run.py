@@ -475,8 +475,9 @@ OVERTIME = 124  # the code of a run stopped at its timeout
 
 
 def shares() -> bool:
-    """Does what runs now share its GPU: a development run or a check, whose times are never published?"""
-    return "FIDOPT_DATA" in os.environ and results() == development_results()
+    """Does what runs now share its GPU: a development run or a check, whose times are never published? With no
+    FIDOPT_DATA there is no case to run on: only the check of a synthetic pair comes here."""
+    return "FIDOPT_DATA" not in os.environ or results() == development_results()
 
 
 def exclusive(gpu: str) -> None:
