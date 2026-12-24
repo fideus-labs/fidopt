@@ -70,7 +70,7 @@
     "license_note": {"type": "string", "minLength": 1, "description": "What it covers part by part, or what its holders say, where the identifiers do not tell it."},
     "training_license": {
      "$ref": "#/$defs/spdx",
-     "description": "The license of the data it learned from, written as `license` is, each dataset as its holders give it: marked beside its results where it is not open. `NONE` when it learned from none; `NOASSERTION` for a part whose terms are not known."
+     "description": "The license of the data it learned from, written as `license` is, each dataset as its holders give it: marked beside its results where it is not open. `NONE` when it learned from none; `NOASSERTION` for a part whose terms are not known, which marks nothing."
     },
     "trained_on": {
      "type": "array",

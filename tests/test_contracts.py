@@ -1168,6 +1168,8 @@ def test_weights_learned_from_data_that_is_not_open_are_shown_apart_and_never_sc
     assert restriction({"license": "Apache-2.0", "training_license": "CC-BY-4.0 AND CC0-1.0"}) is None
     assert restriction({"license": "Apache-2.0", "training_license": "CC-BY-NC-4.0"}) == "trained on data under CC BY-NC 4.0"
     assert restriction({"license": "MIT", "training_license": "NONE"}) is None
+    assert restriction({"license": "MIT", "training_license": "CC-BY-4.0 AND NOASSERTION"}) is None  # unknown terms mark nothing
+    assert restriction({"license": "MIT", "training_license": "CC-BY-NC-4.0 AND NOASSERTION"}) == "trained on data under CC BY-NC 4.0"
     hub(monkeypatch, tmp_path, {"Syn": {"task": "synthesis", "anatomy": ["pelvis"], "modalities": ["mr", "ct"]},
                                 "Reg": {"anatomy": ["abdomen"], "modalities": ["ct", "ct"]}},
         {"apps": {"task": "synthesis", "presets_only": True, "presets": {"seen": {"trained_on": ["Syn"]}, "unseen": {}}},

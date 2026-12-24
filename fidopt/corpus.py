@@ -238,11 +238,12 @@ def license_name(license: str | None, closed: bool = False) -> str:
 
 def restriction(info: dict) -> str | None:
     """What is marked beside a dataset or a method that is not open: the parts of its license (``license``) that are not,
-    or the license of the data its weights learned from (``training_license``). None when both are."""
+    or the license of the data its weights learned from (``training_license``). None when both are. Terms nobody could
+    establish (``NOASSERTION``, a part of the training data) mark nothing: the method's page says them."""
     if use(info.get("license")) != "open":
         return license_name(info.get("license"), closed=True)
-    data = info.get("training_license", "NONE")
-    return None if data == "NONE" or use(data) == "open" else f"trained on data under {license_name(data, closed=True)}"
+    data = " AND ".join(part for part in info.get("training_license", "NONE").split(" AND ") if part not in ("NONE", "NOASSERTION"))
+    return f"trained on data under {license_name(data, closed=True)}" if data and use(data) != "open" else None
 
 
 def root() -> Path:

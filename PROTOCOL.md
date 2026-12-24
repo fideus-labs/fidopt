@@ -397,7 +397,7 @@ GPU memory fails the case, never falls back to the CPU.
   its bootstrap.
 - **Methods under a license that is not open.** Every method is ranked, whatever its license. One whose code or
   weights are under a license `licenses.json` does not call `open` (non-commercial, research only, custom), or whose
-  weights learned from data under one (`"training_license"`), has that license marked beside its line. A method with no license, or whose terms forbid running it here, is
+  weights learned from data under one (`"training_license"`), has that license marked beside its line. A part of that data whose terms nobody could establish (`NOASSERTION`) marks nothing: the method's page says it. A method with no license, or whose terms forbid running it here, is
   not added. This is the license rule; the guides and skills point here.
 - **A track's leaderboard** (defined in the descriptors of the datasets it ranks, `"tracks"`, the same in each)
   ranks the methods ranked on every dataset of the track by their
