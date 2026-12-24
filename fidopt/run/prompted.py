@@ -63,8 +63,8 @@ import psutil
 import SimpleITK as sitk
 from scipy import ndimage
 
-from .. import evaluation, store
-from ..corpus import fields, Case, descriptor, label_map_flaw, slug
+from .. import evaluation
+from ..corpus import fields, store, Case, descriptor, label_map_flaw, slug
 
 PROTOCOLS = ("box", "click")
 CORRECTIONS = 5  #: the clicks after the first prompt, as the challenge gives

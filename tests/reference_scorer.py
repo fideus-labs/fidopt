@@ -10,9 +10,7 @@ import numpy as np
 import SimpleITK as sitk
 from scipy import ndimage
 
-from fidopt.corpus import fields
-from fidopt import store
-from fidopt.corpus import Case
+from fidopt.corpus import fields, store, Case
 
 
 def warp_labels(moving_labels: sitk.Image, fixed: sitk.Image, field: sitk.Image) -> np.ndarray:

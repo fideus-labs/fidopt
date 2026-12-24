@@ -32,8 +32,7 @@ import numpy as np
 import SimpleITK as sitk
 import zarr
 
-from .. import store
-from . import build, Case
+from . import build, store, Case
 
 CHUNKS = {2: (512, 4096), 3: (64, 256)}  # the side of a chunk and of a shard: few files, each shard written once
 MAX_VOXELS = 2**24     # what a method is given at most

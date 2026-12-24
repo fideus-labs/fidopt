@@ -45,9 +45,9 @@ import numpy as np
 import psutil
 import SimpleITK as sitk
 
-from .. import __version__, evaluation, store
+from .. import __version__, evaluation
 from ..boards import published
-from ..corpus import fields, large, truth, RESULTS, Case, builds, dataset_file, descriptor, development_results, label_map_flaw, present, results, settings, slug, task, written
+from ..corpus import fields, large, store, truth, RESULTS, Case, builds, dataset_file, descriptor, development_results, label_map_flaw, present, results, settings, slug, task, written
 from . import previews, prompted
 
 #: The Hugging Face repository of each task's apps, an app a folder (<App>/app.json); its apps.json names the apps of

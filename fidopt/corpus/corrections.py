@@ -90,8 +90,7 @@ def changed(new: np.ndarray, old: np.ndarray, names: dict) -> list[str]:
 def against(path, dataset: str, name: str, what: str) -> list[str] | None:
     """What the corrected label map at ``path`` changes of the reference it replaces, or why it cannot replace it, the case
     on this machine (fidopt get DATASET --test); None for landmarks, a mask or a target, which it does not read."""
-    from .. import store
-    from . import fields
+    from . import fields, store
     case = present(dataset, [name])[0]
     reference = {"labels": case.truth_labels, **dict(zip(("fixed_labels", "moving_labels"), case.labels or ()))}.get(what)
     if not reference:

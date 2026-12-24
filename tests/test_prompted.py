@@ -16,8 +16,8 @@ import SimpleITK as sitk
 from scipy import ndimage
 
 from fidopt.run import prompted
-from fidopt import run, store
-from fidopt.corpus import Case
+from fidopt import run
+from fidopt.corpus import store, Case
 
 import cvpr25_reference as reference  # the challenge's own code, with its connected components (cc3d)
 
@@ -120,7 +120,7 @@ def test_lesion_structures():
 STAND_IN = """
 import json, os, sys
 import numpy as np, SimpleITK as sitk
-from fidopt import store  # the case's image is its OME-Zarr store, as an app reads it
+from fidopt.corpus import store  # the case's image is its OME-Zarr store, as an app reads it
 
 reversed_ = bool(os.environ.get("STAND_IN_REVERSED"))
 

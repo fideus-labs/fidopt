@@ -57,8 +57,7 @@ from pathlib import Path
 import numpy as np
 import SimpleITK as sitk
 
-from .. import store
-from . import fields, SPLITS, descriptor, flaws, folder, label_map_flaw, root, task, writable
+from . import fields, store, SPLITS, descriptor, flaws, folder, label_map_flaw, root, task, writable
 
 
 def _write(image: sitk.Image, destination: Path) -> None:

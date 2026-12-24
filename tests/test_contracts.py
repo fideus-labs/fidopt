@@ -27,9 +27,9 @@ from scipy.spatial.transform import Rotation
 
 import reference_scorer as score  # the reference scorer the rows of KonfAI are checked against
 from conftest import APP, SAMPLE, boarded, hub, local_hub, manifest, methods_in, sample_hub, scripted
-from fidopt.corpus import build, fields, large, lint, structures
+from fidopt.corpus import build, fields, large, lint, store, structures
 from fidopt.run import check, previews, prompted
-from fidopt import cli, corpus, evaluation, run, site, store
+from fidopt import cli, corpus, evaluation, run, site
 from fidopt.boards import published, tables
 from fidopt.corpus import Case, admitted, descriptor, restriction
 from fidopt.run import work_folder
@@ -381,7 +381,7 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         hub(monkeypatch, repository, {"Reg": reg, "Empty": {**reg, "development": []}},
             {"zero": {"title": "z", "summary": "z", "device": "cpu"}})  # a method that writes the zero field
         script = repository / "apps" / "zero" / "run.sh"
-        script.write_text(f"#!/bin/sh\nexec '{sys.executable}' -c 'import sys, SimpleITK as s, numpy as n; from fidopt import store; f = store.read(sys.argv[1]); "
+        script.write_text(f"#!/bin/sh\nexec '{sys.executable}' -c 'import sys, SimpleITK as s, numpy as n; from fidopt.corpus import store; f = store.read(sys.argv[1]); "
                           "d = s.GetImageFromArray(n.zeros((*f.GetSize()[::-1], 3), n.float32), isVector=True); "
                           "d.CopyInformation(f); s.WriteImage(d, sys.argv[3] + \"/DVF.nii.gz\")' \"$@\"\n")
         script.chmod(0o755)
@@ -2071,7 +2071,7 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
     script = methods / "blobs" / "run.sh"
     script.write_text(f"#!/bin/bash\nexec '{sys.executable}' - \"$@\" <<'PY'\n"
                       "import json, sys\nimport numpy as np, SimpleITK as sitk\n"
-                      "from fidopt import store; image = store.read(sys.argv[1]); a = sitk.GetArrayFromImage(image)\n"
+                      "from fidopt.corpus import store; image = store.read(sys.argv[1]); a = sitk.GetArrayFromImage(image)\n"
                       "out = np.zeros(a.shape, np.int32); out[a == 200] = 7; out[0, 0, 0] = 10\n"  # one voxel of liver where there is none
                       "seg = sitk.GetImageFromArray(out); seg.CopyInformation(image); sitk.WriteImage(seg, sys.argv[2] + '/SEG.nii.gz')\nPY\n")
     script.chmod(0o755)
@@ -2199,7 +2199,7 @@ def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
     script = root / "apps" / "plus5" / "run.sh"
     script.write_text(f"#!/bin/bash\nexec '{sys.executable}' - \"$@\" <<'PY'\n"
                       "import sys\nimport SimpleITK as sitk\n"
-                      "from fidopt import store; image = store.read(sys.argv[1], sitk.sitkFloat32)\n"
+                      "from fidopt.corpus import store; image = store.read(sys.argv[1], sitk.sitkFloat32)\n"
                       "a = sitk.GetArrayFromImage(image)\nout = 2 * a - 1000 + 50\nout[8:12, 8:16, 8:20] -= 45\nout[a == 0] += 950\n"
                       "synthetic = sitk.GetImageFromArray(out)\nsynthetic.CopyInformation(image)\n"
                       "sitk.WriteImage(synthetic, sys.argv[2] + '/SYN.nii.gz')\nPY\n")

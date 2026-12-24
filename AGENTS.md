@@ -26,8 +26,7 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
   screening of published methods.
 - `fidopt/` — `corpus/` (the datasets: reading, building and correcting them), `run/` (running and checking a method),
   `evaluation/` (the scorer), `boards/` (the published rows and the tables), `site/` and `web/` (fidopt.io). A new module
-  goes into one of them. `fetch.py` and `store.py` stay at the root: the datasets' `prepare.py` and readers import them.
-  `tests/`.
+  goes into one of them: only `cli.py` stays at the root. `tests/`.
   Skill: `score-and-boards`.
 - `fideus-labs/fidopt-campaign`, a private repository: one command runs what is not published yet and publishes it.
 - `skills/`, `README.md`, `CONTRIBUTING.md`, `PROTOCOL.md`, `docs/`.

@@ -11,8 +11,7 @@ import pytest
 import SimpleITK as sitk
 from conftest import hub as corpus_of
 
-from fidopt.corpus import corrections
-from fidopt import store
+from fidopt.corpus import corrections, store
 
 OPEN = corrections.CORPORA["open"]
 

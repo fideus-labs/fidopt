@@ -47,7 +47,7 @@ an error in its row has no folder. A new run of the case replaces its folder.
 ## Segmentation and synthesis
 
 `labels.ome.zarr` is the method's label map, in the dataset's label values. `image.ome.zarr` is the synthetic image,
-in its own values. Each is the method's output whole, on its own grid, in the corpus's own format (`fidopt.store.write`:
+in its own values. Each is the method's output whole, on its own grid, in the corpus's own format (`fidopt.corpus.store.write`:
 OME-NGFF 0.6, a pyramid in sharded chunks, its levels made by the most frequent label or by the mean): it can be looked
 at down to its full resolution, and scored again without running the method.
 

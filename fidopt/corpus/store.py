@@ -56,7 +56,7 @@ def read(path, pixel: int | None = None) -> sitk.Image:
             raise ValueError(f"{Path(path).name} holds non-finite values")
         image = sitk.ReadImage(str(path))  # not ReadImage(path, pixel), which makes one channel of several
     else:
-        from .corpus import large
+        from . import large
         image = large.read(path)
     if pixel is None:
         return image
@@ -67,7 +67,7 @@ def read(path, pixel: int | None = None) -> sitk.Image:
 def geometry(path):
     """The image's size, spacing, origin and direction, read like an ``sitk.Image``'s, without its voxels."""
     if stored(path):
-        from .corpus import large
+        from . import large
         return large.grid(path)
     reader = sitk.ImageFileReader()
     reader.SetFileName(str(path))
@@ -77,7 +77,7 @@ def geometry(path):
 
 def write(image: sitk.Image, path: Path) -> None:
     """``image`` as the store ``path``: its voxels, type, channels and geometry as they are."""
-    from .corpus import large
+    from . import large
     array = sitk.GetArrayFromImage(image)
     if image.GetNumberOfComponentsPerPixel() > 1:
         array = np.moveaxis(array, -1, 0)

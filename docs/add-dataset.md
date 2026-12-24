@@ -124,7 +124,7 @@ docstring holds as they are here, four spaces before each, so that one command c
 ```
 
 `RAW` is a folder the script keeps what it downloads in, and reads what a provider only gives by hand; `OUT` receives
-one folder a case. `fidopt.fetch` holds what every script needs: `pool(cases)` answers `--pool` and ends, `wanted()` gives each
+one folder a case. `fidopt.corpus.fetch` holds what every script needs: `pool(cases)` answers `--pool` and ends, `wanted()` gives each
 case asked for with its folder in `OUT`, and the sources are read by `open_zip` (a zip at an address, of which only the files
 asked for are downloaded, refused when it is not of the `size` pinned), `open_tar`, `tcia_series`, `idc_file` and
 `download_file`:
@@ -207,7 +207,7 @@ $FIDOPT_DATA/<dataset>/<split>/<case>/      split: test, development or train
                                                scorer only
 ```
 
-To read a case outside fidopt, `fidopt.store.read(path)` gives it as a SimpleITK image, its geometry whole. An
+To read a case outside fidopt, `fidopt.corpus.store.read(path)` gives it as a SimpleITK image, its geometry whole. An
 OME-Zarr reader that ignores the transformation to the world (NGFF 0.6) misses the rotation: a result on that grid is
 off the case's, and refused.
 

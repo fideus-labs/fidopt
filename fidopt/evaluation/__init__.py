@@ -31,8 +31,7 @@ import numpy as np
 import SimpleITK as sitk
 import yaml
 
-from .. import store
-from ..corpus import large, structures, Case, descriptor, root
+from ..corpus import large, store, structures, Case, descriptor, root
 
 #: The evaluation of each task, as KonfAI's evaluator runs it: ``evaluation/<task>.yml``.
 EVALUATIONS = Path(__file__).parent
