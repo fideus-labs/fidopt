@@ -440,7 +440,7 @@ const bytes = async commit => ({...commit, files: await Promise.all(commit.files
   const urls = [await openCorrection({dataset: "Set", case: "pair/fixed", what: "labels", note: "the mass\nis out, ask @someone"},
                                      {"labels.nii.gz": new Blob(["fixed"])}, "12 voxels: liver (+12)"),
                 await openCorrection({dataset: "Set", case: "c2", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nifti"])})];
-  vm.runInThisContext('SETS.Closed = {use: "non-commercial"}');  // a dataset under non-commercial terms
+  vm.runInThisContext('SETS.Closed = {restriction: "CC BY-NC 4.0"}');  // a dataset under non-commercial terms
   urls.push(await openCorrection({dataset: "Closed", case: "c3", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nc"])}));
   const list = await corrections(), table = correctionsTable(list.filter(c => c.dataset === "Set"));
   const hand = byHand({dataset: "Set", case: "c2", what: "landmarks", note: "wrong"}, {"labels.nii.gz": new Blob(["x"]), "liver_1_.nii.gz": new File(["x"], "liver (1).nii.gz")});

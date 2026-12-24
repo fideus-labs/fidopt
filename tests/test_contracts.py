@@ -372,7 +372,7 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
     with contextlib.redirect_stdout(io.StringIO()) as out:
         root = tmp_path
         repository, dev = root / "repository", root / "data"
-        reg = {"title": "r", "anatomy": ["abdomen"], "setting": "x", "modalities": ["ct", "ct"], "alignment": "provider", "origin": [],
+        reg = {"title": "r", "anatomy": ["abdomen"], "setting": "x", "modalities": ["ct", "ct"], "alignment": "provider", "origin": [], "license": "CC-BY-4.0",
                "cases": ["t1"], "development": ["d1", "d2"], "source": {"layout": {}},
                "truth": {"labels": {"1": "liver"}, "quality": {"labels": "expert"}}}
         hub(monkeypatch, repository, {"Reg": reg, "Empty": {**reg, "development": []}},
@@ -1536,7 +1536,7 @@ def test_a_row_of_another_build_is_left_off_the_board(monkeypatch, tmp_path):
 def test_an_emptied_label_is_an_infinite_distance_the_organisers_way():
     info = {"challenge_measures": {"sdlogj_in_mask": False, "labels": [1, 2]}}
     row = {"spacing": [2.0, 2.0, 2.0], "labels": [1, 2], "per_label": {"1": [0.8, 4.0], "2": [0.0, None]}}
-    out = tables.official_case(info, row)
+    out = tables.challenge_case(info, row)
     assert out["DSC"] == 0.4 and out["HD95"] == np.inf
 
 
@@ -1545,7 +1545,7 @@ def test_a_value_a_note_says_is_no_result_is_none_with_the_challenges_measures_e
     monkeypatch.setattr(tables, "descriptor", lambda dataset: info)
     monkeypatch.setattr(tables, "notes", lambda method, dataset: [{"exclude": ["tre"]}] if method == "made the landmarks" else [])
     rows = {"a": {"tre": 0.004, "sdlogj": 0.1}}
-    assert set(tables.official("D", "made the landmarks", rows)) == {"SDlogJ"} and set(tables.official("D", "another", rows)) == {"TRE", "SDlogJ"}
+    assert set(tables.challenge_measures("D", "made the landmarks", rows)) == {"SDlogJ"} and set(tables.challenge_measures("D", "another", rows)) == {"TRE", "SDlogJ"}
 
 
 def test_a_track_ranks_by_the_mean_place_as_the_site_does(monkeypatch):
