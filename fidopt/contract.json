@@ -57,7 +57,11 @@
    "properties": {
     "device": {"enum": ["gpu", "cpu"], "description": "What it is run on. An app of the repository that does not say it is not a method of the benchmark."},
     "source": {"type": "string", "minLength": 1, "description": "The authors' code; left out until it is public."},
-    "version": {"type": "string", "minLength": 1, "description": "The version of the authors' code that runs, a release or a commit, and the weights."},
+    "version": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The version of the authors' code that runs, a release or a commit, and the weights. Required of a method."
+    },
     "paper": {"type": "string", "minLength": 1, "description": "What to cite."},
     "license": {
      "$ref": "#/$defs/spdx",
@@ -66,11 +70,11 @@
     "license_note": {"type": "string", "minLength": 1, "description": "What it covers part by part, or what its holders say, where the identifiers do not tell it."},
     "training_license": {
      "$ref": "#/$defs/spdx",
-     "description": "The licence of the data its weights learnt from, written as `license` is, marked beside its results where it is not open; `NONE` when it learnt nothing. Required of an app that holds weights."
+     "description": "The licence of the data it learnt from, written as `license` is, each dataset as its holders give it: marked beside its results where it is not open. `NONE` when it learnt from none; `NOASSERTION` for a part whose terms are not known."
     },
     "trained_on": {
      "type": "array",
-     "description": "The datasets on whose test cases it cannot be judged, its weights having seen them: it is never run there. `[]` when they saw none. Without the key, `fidopt run` takes development cases only.",
+     "description": "The datasets on whose test cases it cannot be judged, its weights having seen them: it is never run there. `[]` when they saw none. Without the key, `fidopt run` takes development cases only. Required of a method.",
      "items": {"type": "string", "minLength": 1}
     },
     "original": {
@@ -93,7 +97,7 @@
      "description": "The regions it is made for (`[\"brain\"]`), where nothing else says it.",
      "items": {"type": "string", "minLength": 1}
     },
-    "dimensions": {"type": "array", "description": "The images it takes: `[3]`, `[2]` or `[2, 3]`.", "items": {"enum": [2, 3]}, "minItems": 1},
+    "dimensions": {"type": "array", "description": "The images it takes: `[3]`, `[2]` or `[2, 3]`. Required of a method.", "items": {"enum": [2, 3]}, "minItems": 1},
     "channels": {
      "type": "array",
      "description": "The channels it reads, in its order (`[\"t1\", \"flair\"]`): it runs on the datasets whose `channels` hold all of them. One without the key, or naming one channel, runs on single-image datasets.",
@@ -161,9 +165,9 @@
      "additionalProperties": {"$ref": "#/$defs/preset", "description": ""}
     }
    },
-   "required": ["display_name", "short_description", "description", "task", "license", "trained_on", "device", "version", "dimensions", "tta", "mc_dropout", "models", "inputs", "outputs"],
-   "if": {"properties": {"models": {"minItems": 1}}},
-   "then": {"required": ["training_license"]},
+   "required": ["display_name", "short_description", "description", "task", "license", "training_license", "tta", "mc_dropout", "models", "inputs", "outputs"],
+   "if": {"required": ["device"]},
+   "then": {"required": ["trained_on", "version", "dimensions"]},
    "$ref": "#/$defs/facts",
    "unevaluatedProperties": false
   },

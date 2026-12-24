@@ -1571,7 +1571,8 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
                       "modalities": ["ct"], "truth": {"quality": {"labels": "expert"}}, "notes": ["n"], "tracks": {}},
         "Twice": {**good, "tracks": {"lung": {"title": "Lung CT, another title"}}}, "Odd": {**good, "licence": "CC BY 4.0", "license": "CC-BY-9.0"},
         "OneWay": {**good, "tracks": {}, "shared_subjects": {"datasets": ["Good", "Unpublished"], "cases": {"x": "Good/c9", "y": "Unpublished/u1"}}}},
-        {"whole": APP, "deviceless": {**APP, "device": "tpu"}, "weights": {**APP, "models": ["w.pt"]}})
+        {"whole": APP, "deviceless": {**APP, "device": "tpu"}, "untold": {k: v for k, v in APP.items() if k != "training_license"},
+         "unsaid": {**APP, "device": None}})
     usage = '"""\n    python prepare.py RAW OUT [CASE ...]\n    python prepare.py --pool OUT\n"""\n'
     for name in ("Good", "Twice", "OneWay"):
         (tmp_path / "datasets" / name / "checksums.json").write_text(json.dumps({"c1/fixed.ome.zarr": "x", "c2/fixed.ome.zarr": "x"}))
@@ -1596,7 +1597,7 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     odd = " ".join(lint.dataset("Odd"))  # a key outside the contract, and a licence licences.json does not list
     assert "'licence' was unexpected" in odd and "CC-BY-9.0 is not in licences.json" in odd
     assert any("'origin' is a required property" in p for p in lint.dataset("Bare"))
-    assert any("device" in p for p in lint.method("deviceless")) and any("training_license" in p for p in lint.method("weights"))
+    assert any("device" in p for p in lint.method("deviceless")) and any("training_license" in p for p in lint.method("untold"))
     with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "task": "synthesis"}):
         assert any("is a registration track" in p for p in lint.dataset("Twice"))  # a track without a task is a registration's
     assert any("beside its source" in p for p in lint.dataset("Elsewhere"))

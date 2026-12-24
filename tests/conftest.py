@@ -70,7 +70,7 @@ def manifest(info: dict) -> dict:
 
 
 #: What run.method_info says of a method whose app.json says all it must (contract.json)
-APP = {"title": "A method", "summary": "Made up.", "about": "Made up.", "task": "registration", "license": "MIT", "trained_on": [], "device": "cpu",
+APP = {"title": "A method", "summary": "Made up.", "about": "Made up.", "task": "registration", "license": "MIT", "training_license": "NONE", "trained_on": [], "device": "cpu",
        "version": "1", "dimensions": [3], "tta": 0, "mc_dropout": 0, "models": [], "inputs": {}, "outputs": {}}
 
 

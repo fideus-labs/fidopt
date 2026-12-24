@@ -91,8 +91,8 @@ own name:
 }
 ```
 
-Most apps need no more than these, `training_license` beside them when the app holds weights. [What each file says](files.md)
-lists every key.
+Most apps need no more than these. `training_license` is the licence of the data the method learnt from, `NONE` when
+it learnt from none. [What each file says](files.md) lists every key.
 
 A segmentation runs where the dataset's ground truth holds at least one of the structures its `terminology` names (names
 matched as in scoring); a prompted one, where it holds lesions. A registration whose `FixedMask` input is required runs only on the datasets that give masks.
