@@ -5,6 +5,7 @@ import io
 import json
 import os
 import re
+import runpy
 import shutil
 import signal
 import struct
@@ -1366,6 +1367,16 @@ def test_setup_takes_torch_where_its_version_is(monkeypatch, tmp_path):
     with pytest.raises(SystemExit, match="TORCH_INDEX"):
         run.setup()
     assert asked[-1][-1] == "https://mine"
+
+
+def test_the_gpu_is_the_default_only_where_there_is_one(monkeypatch):
+    """Without an NVIDIA GPU, an app asked to run on one fails; a shell that hid its GPUs keeps them hidden."""
+    for smi, visible, default in ((None, None, "cpu"), ("nvidia-smi", None, "0"), ("nvidia-smi", "1", "0"), ("nvidia-smi", "", "cpu")):
+        monkeypatch.setattr(shutil, "which", lambda name, smi=smi: smi)
+        monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+        if visible is not None:
+            monkeypatch.setenv("CUDA_VISIBLE_DEVICES", visible)
+        assert runpy.run_module("fidopt.cli")["GPU"] == default
 
 
 def test_an_environment_of_the_apps_from_before_an_upgrade_is_refused(monkeypatch, tmp_path):
