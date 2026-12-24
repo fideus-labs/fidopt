@@ -2,6 +2,9 @@
 
 ## 0.1.1
 
+**Upgrade: `pip install -U fidopt`.** The corpus changed with this release, and 0.1.0 can no longer read it: its official
+boards come out empty, without an error.
+
 One contract now says what every file holds ([What each file says](files.md)), and 0.1.1 reads nothing else: update
 the package, then rename what you wrote. `fidopt lint DATASET` names each key of a descriptor to change.
 
