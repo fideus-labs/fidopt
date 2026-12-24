@@ -62,7 +62,7 @@
     "version": {
      "type": "string",
      "minLength": 1,
-     "description": "The version of the authors' code that runs, a release or a commit, and the weights. Required of a method."
+     "description": "The version of the authors' code that runs, a release or a commit, and the weights; a change of the app that changes its results says so here (port of <date>), and its lines run again. Required of a method."
     },
     "paper": {"type": "string", "minLength": 1, "description": "What to cite."},
     "license": {
