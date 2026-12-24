@@ -12,8 +12,8 @@ from pathlib import Path
 
 from . import __version__, corpus
 
-# a shell that hid every GPU (CUDA_VISIBLE_DEVICES set and empty) keeps them hidden: --gpu then defaults to the CPU
-GPU = "cpu" if os.environ.get("CUDA_VISIBLE_DEVICES") == "" else "0"
+# --gpu defaults to the CPU on a machine without an NVIDIA GPU, and in a shell that hid them (CUDA_VISIBLE_DEVICES set and empty)
+GPU = "0" if shutil.which("nvidia-smi") and os.environ.get("CUDA_VISIBLE_DEVICES") != "" else "cpu"
 
 
 def gpu_name(text: str) -> str:
@@ -175,8 +175,8 @@ def arguments() -> argparse.ArgumentParser:
         return commands.add_parser(name, help=help, description=help, **given)
 
     DATASET = {"type": dataset_name, "metavar": "DATASET", "help": "a dataset, by its name (fidopt datasets lists them)"}
-    ON_GPU = {"default": GPU, "type": gpu_name, "help": "the GPU the method may use, or cpu (default: 0, or cpu when "
-              "CUDA_VISIBLE_DEVICES is empty); an app whose app.json says \"device\": \"cpu\" runs on the CPU"}
+    ON_GPU = {"default": GPU, "type": gpu_name, "help": "the GPU the method may use, or cpu (default: 0, or cpu without "
+              "an NVIDIA GPU or when CUDA_VISIBLE_DEVICES is empty); an app whose app.json says \"device\": \"cpu\" runs on the CPU"}
 
     p = add("datasets", help="List the datasets: task, region and modalities, test and development cases, size of both, license, title.")
     p.add_argument("--task", choices=("registration", "segmentation", "synthesis"), help="only the datasets of this task")
