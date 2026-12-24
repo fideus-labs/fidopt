@@ -219,7 +219,7 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("dataset", **DATASET)
     p.add_argument("--what", required=True, help="what changed: the provider's release, a seed, the corrections it takes")
     p.add_argument("--correction", action="append", default=[], metavar="URL", help="a correction pull request it takes (repeatable)")
-    p = add("lint", help="Check what a dataset's folder, the methods and the notes on results must hold.")
+    p = add("lint", help="Check what each dataset's folder must hold and, with no name, the methods, the notes, the machines and the licenses too.")
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset, then every method and note")
     p.add_argument("--fix", action="store_true", help="write the named datasets' LICENSE.md from their descriptors first")
 

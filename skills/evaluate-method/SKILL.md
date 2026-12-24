@@ -33,7 +33,7 @@ export FIDOPT_DATA=/path/to/corpus FIDOPT_WORK=/path/to/scratch
 fidopt datasets --task segmentation
 # those whose labels hold a structure
 fidopt datasets --task segmentation --structure spleen
-# the same, with the dimension, the use and the tracks
+# the same, with the dimension, the license and the tracks
 fidopt datasets --json
 # the tracks (groups of datasets), then where the baselines stand on one
 fidopt table --track

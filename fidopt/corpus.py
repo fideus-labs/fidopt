@@ -161,6 +161,12 @@ def _index() -> dict[str, Path]:
     return {p.parent.name: p.parent for f in reversed(folders()) for p in f.glob("*/dataset.json")}
 
 
+def held_by(dataset: str) -> str:
+    """The corpus repository that holds the dataset; of a local copy (FIDOPT_DATASETS), the one its folder is named after."""
+    here = _index()[dataset].parent
+    return _FETCHED.get(here) or next((repo for repo in CORPORA.values() if repo.endswith(f"/{here.name}")), here.name)
+
+
 def folder(dataset: str) -> Path:
     """The folder that describes the dataset."""
     if dataset not in _index():

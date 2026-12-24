@@ -40,7 +40,7 @@ def license(name: str) -> str:
         if any("-SA-" in p for p in parts):
             made.append("What fidopt added (the pyramids, the alignment, the pairing, the labels it made) is shared under "
                         "the same license.")
-    if any("cancerimagingarchive.net" in u for u in info.get("origin", [])):
+    if any("cancerimagingarchive.net" in u or "10.7937/" in u for u in info.get("origin", [])):  # the archive's pages, or its DOIs
         made.append(TCIA)
     return "\n".join([*lines, "", *(x for m in made for x in (m, "")), "Source:", "",
                       *(f"- {u}" for u in info.get("origin", []))]) + "\n"
@@ -54,8 +54,9 @@ def dataset(name: str) -> list[str]:
         return found
     if not file("LICENSE.md").exists() or file("LICENSE.md").read_text() != license(name):
         found.append("its LICENSE.md is missing or not the one its descriptor writes (fidopt lint --fix)")
-    if "from" not in info and re.search(r"\bBY\b", info["license"]) and not info.get("credit"):
-        found.append("its license asks to credit the creators, and its descriptor names none (credit)")
+    held, right = corpus.held_by(name), corpus.corpus_of(info["license"])
+    if held != right and held in corpus.CORPORA.values():  # a local folder of another name is no repository's copy
+        found.append(f"it is in {held}, and its license puts it in {right}")
     for track, spec in info["tracks"].items():
         whole = corpus.tracks()[track]
         if spec != {k: whole.get(k) for k in spec} or whole.keys() - spec.keys() - {"datasets", "task"}:
@@ -117,7 +118,8 @@ def lint(names: list[str], fix: bool = False) -> int:
     if fix and not names:
         raise SystemExit("name the datasets whose LICENSE.md to write: fidopt lint --fix DATASET")
     for name in names if fix else []:
-        (corpus.writable(name) / "LICENSE.md").write_text(license(name))
+        if not flaws("dataset", descriptor(name)):  # one that says it wrong is told below, its LICENSE.md left as it is
+            (corpus.writable(name) / "LICENSE.md").write_text(license(name))
     found = [(n, p) for n in names or datasets() for p in dataset(n)]
     if not names:
         methods = run.methods()

@@ -188,7 +188,7 @@
     "credit": {
      "type": "string",
      "minLength": 1,
-     "description": "The creators and the citation the provider asks for, as its LICENSE.md gives them. Required by an attribution license."
+     "description": "The creators and the citation the provider asks for, as its LICENSE.md gives them. Required without `from`."
     },
     "modalities": {
      "type": "array",
@@ -310,7 +310,7 @@
      "then": {"required": ["setting", "alignment"]},
      "else": {"properties": {"alignment": {"not": {"description": "only a registration says how its pairs start"}}}}
     },
-    {"if": {"not": {"required": ["from"]}}, "then": {"required": ["source", "split"]}}
+    {"if": {"not": {"required": ["from"]}}, "then": {"required": ["source", "split", "credit"]}}
    ]
   },
   "license": {

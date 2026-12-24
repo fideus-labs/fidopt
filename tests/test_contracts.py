@@ -1591,7 +1591,9 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "license": "CC-BY-NC-4.0"}):
         assert any("LICENSE.md" in p for p in lint.dataset("Good"))
     with mock.patch.object(lint, "descriptor", lambda name: {k: v for k, v in descriptor(name).items() if k != "credit"}):
-        assert any("(credit)" in p for p in lint.dataset("Good"))  # an attribution license asks to name the creators
+        assert any("'credit' is a required property" in p for p in lint.dataset("Good"))  # every dataset names its creators
+    with mock.patch.object(corpus, "held_by", lambda name: "fideus-labs/fidopt-restrictive"):
+        assert any("its license puts it in fideus-labs/fidopt" in p for p in lint.dataset("Good"))  # open: not the restrictive repository's
     split = {"cases": ["c1", "c2"], "development": ["c2", "d1"], "draw": {"held_out": ["d1"]}}
     with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), **split}):
         said = " ".join(lint.dataset("Good"))
@@ -1610,6 +1612,8 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
         (tmp_path / "datasets" / "Twice" / "prepare.py").write_text(usage + f'READER = folder("{reader}") / "prepare.py"\n')
         assert any("Missing, which is no dataset" in p for p in lint.dataset("Twice")) == found
     assert lint.method("deviceless")
+    with contextlib.redirect_stdout(io.StringIO()):
+        assert lint.lint(["Odd"], fix=True) == 1  # a descriptor that says it wrong is told, its LICENSE.md not written
     assert any("xr" in p for p in corpus.flaws("app", {"modalities": ["xr"]}))
     assert corpus.flaws("leaderboard", None)  # what is not an object is refused, not an error
     assert any(p.startswith("alignment") for p in corpus.flaws("dataset", {"task": "segmentation", "alignment": "provider"}))  # a pair's start, of a registration alone

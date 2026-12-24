@@ -118,7 +118,7 @@ def catalog(site: str, docs: str) -> dict:
 # The JSON Schemas of what the API returns (OpenAPI 3.1 is JSON Schema 2020-12), each file checked against its own in
 # the tests.
 _str, _num, _int, _bool = {"type": "string"}, {"type": "number"}, {"type": "integer"}, {"type": "boolean"}
-_nullable = lambda schema: {"type": [schema["type"], "null"]} if isinstance(schema.get("type"), str) else schema  # noqa: E731
+_nullable = lambda schema: {**schema, "type": [schema["type"], "null"]} if isinstance(schema.get("type"), str) else schema  # noqa: E731
 _url = {"type": "string", "format": "uri"}
 _strings = {"type": "array", "items": _str}
 _numbers = {"type": "object", "additionalProperties": _num}
@@ -141,7 +141,7 @@ SCHEMAS = {
         "ranking": {"type": "array", "items": _ref("Standing")}}, ["ranking"])]},
     "Standing": _object({"method": _nullable(_str), "run": _str,
                          "rank": {"type": ["number", "null"], "description": "The mean of its places on the leaderboard's official datasets; null when it has no result on every one."},
-                         "ranks": {**_numbers, "description": "Its place on each dataset it is ranked on, of those of the official board (official); the leaderboard's other datasets are on the research board."},
+                         "ranks": {**_numbers, "description": "Its place on each dataset it is ranked on, of those of the official board (a dataset's `admitted`); the leaderboard's other datasets are on the research board."},
                          "restriction": RESTRICTION},
                         description="A method on a leaderboard, best first: the methods ranked on every dataset, then the others."),
     "DatasetSummary": _object({
