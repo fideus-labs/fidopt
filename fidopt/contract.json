@@ -246,7 +246,15 @@
     "development_source": {
      "type": "object",
      "description": "Where its development cases come from, when from elsewhere.",
-     "properties": {"layout": {"$ref": "#/$defs/layout", "description": "Which file of a development case folder is which image: the keys of `source.layout`."}}
+     "properties": {
+      "what": {"type": "string", "minLength": 1, "description": "Which of the provider's cases they are."},
+      "quality": {
+       "type": "object",
+       "description": "Who made each part of their truth, where it is not as the test cases'.",
+       "additionalProperties": {"$ref": "#/$defs/grade", "description": ""}
+      },
+      "layout": {"$ref": "#/$defs/layout", "description": "Which file of a development case folder is which image: the keys of `source.layout`."}
+     }
     },
     "split": {"type": "string", "minLength": 1, "description": "How the cases were chosen, in two or three sentences. Required without `from`."},
     "truth": {
@@ -357,7 +365,6 @@
    "properties": {
     "title": {"type": "string", "minLength": 1, "description": "Its name."},
     "url": {"type": "string", "minLength": 1, "description": "Its page."},
-    "platform": {"type": "string", "minLength": 1, "description": "Who runs it."},
     "fetched": {"type": "string", "minLength": 1, "description": "The day it was read."},
     "on": {"type": "string", "minLength": 1, "description": "The cases it is on, when they are not the dataset's."},
     "source": {"type": "string", "minLength": 1, "description": "The paper it is from."},
@@ -366,7 +373,7 @@
     "rows": {"type": "array", "description": "Its rows, a cell a text or a text and its link.", "items": {"type": "array"}}
    },
    "additionalProperties": false,
-   "required": ["title", "url", "platform", "columns", "rows"]
+   "required": ["title", "url", "columns", "rows"]
   }
  }
 }

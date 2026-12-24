@@ -30,7 +30,7 @@ descriptor key.
    list is added there with the use it leaves: `open` (redistribution and commercial use are allowed), `restricted`
    (commercial use is not, redistribution is), or `ask` (it forbids derivatives or redistribution, requires an
    account, a registration or a signed agreement, or limits use to research without granting a license; or none is
-   stated, or the data is GPL). When only some cases come from a narrower source, those
+   stated). When only some cases come from a narrower source, those
    cases are dropped, not the dataset. A deposit whose files name patients (file names, headers, logs, text burned into
    images) is left out whatever its license, and nothing of it is kept or sent. Which board ranks the dataset and
    which repository holds it follow from that use (PROTOCOL.md, "Two boards"; `docs/add-dataset.md`, "On Hugging
