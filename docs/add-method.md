@@ -27,7 +27,7 @@ the benchmark's convention. The same app is what people run, from `konfai-apps`,
 the board and the tool in their hands are one thing. What the app is given and what it returns is
 [the run contract](contract.md) of its task.
 
-A method of your own is welcome before its paper: its app holds its code and its weights, public, under a licence you
+A method of your own is welcome before its paper: its app holds its code and its weights, public, under a license you
 state. Leave `source` and `paper` out of its `app.json` until they exist. To know first how it does, on your machine and
 without an app, see [Evaluate your method](evaluate.md).
 
@@ -70,7 +70,7 @@ The method is the app. Its name on the boards is the name `konfai-apps` runs it 
 (`fideus-labs/fidopt-registration:ANTs_SyN`), followed by `#<preset>` for one of its presets; `@<revision>` after the
 repository names one of its revisions (`me/my-apps@v2:MyMethod`).
 
-Everything the benchmark knows of it is in its `app.json`. Its title, its description, its licence, its task, the
+Everything the benchmark knows of it is in its `app.json`. Its title, its description, its license, its task, the
 structures a segmentation writes and its test-time copies are read where KonfAI keeps them (`display_name`,
 `short_description`, `license`, `task`, `terminology`, `tta`); the rest is written beside them, each fact under its
 own name:
@@ -91,8 +91,8 @@ own name:
 }
 ```
 
-Most apps need no more than these. `training_license` is the licence of the data the method learnt from, `NONE` when
-it learnt from none. [What each file says](files.md) lists every key.
+Most apps need no more than these. `training_license` is the license of the data the method learned from, `NONE` when
+it learned from none. [What each file says](files.md) lists every key.
 
 A segmentation runs where the dataset's ground truth holds at least one of the structures its `terminology` names (names
 matched as in scoring); a prompted one, where it holds lesions. A registration whose `FixedMask` input is required runs only on the datasets that give masks.
@@ -108,7 +108,7 @@ preset itself says ([its keys](files.md)):
   "trained_on": [],
   "presets": {
     "challenge": {
-      "description": "The organisers' settings.",
+      "description": "The organizers' settings.",
       "set": ["iterations=200"],
       "tuned": true,
       "datasets": ["SomeDataset"],
@@ -120,7 +120,7 @@ preset itself says ([its keys](files.md)):
 
 A preset's `"set"` is the settings `konfai-apps` runs it with, whoever runs it; the app's own `"set"` is what the benchmark adds at every run.
 
-Settings chosen for a task, by a challenge's organisers or by the authors for their entry, go in a preset of their own
+Settings chosen for a task, by a challenge's organizers or by the authors for their entry, go in a preset of their own
 with `"tuned": true`, its source and the datasets it was configured for (`"datasets"`): [the protocol](protocol.md),
 "Defaults are ranked".
 
@@ -131,7 +131,7 @@ Check the method and run it, with `FIDOPT_APPS=/path/to/apps` (a folder named li
 folder (`apps`): run again when the app changes, never published:
 
 ```bash
-# the licence, the training data it declares, then a registration's field convention on a synthetic pair
+# the license, the training data it declares, then a registration's field convention on a synthetic pair
 fidopt check me/my-apps:MyMethod
 # on a development case: the check of a segmentation, a synthesis, or a network trained on anatomy
 fidopt check me/my-apps:MyMethod --on <dataset> <case>

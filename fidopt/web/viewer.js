@@ -4,8 +4,8 @@
 // shown: which call of show() is the latest
 const look = {dataset: null, index: 0, nv: null, origin: "", shown: 0};
 const pick = id => document.getElementById(id);
-// The ground truth in green, a result in magenta, where they agree in white: told apart by a colour-blind reader too.
-const COLOURS = {fixed: ["truth", "#2ecc71"], moving: ["result", "#e04fd8"], both: ["both", "#ffffff"]};
+// The ground truth in green, a result in magenta, where they agree in white: told apart by a color-blind reader too.
+const COLORS = {fixed: ["truth", "#2ecc71"], moving: ["result", "#e04fd8"], both: ["both", "#ffffff"]};
 const PHONE = globalThis.matchMedia?.("(max-width: 640px)").matches;
 
 // NiiVue itself, once: it draws, and reads the files a reader gives.
@@ -20,10 +20,10 @@ async function planes(canvas) {
   const nv = new niivue.Niivue({backColor: [0.03, 0.045, 0.06, 1], show3Dcrosshair: false, isColorbar: false, isRadiologicalConvention: true,  // the patient's left on the right, as radiologists read
                                 crosshairWidth: 0.5, multiplanarShowRender: 0, multiplanarLayout: PHONE ? 2 : 3});  // the planes in a row, two by two on a phone
   await nv.attachToCanvas(canvas);
-  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), ramp = (name, colours) => { const stops = [[0, "#000000"], ...colours], [R, G, B] = [0, 1, 2].map(c => stops.map(([, hex]) => rgb(hex)[c]));
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), ramp = (name, colors) => { const stops = [[0, "#000000"], ...colors], [R, G, B] = [0, 1, 2].map(c => stops.map(([, hex]) => rgb(hex)[c]));
     nv.addColormap(name, {R, G, B, A: stops.map(([at]) => at && 255), I: stops.map(([at]) => at)}); };  // nothing under the threshold
-  for (const [name, hex] of Object.values(COLOURS)) ramp(name, [[1, hex], [255, hex]]);
-  ramp("compared", [[1, 0], [100, 0], [101, 1], [200, 1], [201, 2], [255, 2]].map(([at, k]) => [at, Object.values(COLOURS)[k][1]]));  // 1, 2, 3: truth alone, result alone, both
+  for (const [name, hex] of Object.values(COLORS)) ramp(name, [[1, hex], [255, hex]]);
+  ramp("compared", [[1, 0], [100, 0], [101, 1], [200, 1], [201, 2], [255, 2]].map(([at, k]) => [at, Object.values(COLORS)[k][1]]));  // 1, 2, 3: truth alone, result alone, both
   nv.setSliceType(nv.sliceTypeMultiplanar);
   return nv;
 }
@@ -33,11 +33,11 @@ async function engine() {  // not named niivue: that is the library's global
 }
 
 // Images read live from Hugging Face: the case's images from the corpus, a method's field from the scores, each in the
-// repository of the dataset's licence (corpusOf), never mixed (docs/results-format.md). A case is drawn as its levels arrive (STAGES): every store at its coarsest pyramid level
+// repository of the dataset's license (corpusOf), never mixed (docs/results-format.md). A case is drawn as its levels arrive (STAGES): every store at its coarsest pyramid level
 // first (one chunk), then within a quarter of a million voxels, then at its finest level within VOXELS voxels and SIDE
 // a side; each handed to NiiVue as a NIfTI built in memory, so that images on different grids overlay by their headers.
 const HF = dataset => { const corpus = `${HUB}/datasets/${corpusOf(dataset)}/resolve/main/`;
-  return {corpus, results: corpus.replace("/fidopt", "/fidopt-results")}; };  // fidopt-results[-restrictive]: the scores of the same licence
+  return {corpus, results: corpus.replace("/fidopt", "/fidopt-results")}; };  // fidopt-results[-restrictive]: the scores of the same license
 const ZARRITA = "/npm/zarrita-0.7.5/esm.js";
 const VOXELS = 2 ** 24, SIDE = 512, STAGES = [[0, 0], [2 ** 21, 256], [VOXELS, SIDE]];  // voxels and side of each stage
 const live = {zarr: null, pyramids: new Map(), stores: new Map(), fields: new Map()};
@@ -129,7 +129,7 @@ async function readStore(base, path, channels = [], stage = STAGES.length - 1) {
     const origin = origin0.map((o, r) => o + shift.reduce((sum, t, c) => sum + direction[r * n + c] * t, 0));
     let rgb = false, count = dims.reduce((a, b) => a * b, 1);
     const c = axes.indexOf("c");
-    if (c >= 0) {  // a photograph keeps its colour; MR sequences show one of them
+    if (c >= 0) {  // a photograph keeps its color; MR sequences show one of them
       const parts = shape[c];
       if (n === 2 && parts >= 3) {
         let top = 1;
@@ -206,7 +206,7 @@ function nifti(image) {
 }
 const niftiUrl = (image, name) => ({url: URL.createObjectURL(nifti(image)), name});
 
-// An image's value at a continuous index: linear, or the nearest voxel; outside, its lowest value (air, not grey).
+// An image's value at a continuous index: linear, or the nearest voxel; outside, its lowest value (air, not gray).
 function sample(image, index, nearest) {
   const [nx, ny, nz = 1] = image.dims, [x, y, zz = 0] = index;
   if (x < -0.5 || y < -0.5 || zz < -0.5 || x > nx - 0.5 || y > ny - 0.5 || zz > nz - 0.5) return nearest ? 0 : (image.low ??= image.data.reduce((a, b) => b < a ? b : a, Infinity));
@@ -257,10 +257,10 @@ function fieldSampler({u, size, step, low}) {
 // An image brought onto another's grid through world coordinates, moved by a displacement (a function of the world
 // point) when one is given: what the viewer compares voxel by voxel.
 function resample(grid, image, nearest, displacement = null) {
-  if (image.rgb) {  // a photograph is resampled in grey, the mean of its colours
-    const grey = new Float32Array(image.data.length / 3);
-    for (let i = 0; i < grey.length; i++) grey[i] = (image.data[3 * i] + image.data[3 * i + 1] + image.data[3 * i + 2]) / 3;
-    image = {...image, data: grey, rgb: false};
+  if (image.rgb) {  // a photograph is resampled in gray, the mean of its colors
+    const gray = new Float32Array(image.data.length / 3);
+    for (let i = 0; i < gray.length; i++) gray[i] = (image.data[3 * i] + image.data[3 * i + 1] + image.data[3 * i + 2]) / 3;
+    image = {...image, data: gray, rgb: false};
   }
   const n = grid.dims.length, [nx, ny, nz = 1] = grid.dims;
   const out = nearest ? new image.data.constructor(nx * ny * nz) : new Float32Array(nx * ny * nz);
@@ -452,8 +452,8 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
   await nv.loadVolumes([
     volumes.base,
     ...(volumes.over ? [{...volumes.over, opacity: Number(pick("look-blend").value)}] : []),
-    ...labels.map(([side, v]) => ({...v, colormap: COLOURS[side][0], cal_min: 0.5, cal_max: 1, opacity: 0.45})),
-    ...points.map(([side, v]) => ({...v, colormap: COLOURS[side][0], cal_min: 0.5, cal_max: 1, opacity: 1})),
+    ...labels.map(([side, v]) => ({...v, colormap: COLORS[side][0], cal_min: 0.5, cal_max: 1, opacity: 0.45})),
+    ...points.map(([side, v]) => ({...v, colormap: COLORS[side][0], cal_min: 0.5, cal_max: 1, opacity: 1})),
   ]);
   [volumes.base, volumes.over, ...labels.map(([, v]) => v), ...points.map(([, v]) => v)]  // NiiVue holds its own copy now
     .forEach(v => v?.url.startsWith("blob:") && URL.revokeObjectURL(v.url));
@@ -476,8 +476,8 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
   choice.innerHTML = `<option value="all">all</option>` + (labels.length > 1 ? `<option value="differences">differences</option>` : "") + present.map(k => `<option value="${k}">${k}${names[k] ? " " + esc(names[k]) : ""}</option>`).join("");
   choice.value = [...choice.options].some(option => option.value === keep) ? keep : "all";
   pick("look-pick").hidden = choice.options.length < 3;
-  pick("look-key").innerHTML = (points.length ? points  // the landmarks' colours; the label maps' are said by the view (structure)
-      .map(([side]) => `<span><i style="background:${COLOURS[side][1]}"></i>landmarks of ${esc(side === "fixed" ? words.truth : before ? words.other : words.carried(method))}</span>`).join("") : "")
+  pick("look-key").innerHTML = (points.length ? points  // the landmarks' colors; the label maps' are said by the view (structure)
+      .map(([side]) => `<span><i style="background:${COLORS[side][1]}"></i>landmarks of ${esc(side === "fixed" ? words.truth : before ? words.other : words.carried(method))}</span>`).join("") : "")
     + (annotated ? "" : `<span>No annotation to draw for this dataset.</span>`)
     + (labels.length ? `<span id="look-mode"></span>` : "");
   structure();
@@ -495,30 +495,30 @@ function windowed() {
   look.nv.updateGLVolume();
 }
 
-const scattered = v => 1 + (v * 97) % 255;  // a label's place in the colours, far from its neighbours'
-// A label map's structures, each in its own colour, and the names of those colours: [value, name] of each.
+const scattered = v => 1 + (v * 97) % 255;  // a label's place in the colors, far from its neighbors'
+// A label map's structures, each in its own color, and the names of those colors: [value, name] of each.
 const paint = (volume, value, colormap, top, opacity) => {
   for (let i = 0; i < volume.values.length; i++) volume.img[i] = value(i);
   Object.assign(volume, {colormap, cal_min: 0.5, cal_max: top, opacity});
 };
 const painted = (volume, opacity) => paint(volume, i => volume.values[i] ? scattered(volume.values[i]) : 0, "nih", 256, opacity);
-const colours = (nv, named) => { const lut = nv.colormap("nih"), at = v => 4 * Math.round((scattered(v) - 0.5) / 255.5 * 255);
+const colors = (nv, named) => { const lut = nv.colormap("nih"), at = v => 4 * Math.round((scattered(v) - 0.5) / 255.5 * 255);
   return named.map(([v, name]) => `<span><i style="background:rgb(${lut.slice(at(v), at(v) + 3).join(" ")})"></i>${esc(name)}</span>`).join(" "); };
 // The label maps on screen. One structure: the first map's alone in green, the second's alone in magenta, white where they agree.
-// All of them: each structure in its own colour, the second map's when there are two (a method's, not the ground truth's).
+// All of them: each structure in its own color, the second map's when there are two (a method's, not the ground truth's).
 // The differences: the voxels where the two maps disagree, of the structures Dice counts.
 function structure() {
   const choice = pick("look-structure"), k = choice.value, [a, b] = look.labels || [], [first, second] = look.words || [];
   if (!a) return;
   if (k === "differences") {
     const counted = v => look.uncounted.has(v) ? 0 : v;
-    paint(a, i => counted(a.values[i]) !== counted(b.values[i]) ? 1 : 0, COLOURS.moving[0], 1, 0.6);
-    paint(b, () => 0, COLOURS.moving[0], 1, 0);
+    paint(a, i => counted(a.values[i]) !== counted(b.values[i]) ? 1 : 0, COLORS.moving[0], 1, 0.6);
+    paint(b, () => 0, COLORS.moving[0], 1, 0);
   } else if (k !== "all") {
     paint(a, i => (a.values[i] === Number(k)) + 2 * (b?.values[i] === Number(k)), "compared", 3, 0.5);
-    if (b) paint(b, () => 0, COLOURS.moving[0], 1, 0);
+    if (b) paint(b, () => 0, COLORS.moving[0], 1, 0);
   } else {
-    if (b) paint(a, () => 0, COLOURS.fixed[0], 1, 0);
+    if (b) paint(a, () => 0, COLORS.fixed[0], 1, 0);
     painted(b ?? a, 0.4);
   }
   look.nv.updateGLVolume();
@@ -527,7 +527,7 @@ function structure() {
   pick("look-mode").innerHTML = (look.region ? "The region this dataset does not score is left out. " : "")
     + (k === "differences" ? "In magenta, the voxels where the two label maps disagree." + (left.length ? ` Not counted, one side having none: ${series(left)}.` : "")
     : k !== "all" ? `Structure ${esc(choice.selectedOptions[0].text)}: ${b ? `white where both have it, green only ${first}, magenta only ${esc(second)}` : `in green, from ${first}`}.${pick("look-row").textContent ? " The scores are the means over every structure." : ""}`
-    : `Each structure in its own colour, from ${esc(second ?? first)}${named.length > 24 ? "." : `: ${colours(look.nv, named)}`}`);
+    : `Each structure in its own color, from ${esc(second ?? first)}${named.length > 24 ? "." : `: ${colors(look.nv, named)}`}`);
 }
 
 function openViewer(dataset, pair, method = "identity") {
@@ -552,7 +552,7 @@ function openViewer(dataset, pair, method = "identity") {
   show();
 }
 
-// One pair on, into the neighbouring dataset at either end.
+// One pair on, into the neighboring dataset at either end.
 function step(by) {
   const set = SETS[look.dataset], to = look.index + by;
   if (to >= 0 && to < set.cases.length) { look.index = to; return show(); }
@@ -655,12 +655,12 @@ async function edgeView(box, volumes, over) {
   const key = box.querySelector("[data-edge-key]");
   key.hidden = !(over && segmentation);
   if (key.hidden) return;
-  const map = box.nv.volumes[1], names = METHODS[base(box.closest(".run").dataset.config)].labels ?? {};  // each structure in its colour, named
+  const map = box.nv.volumes[1], names = METHODS[base(box.closest(".run").dataset.config)].labels ?? {};  // each structure in its color, named
   map.values = map.img.slice();
   painted(map, Number(blend.value));
   box.nv.updateGLVolume();
   const present = [...new Set(map.values)].filter(Boolean).sort((a, b) => a - b);
-  key.innerHTML = `<summary>${present.length} structure${present.length === 1 ? "" : "s"} found, by colour</summary><p class="key">${colours(box.nv, present.map(k => [k, `${k} ${(names[k] ?? "").replaceAll("_", " ")}`]))}</p>`;
+  key.innerHTML = `<summary>${present.length} structure${present.length === 1 ? "" : "s"} found, by color</summary><p class="key">${colors(box.nv, present.map(k => [k, `${k} ${(names[k] ?? "").replaceAll("_", " ")}`]))}</p>`;
 }
 // Run: the app on what was given, its result over the image, then its evaluation when there is a truth.
 async function edgeRun(button) {

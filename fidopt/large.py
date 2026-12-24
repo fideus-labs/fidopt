@@ -105,15 +105,15 @@ def described(name: str, channels: int, levels: list[str], spacing, origin, dire
         {"type": "affine", "affine": np.column_stack((matrix, np.zeros(channels + n))).tolist()}
     axes = [{"name": "c", "type": "channel"}] * channels + [{"name": d, "type": "space"} for d in "zyx"[3 - n:]]
     # the world's axes are ITK's (LPS): what each one points to, for a volume; a plane has no anatomy to name
-    towards = {"z": "inferior-to-superior", "y": "anterior-to-posterior", "x": "right-to-left"} if n == 3 else {}
-    world = [{**a, "orientation": {"type": "anatomical", "value": towards[a["name"]]}} if a["name"] in towards else a for a in axes]
+    toward = {"z": "inferior-to-superior", "y": "anterior-to-posterior", "x": "right-to-left"} if n == 3 else {}
+    world = [{**a, "orientation": {"type": "anatomical", "value": toward[a["name"]]}} if a["name"] in toward else a for a in axes]
     datasets = []
     for k, level in enumerate(levels):
         factor = 2 ** k
         datasets.append({"path": level, "coordinateTransformations": [{
             "type": "sequence", "input": {"path": level}, "output": {"name": "intrinsic"}, "transformations": [
                 {"type": "scale", "scale": [1.0] * channels + [float(s) * factor for s in spacing[::-1]]},
-                # the centre of a level's first voxel, (factor - 1) / 2 voxels of level 0 in
+                # the center of a level's first voxel, (factor - 1) / 2 voxels of level 0 in
                 {"type": "translation", "translation": [0.0] * channels + [float(o + (factor - 1) * s / 2) for o, s in zip(origin[::-1], spacing[::-1])]}]}]})
     return {"version": "0.6", "multiscales": [{
         "name": name, "datasets": datasets,

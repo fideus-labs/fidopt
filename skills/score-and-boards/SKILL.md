@@ -50,7 +50,7 @@ KonfAI releases it, take that version in `pyproject.toml` for `konfai` and `konf
 Gate it: score the same cases before and after, the zero field and random smooth fields on several datasets of each
 task (scratch under `$FIDOPT_WORK`, GPU jobs one at a time), and compare every row value. A refactor must give
 identical values (1e-12); a deliberate change must show only the values it meant to change, and the corpus then
-rescores the stored rows. `fidopt table --parity` checks the Learn2Reg tasks against the organisers' own
+rescores the stored rows. `fidopt table --parity` checks the Learn2Reg tasks against the organizers' own
 zero-field values.
 
 ## The boards

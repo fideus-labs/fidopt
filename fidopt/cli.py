@@ -91,7 +91,7 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
         held = corpus.download(dataset, split)
         if set(wanted) <= set(held):
             print(f"{dataset}: {len(wanted)} {split} cases in {corpus.root() / dataset / split}, {'built here' if local else 'as the corpus repository keeps them'}, under "
-                  f"{corpus.licence_name(info['license'])}")
+                  f"{corpus.license_name(info['license'])}")
             return
         closed = corpus.use(info["license"]) == "ask"
         if test and (closed or local):  # cases no repository sends
@@ -110,7 +110,7 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
     if not script.exists():  # its folder fetched without it: offline, the hub's copy unread
         raise SystemExit(f"{dataset}: its {script.name} is not on this machine and the corpus repository could not be read "
                          f"(offline?): fidopt get {dataset} brings it once online")
-    print(f"{dataset}: {corpus.licence_name(info['license'])}. You download it from its provider, under that licence.", flush=True)
+    print(f"{dataset}: {corpus.license_name(info['license'])}. You download it from its provider, under that license.", flush=True)
     # absolute: prepare.py runs in its own folder, and reads OUT and RAW from there
     work = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())).resolve() / "fidopt-prepared" / dataset
     out, raw, pool, here = work / "out", work / "raw", work / "pool", work / "script" / dataset
@@ -178,7 +178,7 @@ def arguments() -> argparse.ArgumentParser:
     ON_GPU = {"default": GPU, "type": gpu_name, "help": "the GPU the method may use, or cpu (default: 0, or cpu when "
               "CUDA_VISIBLE_DEVICES is empty); an app whose app.json says \"device\": \"cpu\" runs on the CPU"}
 
-    p = add("datasets", help="List the datasets: task, region and modalities, test and development cases, size of both, licence, title.")
+    p = add("datasets", help="List the datasets: task, region and modalities, test and development cases, size of both, license, title.")
     p.add_argument("--task", choices=("registration", "segmentation", "synthesis"), help="only the datasets of this task")
     p.add_argument("--structure", metavar="NAME", help="only the datasets whose labels hold this structure: spleen, left kidney")
     p.add_argument("--json", action="store_true", help="every field of the list as JSON, for an agent to read")
@@ -258,7 +258,7 @@ def arguments() -> argparse.ArgumentParser:
              "Run it again after upgrading fidopt.")
     add("setup", help=setup)
 
-    p = add("check", help="Check a method: its licence, the training data it declares, its field convention on a synthetic pair, or its result on a case.")
+    p = add("check", help="Check a method: its license, the training data it declares, its field convention on a synthetic pair, or its result on a case.")
     p.add_argument("method", help="a KonfAI app, <repository>[@<revision>]:<App>[#<preset>]")
     p.add_argument("--on", nargs=2, metavar=("DATASET", "CASE"),
                    help="on this case of the corpus: the real scorer under wrong readings of the field; a segmentation or "
@@ -269,9 +269,9 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset that has results")
     p.add_argument("--track", nargs="?", const="", help="the board of this track instead; with no name, the tracks")
     p.add_argument("--research", action="store_true",
-                   help="with --track: the research board, every dataset whatever its licence (default: the official one)")
+                   help="with --track: the research board, every dataset whatever its license (default: the official one)")
     p.add_argument("--parity", action="store_true",
-                   help="Learn2Reg tasks: check the zero field against the organisers' zero-displacement submission")
+                   help="Learn2Reg tasks: check the zero field against the organizers' zero-displacement submission")
     p.add_argument("--json", action="store_true", help="the boards as JSON, for an agent to read")
     p.add_argument("--dev", action="store_true", help="the boards of the development cases (fidopt run --dev) instead")
     p.add_argument("--structures", action="store_true", help="a segmentation's Dice on each structure too, under its board")
@@ -284,7 +284,7 @@ def arguments() -> argparse.ArgumentParser:
     p = add("site", help=site)
     p.add_argument("out", type=Path, help="the folder to write index.html into")
 
-    p = add("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus repository of each licence.")
+    p = add("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus repository of each license.")
     p.add_argument("pull_request", nargs="?", help="the address of one: what its label maps change of the reference, structure by structure")
 
     parser.commands = commands
@@ -486,7 +486,7 @@ def main() -> None:
         names = a.dataset or [d for d in corpus.datasets() if tables.scored(d)]
         if a.parity:
             if not (measured := [d for d in names if "challenge_measures" in corpus.descriptor(d)]):
-                parser.error("--parity checks a Learn2Reg task's zero field against the organisers': none among these datasets")
+                parser.error("--parity checks a Learn2Reg task's zero field against the organizers': none among these datasets")
             sys.exit(0 if all([tables.parity(d) for d in measured]) else 1)
         if a.track and a.track not in corpus.tracks():
             close = difflib.get_close_matches(a.track, corpus.tracks(), n=3)

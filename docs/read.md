@@ -30,9 +30,9 @@ Until one has, the order is provisional, and the page says so.
 
 *Read before comparing*, at the top of a dataset's page, says where its ground truth falls short.
 
-The **official board** ranks the datasets whose licence is open, commercial use included, once the maintainers have accepted
+The **official board** ranks the datasets whose license is open, commercial use included, once the maintainers have accepted
 them. The **research board** ranks every dataset, and marks those whose
-licence is not open, with that licence, and those not accepted yet (`unofficial`). The two hold the same scores.
+license is not open, with that license, and those not accepted yet (`unofficial`). The two hold the same scores.
 
 fidopt is a **preview**: methods and datasets are still being added, so a board can change from one week to the next. To
 quote a result, give the date and the page's address.
@@ -62,7 +62,7 @@ it. In each, the model runs on your computer, and your images stay there:
   The method's page gives the time a case took on each dataset; the dataset's page, its memory too.
 
 The browser and the terminal read an image as one file, `.nii.gz`, `.nii`, `.mha` or `.nrrd`; the terminal a photograph too
-(`.png`, `.jpg`, `.tif`), 8 bits a colour for a method made for photographs or radiographs. A DICOM series: open it in 3D Slicer,
+(`.png`, `.jpg`, `.tif`), 8 bits a color for a method made for photographs or radiographs. A DICOM series: open it in 3D Slicer,
 then save it as `.nii.gz`. A CT keeps its Hounsfield units: an export made for the screen, 0 to 255, gives wrong outlines.
 
 ### What comes out
@@ -94,7 +94,7 @@ sitk.WriteImage(sitk.Resample(moving, fixed, transform, sitk.sitkLinear, -1000),
 ### Two images to align must overlap first
 
 The benchmark gives every pair a start: the two images already lie roughly on each other. Two scans of two days may lie many
-centimetres apart in their files, and a method then ends without an error and with a wrong result. Open both in 3D Slicer:
+centimeters apart in their files, and a method then ends without an error and with a wrong result. Open both in 3D Slicer:
 if they do not overlap, move one with *Transforms* and harden it before you run the method.
 
 ### Look before you trust
@@ -102,5 +102,5 @@ if they do not overlap, move one with *Transforms* and harden it before you run 
 Put the result over your image and go through the slices: a method can fail without saying so. For a registration, look at the
 organs, not only at the skin.
 
-Check its **licence** too (some do not allow commercial use), and try it on a few images whose answer you know.
+Check its **license** too (some do not allow commercial use), and try it on a few images whose answer you know.
 These methods are research software, not medical devices: do not use them for a patient's care.

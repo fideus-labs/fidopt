@@ -30,7 +30,7 @@ const meanPlace = line => line.rank ?? Object.values(line.ranks || {}).reduce((a
 const ci = (l, k) => l.ci?.[k] == null ? "" : `<small class="ci" title="The 95% interval of the mean: a single case can lie further"> ±${num(l.ci[k], digitsOf(k, l[k]))}</small>`;
 const tied = l => l.places && l.places[0] !== l.places[1];
 const TIED = "The test does not tell it from the methods in these places: it could hold any of them";
-// A line's place, coloured when it is sure of it; or the places it could hold ("2–4"), of no colour.
+// A line's place, colored when it is sure of it; or the places it could hold ("2–4"), of no color.
 const heldPlace = (lines, l) => tied(l) ? `<span class="pos" title="${TIED}">${l.places[0]}–${l.places[1]}</span>` : pos(place(lines, l));
 const spread = l => tied(l) ? `<small class="ci" title="${TIED}">${l.places[0]}–${l.places[1]}</small>` : "";
 function range(datasets, line) {
@@ -140,8 +140,8 @@ const ranking = (datasets, lines, here) => {
 const boardLink = path => {
   const more = Object.keys(SETS).filter(d => SETS[d].task === inTask && SETS[d].cases.length && !SETS[d].admitted).length, held = `${more} ${TASKS[inTask].toLowerCase()} dataset${more === 1 ? "" : "s"}`;
   return !more && !RESEARCH ? "" : `<p class="small">${RESEARCH
-    ? `This is the research board: it also ranks the ${held} the official one leaves out, for their licence or until they are accepted. <a href="${esc(path)}?official">Back to the official board</a>`
-    : `The official board leaves out ${held}, for their licence or until they are accepted. <a href="${esc(path)}?research">The research board</a> ranks them too.`}</p>`; };
+    ? `This is the research board: it also ranks the ${held} the official one leaves out, for their license or until they are accepted. <a href="${esc(path)}?official">Back to the official board</a>`
+    : `The official board leaves out ${held}, for their license or until they are accepted. <a href="${esc(path)}?research">The research board</a> ranks them too.`}</p>`; };
 const onBoard = () => RESEARCH ? ` <span class="dim">Research board</span>` : "";
 
 // A choice among datasets or methods: one row a facet, each option with the number it would leave; `first`, a row of
@@ -159,7 +159,7 @@ function facetRows(choice, facets, link, count, first = "") {
 
 // The first lines of a dataset's ranking, as a list: each with the place it holds (the places it could hold where the
 // test does not tell it from others), its name (how it runs the model, where two of them run it) and its score
-// on the main measure, the best of the ranked lines marked as in the dataset's table; its licence when it is not open.
+// on the main measure, the best of the ranked lines marked as in the dataset's table; its license when it is not open.
 function podium(d, n) {
   const lines = ranked(d).toSorted((a, b) => a.rank - b.rank), key = mainMetric(d), top = bestOf(lines, [key]), first = lines.slice(0, n).map(l => [l, ...named(l.method, d)]);
   const who = (name, how) => esc(name) + (how && first.filter(x => x[1] === name).length > 1 ? `<small>${esc(how)}</small>` : "");

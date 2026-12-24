@@ -16,13 +16,13 @@ Then start your agent there and ask:
 
 ```text
 Use the add-dataset skill to add the dataset in this folder to
-fidopt. It comes from <its page>. Check its licence first, and
+fidopt. It comes from <its page>. Check its license first, and
 show me the built cases before you open the pull request.
 ```
 
 ## What is welcome
 
-A dataset is welcome when anyone may download its images, its licence lets others use them, and people made or checked what a result is
+A dataset is welcome when anyone may download its images, its license lets others use them, and people made or checked what a result is
 checked against. 2D images are taken as well as 3D ones.
 
 ## The order
@@ -31,7 +31,7 @@ checked against. 2D images are taken as well as 3D ones.
    [the datasets](https://fidopt.io/#/datasets), and the lists of those already looked at, `screening*.json` at the root of
    [fideus-labs/fidopt](https://huggingface.co/datasets/fideus-labs/fidopt/tree/main), with the reason when one was
    left out.
-2. **Read its licence**, on the images and on the annotations. No account, no form to sign: if it needs one, stop there.
+2. **Read its license**, on the images and on the annotations. No account, no form to sign: if it needs one, stop there.
 3. **Read a published dataset like it**: `BUSBRA` (2D segmentation), `WAWTACE` (3D segmentation), `AMOS_CTCT`
    (registration with labels), `LiverDIRQA` (landmarks), `COph100` (2D registration), `BraTS2021` (several MR
    sequences), `SynthRAD_MRCT_Syn` (synthesis), `RibSeg_Seg` (made from another dataset). Each is a folder on Hugging Face.
@@ -59,8 +59,8 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
 
 ```json
 {
-  "title": "BUS-BRA, breast ultrasound tumours outlined by hand",
-  "description": "A 2D breast ultrasound image of a biopsy-proven tumour, outlined by hand: one image a patient.",
+  "title": "BUS-BRA, breast ultrasound tumors outlined by hand",
+  "description": "A 2D breast ultrasound image of a biopsy-proven tumor, outlined by hand: one image a patient.",
   "task": "segmentation",
   "license": "CC-BY-4.0",
   "anatomy": ["breast"],
@@ -73,13 +73,13 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
   "draw": {"seed": 2026, "count": 30},
   "truth": {
     "labels": {"1": "breast_tumour"},
-    "labels_about": "the tumour outlined by hand by a senior ultrasonographer",
+    "labels_about": "the tumor outlined by hand by a senior ultrasonographer",
     "tolerance_mm": 2,
     "quality": {"labels": "expert"}
   },
   "source": {"layout": {"image": "image.nii.gz", "labels": "labels.nii.gz"}},
   "notes": ["Patients. One image a patient, its first view."],
-  "tracks": {"seg-breast-tumour-us-2d": {"title": "Breast tumours on ultrasound, 2D segmentation"}},
+  "tracks": {"seg-breast-tumour-us-2d": {"title": "Breast tumors on ultrasound, 2D segmentation"}},
   "unofficial": true
 }
 ```
@@ -98,15 +98,15 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
 - **Derived datasets.** `"from": {"dataset": "AMOS_CTCT", "images": ["fixed", "moving"]}` makes each image of a
   registration pair a segmentation case, named `<pair>/<side>`, with no file copied; `"labels": "<set>"` takes the
   source's other label set. `"from": {"dataset": ..., "source": "moving", "target": "fixed"}` makes each pair a
-  synthesis case. Cases, development cases, labels, licence, `origin`, region and unit follow the source unless the
+  synthesis case. Cases, development cases, labels, license, `origin`, region and unit follow the source unless the
   descriptor says otherwise. A derived dataset's folder holds its descriptor and its `LICENSE.md` alone, in the
   repository of its source.
 - **Several images of one modality** (BraTS's T1, T1Gd, T2 and FLAIR) are one vector image from `prepare.py`, its
   components named in `channels`.
-- **2D images** stay as delivered, colour included.
-- **The licence** is the most restrictive of the holders' latest statements (the `add-dataset` skill, rule 1), an SPDX
-  expression: images and annotations under different licences join with `AND`, `"CC-BY-3.0 AND CC-BY-4.0"`. Other terms
-  are `"LicenseRef-<terms>"`. One that `licences.json`, at the root of `fideus-labs/fidopt`, does not list is added
+- **2D images** stay as delivered, color included.
+- **The license** is the most restrictive of the holders' latest statements (the `add-dataset` skill, rule 1), an SPDX
+  expression: images and annotations under different licenses join with `AND`, `"CC-BY-3.0 AND CC-BY-4.0"`. Other terms
+  are `"LicenseRef-<terms>"`. One that `licenses.json`, at the root of `fideus-labs/fidopt`, does not list is added
   there, with its name, its text and the use it leaves: that use says which board ranks the dataset and which
   repository holds it ([Protocol](protocol.md), "Two boards").
 
@@ -189,7 +189,7 @@ boards rank it, as the other datasets of the track do (`"tracks": {"lung-ct": {"
 with `"apart"`, the reason a track is shown apart, `"truth"` and `"task"` when it says them; or a track of its own),
 and the family of datasets its development pairs are tuned with (`"family"`), if any.
 `python skills/add-dataset/scripts/thumbs.py <name>` draws its thumbnail, `<name>/thumb.webp`. Before the pull request, `fidopt lint --fix <name>` writes its `LICENSE.md` from the descriptor
-(the licence, its SPDX terms, the use it allows, the note on it, the source), and `fidopt lint <name>`, with
+(the license, its SPDX terms, the use it allows, the note on it, the source), and `fidopt lint <name>`, with
 `FIDOPT_DATASETS` naming the local copy, says what the folder lacks, or "nothing to fix".
 
 ## Storage
@@ -213,26 +213,26 @@ off the case's, and refused.
 
 ## On Hugging Face
 
-The corpus is one dataset repository a licence, never mixed: `fideus-labs/fidopt` holds the datasets whose
-licence leaves any use, `fideus-labs/fidopt-restrictive` the others: `licences.json` says the use each licence leaves,
-`open`, `restricted` or `ask`. A dataset whose licence says `ask` holds there its descriptor, `LICENSE.md`, `prepare.py` and checksums alone: its cases are never
+The corpus is one dataset repository a license, never mixed: `fideus-labs/fidopt` holds the datasets whose
+license leaves any use, `fideus-labs/fidopt-restrictive` the others: `licenses.json` says the use each license leaves,
+`open`, `restricted` or `ask`. A dataset whose license says `ask` holds there its descriptor, `LICENSE.md`, `prepare.py` and checksums alone: its cases are never
 uploaded, each user builds them. Each dataset is a folder `<name>/`: `dataset.json`, `LICENSE.md`, `prepare.py`,
 `checksums.json`, `checksums_development.json`, `alignment/`, `transforms/` (how a synthesis target was registered to
 its source), `provenance/`, `thumb.webp`, and its cases, `test/<case>/` and `development/<case>/`. At the root of each
 repository are its card and `partitions.json` (each dataset's test and development cases, and the bytes they take,
 which `fidopt datasets` shows), written after a merge (`hf_card.py`), never by hand; at the root of
 `fideus-labs/fidopt`, the maintainers' surveys too (the screening lists, `truth_tools.json`) and the vocabularies of
-structures (`structures.json`) and of licences (`licences.json`). fidopt reads the descriptors from there, without the cases, and `fidopt get` the built
+structures (`structures.json`) and of licenses (`licenses.json`). fidopt reads the descriptors from there, without the cases, and `fidopt get` the built
 cases.
 
-A dataset is proposed as a pull request on the corpus repository of its licence, never on this repository. Copy the built
+A dataset is proposed as a pull request on the corpus repository of its license, never on this repository. Copy the built
 cases into its folder as `test/` and `development/`, then, with a free Hugging Face account:
 
 ```bash
 hf auth login
-# fideus-labs/fidopt-restrictive for a dataset whose licence is not open
+# fideus-labs/fidopt-restrictive for a dataset whose license is not open
 hf upload fideus-labs/fidopt /path/to/<name> <name> --repo-type dataset --create-pr --commit-message "Add <name>"
 ```
 
-The description says what the dataset is, who made its ground truth and how, its licence, and the track it joins. From
+The description says what the dataset is, who made its ground truth and how, its license, and the track it joins. From
 there it goes through three stages, brought, checked and accepted, as [Contributing](contributing.md) says.

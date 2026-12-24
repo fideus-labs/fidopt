@@ -11,11 +11,11 @@ import pytest
 
 from fidopt import corpus
 
-# the licences the test hub lists (licences.json): set before the modules below take them by name
-LICENCES = {k: {"name": k.replace("-", " ").replace("CC BY NC", "CC BY-NC"), "url": f"https://example.org/{k}", "use": use} for use, ids in {
+# the licenses the test hub lists (licenses.json): set before the modules below take them by name
+LICENSES = {k: {"name": k.replace("-", " ").replace("CC BY NC", "CC BY-NC"), "url": f"https://example.org/{k}", "use": use} for use, ids in {
     "open": ("CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0", "BSD-3-Clause"), "restricted": ("CC-BY-NC-4.0", "GPL-3.0"),
     "ask": ("LicenseRef-no-redistribution",)}.items() for k in ids}
-corpus.licences = lambda: LICENCES
+corpus.licenses = lambda: LICENSES
 
 from fidopt import published, run, structures, tables  # noqa: E402
 
@@ -55,7 +55,7 @@ def methods_in(monkeypatch, folder):
 
 
 def manifest(info: dict) -> dict:
-    """The app.json that says ``info`` of a method, as run.method_info reads it back: its title, summary, licence and
+    """The app.json that says ``info`` of a method, as run.method_info reads it back: its title, summary, license and
     task in the app's own words, the rest under its own name; ``presets``, {name: what the preset says}, as it is."""
     info = {"device": "cpu", **info}  # what makes an app a method; "device": None writes an app that is not one
     if info["device"] is None:

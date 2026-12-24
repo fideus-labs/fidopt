@@ -59,7 +59,7 @@ def displacements(field: sitk.Image, fixed, path: Path, meta: dict, unit: str = 
     sampled = sitk.Resample(field, grid, sitk.Transform(), sitk.sitkLinear, 0.0, sitk.sitkVectorFloat64)
     u = np.moveaxis(sitk.GetArrayFromImage(sampled).astype(np.float16), -1, 0)
     from konfai.utils.ome_zarr import write_ome_zarr
-    write_ome_zarr(path, u, spacing=[step] * n, origin=low.tolist(), displacement_field=True, chunks=u.shape)  # declares millimetres
+    write_ome_zarr(path, u, spacing=[step] * n, origin=low.tolist(), displacement_field=True, chunks=u.shape)  # declares millimeters
     document = Path(path, "zarr.json")
     meta_json = json.loads(document.read_text())
     for system in meta_json["attributes"]["ome"]["multiscales"][0]["coordinateSystems"]:

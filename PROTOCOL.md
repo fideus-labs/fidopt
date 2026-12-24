@@ -5,13 +5,13 @@ are ranked.
 
 ## 1. The corpus
 
-**Three tasks, test cases only.** Each dataset (`<name>/dataset.json`, in the corpus repository of its licence on
+**Three tasks, test cases only.** Each dataset (`<name>/dataset.json`, in the corpus repository of its license on
 Hugging Face: `fideus-labs/fidopt` for the open ones, `fideus-labs/fidopt-restrictive` for the others) is
 a list of test cases for one task: a registration pair (fixed and moving image), a segmentation image, or a synthesis
 pair (source and target). Each case has a ground truth. A dataset also names development cases for tuning:
 `fidopt run --dev` scores them, apart from the benchmark's rows, and no published board holds them. Training data is
 not part of the benchmark. CT is in Hounsfield units, masks are binary on their image's grid, and landmarks are `x,y,z` in
-millimetres in the world (ITK, LPS) frame.
+millimeters in the world (ITK, LPS) frame.
 
 **The ground truth's versions.** A ground truth changes: a correction the corpus accepts, a dataset seeded with its leaders' results
 or with annotations that readers audit. Each published state of a dataset's ground truth is a version, named by a UUIDv7
@@ -43,8 +43,8 @@ named after what it holds (`fixed.ome.zarr`, `truth/fixed_labels.ome.zarr`). Lan
 A store reads back as the image it was written from, voxel for voxel and to the last digit of its geometry: the build
 checks it. An app is handed the stores as they are (section 2).
 
-**2D datasets** (`"dimension": 2`) keep their images as delivered, colour included, with `x,y` landmarks. Their unit
-is the provider's pixel size (micrometres for a slide, metres for a satellite image) or the pixel when none is given
+**2D datasets** (`"dimension": 2`) keep their images as delivered, color included, with `x,y` landmarks. Their unit
+is the provider's pixel size (micrometers for a slide, meters for a satellite image) or the pixel when none is given
 (`"px"`), and every distance is in that unit. The landmark error is also given relative to the fixed image's diagonal
 (rTRE, section 3), so that datasets of different units compare. A method runs on them when its `app.json` lists 2D.
 
@@ -63,7 +63,7 @@ descriptor keeps the draw's seed and count without its strata. Where subjects mu
 way and paired two by two. Development checksums are recorded too (`checksums_development.json`).
 
 **The test ground truth.** Everything is public: the test cases and the development cases are on Hugging Face with their ground truth,
-as most providers publish theirs, and anyone can score a method on them. Where a dataset's licence forbids sharing its
+as most providers publish theirs, and anyone can score a method on them. Where a dataset's license forbids sharing its
 cases, they are rebuilt from the provider's download. A line on the boards is a run of the method's KonfAI app on
 the test cases by the maintainers, on a reference machine: nobody else's rows are published. That a method never saw a test case's ground truth rests on its authors, as on
 any public dataset. Each must say what its weights saw (`"trained_on"` in its `app.json`, shown on its page): it is
@@ -86,12 +86,12 @@ publishes what would let a method learn it (the generator of a synthetic deforma
 - Labels from a segmentation network are not manual annotations. Where a dataset also has landmarks placed by
   people, its label metrics are `unranked`: shown, not used to rank.
 - Landmarks found by a program, carried to the other image by a registration and checked by people are
-  `semi-automatic`: methods close to that registration may be favoured.
+  `semi-automatic`: methods close to that registration may be favored.
 - Automatic keypoints are not a ground truth. When a metric is a method's own output, the scores' `notes.json` takes it out
   of that method's line.
 - A synthesis is compared voxel by voxel with a real image, often brought into place by a registration (`truth.target`
   says which), whose errors its scores then hold. A method trained on pairs aligned by the same registration may have
-  learned those errors and be favoured: so may the maintainers' own ImpactSynth, trained on pairs aligned with
+  learned those errors and be favored: so may the maintainers' own ImpactSynth, trained on pairs aligned with
   IMPACT-Reg, on the datasets the corpus aligned with it.
 
 **What a main leaderboard needs.** The ground truth is made or checked by people on both images (`expert` or
@@ -113,7 +113,7 @@ A dataset that misses a check is ranked apart, never dropped: the corpus makes i
 
 The datasets examined and left out are listed with their reasons in the screening lists (`screening*.json` at the root of the corpus).
 
-**Other label sets.** A case may carry a second label map (`"other_labels"`: tumours under treatment, a network's
+**Other label sets.** A case may carry a second label map (`"other_labels"`: tumors under treatment, a network's
 organs next to expert landmarks). It is scored under the set's name (`dice_<set>`) and never ranked.
 
 ### Alignment
@@ -126,7 +126,7 @@ an affine: every deformation, breathing included, is left to the methods.
 **The least start that works, from the intensities** (`"alignment"` in the descriptor):
 
 - `"provider"`, as delivered, when the images already sit together;
-- `"image-centres"`, the two images' centres put together, nothing optimised: ultrasound, or images centred on their
+- `"image-centres"`, the two images' centers put together, nothing optimized: ultrasound, or images centered on their
   organ by their acquisition;
 - `"elastix-translation"`;
 - `"elastix-rigid"`, only when a rotation is needed; `-centred` when one image is a part cut out of the other,
@@ -134,9 +134,9 @@ an affine: every deformation, breathing included, is left to the methods.
   kept whose densest tenth of each body overlaps most).
 
 elastix runs on Mattes mutual information inside each image's body (above -500 HU for a CT, above half of Otsu's
-threshold otherwise), from a few starts (the bodies' centres of mass, the images' centres, the ends of the bodies, the
+threshold otherwise), from a few starts (the bodies' centers of mass, the images' centers, the ends of the bodies, the
 peak of the cross-correlation), on images reduced to at most 512 voxels an axis, and keeps the run with the best
-overlap of the bodies weighted by their normalised mutual information.
+overlap of the bodies weighted by their normalized mutual information.
 
 **Checked against the ground truth, redone where it fails.** A start from the intensities can fail: elastix slides a spine
 by a few vertebrae, or matches the wrong ends of two fields of view of different lengths, and a method then measures how
@@ -159,12 +159,12 @@ of its own.
 ## 2. The field and its convention
 
 A method returns its field, the `DisplacementField` of its app, which the runner writes as `OUTDIR/DVF.nii.gz`: a float32 image on the fixed grid with one component per dimension (3, or 2 on a
-2D dataset), the displacement `u` in the dataset's unit (millimetres unless it says otherwise) along the world (ITK, LPS)
+2D dataset), the displacement `u` in the dataset's unit (millimeters unless it says otherwise) along the world (ITK, LPS)
 axes, such that the fixed point `x` matches `x + u(x)` in the moving image.
 `fidopt score` also reads Learn2Reg displacements (voxels along the index axes, `--voxels`).
 
 On a large dataset a method reads the level of the images it can hold and returns its field on a grid of its choice,
-coarser, along the fixed image's axes, that covers the fixed image: every fixed voxel centre has a nearest voxel in the
+coarser, along the fixed image's axes, that covers the fixed image: every fixed voxel center has a nearest voxel in the
 field. A method is given each image and mask at its finest level within 2^24
 voxels, and within `"max_side"` along any axis when its `app.json` names the longest axis its tool takes, as NIfTI, and returns its field on that level's grid. The zero field is on the coarsest level.
 
@@ -175,7 +175,7 @@ A wrong sign or axis order gives a plausible wrong score, so the convention is c
   recovers the translation within 1 mm and, read in voxels or with a wrong sign, component order, frame, direction or spacing, it
   misses it by more than 2.5 mm. FAILED: a wrong reading recovers the translation within 1 mm, closer than the field as
   written by more than 0.5 mm. Anything else is undecided: a field that does not recover the translation says nothing of its
-  convention, and `--on` a real case decides. A method that takes 2D is also checked on a 2D colour image, three 8-bit components a
+  convention, and `--on` a real case decides. A method that takes 2D is also checked on a 2D color image, three 8-bit components a
   pixel, on a grid of 0.7 by 2.5 mm whose index axes are turned by 215 degrees: the method's conversion to one value
   a pixel, where it makes one, is checked with it.
 - `fidopt check <method> --on <dataset> <case>` uses the real scorer on a corpus case. OK: the field as written beats
@@ -189,17 +189,17 @@ A wrong sign or axis order gives a plausible wrong score, so the convention is c
 One evaluation for every method, run by KonfAI's evaluator. `fidopt/evaluation/<task>.yml` holds it, one block per kind of
 ground truth; a dataset takes the blocks its ground truth has, filled with the values of its descriptor, and the file KonfAI
 resolves from them is kept with the rows it scored (`scores/evaluations.parquet`, below). Where
-Learn2Reg defines a metric, it is computed like the organisers' code
+Learn2Reg defines a metric, it is computed like the organizers' code
 ([MDL-UzL/L2R](https://github.com/MDL-UzL/L2R), `evaluation/`), except in three places: KonfAI reads the field at a
 landmark linearly, as ITK does, where that code takes a cubic B-spline; a point mapped up to half a voxel past the
-moving image's last voxel centre takes that voxel's label, as ITK resamples, where that code makes it background; and
+moving image's last voxel center takes that voxel's label, as ITK resamples, where that code makes it background; and
 HD95 is KonfAI's, the percentiles of the distances between contour voxels, where that code takes `surface-distance`'s,
 weighted by the area of each surface element.
 
 | metric | definition |
 |---|---|
-| Dice | Moving labels warped by nearest neighbour, as ITK resamples: a point mapped more than half a voxel outside the moving image is background. Mean over the labels the descriptor names (`truth.labels`) present in both the fixed and the moving map, as the organisers' code scores. **A label the warp erased counts 0**, otherwise a field that loses structures would be rewarded (`labels_lost` counts them). |
-| HD95 | KonfAI's `HD95`: the larger of the two 95th percentiles of the distances between the two maps' contours (a label's voxels with a face neighbour outside it), in the dataset's unit (mm unless it says otherwise), mean over the labels the warp kept. A pair whose warp erased every label takes the distance KonfAI gives an erased label, the diagonal of the grid, as BraTS scores an empty prediction. |
+| Dice | Moving labels warped by nearest neighbor, as ITK resamples: a point mapped more than half a voxel outside the moving image is background. Mean over the labels the descriptor names (`truth.labels`) present in both the fixed and the moving map, as the organizers' code scores. **A label the warp erased counts 0**, otherwise a field that loses structures would be rewarded (`labels_lost` counts them). |
+| HD95 | KonfAI's `HD95`: the larger of the two 95th percentiles of the distances between the two maps' contours (a label's voxels with a face neighbor outside it), in the dataset's unit (mm unless it says otherwise), mean over the labels the warp kept. A pair whose warp erased every label takes the distance KonfAI gives an erased label, the diagonal of the grid, as BraTS scores an empty prediction. |
 | TRE | `‖x + u(x) − y‖` in the dataset's unit (mm unless it says otherwise) over the landmark pairs `(x, y)`, with `u` read at `x` as ITK's `DisplacementFieldTransform` reads it (linear, from the voxels around `x`). Mean and 95th percentile. |
 | rTRE | The TRE over the length of the fixed image's diagonal, as ANHIR relates its landmark errors, without a unit: it compares datasets of other units and sizes. Shown, never ranked: it is the TRE again. |
 | SDlogJ | Standard deviation of `log(clip(det J + 3, 1e-9, 1e9))`, `J` the Jacobian of `x + u(x)`, 2 voxels cropped on each side (the `+ 3` is Learn2Reg's). Also inside the body and inside the fixed mask when there is one. |
@@ -221,7 +221,7 @@ it, and the next `fidopt run` runs the case again. A row of an earlier version o
 runs again. The rows' one copy is the Hugging Face dataset
 [fideus-labs/fidopt-results](https://huggingface.co/datasets/fideus-labs/fidopt-results), a Parquet table per task
 (`scores/<task>.parquet`), and `fideus-labs/fidopt-results-restrictive` for the others: a
-dataset's rows are in the repository of its licence, as its data is. The boards read their latest revision. A run's
+dataset's rows are in the repository of its license, as its data is. The boards read their latest revision. A run's
 rows stay in `results/<machine>/<method>/<dataset>.json` on the machine that ran it, read over the published ones,
 until a maintainer's `fidopt publish` sends each whole line, no case missing or failed, to its dataset's repository. The result itself is kept for the site's
 viewer, as `docs/results-format.md` says; nothing on a large dataset.
@@ -232,16 +232,16 @@ reward the failure, so the case takes the worst SDlogJ of the line's own cases, 
 case whose unregistered pair has no row leaves the line incomplete. A run with no result on any case it was asked
 for records nothing: it says what failed, and the rows it had stay as they were.
 
-**Two boards.** Every dataset is built and scored the same way; the licence decides which board ranks it. The
-official board, a public release of the corpus and a paid service hold only the datasets whose licence is open and
-allows commercial use (`"license"` in the descriptor: `licences.json`, at the root of `fideus-labs/fidopt`, says that every part of it leaves an `open` use). A
-dataset's licence is the most restrictive of its holders' latest statements: the deposit, the data paper, the
-challenge and every collection its images came from. A dataset under no-derivatives terms, with no licence, or whose
+**Two boards.** Every dataset is built and scored the same way; the license decides which board ranks it. The
+official board, a public release of the corpus and a paid service hold only the datasets whose license is open and
+allows commercial use (`"license"` in the descriptor: `licenses.json`, at the root of `fideus-labs/fidopt`, says that every part of it leaves an `open` use). A
+dataset's license is the most restrictive of its holders' latest statements: the deposit, the data paper, the
+challenge and every collection its images came from. A dataset under no-derivatives terms, with no license, or whose
 terms forbid redistribution or ask each user to register (a use of `ask`) keeps its descriptor in
 `fideus-labs/fidopt-restrictive` without its cases, each user building them, and its scores without result images.
 A dataset brought to the benchmark carries `"unofficial": true` until the maintainers accept it, and stays off the
 official board until then. The research board ranks every dataset, each shown with its terms, including
-those under non-commercial, no-derivatives or research-only terms or with no licence stated.
+those under non-commercial, no-derivatives or research-only terms or with no license stated.
 
 **A segmentation is scored by structure, by name.** The dataset names its labels; the method writes its own
 labels and their names; the two meet through
@@ -275,13 +275,13 @@ real image, and the Dice and HD95 of its structures are shown beside the line, n
 program's reading of the real image.
 
 **Parity with Learn2Reg.** `fidopt table --parity` compares the zero field on each dataset taken from the challenge
-with the organisers' own zero-displacement submission (`<name>/challenge_zero.json` in the dataset's folder). Every
+with the organizers' own zero-displacement submission (`<name>/challenge_zero.json` in the dataset's folder). Every
 listed metric matches within 1e-4 but HD95, which KonfAI computes its own way (above) and the check leaves out.
 
 **The challenge's own leaderboards.** `<name>/leaderboards.json`, in the folder of a dataset taken from a challenge,
 holds each of the challenge's leaderboards as the challenge shows it: its title, its address, its columns and its rows,
 read from its public page (`skills/add-dataset/scripts/leaderboard.py` reads a Grand Challenge one), or a table its
-organisers published, with its source: a list of boards, each `{"title", "url", "platform", "columns", "rows"}` with
+organizers published, with its source: a list of boards, each `{"title", "url", "platform", "columns", "rows"}` with
 `"fetched"` (the day it was read) or `"source"` (the paper), and an optional `"on"` and `"note"`; a cell is its text, or
 `{"text", "url"}` for a link. Their cases and their entries are the challenge's, some tuned on the task. The
 website shows them under the dataset's leaderboard as the level of the challenge, never ranked with it.
@@ -292,7 +292,7 @@ A prompted method segments one lesion at a time from what a person gives it, the
 benchmark fixes what the method is given and when; the app says which of these protocols it takes (`"protocols"` in
 its `app.json`) and takes of a prompt what its interface takes, never more.
 
-**The protocols** are those of the CVPR 2025 challenge on interactive 3D segmentation (SEGFM3D), as its organisers'
+**The protocols** are those of the CVPR 2025 challenge on interactive 3D segmentation (SEGFM3D), as its organizers'
 evaluation code draws them ([JunMa11/CVPR-MedSegFMCompetition](https://github.com/JunMa11/CVPR-MedSegFMCompetition)
 at 748e862, `get_boxes.py` and `CVPR25_iter_eval.py`), with lesions as targets:
 
@@ -310,13 +310,13 @@ last mask of that lesion gets wrong, on the voxel farthest from that component's
 42). It is positive where the lesion was missed, negative where the mask spills over; a lesion whose mask is right
 gets none. A method that takes no correction (`"corrections": false`) runs the first step alone, and its first mask
 is scored at every step. `fidopt/prompted.py` draws the boxes and the clicks, and `tests/test_prompted.py` holds them
-to the organisers' code. A box's random margin is drawn per lesion from a seed of its own, so that it does not depend
+to the organizers' code. A box's random margin is drawn per lesion from a seed of its own, so that it does not depend
 on the order cases are run in.
 
 **A target** is a 26-connected component of one of the dataset's lesion structures, of at least 0.1 mL; two lesions
 that touch are one. A case gives ten targets at most: a patient with more lesions gives ten of them, drawn from a seed
 of the case's own, so that one patient's lesions do not outweigh the other patients'. Not prompted: a lesion split
-into sub-regions (the BraTS sets: the target a person prompts is the whole tumour, a structure they do not name), and
+into sub-regions (the BraTS sets: the target a person prompts is the whole tumor, a structure they do not name), and
 multiple sclerosis lesions, too many a patient to prompt one by one. Each target is segmented from its own prompts
 alone.
 
@@ -349,7 +349,7 @@ every method at once; and each app runs the same from the command line, in 3D Sl
 or in a web browser, with no environment of its own to install.
 
 **Defaults are ranked, tuned settings are shown.** The boards rank each tool's defaults: one setting for every
-dataset, which development cases may have chosen. Settings chosen for a task, by a challenge's organisers, by the
+dataset, which development cases may have chosen. Settings chosen for a task, by a challenge's organizers, by the
 authors for their entry, or by anyone who names the cases they tuned on, are a preset of the method's app
 (`<app>#<preset>`, `"tuned": true` in its `app.json`, with its datasets and source), shown next to those datasets'
 leaderboards and never ranked. A preset tuned on a dataset's test cases is not shown on that dataset.
@@ -360,7 +360,7 @@ stage by default keeps it.
 
 **Same inputs.** The pair, the modality of each image and the dataset's masks ([the contract](docs/contract.md)). A method
 is not run on a modality it does not take (`"modalities"` in its `app.json`), nor on a 2D dataset unless it names 2D in
-`"dimensions"`. A 2D colour image is given as it is: a method whose tool reads one value a pixel converts it, one
+`"dimensions"`. A 2D color image is given as it is: a method whose tool reads one value a pixel converts it, one
 whose tool reads several passes them on, and its description says so.
 
 **One job at a time.** A GPU method runs alone on its GPU; CPU methods run on a stated number of threads
@@ -389,22 +389,22 @@ GPU memory fails the case, never falls back to the CPU.
   measured on several machines is ranked once, on its complete line with the fewest failures, the latest among
   equals.
 - **Uncertainty.** Many datasets have ten test cases, so many ranks are noise, and the boards say so instead of hiding it.
-  Each mean carries its 95% t interval over the cases. Two lines, neighbours or not, are tied when a paired Wilcoxon
+  Each mean carries its 95% t interval over the cases. Two lines, neighbors or not, are tied when a paired Wilcoxon
   signed-rank test on their cases (two-sided, 5%) does not find the upper one better on the dataset's main measure
   (the first of Dice, TRE, HD95, MAE, PSNR and SSIM it ranks); a line is shown with the places it could hold, its own
   and those of every line it is tied with. Lines of equal rank share a place, the better on the main measure shown
   first. Under six cases the test cannot reach 5%: every line is tied with all the others. A leaderboard of several datasets shows beside each mean place the mean of those places, low and high, in the spirit of challengeR's rank ranges (Wiesenfarth et al., 2021) without
   its bootstrap.
-- **Methods under a licence that is not open.** Every method is ranked, whatever its licence. One whose code or
-  weights are under a licence `licences.json` does not call `open` (non-commercial, research only, custom), or whose
-  weights learnt from data under one (`"training_license"`), has that licence marked beside its line. A method with no licence, or whose terms forbid running it here, is
-  not added. This is the licence rule; the guides and skills point here.
+- **Methods under a license that is not open.** Every method is ranked, whatever its license. One whose code or
+  weights are under a license `licenses.json` does not call `open` (non-commercial, research only, custom), or whose
+  weights learned from data under one (`"training_license"`), has that license marked beside its line. A method with no license, or whose terms forbid running it here, is
+  not added. This is the license rule; the guides and skills point here.
 - **A track's leaderboard** (defined in the descriptors of the datasets it ranks, `"tracks"`, the same in each)
   ranks the methods ranked on every dataset of the track by their
   mean place, a method's place on a dataset being one more than the number of lines ranked above it. There is no ranking across tracks, and a track names its task (`"task"`, registration unless it says
   otherwise). Tracks marked `"truth": "automatic"` hold datasets whose labels come from a network, and are shown
   apart; so is a track marked `"apart"` with its reason, its ground truth
-  keeping its grade. On the official board a track ranks on the datasets whose licence admits them ("Two boards"), the
+  keeping its grade. On the official board a track ranks on the datasets whose license admits them ("Two boards"), the
   others named above the ranking; on the research board it ranks on all its datasets, each one not admitted showing why. The site also lets a reader rank a choice of
   datasets of one task together, their favorites or what a filter leaves: that ranking is the reader's choice, by the
   same rule, and not one of the benchmark's leaderboards.
@@ -413,7 +413,7 @@ GPU memory fails the case, never falls back to the CPU.
   the field, a wrong input or a missing step of the authors' preprocessing is fixed and the cases run again. What
   remains is a real result, the method's own moved image matching the scorer's reading of its field, and the dataset's
   notes say why when the cause is known: on pairs that come rigidly aligned, a single-modality similarity on a
-  multimodal pair, a network outside its training data or a weakly regularised deformation can break what was already
+  multimodal pair, a network outside its training data or a weakly regularized deformation can break what was already
   right, and a method made for one organ is below it on labels of the whole field of view.
 - **Notes** (`notes.json`, at the root of `fideus-labs/fidopt-results`) flag a result that needs a look, or remove a metric from a line when its
   ground truth is the method's own output.

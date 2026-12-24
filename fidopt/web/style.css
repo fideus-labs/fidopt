@@ -134,7 +134,7 @@ main > .band:first-child, main > .sub:first-child { margin-top: calc(-1 * var(--
 :is(.band, .sub, .top, .closing, .tray) .btn:hover { border-color: var(--band-muted); background: var(--band-press); }
 :is(.band, .sub, .top, .closing, .tray) .btn.primary { background: var(--band-main); border-color: transparent; color: var(--band-main-ink); box-shadow: var(--band-main-lift); }
 :is(.band, .sub, .top, .closing, .tray) .btn.primary:hover { background: var(--band-main-over); }
-/* the other pages' band: quieter, a glow of the same colours over a fine grid */
+/* the other pages' band: quieter, a glow of the same colors over a fine grid */
 .sub { background: var(--band); color: var(--band-ink); position: relative; overflow: hidden; isolation: isolate; }
 .sub::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(ellipse 40% 90% at 12% 0%, color-mix(in srgb, var(--blue) 20%, transparent), transparent 70%),
@@ -622,7 +622,7 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 
 .copyable { position: relative; }
 .copyable .copy { position: absolute; top: 9px; right: 9px; padding: 2px 10px; font-size: 12px; cursor: pointer; }
-/* the methods' catalogue: a card a method, its picture first; the card opens the method over the page */
+/* the methods' catalog: a card a method, its picture first; the card opens the method over the page */
 .methods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 14px; }
 .method { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--lift); overflow: hidden;
   display: flex; flex-direction: column; min-width: 0; }
@@ -661,7 +661,7 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 .scene.none i { font: 640 24px/1.2 var(--display); font-style: normal; text-align: center; color: var(--faint); opacity: 0.6; }  /* no picture yet: its name */
 .run .to { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; min-height: 92px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
 .run .to p { flex: 1 1 220px; margin: 0; font-size: 14.5px; color: var(--muted); }
-/* a method opened over the catalogue: the same box, under the method's name */
+/* a method opened over the catalog: the same box, under the method's name */
 #over { width: min(1060px, 94vw); border-radius: 20px; }
 #over .run { border: 0; border-radius: 0; box-shadow: none; }
 #over .scene { min-height: 520px; }
@@ -673,7 +673,7 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 #over .ends { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13.5px; }
 #over .shut { position: absolute; z-index: 3; top: 14px; right: 14px; width: 36px; height: 36px; padding: 0; border-radius: 50%; font: 20px/1 var(--display); }
 @media (max-width: 820px) { .run { grid-template-columns: minmax(0, 1fr); } .scene, #over .scene { min-height: 0; padding: 20px; } #over .how { padding: 22px 20px; } .scene img { max-height: 300px; } .run .how { padding: 22px 20px; } }
-/* the start page's closing call: a dark pane in the band's colours */
+/* the start page's closing call: a dark pane in the band's colors */
 .closing { position: relative; overflow: hidden; isolation: isolate; align-items: center; text-align: center; gap: 22px; padding: 56px 24px; border-radius: 20px;
   background: var(--band); color: var(--band-ink); border: 1px solid var(--band-line); }
 .closing::before { content: ""; position: absolute; inset: 0; z-index: -1;

@@ -6,7 +6,7 @@ fidopt takes four kinds of contribution, each with its own place and its own gui
 | You bring | It is | Guide |
 |---|---|---|
 | A method | a pull request on the apps repository of its task on Hugging Face | [Add a method](docs/add-method.md) |
-| A dataset | a pull request on the corpus repository of its licence on Hugging Face | [Add a dataset](docs/add-dataset.md) |
+| A dataset | a pull request on the corpus repository of its license on Hugging Face | [Add a dataset](docs/add-dataset.md) |
 | A correction of a reference | a pull request on the corpus, opened from the dataset's page on [fidopt.io](https://fidopt.io) | [Correct a reference](docs/review.md) |
 | A change to fidopt's code or documentation | a pull request on this repository | below |
 
@@ -25,7 +25,7 @@ Everything is decided on Hugging Face, by who maintains the repository: the site
    descriptor: it is on the site, tagged unofficial, and ranked on the research board only.
 3. **Accepted.** The pull request is merged. The maintainers run the method on the datasets it applies to, on a
    reference machine, and it is ranked as every other. `"unofficial"` leaves a dataset's descriptor, and it joins the
-   official board when its licence admits it.
+   official board when its license admits it.
    A pull request closed unmerged is **rejected**, and says why.
 
 ## For the maintainers: answer a pull request

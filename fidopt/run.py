@@ -10,7 +10,7 @@ it through konfai-apps, by one contract:
 
 and writes OUTDIR/DVF.nii.gz, the benchmark's field (see fields.py). It is given the pair, its modalities
 (docs/contract.md names them) and the masks the dataset allows, never the ground truth. A 2D pair
-comes as the provider delivers it, a colour photograph one vector a pixel: a method that needs one value a pixel makes
+comes as the provider delivers it, a color photograph one vector a pixel: a method that needs one value a pixel makes
 it itself, and one whose app.json does not name 2D in ``"dimensions"`` is not run on it.
 ``identity`` is the zero field, the "no registration" row.
 On a large dataset (large.py) the app is given the levels of the pair it can hold, and its field may be on a coarser grid
@@ -250,7 +250,7 @@ FACTS = ("trained_on", "license", "license_note", "training_license", "device", 
 
 def method_info(method: str) -> dict:
     """What the method is, the device it needs, what it applies to, all read in its app.json: its name, summary, what
-    it says of itself at length, licence and task (``display_name``, ``short_description``, ``description``, ``license``, ``task``), the
+    it says of itself at length, license and task (``display_name``, ``short_description``, ``description``, ``license``, ``task``), the
     modalities it takes, the structures it writes (``terminology``), its test-time copies (``tta``), whether it needs
     masks (a required ``FixedMask`` input), and the keys of FACTS. A preset is described by its own ``description``
     and by what it says differs for it, beside the ``set`` and ``tiles`` konfai-apps runs it by: the datasets it was
@@ -271,7 +271,7 @@ def method_info(method: str) -> dict:
     said, preset = written(path), split(method)[2]
     if preset and preset not in (said.get("presets") or {}):
         raise SystemExit(f"{split(method)[0]} has no preset {preset}: {', '.join(said.get('presets') or {}) or 'it has none'}")
-    own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], **{to: " ".join(re.sub(r"<[^>]+>", " ", said.get(key) or "").split()) for to, key in (("summary", "short_description"), ("about", "description"))},  # a catalogue's HTML
+    own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], **{to: " ".join(re.sub(r"<[^>]+>", " ", said.get(key) or "").split()) for to, key in (("summary", "short_description"), ("about", "description"))},  # a catalog's HTML
            "task": said.get("task"), "modalities": said.get("modalities"), "tta": said.get("tta"),
            "structures": [x["name"] if isinstance(x, dict) else x for x in (said.get("terminology") or {}).values()],
            "labels": {k: x["name"] if isinstance(x, dict) else x for k, x in (said.get("terminology") or {}).items()},  # by the value it writes
@@ -284,7 +284,7 @@ def method_info(method: str) -> dict:
 
 def undeclared(method: str) -> bool:
     """Does the app.json not say which datasets its weights saw (``trained_on``, an empty list when none)? Such a
-    method is not scored on test cases, which it may have learnt from."""
+    method is not scored on test cases, which it may have learned from."""
     return described(method) and "trained_on" not in method_info(method)
 
 

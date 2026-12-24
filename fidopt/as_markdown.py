@@ -11,7 +11,7 @@ from urllib.parse import urljoin
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 SKIP = {"script", "style", "button", "select", "textarea", "template", "svg", "dialog", "noscript", "form"}
 BLOCK = {"p", "div", "section", "article", "header", "footer", "main", "nav", "aside", "details", "dl", "dt", "dd", "ul", "ol", "summary"}
-GAPPED = {"a", "span", "small"}  # set apart from their neighbours by CSS: words that meet at their edge are two
+GAPPED = {"a", "span", "small"}  # set apart from their neighbors by CSS: words that meet at their edge are two
 INLINE = {"b": "**", "i": "_", "code": "`", "summary": "**"}
 
 

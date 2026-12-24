@@ -46,7 +46,7 @@ from string import Template
 import huggingface_hub
 
 from . import __version__, api, as_markdown, published, tables, truth
-from .corpus import LEADERBOARDS, admitted, common, dataset_file, datasets, descriptor, licences, restriction, slug, task, tracks
+from .corpus import LEADERBOARDS, admitted, common, dataset_file, datasets, descriptor, licenses, restriction, slug, task, tracks
 from .run import applies, method_info, methods, refusal, split
 from .prompted import PROTOCOLS, protocols
 
@@ -165,7 +165,7 @@ def data() -> dict:
     return finite({
         "version": __version__, "generated": datetime.date.today().isoformat(), "datasets": sets, "tracks": boards,
         "methods": described, "known": known(described),
-        "machines": published.machines(), "licences": licences(),
+        "machines": published.machines(), "licenses": licenses(),
         "thumbs": [], "previews": {}, "edge": []})
 
 
@@ -234,9 +234,9 @@ def known(methods: dict) -> dict:
 
 def described(content: dict, route: str) -> dict | None:
     """The schema.org facts of a dataset's or a method's page, each one also in its words as the app draws it (a
-    dataset's licence and source under About the data)."""
+    dataset's license and source under About the data)."""
     kind, _, name = route.partition("/")
-    texts = content["licences"]
+    texts = content["licenses"]
     legal = lambda info: [texts.get(part, {}).get("url") or {"@type": "CreativeWork", "name": texts.get(part, {}).get("name", part)}
                           for part in (info.get("license") or "").split(" AND ") if part]
     if kind == "dataset":
@@ -304,11 +304,11 @@ def listed(content: dict) -> list:
     apis = [("The fidopt API", f"{SITE}{api.ROOT}/index.json", "The leaderboards, datasets and methods as JSON, read-only "
              f"and with no key ({DOCS}api)."), ("Its OpenAPI description", f"{SITE}openapi.json", "OpenAPI 3.1: every operation, "
              "its parameters and the JSON Schema of what it returns."),
-            ("Its catalogue", f"{SITE}.well-known/api-catalog", "RFC 9727: the API, its description and its documentation.")]
+            ("Its catalog", f"{SITE}.well-known/api-catalog", "RFC 9727: the API, its description and its documentation.")]
     return [("Docs", docs), ("API", apis), ("Run a method", run),
             ("Leaderboards", [(t["title"], f"{t.get('task') or 'registration'}/{k}", f"{(t.get('task') or 'registration').capitalize()} leaderboard.")
                               for k, t in content["tracks"].items()]),
-            ("Methods", [(m["title"], f"method/{k}", m["summary"] + (f" Licence: {m['restriction']}." if m.get("restriction") else "")) for k in content["known"] for m in [api._app(content, k)[1]]]),
+            ("Methods", [(m["title"], f"method/{k}", m["summary"] + (f" License: {m['restriction']}." if m.get("restriction") else "")) for k in content["known"] for m in [api._app(content, k)[1]]]),
             ("Datasets", [(d["title"], f"dataset/{k}", d["description"]) for k, d in content["datasets"].items()])]
 
 
@@ -323,7 +323,7 @@ USES = ["Which method to use for a registration, segmentation or synthesis probl
         "task, setting, pair of modalities and region, on test cases they never saw.",
         "How well a published method does on a dataset, with the method's version, every score's machine and date, and what it "
         "is checked against.",
-        "A test set for biomedical images: each dataset's licence, its source and who made its annotations.",
+        "A test set for biomedical images: each dataset's license, its source and who made its annotations.",
         "How to run a method at the benchmark's settings: each method's page gives the `konfai-apps infer` command of its KonfAI app.",
         "How a method of your own compares with the published ones: `pip install fidopt`, score it on a dataset's "
         f"development cases, then read the leaderboard ({DOCS}evaluate.html)."]
@@ -402,7 +402,7 @@ def headers(page: str) -> str:
     inline = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'"
                       for s in re.findall(r"<script>(.*?)</script>", page, flags=re.S))
     return ("".join(f"/{kind}\n  Cache-Control: public, max-age=31536000, immutable\n" for kind in ("data.*", "leaderboards.*", "app.*", "npm/*"))
-            # the API: read from anywhere (CORS), kept a few minutes; its catalogue's media type is the Worker's (RFC 9727)
+            # the API: read from anywhere (CORS), kept a few minutes; its catalog's media type is the Worker's (RFC 9727)
             + "/api/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300\n"  # every version, and catalog.json
             + "/openapi.json\n  Access-Control-Allow-Origin: *\n  Content-Type: application/openapi+json\n"
             + '/\n  Link: </.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc"; type="application/openapi+json"\n'

@@ -1,5 +1,5 @@
 """The scores' one copy: the tables give back the rows as written, a machine's rows read over them, each dataset's in the
-repository of its licence, and a commit that does not hold what was sent removes nothing."""
+repository of its license, and a commit that does not hold what was sent removes nothing."""
 import json
 import os
 import shutil
@@ -123,7 +123,7 @@ def test_rows_sent_from_two_machines_at_once_are_never_lost(hub, monkeypatch):
     assert published._hub(published.REPOS["open"], None)[0].keys() == {*ROWS, ("n", "ants", "x", "a"), ("n", "ants", "x", "b")}
 
 
-def test_a_datasets_rows_go_to_the_repository_of_its_licence_and_are_read_from_there(hub):
+def test_a_datasets_rows_go_to_the_repository_of_its_license_and_are_read_from_there(hub):
     """Commercial and non-commercial data never share a repository: neither do their scores."""
     sent = published.publish(tree(hub / "local", {**ROWS, **R}))
     assert sorted(sent) == sorted(published.REPOS.values())

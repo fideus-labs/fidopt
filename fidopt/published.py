@@ -1,4 +1,4 @@
-"""The benchmark's scores. Their one copy is on Hugging Face, one repository a licence as the corpus (REPOS): one
+"""The benchmark's scores. Their one copy is on Hugging Face, one repository a license as the corpus (REPOS): one
 Parquet table per task under ``scores/``, one line per case; a dataset's rows are in the repository of its ``use``.
 The boards read their latest revision. Beside the tables, ``notes.json`` (the notes on results, tables.notes) and
 ``<machine>/machine.json`` (each reference machine's card) are in the first.

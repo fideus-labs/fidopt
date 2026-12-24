@@ -13,20 +13,20 @@ from .corpus import datasets, descriptor, flaws
 
 
 OTHER = re.compile(r"""(?:folder|sibling)\(\s*["']([\w.-]+)["']|(?<![.\w])\.\./(?!\.\.?/)([\w.-]+)/""")  # another dataset's folder a prepare.py names
-USE = {"open": "any purpose, under the licence's conditions", "restricted": "what the licence allows: it is not an open one",
+USE = {"open": "any purpose, under the license's conditions", "restricted": "what the license allows: it is not an open one",
        "ask": "not redistributed: each user builds the cases from the provider's files, under the provider's terms"}
 TCIA = ("Data from The Cancer Imaging Archive, under its Data Usage Policy "
         "(https://www.cancerimagingarchive.net/data-usage-policies-and-restrictions/): cite each collection as it asks, "
         "and do not use the data to identify or contact the participants.")
 
 
-def licence(name: str) -> str:
+def license(name: str) -> str:
     """The dataset's LICENSE.md, written from its descriptor: what anyone who takes its files must know, as an
-    attribution licence asks it (the creators and their citation, the licence's legal code, what was changed)."""
+    attribution license asks it (the creators and their citation, the license's legal code, what was changed)."""
     info = descriptor(name)
-    parts, known = info["license"].split(" AND "), corpus.licences()
+    parts, known = info["license"].split(" AND "), corpus.licenses()
     terms = " and ".join(f"[{known[p]['name']}]({known[p]['url']})" if "url" in known[p] else known[p]["name"] for p in parts)
-    lines = [f"# {info['title']}", "", f"Licence: {terms} (SPDX: {info['license']})", "", f"Use: {USE[corpus.use(info['license'])]}"]
+    lines = [f"# {info['title']}", "", f"License: {terms} (SPDX: {info['license']})", "", f"Use: {USE[corpus.use(info['license'])]}"]
     if credit := info.get("credit"):
         lines += ["", f"Credit: {credit}"]
     if note := info.get("license_note"):
@@ -39,7 +39,7 @@ def licence(name: str) -> str:
                 "added, as it states). The result keeps the provider's terms."]
         if any("-SA-" in p for p in parts):
             made.append("What fidopt added (the pyramids, the alignment, the pairing, the labels it made) is shared under "
-                        "the same licence.")
+                        "the same license.")
     if any("cancerimagingarchive.net" in u for u in info.get("origin", [])):
         made.append(TCIA)
     return "\n".join([*lines, "", *(x for m in made for x in (m, "")), "Source:", "",
@@ -52,10 +52,10 @@ def dataset(name: str) -> list[str]:
     info, found, known, file = descriptor(name), [], set(datasets()), lambda relative: corpus.dataset_file(name, relative)
     if found := flaws("dataset", info):  # the rest reads what these say
         return found
-    if not file("LICENSE.md").exists() or file("LICENSE.md").read_text() != licence(name):
+    if not file("LICENSE.md").exists() or file("LICENSE.md").read_text() != license(name):
         found.append("its LICENSE.md is missing or not the one its descriptor writes (fidopt lint --fix)")
     if "from" not in info and re.search(r"\bBY\b", info["license"]) and not info.get("credit"):
-        found.append("its licence asks to credit the creators, and its descriptor names none (credit)")
+        found.append("its license asks to credit the creators, and its descriptor names none (credit)")
     for track, spec in info["tracks"].items():
         whole = corpus.tracks()[track]
         if spec != {k: whole.get(k) for k in spec} or whole.keys() - spec.keys() - {"datasets", "task"}:
@@ -80,7 +80,7 @@ def dataset(name: str) -> list[str]:
         if "from" in source:
             found.append(f"its source {source_name} takes its cases from another")
         if (corpus.use(info["license"]) == "open") != (corpus.use(source["license"]) == "open"):
-            found.append(f"its licence is not {source_name}'s: it goes beside its source, in the repository of its licence")
+            found.append(f"its license is not {source_name}'s: it goes beside its source, in the repository of its license")
         for key in ("cases", "development"):  # its own list, when it has one, holds images of the source's pairs of that key
             pairs = {c.rsplit("/", 1)[0] if "images" in info["from"] else c for c in info.get(key, [])}
             if not pairs <= set(source.get(key, [])):
@@ -119,7 +119,7 @@ def lint(names: list[str], fix: bool = False) -> int:
     if fix and not names:
         raise SystemExit("name the datasets whose LICENSE.md to write: fidopt lint --fix DATASET")
     for name in names if fix else []:
-        (corpus.writable(name) / "LICENSE.md").write_text(licence(name))
+        (corpus.writable(name) / "LICENSE.md").write_text(license(name))
     found = [(n, p) for n in names or datasets() for p in dataset(n)]
     if not names:
         methods = run.methods()
@@ -128,7 +128,7 @@ def lint(names: list[str], fix: bool = False) -> int:
         found += [(f"note {note.get('method')} on {note.get('dataset')}", p) for note in published.notes() for p in flaws("note", note) or (
             [] if note["method"].partition("#")[0] in apps and note["dataset"] in datasets() else ["names no method or no dataset"])]
         found += [(f"machine {m}", p) for m, card in published.machines().items() for p in flaws("machine", card)]
-        found += [(f"licence {k}", p) for k, v in corpus.licences().items() for p in flaws("licence", v)]
+        found += [(f"license {k}", p) for k, v in corpus.licenses().items() for p in flaws("license", v)]
     for what, problem in found:
         print(f"{what}: {problem}")
     if not found:

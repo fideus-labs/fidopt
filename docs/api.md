@@ -2,7 +2,7 @@
 
 The leaderboards, the datasets and the methods of [fidopt.io](https://fidopt.io) as JSON: read-only, with no key and no
 account, the same data as the pages and written with them each time the site is generated. The API is described in
-OpenAPI 3.1 at [fidopt.io/openapi.json](https://fidopt.io/openapi.json) and named by the API catalogue (RFC 9727) at
+OpenAPI 3.1 at [fidopt.io/openapi.json](https://fidopt.io/openapi.json) and named by the API catalog (RFC 9727) at
 [fidopt.io/.well-known/api-catalog](https://fidopt.io/.well-known/api-catalog).
 
 ```bash

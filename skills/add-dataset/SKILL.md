@@ -1,12 +1,12 @@
 ---
 name: add-dataset
-description: Add, rebuild, fix or review a dataset of the fidopt corpus (registration, segmentation or synthesis), from its screening row to its pull request on the corpus repository of its licence on Hugging Face. Use for checking a dataset's licence, grading its ground truth, drawing its split, sorting a screening row, or reviewing a dataset before admission.
+description: Add, rebuild, fix or review a dataset of the fidopt corpus (registration, segmentation or synthesis), from its screening row to its pull request on the corpus repository of its license on Hugging Face. Use for checking a dataset's license, grading its ground truth, drawing its split, sorting a screening row, or reviewing a dataset before admission.
 license: Apache-2.0
 ---
 
 # Add a dataset
 
-This skill covers the corpus, the datasets fidopt scores methods on (their licences, ground truth, splits, screening
+This skill covers the corpus, the datasets fidopt scores methods on (their licenses, ground truth, splits, screening
 lists and built cases, on Hugging Face as `docs/add-dataset.md`, "On Hugging Face", lays them out), and its parts of
 the docs: `docs/add-dataset.md`, PROTOCOL's section 1, README's corpus section, the corpus repositories' cards and the
 dataset pages of the site.
@@ -21,18 +21,18 @@ descriptor key.
 
 ## Rules
 
-1. **Licence.** Read every statement of terms on the images and on the labels: the deposit's page and its LICENSE
+1. **License.** Read every statement of terms on the images and on the labels: the deposit's page and its LICENSE
    file, the data paper, the challenge's page, registration and data use agreement, the provider's site, and the same
    for every collection the images were taken from. Of one holder, only its latest statement counts, looser or
    stricter; between holders (the dataset's authors, each collection it was taken from, a challenge run by others),
    the most restrictive wins. Record it as `license`, an SPDX expression (`docs/add-dataset.md`, "The descriptor"),
-   and in `license_note` the statements kept and their dates where they differ. A licence `licences.json` does not
+   and in `license_note` the statements kept and their dates where they differ. A license `licenses.json` does not
    list is added there with the use it leaves: `open` (redistribution and commercial use are allowed), `restricted`
    (commercial use is not, redistribution is), or `ask` (it forbids derivatives or redistribution, requires an
-   account, a registration or a signed agreement, or limits use to research without granting a licence; or none is
+   account, a registration or a signed agreement, or limits use to research without granting a license; or none is
    stated, or the data is GPL). When only some cases come from a narrower source, those
-   cases are dropped, not the dataset. A deposit whose files name patients (file names, headers, logs, text burnt into
-   images) is left out whatever its licence, and nothing of it is kept or sent. Which board ranks the dataset and
+   cases are dropped, not the dataset. A deposit whose files name patients (file names, headers, logs, text burned into
+   images) is left out whatever its license, and nothing of it is kept or sent. Which board ranks the dataset and
    which repository holds it follow from that use (PROTOCOL.md, "Two boards"; `docs/add-dataset.md`, "On Hugging
    Face").
 2. **No account, no form, no click-through.** If the data needs one, mark the row `needs an account` or
@@ -71,7 +71,7 @@ descriptor key.
 
 1. **Screen** in the list of its task: `screening.json` (registration), `screening_segmentation.json` or
    `screening_synthesis.json`, at the root of `fideus-labs/fidopt`.
-2. **Before downloading:** licence, access, truth, duplicates (rules 1 to 4). Write down each answer; stop if one fails.
+2. **Before downloading:** license, access, truth, duplicates (rules 1 to 4). Write down each answer; stop if one fails.
 3. **Download only the drawn cases** to a scratch folder (`FIDOPT_WORK`, not `/tmp`). Keep 60 GB free. One or two
    streams to a host at a time; never retry a 403.
 4. **Look**, further than the page asks: one grid for image, mask and truth, plausible spacing, label values against the

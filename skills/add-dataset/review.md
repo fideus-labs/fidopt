@@ -6,8 +6,8 @@ format") first.
 
 For each dataset check, in this order, and stop at the first thing that blocks:
 
-1. **Source and licence.** Open the deposit's page, the data paper, the challenge's pages and those of every
-   collection the images came from yourself, with their dates. The licence must match the most restrictive
+1. **Source and license.** Open the deposit's page, the data paper, the challenge's pages and those of every
+   collection the images came from yourself, with their dates. The license must match the most restrictive
    of the holders' latest statements (rule 1 of the skill). No source that needs an account or a form.
 2. **One subject, one side.** No patient or subject both a test and a development case, in the dataset or across it and
    one already in the corpus; those it shares are declared (`shared_subjects`), and no image is copied. Say how you checked. An image-based check counts only if it was shown to find
@@ -24,10 +24,10 @@ For each dataset check, in this order, and stop at the first thing that blocks:
 7. **`prepare.py`**: it reads as producing the built cases from the public source, pins its versions, and holds no
    path of the machine and no secret.
 
-You may fix small defects inside the dataset's folder `<Name>/`: a wrong licence field, a note that overstates, a
+You may fix small defects inside the dataset's folder `<Name>/`: a wrong license field, a note that overstates, a
 typo. Do not touch anything outside it: the screening lists, the scores, the code, the tests or other
 datasets: report the change you want. Do not commit, push, upload, open a pull request or delete data.
 
 Report, per dataset, one of **READY**, **FIXED-AND-READY** (say what you changed) or **HOLD** (the blocking fact, and
-what would unblock it). Then, in a few lines: licence and use as verified, truth and track, how duplicates were
+what would unblock it). Then, in a few lines: license and use as verified, truth and track, how duplicates were
 checked, what you saw in the cases, what a person must decide, and what you did not check.

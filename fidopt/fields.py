@@ -13,7 +13,7 @@ from . import store
 
 
 def covers(field: sitk.Image, fixed) -> bool:
-    """Does every voxel centre of ``fixed`` (an image, or its geometry read the same way) have a nearest voxel in
+    """Does every voxel center of ``fixed`` (an image, or its geometry read the same way) have a nearest voxel in
     ``field``, the rule a landmark is scored by? The corners of the fixed image answer for all its voxels."""
     n = fixed.GetDimension()
     to_world = np.array(fixed.GetDirection()).reshape(n, n) @ np.diag(fixed.GetSpacing())
@@ -46,7 +46,7 @@ def read(path, fixed, coarse: bool = False) -> sitk.Image:
     if coarse:
         if not (np.allclose(field.GetDirection(), fixed.GetDirection(), atol=1e-4) and covers(field, fixed)):
             raise ValueError(f"{path}: the field is not along the fixed image's axes or does not cover it (a fixed voxel "
-                             f"centre without a nearest voxel in the field).")
+                             f"center without a nearest voxel in the field).")
     elif off := off_grid(field, fixed, str(path)):
         raise ValueError(off)
     return _held(sitk.Cast(field, sitk.sitkVectorFloat32))
@@ -76,7 +76,7 @@ def from_voxels(displacement: np.ndarray, fixed: sitk.Image) -> sitk.Image:
     return _held(field)
 
 
-def grey(image: sitk.Image) -> sitk.Image:
-    """One value a pixel: a colour or multiband image as the mean of its components, any other image as it is."""
+def gray(image: sitk.Image) -> sitk.Image:
+    """One value a pixel: a color or multiband image as the mean of its components, any other image as it is."""
     n = image.GetNumberOfComponentsPerPixel()
     return image if n == 1 else sum(sitk.VectorIndexSelectionCast(image, c, sitk.sitkFloat32) for c in range(n)) / n

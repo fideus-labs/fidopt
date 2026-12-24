@@ -65,12 +65,12 @@
     "paper": {"type": "string", "minLength": 1, "description": "What to cite."},
     "license": {
      "$ref": "#/$defs/spdx",
-     "description": "The licence, as SPDX identifiers joined by AND: of the code and of the weights, of the images and of the annotations. `LicenseRef-<terms>` where SPDX has none. Each is listed in `licences.json`, with its name, its text and the use it leaves, which decides the board or the mark ([the protocol](protocol.md), section 5)."
+     "description": "The license, as SPDX identifiers joined by AND: of the code and of the weights, of the images and of the annotations. `LicenseRef-<terms>` where SPDX has none. Each is listed in `licenses.json`, with its name, its text and the use it leaves, which decides the board or the mark ([the protocol](protocol.md), section 5)."
     },
     "license_note": {"type": "string", "minLength": 1, "description": "What it covers part by part, or what its holders say, where the identifiers do not tell it."},
     "training_license": {
      "$ref": "#/$defs/spdx",
-     "description": "The licence of the data it learnt from, written as `license` is, each dataset as its holders give it: marked beside its results where it is not open. `NONE` when it learnt from none; `NOASSERTION` for a part whose terms are not known."
+     "description": "The license of the data it learned from, written as `license` is, each dataset as its holders give it: marked beside its results where it is not open. `NONE` when it learned from none; `NOASSERTION` for a part whose terms are not known."
     },
     "trained_on": {
      "type": "array",
@@ -180,13 +180,13 @@
     "task": {"$ref": "#/$defs/task", "description": "Its task."},
     "license": {
      "$ref": "#/$defs/spdx",
-     "description": "The licence, as SPDX identifiers joined by AND: of the code and of the weights, of the images and of the annotations. `LicenseRef-<terms>` where SPDX has none. Each is listed in `licences.json`, with its name, its text and the use it leaves, which decides the board or the mark ([the protocol](protocol.md), section 5)."
+     "description": "The license, as SPDX identifiers joined by AND: of the code and of the weights, of the images and of the annotations. `LicenseRef-<terms>` where SPDX has none. Each is listed in `licenses.json`, with its name, its text and the use it leaves, which decides the board or the mark ([the protocol](protocol.md), section 5)."
     },
     "license_note": {"type": "string", "minLength": 1, "description": "What it covers part by part, or what its holders say, where the identifiers do not tell it."},
     "credit": {
      "type": "string",
      "minLength": 1,
-     "description": "The creators and the citation the provider asks for, as its LICENSE.md gives them. Required by an attribution licence."
+     "description": "The creators and the citation the provider asks for, as its LICENSE.md gives them. Required by an attribution license."
     },
     "modalities": {
      "type": "array",
@@ -307,9 +307,9 @@
     {"if": {"not": {"required": ["from"]}}, "then": {"required": ["source", "split"]}}
    ]
   },
-  "licence": {
+  "license": {
    "type": "object",
-   "description": "licences.json, one licence",
+   "description": "licenses.json, one license",
    "properties": {
     "name": {"type": "string", "minLength": 1, "description": "Its name."},
     "url": {"type": "string", "minLength": 1, "description": "Its text."},

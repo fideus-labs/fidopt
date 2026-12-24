@@ -51,7 +51,7 @@ For a segmentation or a synthesis, the image a method reads is `case.image`, and
 a synthesis's real image is `case.target`, and its mask `case.mask`.
 
 ```bash
-# fields, in the dataset's unit: millimetres unless its page says otherwise
+# fields, in the dataset's unit: millimeters unless its page says otherwise
 fidopt score my_method L2R_ThoraxCBCT --outputs /path/to/fields --dev
 # Learn2Reg displacements, in voxels
 fidopt score my_method L2R_ThoraxCBCT --outputs /path/to/disp --voxels --dev

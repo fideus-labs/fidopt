@@ -106,7 +106,7 @@ def files() -> str:
             out += [f"| `{path}{key}` | {value.get('description', '').replace('|', chr(92) + '|')}{choice}{needed} |", *(rows(value, f"{path}{key}.") if "properties" in value else [])]
         return out
     out = []
-    for name in ("dataset", "app", "preset", "licence", "machine", "note", "leaderboard"):
+    for name in ("dataset", "app", "preset", "license", "machine", "note", "leaderboard"):
         out.append(f"## {defs[name]['description'].rstrip('.')}\n\n" + "\n".join(["| Key | What it says |", "|---|---|", *rows(defs[name])]))
         if name == "app":
             out.append("Beside these, an `app.json` holds KonfAI's own keys, " + ", ".join(f"`{k}`" for k, v in defs["app"]["properties"].items() if v is True)

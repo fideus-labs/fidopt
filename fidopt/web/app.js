@@ -224,7 +224,7 @@ document.addEventListener("change", event => {
   if (input?.files.length) edgeGiven(input.closest(".edge"), {[input.dataset.edgeFile]: input.files[0]}).catch(error => input.closest(".edge").said(error.message, null));
 });
 document.addEventListener("input", event => { if (event.target.matches(".scene input")) event.target.parentElement.style.setProperty("--x", `${event.target.value}%`); });
-// A card of the methods' catalogue opens its method over the page: its picture and where to run it, its page a link
+// A card of the methods' catalog opens its method over the page: its picture and where to run it, its page a link
 // away. A click that asks for another tab goes to that page. On a card, the line over the
 // picture follows the pointer.
 document.addEventListener("click", event => {

@@ -1,6 +1,6 @@
 # What each file says
 
-Everything people declare to fidopt, about a dataset, a method, a licence, a machine or a result, is in a JSON file on
+Everything people declare to fidopt, about a dataset, a method, a license, a machine or a result, is in a JSON file on
 Hugging Face. One contract holds for all of them, [`fidopt/contract.json`](https://github.com/fideus-labs/fidopt/blob/main/fidopt/contract.json),
 and `fidopt lint` checks it:
 

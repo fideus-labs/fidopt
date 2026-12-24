@@ -22,16 +22,16 @@ it was written from, voxel for voxel, and gives a method the NIfTI it expects).
 A dataset may take its cases from another's pairs without a file copied (``"from"`` in its descriptor): each image
 of a pair is a segmentation case, ``<pair>/<side>``, with that side's mask and label map; a pair is a synthesis case,
 its ``source`` image and its ``target``. What it inherits, its cases, its development cases, its label names, its
-licence, ``descriptor`` resolves; and the partition follows the image: a test pair's images are test cases.
+license, ``descriptor`` resolves; and the partition follows the image: a test pair's images are test cases.
 A large dataset (``"large": true``: whole slides, light-sheet volumes) has images that do not fit in memory: its
 stores are built block by block and read a level at a time (large.py).
 
 What a method may read sits beside the pair; what it is scored against sits in truth/, which a method is never given.
-A 2D dataset (``"dimension": 2`` in its descriptor) has the same files in 2D: images as delivered, a colour or
+A 2D dataset (``"dimension": 2`` in its descriptor) has the same files in 2D: images as delivered, a color or
 multiband one a vector a pixel, and landmarks x,y. Its ``"unit"`` names the unit of its spacing and of every distance
 measured on it: the unit of the provider's pixel size (µm for a slide, m for a satellite image), or ``"px"`` with a
 spacing of 1 when none is given. Everywhere else the unit is the mm.
-A dataset is described by <name>/dataset.json in the corpus repository of its licence on Hugging Face (CORPORA): its
+A dataset is described by <name>/dataset.json in the corpus repository of its license on Hugging Face (CORPORA): its
 modalities, its cases, where it comes from. Nothing else about a dataset lives in the code.
 
 Where a dataset has an official split, its test cases are that split. Where it has none, they are drawn: the
@@ -50,16 +50,16 @@ from pathlib import Path
 
 import huggingface_hub
 
-#: The corpus on Hugging Face, one repository a licence, never mixed: the datasets that may be used for any purpose
-#: (an open licence), then the others (restricted, and those not redistributed: a descriptor without its cases). Each holds one folder
-#: a dataset: its descriptor, licence, prepare.py, checksums, alignment, thumbnail, transforms, and its development and
+#: The corpus on Hugging Face, one repository a license, never mixed: the datasets that may be used for any purpose
+#: (an open license), then the others (restricted, and those not redistributed: a descriptor without its cases). Each holds one folder
+#: a dataset: its descriptor, license, prepare.py, checksums, alignment, thumbnail, transforms, and its development and
 #: test cases; the first also the maintainers' surveys (screening.json, truth_tools.json) and the tools the prepare scripts
 #: share (tools/), which no dataset changes.
 CORPORA = {"open": "fideus-labs/fidopt", "restricted": "fideus-labs/fidopt-restrictive"}
 
 
 def corpus_of(license: str) -> str:
-    """The corpus repository of a dataset of this licence: those open to any use have their own."""
+    """The corpus repository of a dataset of this license: those open to any use have their own."""
     return CORPORA["open" if use(license) == "open" else "restricted"]
 #: The folders of a corpus repository that are not read to know its datasets: the cases themselves
 CASES = {"development", "test", "examples"}
@@ -118,7 +118,7 @@ def _fetch(repo: str) -> Path:
 
 
 def _fetch_dataset(here: Path) -> None:
-    """The dataset's folder of a fetched copy, all but its cases: its licence, prepare.py, checksums, alignment,
+    """The dataset's folder of a fetched copy, all but its cases: its license, prepare.py, checksums, alignment,
     thumbnail, transforms; once a revision (``.fetched`` in the folder)."""
     repo, revision, done = _FETCHED[here.parent], here.parent.name, here / ".fetched"
     if done.exists() or here in _UNREACHED:
@@ -211,38 +211,38 @@ def sibling(dataset: str):
 
 
 def common(name: str) -> Path:
-    """A survey of the maintainers (screening.json, truth_tools.json, licences.json): the first folder's that holds it."""
+    """A survey of the maintainers (screening.json, truth_tools.json, licenses.json): the first folder's that holds it."""
     return next((f / name for f in folders() if (f / name).exists()), folders()[0] / name)
 
-#: The file at the root of the corpus that lists every licence a dataset or a method names: its name, its text, its use
-LICENCES = "licences.json"
+#: The file at the root of the corpus that lists every license a dataset or a method names: its name, its text, its use
+LICENSES = "licenses.json"
 
 
 @functools.cache
-def licences() -> dict[str, dict]:
+def licenses() -> dict[str, dict]:
     """{SPDX identifier: {name, url, use}}. The use it leaves: ``open``, any purpose, commercial included; ``restricted``,
     non-commercial, research only or terms of its own; ``ask``, data that is not redistributed."""
-    return json.loads(common(LICENCES).read_text())["licences"]
+    return json.loads(common(LICENSES).read_text())["licenses"]
 
 
 def use(license: str | None) -> str:
-    """The use an SPDX expression leaves, its narrowest part's; one that names no licence, or one not listed, is restricted."""
-    return max((licences().get(part, {}).get("use", "restricted") for part in (license or "").split(" AND ")), key=("open", "restricted", "ask").index)
+    """The use an SPDX expression leaves, its narrowest part's; one that names no license, or one not listed, is restricted."""
+    return max((licenses().get(part, {}).get("use", "restricted") for part in (license or "").split(" AND ")), key=("open", "restricted", "ask").index)
 
 
-def licence_name(license: str | None, closed: bool = False) -> str:
+def license_name(license: str | None, closed: bool = False) -> str:
     """An SPDX expression in words, or its parts that are not open alone."""
     parts = [part for part in (license or "").split(" AND ") if part and not (closed and use(part) == "open")]
-    return " and ".join(licences().get(part, {}).get("name", part) for part in parts) or "no licence declared"
+    return " and ".join(licenses().get(part, {}).get("name", part) for part in parts) or "no license declared"
 
 
 def restriction(info: dict) -> str | None:
-    """What is marked beside a dataset or a method that is not open: the parts of its licence (``license``) that are not,
-    or the licence of the data its weights learnt from (``training_license``). None when both are."""
+    """What is marked beside a dataset or a method that is not open: the parts of its license (``license``) that are not,
+    or the license of the data its weights learned from (``training_license``). None when both are."""
     if use(info.get("license")) != "open":
-        return licence_name(info.get("license"), closed=True)
+        return license_name(info.get("license"), closed=True)
     data = info.get("training_license", "NONE")
-    return None if data == "NONE" or use(data) == "open" else f"trained on data under {licence_name(data, closed=True)}"
+    return None if data == "NONE" or use(data) == "open" else f"trained on data under {license_name(data, closed=True)}"
 
 
 def root() -> Path:
@@ -338,12 +338,12 @@ CONTRACT = Path(__file__).parent / "contract.json"
 
 
 def flaws(kind: str, info: dict) -> list[str]:
-    """What is wrong with what a file of this kind says (contract.json), its licences among those licences.json lists."""
+    """What is wrong with what a file of this kind says (contract.json), its licenses among those licenses.json lists."""
     from jsonschema import Draft202012Validator  # here: few commands need it
     contract = Draft202012Validator({**json.loads(CONTRACT.read_text()), "$ref": f"#/$defs/{kind}"})
     parts = {part for key in ("license", "training_license") if isinstance(info.get(key), str) for part in info[key].split(" AND ")}
     return ([f"{'.'.join(map(str, e.absolute_path)) or 'it'}: {e.message}"[:300] for e in contract.iter_errors(info)]
-            + [f"{part} is not in {LICENCES}, with its name and the use it leaves" for part in sorted(parts - {"NONE", *licences()})])
+            + [f"{part} is not in {LICENSES}, with its name and the use it leaves" for part in sorted(parts - {"NONE", *licenses()})])
 
 
 def descriptor(dataset: str) -> dict:
@@ -367,7 +367,7 @@ def descriptor(dataset: str) -> dict:
 
 
 def admitted(dataset: str) -> bool:
-    """Is the dataset on the official leaderboards? Its licence must be open (``license``, every part of it). And the maintainers must have accepted it: a dataset brought to the benchmark carries ``"unofficial": true``
+    """Is the dataset on the official leaderboards? Its license must be open (``license``, every part of it). And the maintainers must have accepted it: a dataset brought to the benchmark carries ``"unofficial": true``
     until then, and is ranked on the research board only."""
     info = descriptor(dataset)
     return not info.get("unofficial") and use(info.get("license")) == "open"
@@ -619,7 +619,7 @@ class Case:
 
     @property
     def other_labels(self) -> dict[str, tuple[Path, Path]]:
-        """The case's other label sets (tumours that change under treatment, a network's organs next to expert
+        """The case's other label sets (tumors that change under treatment, a network's organs next to expert
         labels): each scored like the labels, shown on the boards and never ranked."""
         names = sorted(p.name[len("fixed_labels_"):].removesuffix(".ome.zarr") for p in (self.folder / "truth").glob("fixed_labels_*.ome.zarr"))
         pairs = {name: (self._optional(f"truth/fixed_labels_{name}.ome.zarr"), self._optional(f"truth/moving_labels_{name}.ome.zarr")) for name in names}

@@ -2,7 +2,7 @@
 
 `fidopt site OUT` writes it with the pages, from the same data: OUT/api/v1/index.json, the lists (leaderboards.json,
 datasets.json, methods.json) and one file a leaderboard, a dataset and a method (leaderboards/NAME.json, ...). It is
-described by OUT/openapi.json (OpenAPI 3.1, SPEC) and named by the catalogue at /.well-known/api-catalog (RFC 9727),
+described by OUT/openapi.json (OpenAPI 3.1, SPEC) and named by the catalog at /.well-known/api-catalog (RFC 9727),
 which the site's Worker (web/worker.mjs) serves from OUT/api/catalog.json: the workflow's artifact holds no hidden
 folder. An address under /api/ that is no file, or a request that is no GET, gets a problem details object (RFC 9457)
 from the Worker. SPEC describes each field.
@@ -127,8 +127,8 @@ _links_schema = {"url": {**_url, "description": "The page, in HTML."}, "markdown
 _object = lambda properties, required=None, description="": {  # noqa: E731
     "type": "object", "description": description, "properties": properties, "required": required or list(properties)}
 TASK = {"type": "string", "enum": ["registration", "segmentation", "synthesis"]}
-LICENSE = {"type": ["string", "null"], "description": "The licence, as SPDX identifiers joined by AND."}
-RESTRICTION = {"type": ["string", "null"], "description": "What is not open in its licence, or in that of the data it learnt from; null when it is open."}
+LICENSE = {"type": ["string", "null"], "description": "The license, as SPDX identifiers joined by AND."}
+RESTRICTION = {"type": ["string", "null"], "description": "What is not open in its license, or in that of the data it learned from; null when it is open."}
 SCHEMAS = {
     "Index": _object({"name": _str, "version": _str, "fidopt": {**_str, "description": "The version of fidopt that wrote the site."},
                       "generated": {**_str, "format": "date"}, "openapi": _url, "documentation": _url,
@@ -146,7 +146,7 @@ SCHEMAS = {
     "DatasetSummary": _object({
         "name": _str, "title": _str, "task": TASK, "description": _str, "modalities": _strings,
         "region": _strings, "setting": _nullable(_str), "license": LICENSE, "restriction": RESTRICTION,
-        "admitted": {**_bool, "description": "Ranked on the official leaderboards (an open licence); otherwise on the research board only."},
+        "admitted": {**_bool, "description": "Ranked on the official leaderboards (an open license); otherwise on the research board only."},
         "unit": {**_str, "description": "What its distances are in: mm, µm, nm or m, or px where the provider gives no pixel size."},
         "test_cases": _int, "leaderboards": _strings, **_links_schema}),
     "Dataset": {"allOf": [_ref("DatasetSummary"), _object({
@@ -189,7 +189,7 @@ SCHEMAS = {
         "version": _nullable(_str), "device": _nullable(_str), "modalities": _strings, "source": _nullable(_str), "paper": _nullable(_str),
         "presets": _strings, "datasets_ranked": _int, **_links_schema}),
     "Method": {"allOf": [_ref("MethodSummary"), _object({
-        "structures": _strings, "trained_on": _nullable({**_strings, "description": "The datasets its weights learnt from; null when it does not say."}),
+        "structures": _strings, "trained_on": _nullable({**_strings, "description": "The datasets its weights learned from; null when it does not say."}),
         "results": {"type": "array", "description": "Its lines on every dataset: on its leaderboard, or on a protocol's board.",
                     "items": {"allOf": [_ref("Line"), _object({"dataset": _str, "dataset_title": _str})]}}})]},
     "Problem": _object({"type": _url, "title": _str, "status": _int, "detail": _str, "instance": _str,
@@ -209,15 +209,15 @@ OPERATIONS = [  # (path, operationId, tag, summary, description, parameter's des
      "The methods of one leaderboard, best first, with their place on each of its datasets.",
      "The leaderboard's name, as listLeaderboards gives it (for example heart-mr-same).", _ref("Leaderboard")),
     ("datasets.json", "listDatasets", "Datasets", "List the datasets",
-     "Every dataset of the corpus: its task, kind of image, region, licence and number of test cases.", None, _list("datasets", "DatasetSummary")),
+     "Every dataset of the corpus: its task, kind of image, region, license and number of test cases.", None, _list("datasets", "DatasetSummary")),
     ("datasets/{name}.json", "getDataset", "Datasets", "Get a dataset and its leaderboard",
      "One dataset: its test and development cases, where it comes from, what checks a result, and every method's line on it, "
      "a prompted method's on the board of its protocol.",
      "The dataset's name, as listDatasets gives it (for example ACDC).", _ref("Dataset")),
     ("methods.json", "listMethods", "Methods", "List the methods",
-     "Every method: its KonfAI app, version, licence, task, and the number of datasets it is ranked on.", None, _list("methods", "MethodSummary")),
+     "Every method: its KonfAI app, version, license, task, and the number of datasets it is ranked on.", None, _list("methods", "MethodSummary")),
     ("methods/{name}.json", "getMethod", "Methods", "Get a method and its results",
-     "One method: what it is, what its weights learnt from, and its line on every dataset it ran on, each with its protocol.",
+     "One method: what it is, what its weights learned from, and its line on every dataset it ran on, each with its protocol.",
      "The method's name, as listMethods gives it (for example fideus-labs--fidopt-registration--ANTs_SyN).", _ref("Method")),
 ]
 

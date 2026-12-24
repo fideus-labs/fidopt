@@ -22,16 +22,16 @@ const links = urls => (urls || []).map(url => web(url)
 const facts = pairs => `<dl class="facts">${pairs.filter(([, value]) => value)
   .map(([key, value]) => `<div><dt>${esc(key)}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
 const tag = (text, tone = "", tip) => `<span class="tag ${tone}"${attrs({title: tip})}>${esc(text)}</span>`;
-// What is marked beside a method: its licence, or that of the data it learnt from, when it is not an open one.
-const unopen = why => why ? tag(why, "warn", "Its licence, or the licence of the data it learnt from, is not among the open ones.") : "";
-// A place, in its colour.
+// What is marked beside a method: its license, or that of the data it learned from, when it is not an open one.
+const unopen = why => why ? tag(why, "warn", "Its license, or the license of the data it learned from, is not among the open ones.") : "";
+// A place, in its color.
 const pos = p => p == null ? "" : `<span class="pos p${Math.min(p, 4)}">${p}</span>`;
-// A licence in words, each part linked to its text, and what its holders say where that does not tell it.
-const licenceOf = info => info.license.split(" AND ").map(part => D.licences[part] ?? {name: part})
+// A license in words, each part linked to its text, and what its holders say where that does not tell it.
+const licenseOf = info => info.license.split(" AND ").map(part => D.licenses[part] ?? {name: part})
   .map(l => l.url ? `<a href="${esc(l.url)}" rel="noopener">${esc(l.name)}</a>` : esc(l.name)).join(" and ");
-// What keeps a dataset off the official board, the research one ranking it: its licence, or the maintainers' word to come.
+// What keeps a dataset off the official board, the research one ranking it: its license, or the maintainers' word to come.
 const apart = dataset => SETS[dataset].admitted ? "" : isOpen(dataset) ? tag("unofficial", "warn", "Brought to the benchmark, not accepted yet: ranked on the research board only.")
-  : tag(SETS[dataset].restriction, "warn", "Not an open licence: ranked on the research board only.");
+  : tag(SETS[dataset].restriction, "warn", "Not an open license: ranked on the research board only.");
 const copyable = (text, shown = esc(text)) => `<div class="copyable"><pre>${shown}</pre><button class="chip copy" type="button" data-script>Copy</button></div>`;
 const scroll = (table, cls = "") => `<div class="scroll"><table${attrs({class: cls || null})}>${table}</table></div>`;
 // Names in a sentence: "A", "A and B", "A, B and C".
@@ -112,7 +112,7 @@ const thumb = (d, lazy = false) => { const task = SETS[d]?.task;
 const methodTags = name => { const m = about(name), [, how] = named(appAt(name));
   return tag(TASKS[m.task ?? "registration"]) + tag(m.device.toUpperCase()) + (how ? tag(how) : ""); };
 // A method's picture under a line the reader moves: a result as its app shows it on one side, what it was made from on
-// the other (preview_input.webp; the same result in grey for an app that carries one picture).
+// the other (preview_input.webp; the same result in gray for an app that carries one picture).
 const ACROSS = {registration: ["Aligned", "Before"], synthesis: ["Result", "Input"]};
 const scene = (name, lazy = "") => { const ref = D.known[name].app;
   if (!(ref in D.previews)) return "";
@@ -121,7 +121,7 @@ const scene = (name, lazy = "") => { const ref = D.known[name].app;
     + `${sides ? sides.map(side => `<b>${side}</b>`).join("") : ""}<input type="range" value="56" aria-label="Move the line across the picture"></span></div>`; };
 // How a method is run: its app as it is or one of its presets and, for the one chosen, where to run it: in the browser with
 // KonfAI Edge, in a terminal, in Python, or in 3D Slicer with the SlicerKonfAI extension. Beside it, its picture. The
-// box stands first on the method's page; `over`, it is the window a card of the catalogue opens, under the method's
+// box stands first on the method's page; `over`, it is the window a card of the catalog opens, under the method's
 // name and with a link to its page.
 const WHERE = {edge: "Browser", slicer: "3D Slicer", terminal: "Terminal", python: "Python"};
 // In the browser, for an app KonfAI Edge runs from Hugging Face (D.edge), in three steps: an image (the reader's, or the

@@ -294,8 +294,8 @@ def test_a_dataset_shows_its_challenges_own_leaderboards(drawn_data):
     assert "Phase &lt;one&gt;" not in site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"]
 
 
-def test_a_licence_that_is_not_open_is_marked_wherever_its_method_is_ranked(drawn_data):
-    """The licence a method's line is marked with is beside its name in its dataset's table, in the first lines of a
+def test_a_license_that_is_not_open_is_marked_wherever_its_method_is_ranked(drawn_data):
+    """The license a method's line is marked with is beside its name in its dataset's table, in the first lines of a
     card and in a ranking over several datasets; the days its lines ran are on its page; what lines measured on two
     machines cost is not compared."""
     content = json.loads(drawn_data)
@@ -428,7 +428,7 @@ globalThis.fetch = async (address, options = {}) => {
   const url = new URL(address, "https://fidopt.io/"), [, num, path] = url.pathname.match(/refs%2Fpr%2F(\d+)\/(.+)$/) ?? [];
   if (url.host !== "huggingface.co") return {ok: false, status: 404};  // a static host: no votes kept
   if (!url.pathname.endsWith("/discussions") && !num) return {ok: false, status: 404};
-  const repo = url.pathname.includes("/fidopt-restrictive/") ? hub.restrictive : hub;  // the corpus of each licence
+  const repo = url.pathname.includes("/fidopt-restrictive/") ? hub.restrictive : hub;  // the corpus of each license
   const per = hub.per ?? 50, at = per * (+url.searchParams.get("p") || 0);  // Hugging Face's pages of pull requests
   if (num && url.pathname.startsWith("/datasets/")) return json(Object.fromEntries(repo.files[num])[path]);
   const under = num && repo.files[num].filter(([file]) => file.startsWith(`${path}/`));
@@ -538,7 +538,7 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     assert "beside your files: <code>labels.nii.gz</code> and <code>liver (1).nii.gz</code>, renamed <code>liver_1_.nii.gz</code>." in hand and "Correct the reference of Set, case c2" in hand
     # a file is read before it is sent: what it holds, or why it cannot go
     *others, between, whole = seen["checks"]
-    assert between == {"wrong": "it holds 0.5, between two labels: it was interpolated. Resample a label map with the nearest neighbour"} and whole["changes"] == "1 voxel: 1 (+1)"
+    assert between == {"wrong": "it holds 0.5, between two labels: it was interpolated. Resample a label map with the nearest neighbor"} and whole["changes"] == "1 voxel: 1 (+1)"
     assert [next(iter(c.items())) for c in others] == [
         ("said", "2 points in each image."), ("wrong", "fixed_landmarks.csv, row 1: a row is x,y,z, numbers alone, with no header"),
         ("wrong", "the fixed image has 1 points, the moving one 2: a row is the same point in both"),
@@ -550,7 +550,7 @@ def test_a_corrected_file_is_compared_on_the_voxels_whatever_the_order_of_its_ax
     """A tool may write the same image with an axis reversed or two swapped: the same voxels, read in the corpus's order
     before they are compared. An image moved by a voxel, or on other voxels, is not on the same grid."""
     grid = {"data": list(range(6)), "dims": [3, 2], "spacing": [1, 2], "origin": [0, 0], "direction": [1, 0, 0, 1]}
-    turned = {"data": [2, 5, 1, 4, 0, 3], "dims": [2, 3], "spacing": [2, 1], "origin": [2, 0], "direction": [0, -1, 1, 0]}  # y first, then x backwards
+    turned = {"data": [2, 5, 1, 4, 0, 3], "dims": [2, 3], "spacing": [2, 1], "origin": [2, 0], "direction": [0, -1, 1, 0]}  # y first, then x backward
     moved = {**turned, "origin": [3, 0]}
     held = lambda image: f"{{...{json.dumps(image)}, data: Int16Array.from({image['data']})}}"
     empty = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}})
@@ -648,7 +648,7 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     assert (out / "thumbs/me/Apps/Reg.webp").read_bytes() == b"RIFF"
     cards = (out / "methods/index.html").read_text()  # the card of reg, of the three: the others show their name
     assert cards.count('<img src="../thumbs/me/Apps/Reg.webp"') == 2 and cards.count('class="scene none"') == 2
-    page = (out / "method/me--Apps--Reg/index.html").read_text()  # the result, and the same in grey past the line: this app carries one picture
+    page = (out / "method/me--Apps--Reg/index.html").read_text()  # the result, and the same in gray past the line: this app carries one picture
     assert page.count('<img src="../../thumbs/me/Apps/Reg.webp"') == 2 and 'class="scene' not in (out / "method/me--Apps--Seg/index.html").read_text()
     assert "konfai-apps infer me/Apps:Reg <span>-i fixed.nii.gz</span> <span>-i moving.nii.gz</span> <span>-o out</span>" in page  # an option with its value
     assert 'data-way="terminal"' in page and "data-script" not in page  # the choices are the app's: a plain page gives the command
@@ -755,7 +755,7 @@ def test_a_page_says_what_its_app_needs_and_which_starts_were_redone(monkeypatch
 
 
 def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypatch, tmp_path):
-    """A card of the catalogue is a KonfAI app, a folder that holds its app.json: it takes its name and its presets
+    """A card of the catalog is a KonfAI app, a folder that holds its app.json: it takes its name and its presets
     there, the app as it is and each preset being what the benchmark runs; an app that runs only through its presets
     offers no other choice."""
     sample_hub(monkeypatch, tmp_path / "hub")
@@ -881,7 +881,7 @@ def test_the_worker_serves_markdown_to_a_reader_that_asks_and_html_to_the_others
         status, kind, allow, _, body, _ = said[f"{method} /api/v1/{'datasets/ACDC' if method == 'POST' else 'index'}.json"]
         assert (status, kind, allow, json.loads(body)["code"]) == (405, problem, "GET, HEAD, OPTIONS", "method_not_allowed")
     assert said["OPTIONS /api/v1/index.json"][:4] == [204, None, "GET, HEAD, OPTIONS", "*"]
-    # the catalogue (RFC 9727) at its well-known address, in its own media type
+    # the catalog (RFC 9727) at its well-known address, in its own media type
     catalog = 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"'
     assert f"const CATALOG = '{catalog}';" in (WEB / "worker.mjs").read_text()  # the Worker's media type
     link = '</.well-known/api-catalog>; rel="api-catalog"'  # RFC 9727, section 2: on HEAD, and on GET
@@ -939,8 +939,8 @@ def _validator(spec: dict, path: str) -> jsonschema.Draft202012Validator:
 def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(sample_site):
     """api.py: each file under api/v1/ is what its operation in openapi.json says it returns (its JSON Schema); every
     operation has a unique operationId, a description, typed parameters and a response schema, and an error response;
-    every dataset, method and leaderboard of the pages has its file; the catalogue (RFC 9727) names the description;
-    _headers gives the catalogue its media type and lets any origin read the API; llms.txt and the pages lead to it."""
+    every dataset, method and leaderboard of the pages has its file; the catalog (RFC 9727) names the description;
+    _headers gives the catalog its media type and lets any origin read the API; llms.txt and the pages lead to it."""
     out = sample_site
     spec = json.loads((out / "openapi.json").read_text())
     assert spec["openapi"] == "3.1.0" and spec["servers"] == [{"url": "https://fidopt.io"}]
@@ -972,7 +972,7 @@ def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(sam
     catalog = json.loads((out / "api/catalog.json").read_text())["linkset"][0]  # served at /.well-known/api-catalog
     assert catalog["service-desc"] == [{"href": f"{site.SITE}openapi.json", "type": "application/openapi+json"}] and catalog["service-doc"]
     headers = (out / "_headers").read_text()
-    # every file of the API, the catalogue's own address (api/catalog.json) included, read from any origin
+    # every file of the API, the catalog's own address (api/catalog.json) included, read from any origin
     assert "/api/*\n  Access-Control-Allow-Origin: *" in headers and 'rel="api-catalog"' in headers
     assert f"{site.SITE}openapi.json" in (out / "llms.txt").read_text() and "/api/v1/index.json" in (out / "llms.txt").read_text()
     index = (out / "index.html").read_text()
@@ -998,7 +998,7 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
     assert [l["method"] for l in dataset["leaderboard"]] == ["me--Apps--Seg"] and set(dataset["prompted"]) == {"box", "click"}
     assert [(r["protocol"], r["scores"]) for r in prompt["results"]] == [("box", {"dice": 0.9, "dice_first": 0.85}), ("click", {"dice": 0.7, "dice_auc": 0.6})]
     assert prompt["datasets_ranked"] == 0 and files["api/v1/methods/me--Apps--Seg.json"]["datasets_ranked"] == 1
-    assert files["api/v1/leaderboards/t.json"]["ranking"][0]["restriction"] == "GPL 3.0"  # the preset's licence, not its app's
+    assert files["api/v1/leaderboards/t.json"]["ranking"][0]["restriction"] == "GPL 3.0"  # the preset's license, not its app's
     assert dataset["notes"] == [] and dataset["source"] == ["https://example.org"]  # a descriptor's string, as a list
     spec = site.api.spec(site.SITE, site.DOCS)
     for path, body in files.items():

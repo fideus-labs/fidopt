@@ -2,7 +2,7 @@
 
     python skills/add-dataset/scripts/thumbs.py [DATASET ...]     every dataset in a track, or the ones named
 
-A dataset's thumbnail is <name>/thumb.webp beside its descriptor, in the corpus repository of its licence: a picture is a
+A dataset's thumbnail is <name>/thumb.webp beside its descriptor, in the corpus repository of its license: a picture is a
 part of the data. It is written into the local copy of that repository FIDOPT_DATASETS names first, to be sent with
 the dataset's pull request.
 
@@ -75,7 +75,7 @@ def view(image: sitk.Image, labels, marks, info: dict):
     """A 3D image's slice to show, as (picture, labels, dots, pixel aspect): across the thickest axis when the voxels
     are anisotropic (the plane it was acquired in), else across the head-foot axis; a PET as a coronal maximum
     projection. Rows run head to foot (or front to back), columns the patient's right to left (or front to back)."""
-    grey = sitk.GetArrayFromImage(image)
+    gray = sitk.GetArrayFromImage(image)
     spacing, direction = np.array(image.GetSpacing()), np.array(image.GetDirection()).reshape(3, 3)
     pet = info.get("modalities", [""])[0] == "pet"
     if pet:
@@ -93,11 +93,11 @@ def view(image: sitk.Image, labels, marks, info: dict):
     elif labels is not None and labels.any():
         k = int(np.argmax((labels > 0).sum(axis=tuple(a for a in range(3) if a != axis))))
     elif marks is not None and len(marks):
-        k = int(np.bincount(np.clip(np.round(marks[:, across]).astype(int), 0, grey.shape[axis] - 1)).argmax())
+        k = int(np.bincount(np.clip(np.round(marks[:, across]).astype(int), 0, gray.shape[axis] - 1)).argmax())
     else:
-        body = grey > np.percentile(grey, 60)
+        body = gray > np.percentile(gray, 60)
         occupied = np.flatnonzero(body.any(axis=tuple(a for a in range(3) if a != axis)))
-        k = int(occupied.mean()) if occupied.size else grey.shape[axis] // 2
+        k = int(occupied.mean()) if occupied.size else gray.shape[axis] // 2
 
     def flip_rows(a):
         w, sign = world_axis(direction, a), direction[world_axis(direction, a), a]
@@ -111,7 +111,7 @@ def view(image: sitk.Image, labels, marks, info: dict):
         if flip_rows(columns):  # the same rule along the columns: right, front or head on the left
             s = s[:, ::-1]
         return s
-    picture = oriented(grey, pet)
+    picture = oriented(gray, pet)
     lab = oriented(labels, pet) if labels is not None else None
     dots = None
     if marks is not None and len(marks) and not pet:
@@ -172,7 +172,7 @@ def render(dataset: str) -> Image.Image:
         if pet:
             g = 255 - g  # a PET maximum projection reads dark on white
         rgb = np.repeat(g.astype(np.uint8)[..., None], 3, axis=2)
-    # the crop: the foreground's box, a margin, made square in millimetres
+    # the crop: the foreground's box, a margin, made square in millimeters
     ys, xs = np.nonzero(fore) if fore.any() else (np.array([0, cut.shape[0] - 1]), np.array([0, cut.shape[1] - 1]))
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     side_mm = max((y1 - y0) * aspect, x1 - x0) * 1.08
