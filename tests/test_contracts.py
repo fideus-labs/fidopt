@@ -2617,6 +2617,7 @@ def test_the_nearest_reading_of_a_field_tells_its_convention():
     assert check.told({"as written": 1.28, "negated": 11.0, "components reversed": 3.9})[0] == "OK"  # as loose as XFeat
     assert check.told({"as written": 9.0, "negated": 0.3, "components reversed": 6.0})[0] == "FAILED"
     assert check.told({"as written": 11.0, "negated": 1.28, "components reversed": 9.0})[0] == "FAILED"
+    assert [check.told({"as written": w, "negated": n})[0] for w, n in ((1.0, 2.0), (2.0, 1.0))] == ["OK", "FAILED"]  # exactly twice
     assert check.told({"as written": 4.25, "negated": 9.0, "components reversed": 4.88})[0] == "UNDECIDED"
     assert check.told({"as written": 5.6, "negated": 6.5, "components reversed": 4.9})[0] == "UNDECIDED"  # hardly registered: no reading is near
     assert check.told({"as written": 3.07, "negated": 9.3, "spacing forgotten": 1.79})[0] == "UNDECIDED"  # a right field that recovers half of t

@@ -98,9 +98,9 @@ def told(errors: dict[str, float]) -> tuple[str, str]:
     """The verdict of one synthetic pair from how far each reading of the field lands from t, and why: the reading that
     lands twice as close as the other is the right one, however closely the method registers."""
     written, best = errors["as written"], min((k for k in errors if k != "as written"), key=errors.get)
-    if 2 * written < errors[best]:
+    if 2 * written <= errors[best]:
         return "OK", ""
-    if 2 * errors[best] < written:
+    if 2 * errors[best] <= written:
         return "FAILED", f"read {best}, the field lands twice as close to t as it does as written: a wrong convention"
     return "UNDECIDED", f"the field lands about as close to t read {best} as it does as written: the method hardly registered this pair"
 
