@@ -29,7 +29,7 @@ function truthSection(name, part) {
 // changed and the corrections it took; the leaderboard ranks the newest some method has been scored on.
 function versionsOf(name) {
   const {versions = [], ranked} = SETS[name].truth, current = versions.at(-1)?.id;
-  if (!versions.length) return `<p class="small">One version so far: the ground truth as its provider released it.</p>`;
+  if (!versions.length) return `<p class="small">One version so far: no correction has been taken yet.</p>`;
   const pr = url => /^https:\/\/huggingface\.co\//.test(url) ? `<a href="${esc(url)}" rel="noopener">#${esc(url.split("/").pop())}</a>` : esc(url);
   return scroll(`<thead><tr><th>Version</th><th>Date</th><th>What changed</th><th>Corrections</th><th></th></tr></thead><tbody>${versions.toReversed().map(v =>
       `<tr><td><code>${esc(v.id)}</code></td><td class="small">${esc(v.date ?? "")}</td><td class="small wide">${esc(v.what ?? "")}</td><td>${(v.corrections ?? []).map(pr).join(" ")}</td>`

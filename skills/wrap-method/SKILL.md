@@ -41,7 +41,8 @@ What an app is given and what it returns, task by task, is `docs/contract.md`: r
 4. **Write `Prediction.yml`** from `templates/<task>/Prediction.yml`: only `classpath`, the settings under the
    net class and `train_name` change (a segmentation with more than 255 labels casts its output to `int32`).
 5. **Write `app.json`** from `templates/<task>/app.json`: what runs, at which pin, with which settings, how to cite;
-   the mask input says whether the method uses it; `"license"` is the SPDX identifier of the authors' code; a
+   the mask input says whether the method uses it; `"license"` is the SPDX identifiers of the authors' code and of their weights, `"training_license"` that of the data
+   the weights learned from (`NONE` when from none), `"dimensions"` the images it takes (`[3]`, `[2]`, `[2, 3]`); a
    segmentation lists every label it writes in `terminology`. Write `requirements.txt` from
    `templates/requirements.txt`: the authors' packages at the versions the pin needs, plus `SimpleITK`.
 6. **Bundle it** with KonfAI's command, never by hand: it validates `app.json` and records the files (while you change

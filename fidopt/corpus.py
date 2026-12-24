@@ -342,9 +342,13 @@ def flaws(kind: str, info: dict) -> list[str]:
     """What is wrong with what a file of this kind says (contract.json), its licenses among those licenses.json lists."""
     from jsonschema import Draft202012Validator  # here: few commands need it
     contract = Draft202012Validator({**json.loads(CONTRACT.read_text()), "$ref": f"#/$defs/{kind}"})
-    parts = {part for key in ("license", "training_license") if isinstance(info, dict) and isinstance(info.get(key), str) for part in info[key].split(" AND ")}
+    presets = info.get("presets") if isinstance(info, dict) else None
+    said = [info, *(presets.values() if isinstance(presets, dict) else [])]  # a preset names its own as its app does
+    parts = {part for facts in said if isinstance(facts, dict) for key in ("license", "training_license")
+             if isinstance(facts.get(key), str) and (key, facts[key]) != ("training_license", "NONE")  # NONE: it learned from no data, and stands alone
+             for part in facts[key].split(" AND ")}
     return ([f"{'.'.join(map(str, e.absolute_path)) or 'it'}: {e.message}"[:300] for e in contract.iter_errors(info)]
-            + [f"{part} is not in {LICENSES}, with its name and the use it leaves" for part in sorted(parts - {"NONE", *licenses()})])
+            + [f"{part} is not in {LICENSES}, with its name and the use it leaves" for part in sorted(parts - {*licenses()})])
 
 
 def descriptor(dataset: str) -> dict:
@@ -357,7 +361,7 @@ def descriptor(dataset: str) -> dict:
         for key in ("cases", "development"):
             if key in source:
                 info.setdefault(key, [f"{pair}/{side}" if side else pair for pair in source[key] for side in sides])
-        for key in ("license", "license_note", "origin", "anatomy", "dimension", "unit"):
+        for key in ("license", "license_note", "credit", "origin", "anatomy", "dimension", "unit"):
             if key in source:
                 info.setdefault(key, source[key])
         if "images" in spec and "labels" not in spec:  # its main labels; a synthesis segments both images itself

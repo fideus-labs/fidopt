@@ -381,7 +381,7 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     if any("rank" in v for _, v in lines):
         print("  rank: the mean of a method's ranks on each measure ranked; the site shows the places it gives")
     if any(v.get("tied") for _, v in lines):
-        print("  =: not told apart from the line above")
+        print("  =: tied with the line above, which the test does not find better on the main measure")
     for (method, _), v in lines:
         if v.get("coverage", [0, 0])[0] < v.get("coverage", [0, 0])[1]:
             print(f"  {method}: scored on the {v['coverage'][0]} of {v['coverage'][1]} structures it writes (--structures: one by one)")

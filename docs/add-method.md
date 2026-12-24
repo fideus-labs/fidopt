@@ -91,7 +91,8 @@ own name:
 }
 ```
 
-Most apps need no more than these. `training_license` is the license of the data the method learned from, `NONE` when
+Most apps need no more than these, beside what every KonfAI app says (`description`, `tta`, `mc_dropout`, `models`,
+`inputs`, `outputs`): the `wrap-method` skill's templates hold a whole file for each task. `training_license` is the license of the data the method learned from, `NONE` when
 it learned from none. [What each file says](files.md) lists every key.
 
 A segmentation runs where the dataset's ground truth holds at least one of the structures its `terminology` names (names

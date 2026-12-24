@@ -1574,7 +1574,7 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
         "Twice": {**good, "tracks": {"lung": {"title": "Lung CT, another title"}}}, "Odd": {**good, "spdx": "CC-BY-4.0", "license": "CC-BY-9.0"},
         "OneWay": {**good, "tracks": {}, "shared_subjects": {"datasets": ["Good", "Unpublished"], "cases": {"x": "Good/c9", "y": "Unpublished/u1"}}}},
         {"whole": APP, "deviceless": {**APP, "device": "tpu"}, "untold": {k: v for k, v in APP.items() if k != "training_license"},
-         "unsaid": {**APP, "device": None}})
+         "unsaid": {**APP, "device": None}, "through": {**APP, "presets_only": True, "presets": {"fast": {"description": "d", "license": "CC-BY-9.0"}}}})
     usage = '"""\n    python prepare.py RAW OUT [CASE ...]\n    python prepare.py --pool OUT\n"""\n'
     for name in ("Good", "Twice", "OneWay"):
         (tmp_path / "datasets" / name / "checksums.json").write_text(json.dumps({"c1/fixed.ome.zarr": "x", "c2/fixed.ome.zarr": "x"}))
@@ -1616,10 +1616,14 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     assert any(p.startswith("url") for p in corpus.flaws("license", {"name": "x", "use": "open", "url": "javascript:alert(1)"}))  # a link is a web address
     assert not [p for p in corpus.flaws("dataset", {"source": {"layout": {"fixed_ignore": "i.mha"}}}) if "fixed_ignore" in p]
     assert "unsaid" not in run.methods()  # an app that does not say what it is run on is not a method
+    assert descriptor("Elsewhere")["credit"] == good["credit"]  # a derived dataset owes its source's creators the same
+    none = [p for said in ({"license": "NONE"}, {"training_license": "NONE AND CC-BY-4.0"}, {"training_license": "NONE"}) for p in corpus.flaws("app", said) if "NONE is not in" in p]
+    assert len(none) == 2  # NONE says it learned from no data: of the training data alone, and alone
     monkeypatch.setattr(published, "notes", lambda: [{"method": "whole", "dataset": "Nowhere", "note": "n"}])
     with contextlib.redirect_stdout(io.StringIO()) as out:
         assert lint.lint([]) == 1 and lint.lint(["Good"]) == 0
     assert "note whole on Nowhere" in out.getvalue() and "deviceless" in out.getvalue()
+    assert "through: CC-BY-9.0 is not in" in out.getvalue()  # an app run only through its presets is read, its presets' licenses too
 
 
 def test_the_geometry_segmenter_imports():

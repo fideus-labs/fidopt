@@ -109,8 +109,6 @@ def dataset(name: str) -> list[str]:
 
 
 def method(name: str) -> list[str]:
-    if "#" in name:  # a preset: its app's file says it
-        return []
     return flaws("app", corpus.written(run._manifest(name))) + (["its folder's name holds --, which separates the parts of a method's name in a path"] if "--" in name.rpartition(":")[2] else [])
 
 
@@ -124,7 +122,7 @@ def lint(names: list[str], fix: bool = False) -> int:
     if not names:
         methods = run.methods()
         apps = {m.partition("#")[0] for m in methods}
-        found += [(m, p) for m in methods for p in method(m)]
+        found += [(app, p) for app in sorted(apps) for p in method(app)]  # its presets are in its file
         found += [(f"note {note.get('method')} on {note.get('dataset')}", p) for note in published.notes() for p in flaws("note", note) or (
             [] if note["method"].partition("#")[0] in apps and note["dataset"] in datasets() else ["names no method or no dataset"])]
         found += [(f"machine {m}", p) for m, card in published.machines().items() for p in flaws("machine", card)]

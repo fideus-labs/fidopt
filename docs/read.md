@@ -15,8 +15,8 @@ Until one has, the order is provisional, and the page says so.
 
 ## Read a line
 
-- **The place.** `1`, and under it `1–4`: the places the method could hold. The test cannot tell these methods apart
-  on these cases, so a method with `1–4` is not known to be better than the fourth. The test compares case by case: a tiny
+- **The place.** `1`, and under it `1–4`: the places the method could hold. Of two methods, the test does not find
+  the higher one better on the main measure on these cases, so a method with `1–4` is not known to be better than the fourth. The test compares case by case: a tiny
   gap seen on every case is sure, a large one that a single case makes is not.
 - **The score, and ±.** The mean over the test cases, and the 95% interval of that mean. Ten cases say less than a
   hundred. *How it is ranked*, under the table, says what each measure is: **Dice**, the first for organs, is how much two

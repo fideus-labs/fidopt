@@ -133,7 +133,7 @@ function gallery(task, datasets, words) {
 function trackPage(name) {
   enter(taskOf(name));
   const track = TRACKS[name], task = taskOf(name), on = entered(track.datasets), kept = track.datasets.filter(d => !on.includes(d)), all = on.length ? on : track.datasets, word = nounOf(all);
-  const waiting = track.datasets.filter(d => !ranked(d).length);
+  const waiting = on.filter(d => !ranked(d).length);
   const notes = [
     track.truth === "automatic" && "Nobody annotated these datasets by hand: their organ contours come from a segmentation program run on each image. A method that itself relies on that program is checked against its own view of the anatomy. These leaderboards are ranked apart for that reason.",
     track.truth === "unverified" && "Nobody says who made these annotations or how they were checked: the datasets' own records do not tell. These leaderboards are ranked apart until they do.",
@@ -243,7 +243,7 @@ const pages = {
     const card = k => { const m = about(k), n = rankedSets(k), [name] = named(appAt(k));
       return `<article class="method" data-method="${esc(k)}">${scene(k, ` loading="lazy"`) || `<div class="scene none"><i>${esc(name)}</i></div>`}`
         + `<div><div class="tags">${methodTags(k)}</div><h3><a href="#/method/${esc(k)}">${esc(name)}</a></h3><p>${esc(m.summary)}</p>`
-        + `<footer><span>${n ? `Ranked on ${n} dataset${n > 1 ? "s" : ""}` : "Not ranked yet"}</span><span>${m.restriction ? unopen(m.restriction) : licenseOf(m)}</span></footer></div></article>`; };
+        + `<footer><span>${n ? `Ranked on ${n} dataset${n > 1 ? "s" : ""}` : `Not ranked ${RESEARCH ? "" : "on the official board "}yet`}</span><span>${m.restriction ? unopen(m.restriction) : licenseOf(m)}</span></footer></div></article>`; };
     return banner("", "Methods", `Each one is a <a href="${DOCS("read", "using-a-method")}" rel="noopener">KonfAI app</a>, the model with what runs it, at a fixed version and held to its authors' own results. Open one to run it yourself.`,
         taskTabs(choice.task, t => link({...choice, task: t}), t => methodsMatching({...choice, task: t}).length, "All tasks"))
       + `<div class="wrap">${browse("methods", facetRows(choice, facets, link, next => methodsMatching(next).length),

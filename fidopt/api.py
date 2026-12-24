@@ -56,7 +56,8 @@ def _app(content: dict, name: str) -> tuple[str, dict]:
 def _method_summary(site: str, content: dict, name: str, ranked: int) -> dict:
     app, m = _app(content, name)
     return {"name": name, "app": app, "title": m.get("title", name), "summary": m.get("summary", ""),
-            "task": m.get("task") or "registration", "license": m.get("license"), "restriction": m.get("restriction"),
+            "task": m.get("task") or "registration", "license": m.get("license"), "training_license": m.get("training_license"),
+            "restriction": m.get("restriction"),
             "version": m.get("version"), "device": m.get("device"), "modalities": m.get("modalities", []),
             "source": m.get("source"), "paper": m.get("paper"), "presets": list(m.get("presets") or {}), "datasets_ranked": ranked,
             **_links(site, f"method/{name}", f"methods/{name}")}
@@ -128,7 +129,7 @@ _object = lambda properties, required=None, description="": {  # noqa: E731
     "type": "object", "description": description, "properties": properties, "required": required or list(properties)}
 TASK = {"type": "string", "enum": ["registration", "segmentation", "synthesis"]}
 LICENSE = {"type": ["string", "null"], "description": "The license, as SPDX identifiers joined by AND."}
-RESTRICTION = {"type": ["string", "null"], "description": "What is not open in its license, or in that of the data it learned from; null when it is open."}
+RESTRICTION = {"type": ["string", "null"], "description": "What is not open in its license, or in that of the data it learned from; null when nothing known restricts it."}
 SCHEMAS = {
     "Index": _object({"name": _str, "version": _str, "fidopt": {**_str, "description": "The version of fidopt that wrote the site."},
                       "generated": {**_str, "format": "date"}, "openapi": _url, "documentation": _url,
@@ -170,8 +171,8 @@ SCHEMAS = {
         "coverage": {"type": ["array", "null"], "items": _int, "description": "The number of structures a segmentation is scored on, those it writes, and the number the dataset has."},
         "rank": {"type": ["number", "null"], "description": "The mean of its ranks on the measures every ranked line has; null when not ranked: a case is missing, it is "
                                                             "tuned or below_zero, another machine's run of it is ranked, or the lines ranked are of other structures (coverage)."},
-        "places": {"type": ["array", "null"], "items": _int, "description": "The best and worst place it could hold: its own and those of every line the test cannot tell it from."},
-        "tied": {**_bool, "description": "The test cannot tell it from the line above."},
+        "places": {"type": ["array", "null"], "items": _int, "description": "The best and worst place it could hold: its own and those of every line it is tied with: of the two, the test does not find the higher better on the main measure."},
+        "tied": {**_bool, "description": "Tied with the line above: the test does not find that line better on the main measure."},
         "tuned": {**_bool, "description": "Run with settings chosen for the task: shown, never ranked."},
         "below_zero": {**_bool, "description": "A registration whose main measure does not beat the zero field's: shown, never ranked."},
         "restriction": RESTRICTION,
@@ -186,6 +187,7 @@ SCHEMAS = {
     "MethodSummary": _object({
         "name": _str, "app": {**_str, "description": "Its KonfAI app: repository:App on Hugging Face."}, "title": _str, "summary": _str,
         "task": TASK, "license": LICENSE, "restriction": RESTRICTION,
+        "training_license": {"type": ["string", "null"], "description": "The license of the data it learned from, written as license is: NONE when it learned from none, NOASSERTION for a part whose terms nobody established, which restricts nothing here."},
         "version": _nullable(_str), "device": _nullable(_str), "modalities": _strings, "source": _nullable(_str), "paper": _nullable(_str),
         "presets": _strings, "datasets_ranked": _int, **_links_schema}),
     "Method": {"allOf": [_ref("MethodSummary"), _object({

@@ -29,7 +29,7 @@ const meanPlace = line => line.rank ?? Object.values(line.ranks || {}).reduce((a
 // lines the test does not tell it from, and over several datasets the mean of those places, low and high (PROTOCOL 5).
 const ci = (l, k) => l.ci?.[k] == null ? "" : `<small class="ci" title="The 95% interval of the mean: a single case can lie further"> ±${num(l.ci[k], digitsOf(k, l[k]))}</small>`;
 const tied = l => l.places && l.places[0] !== l.places[1];
-const TIED = "The test does not tell it from the methods in these places: it could hold any of them";
+const TIED = "Tied with the methods in these places: of two, the test does not find the higher better on the main measure. It could hold any of them";
 // A line's place, colored when it is sure of it; or the places it could hold ("2–4"), of no color.
 const heldPlace = (lines, l) => tied(l) ? `<span class="pos" title="${TIED}">${l.places[0]}–${l.places[1]}</span>` : pos(place(lines, l));
 const spread = l => tied(l) ? `<small class="ci" title="${TIED}">${l.places[0]}–${l.places[1]}</small>` : "";
@@ -80,7 +80,7 @@ function answer(lines, dataset, over) {
   if (over) return `<p class="answer">${series(first.map(name))} ${one ? "leads, with" : "share"} the best mean rank over the ${over} datasets.</p>`;
   const close = lines.filter(l => !first.includes(l) && l.places?.[0] === 1);
   return `<p class="answer">${series(first.map(name))} ${one ? "leads" : "share first place"}${close.length ? `; ${series(close.map(name))} `
-    + `${close.length > 1 ? "are" : "is"} tied with ${one ? "it" : "them"}: the test cannot tell them apart` : ""}.</p>`;
+    + `${close.length > 1 ? "are" : "is"} tied with ${one ? "it" : "them"}: the test does not find ${one ? "it" : "them"} better on the main measure` : ""}.</p>`;
 }
 
 const howToRead = () => `<a href="${DOCS("read", "read-a-line")}" rel="noopener">How to read a line</a>.`;
@@ -90,7 +90,7 @@ const orderedBy = d => { const keys = orderedOn(d), names = series(keys.map(k =>
     + `${AIM[SETS[d].task]}${keys.includes("sdlogj") ? ", and a smooth deformation" : ""}. ± is the 95% interval of the mean. ${howToRead()}</p>`; };
 // Under a table whose lines can be tied: what the places of a tied line say.
 const tieLine = lines => { const first = lines.find(tied);
-  return first ? `<p class="small">${first.places[0]}–${first.places[1]}: the places a method could hold. The test does not tell it from the methods there.</p>` : ""; };
+  return first ? `<p class="small">${first.places[0]}–${first.places[1]}: the places a method could hold. It is tied with the methods there: of two, the test does not find the higher better on the main measure.</p>` : ""; };
 
 // A dataset's leaderboard, on its page and on that of a problem it is alone in: how it is ordered, who leads, its results.
 const datasetBoard = d => { const lines = ranked(d);
@@ -121,7 +121,7 @@ function placesTable(datasets, lines) {
   const example = top.map(l => range(datasets, l)).find(Boolean);
   return `<p class="small">Ordered by the mean rank over the ${datasets.length} datasets: the mean of a method's places on them. ${howToRead()}</p>`
     + answer(top, datasets[0], datasets.length) + table(top)
-    + (example ? `<p class="small">${example} beside a mean rank: the mean of the places the method could hold on each dataset, lowest and highest, where the test does not tell it from others.</p>` : "")
+    + (example ? `<p class="small">${example} beside a mean rank: the mean of the places the method could hold on each dataset, lowest and highest, where it is tied with others.</p>` : "")
     + notRanked(lines.filter(l => l.rank == null && covered(l)).sort((a, b) => covered(b) - covered(a)).map(l => `${methodLink(l.method, datasets[0], false)} `
       + `<span class="small">ranked on ${covered(l)} of the ${datasets.length} datasets</span>`));
 }
@@ -248,7 +248,7 @@ function resultsTable(name) {
     + (set.saw.length ? `<p class="small">Not run here, their weights saw its cases: ${series(set.saw.map(m => methodLink(m, name, false)))}.</p>` : "")
     + notRunYet(name)
     + (top.length ? fold("How it is ranked", `<p class="small">By the mean of a method's ranks on `
-      + `${orderedOn(name).map(k => label(k, name)).join(", ")}; tied when a paired test on ${esc(label(main, name))} does not tell two methods apart. ${RULES}${several || machines[0] === "none" ? "" : ` Time and memory measured on <span title="${esc(D.machines[machines[0]]?.title ?? "")}">${esc(short(machines[0] ?? ""))}</span>.`}${days.length ? ` Run from ${esc(days[0])} to ${esc(days.at(-1))}.` : ""}</p>`
+      + `${orderedOn(name).map(k => label(k, name)).join(", ")}; tied when a paired test on ${esc(label(main, name))} does not find the higher of two methods better. ${RULES}${several || machines[0] === "none" ? "" : ` Time and memory measured on <span title="${esc(D.machines[machines[0]]?.title ?? "")}">${esc(short(machines[0] ?? ""))}</span>.`}${days.length ? ` Run from ${esc(days[0])} to ${esc(days.at(-1))}.` : ""}</p>`
       + starred.map(k => `<p class="small">* ${esc(label(k, name))}, shown and not ranked: ${!skipped.includes(k) ? SHOWN.has(k) ? "it reads again what another measure ranks" : "a method ranked here has no value for it yet"
         : set.task === "segmentation" ? "a structure a method misses has no distance, so its HD95 leaves out its worst errors" : "on this dataset it is checked against the output of a program"}.</p>`).join("")
       + set.board.flatMap(l => l.notes.map(n => `<p class="small"><b>${esc(title(l.method))}.</b> ${esc(n.note)}</p>`)).join("")
