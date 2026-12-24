@@ -142,14 +142,14 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     waiting = value(json.dumps(content), 'notRunYet("SetA")')
     assert ": me/Reg:New." in waiting and "settings" not in waiting  # its other preset still is
     content["datasets"]["SetA"]["cases"] = [f"p{i}" for i in range(6)]  # enough for the test to tell two methods apart
-    assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test cannot tell them apart." in value(json.dumps(content), 'answer(SETS.SetA.board, "SetA")')
-    tie = board.index("1–2: the places a method could hold. The test does not tell it from the methods there.")
+    assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test does not find it better on the main measure." in value(json.dumps(content), 'answer(SETS.SetA.board, "SetA")')
+    tie = board.index("1–2: the places a method could hold. It is tied with the methods there: of two, the test does not find the higher better on the main measure.")
     assert board.index("Checked against") < ordered < said < table < tie and "?research" not in board  # one dataset: the same lines on both boards
     assert board.count("<table") == 1 and 'class="sortable"' in board
     assert re.search(r"No result here yet: me/Reg:New \(2 settings\)\.", board)
     assert board.count("<summary>How it is ranked</summary>") == 1
     assert '<img class="face" src="thumbs/SetA.webp"' in one and f'<div class="titled"><h1>SetA</h1>{unstarred.format("SetA")}' in one  # its star beside its title
-    held = '<span class="pos p{}">{}</span><small class="ci" title="The test does not tell it from the methods in these places: it could hold any of them">{}</small>'
+    held = '<span class="pos p{}">{}</span><small class="ci" title="Tied with the methods in these places: of two, the test does not find the higher better on the main measure. It could hold any of them">{}</small>'
     assert held.format(1, 1, "1–2") in board and held.format(2, 2, "1–2") in board and '<span class="pos p3">3</span></td>' in board
     assert f"TRE mm {lower}" in board and f"SDlogJ {lower}" in board and board.count(">View</a>") == 2 and '<tr class="ref">' in board  # alpha's and the reference's
     # a method's page: its place on each dataset, a tie as the places it could hold
@@ -390,7 +390,7 @@ def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     pages = site.drawn(json.dumps(content), [f"dataset/{d1}", f"dataset/{d1}/truth/{case}", "contribute", f"method/{slug(method)}", "about"])
     truth = pages[f"dataset/{d1}"].split('<section id="truth">')[1]
     assert 'id="truth-case"' in truth and 'id="correction"' not in truth
-    assert "One version so far: the ground truth as its provider released it." in truth
+    assert "One version so far: no correction has been taken yet." in truth
     assert 'id="correction"' in pages[f"dataset/{d1}/truth/{case}"] and f'value="{case}" selected' in pages[f"dataset/{d1}/truth/{case}"]
     assert not [page for page, drawn in pages.items() if "scout" in drawn.lower()]
 
