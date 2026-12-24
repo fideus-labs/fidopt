@@ -823,8 +823,8 @@ def test_a_page_in_markdown_keeps_its_headings_lists_tables_and_links():
 WORKER = r"""
 const {default: worker, wantsMarkdown} = await import(process.argv[1]);
 const files = {"/index.html": "<h1>home</h1>", "/index.md": "# home", "/about/index.html": "<h1>about</h1>", "/about/index.md": "# about",
-               "/404.html": "<h1>missing</h1>", "/404.md": "# Nothing here", "/style.css": "body{}", "/api/v1/index.json": '{"name":"fidopt API"}',
-               "/api/v1/datasets/ACDC.json": '{"name":"ACDC"}', "/api/catalog.json": '{"linkset":[]}'};
+               "/404.html": "<h1>missing</h1>", "/404.md": "# Nothing here", "/style.css": "body{}", "/api/v2/index.json": '{"name":"fidopt API"}',
+               "/api/v2/datasets/ACDC.json": '{"name":"ACDC"}', "/api/catalog.json": '{"linkset":[]}'};
 const type = path => path.endsWith(".md") ? "text/markdown" : path.endsWith(".css") ? "text/css" : path.endsWith(".json") ? "application/json" : "text/html";
 const ASSETS = {async fetch(request) {  // the assets as Cloudflare serves them: html_handling's auto-trailing-slash
   const {pathname} = new URL(request.url ?? request);
@@ -840,9 +840,9 @@ for (const [path, accept] of [["/", "text/markdown"], ["/", "text/html,*/*"], ["
   said[`${path} ${accept}`] = [reply.status, reply.headers.get("Content-Type"), reply.headers.get("Vary"), reply.headers.get("X-Kept"), await reply.text()];
 }
 // the API: its files as they are, its root its index, and every error a problem details object, never a page
-for (const [method, path, kept] of [["GET", "/.well-known/api-catalog", true], ["GET", "/api/v1/datasets/ACDC.json"], ["GET", "/api/v1/datasets/Nope.json"], ["HEAD", "/api/v1/nope"],
-                              ["POST", "/api/v1/datasets/ACDC.json"], ["DELETE", "/api/v1/index.json"], ["OPTIONS", "/api/v1/index.json"],
-                              ["GET", "/api/v1/"], ["GET", "/api"], ["GET", "/.well-known/api-catalog"], ["HEAD", "/.well-known/api-catalog"],
+for (const [method, path, kept] of [["GET", "/.well-known/api-catalog", true], ["GET", "/api/v2/datasets/ACDC.json"], ["GET", "/api/v2/datasets/Nope.json"], ["HEAD", "/api/v2/nope"],
+                              ["POST", "/api/v2/datasets/ACDC.json"], ["DELETE", "/api/v2/index.json"], ["OPTIONS", "/api/v2/index.json"],
+                              ["GET", "/api/v2/"], ["GET", "/api"], ["GET", "/.well-known/api-catalog"], ["HEAD", "/.well-known/api-catalog"],
                               ["POST", "/.well-known/api-catalog"]]) {
   const reply = await worker.fetch(new Request(`https://fidopt.io${path}`, {method, headers: {Accept: "text/html", ...(kept ? {"If-None-Match": '"kept"'} : {})}}), {ASSETS});
   said[`${method} ${path}${kept ? " kept" : ""}`] = [reply.status, reply.headers.get("Content-Type"), reply.headers.get("Allow"), reply.headers.get("Access-Control-Allow-Origin"), await reply.text(), reply.headers.get("Link")];
@@ -868,19 +868,19 @@ def test_the_worker_serves_markdown_to_a_reader_that_asks_and_html_to_the_others
     assert said["/style.css text/markdown"][:2] == [200, "text/css"]
     assert said["weights"] == [True, False, False, False, False, False]
     # the API (api.py): its files as they are, its root its index; an error is a problem details object (RFC 9457)
-    assert said["GET /api/v1/datasets/ACDC.json"][:2] == [200, "application/json"] and said["GET /api/v1/datasets/ACDC.json"][4] == '{"name":"ACDC"}'
-    assert said["GET /api/v1/"][4] == said["GET /api"][4] == '{"name":"fidopt API"}'
+    assert said["GET /api/v2/datasets/ACDC.json"][:2] == [200, "application/json"] and said["GET /api/v2/datasets/ACDC.json"][4] == '{"name":"ACDC"}'
+    assert said["GET /api/v2/"][4] == said["GET /api"][4] == '{"name":"fidopt API"}'
     problem = "application/problem+json"
-    status, kind, _, anyone, body, _ = said["GET /api/v1/datasets/Nope.json"]
+    status, kind, _, anyone, body, _ = said["GET /api/v2/datasets/Nope.json"]
     assert (status, kind, anyone) == (404, problem, "*")
     body = json.loads(body)
-    assert body["status"] == 404 and body["code"] == "not_found" and body["instance"] == "/api/v1/datasets/Nope.json" and "/openapi.json" in body["hint"]
+    assert body["status"] == 404 and body["code"] == "not_found" and body["instance"] == "/api/v2/datasets/Nope.json" and "/openapi.json" in body["hint"]
     assert set(body) == set(site.api.SCHEMAS["Problem"]["required"])
-    assert said["HEAD /api/v1/nope"][:2] == [404, problem] and said["HEAD /api/v1/nope"][4] == ""
+    assert said["HEAD /api/v2/nope"][:2] == [404, problem] and said["HEAD /api/v2/nope"][4] == ""
     for method in ("POST", "DELETE"):
-        status, kind, allow, _, body, _ = said[f"{method} /api/v1/{'datasets/ACDC' if method == 'POST' else 'index'}.json"]
+        status, kind, allow, _, body, _ = said[f"{method} /api/v2/{'datasets/ACDC' if method == 'POST' else 'index'}.json"]
         assert (status, kind, allow, json.loads(body)["code"]) == (405, problem, "GET, HEAD, OPTIONS", "method_not_allowed")
-    assert said["OPTIONS /api/v1/index.json"][:4] == [204, None, "GET, HEAD, OPTIONS", "*"]
+    assert said["OPTIONS /api/v2/index.json"][:4] == [204, None, "GET, HEAD, OPTIONS", "*"]
     # the catalog (RFC 9727) at its well-known address, in its own media type
     catalog = 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"'
     assert f"const CATALOG = '{catalog}';" in (WEB / "worker.mjs").read_text()  # the Worker's media type
@@ -937,7 +937,7 @@ def _validator(spec: dict, path: str) -> jsonschema.Draft202012Validator:
 
 
 def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(sample_site):
-    """api.py: each file under api/v1/ is what its operation in openapi.json says it returns (its JSON Schema); every
+    """api.py: each file under api/v2/ is what its operation in openapi.json says it returns (its JSON Schema); every
     operation has a unique operationId, a description, typed parameters and a response schema, and an error response;
     every dataset, method and leaderboard of the pages has its file; the catalog (RFC 9727) names the description;
     _headers gives the catalog its media type and lets any origin read the API; llms.txt and the pages lead to it."""
@@ -950,15 +950,15 @@ def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(sam
         assert o["description"] and o["summary"] and all(p["schema"]["type"] == "string" and p["required"] for p in o.get("parameters", []))
         assert "schema" in o["responses"]["200"]["content"]["application/json"] and "application/problem+json" in o["responses"]["404"]["content"]
     jsonschema.Draft202012Validator.check_schema({"$defs": spec["components"]["schemas"]})
-    written = sorted(p.relative_to(out).as_posix() for p in (out / "api/v1").rglob("*.json"))
+    written = sorted(p.relative_to(out).as_posix() for p in (out / "api/v2").rglob("*.json"))
     for path in written:
         validator = _validator(spec, path)
         errors = [f"{list(e.absolute_path)}: {e.message}" for e in validator.iter_errors(json.loads((out / path).read_text()))]
         assert not errors, (path, errors[:3])
     content = json.loads(next(out.glob("data.*.json")).read_text())
-    assert set(written) == {"api/v1/index.json", "api/v1/leaderboards.json", "api/v1/datasets.json", "api/v1/methods.json",
-                            *(f"api/v1/datasets/{k}.json" for k in content["datasets"]), *(f"api/v1/methods/{k}.json" for k in content["known"]),
-                            *(f"api/v1/leaderboards/{k}.json" for k in content["tracks"])}
+    assert set(written) == {"api/v2/index.json", "api/v2/leaderboards.json", "api/v2/datasets.json", "api/v2/methods.json",
+                            *(f"api/v2/datasets/{k}.json" for k in content["datasets"]), *(f"api/v2/methods/{k}.json" for k in content["known"]),
+                            *(f"api/v2/leaderboards/{k}.json" for k in content["tracks"])}
     for path in written:  # every page a resource names is a page the site writes
         body = json.loads((out / path).read_text())
         for item in [body, *body.get("datasets", []), *body.get("methods", []), *body.get("leaderboards", [])]:
@@ -966,7 +966,7 @@ def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(sam
                 route = item["url"][len(site.SITE):]
                 assert (out / route / "index.html").is_file() and (out / route / "index.md").is_file(), item["url"]
                 assert item["api"] == f"{site.SITE}{path}" if item is body else (out / item["api"][len(site.SITE):]).is_file()
-    method = json.loads((out / "api/v1/methods.json").read_text())["methods"][0]
+    method = json.loads((out / "api/v2/methods.json").read_text())["methods"][0]
     results = json.loads((out / method["api"][len(site.SITE):]).read_text())["results"]
     assert method["datasets_ranked"] == len({r["dataset"] for r in results if r["rank"] is not None})
     catalog = json.loads((out / "api/catalog.json").read_text())["linkset"][0]  # served at /.well-known/api-catalog
@@ -974,7 +974,7 @@ def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(sam
     headers = (out / "_headers").read_text()
     # every file of the API, the catalog's own address (api/catalog.json) included, read from any origin
     assert "/api/*\n  Access-Control-Allow-Origin: *" in headers and 'rel="api-catalog"' in headers
-    assert f"{site.SITE}openapi.json" in (out / "llms.txt").read_text() and "/api/v1/index.json" in (out / "llms.txt").read_text()
+    assert f"{site.SITE}openapi.json" in (out / "llms.txt").read_text() and "/api/v2/index.json" in (out / "llms.txt").read_text()
     index = (out / "index.html").read_text()
     assert '<link rel="service-desc" type="application/openapi+json" href="/openapi.json"' in index and "https://github.com/fideus-labs\"" in index
 
@@ -994,11 +994,11 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
                "methods": {"me/Apps:Seg": {"title": "Seg", "task": "segmentation"}, "me/Apps:Prompt": {"title": "Prompt", "task": "segmentation"}},
                "known": {"me--Apps--Seg": {"app": "me/Apps:Seg"}, "me--Apps--Prompt": {"app": "me/Apps:Prompt"}}}
     files = site.api.files(content, site.SITE, site.DOCS)
-    dataset, prompt = files["api/v1/datasets/Lesions.json"], files["api/v1/methods/me--Apps--Prompt.json"]
+    dataset, prompt = files["api/v2/datasets/Lesions.json"], files["api/v2/methods/me--Apps--Prompt.json"]
     assert [l["method"] for l in dataset["leaderboard"]] == ["me--Apps--Seg"] and set(dataset["prompted"]) == {"box", "click"}
     assert [(r["protocol"], r["scores"]) for r in prompt["results"]] == [("box", {"dice": 0.9, "dice_first": 0.85}), ("click", {"dice": 0.7, "dice_auc": 0.6})]
-    assert prompt["datasets_ranked"] == 0 and files["api/v1/methods/me--Apps--Seg.json"]["datasets_ranked"] == 1
-    assert files["api/v1/leaderboards/t.json"]["ranking"][0]["restriction"] == "GPL 3.0"  # the preset's license, not its app's
+    assert prompt["datasets_ranked"] == 0 and files["api/v2/methods/me--Apps--Seg.json"]["datasets_ranked"] == 1
+    assert files["api/v2/leaderboards/t.json"]["ranking"][0]["restriction"] == "GPL 3.0"  # the preset's license, not its app's
     assert dataset["notes"] == [] and dataset["source"] == ["https://example.org"]  # a descriptor's string, as a list
     spec = site.api.spec(site.SITE, site.DOCS)
     for path, body in files.items():

@@ -50,6 +50,7 @@ def license(method: str) -> bool:
 def declared(method: str) -> bool:
     """Does the app.json say what it must (docs/files.md): its license, its device, the datasets its weights saw, where
     it is never run? A name the corpus does not hold is told: misspelled, it would stop no run."""
+    method_info(method)  # a name that is no method's is refused here, before its app.json is read
     if wrong := flaws("app", written(_manifest(method))):
         print(f"{method}: FAILED, its app.json (docs/files.md): {'; '.join(wrong)}")
         return False

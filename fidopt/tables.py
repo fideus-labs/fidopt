@@ -440,5 +440,5 @@ def show_track(name: str, research: bool = False) -> None:
     if apart := [d for d in info["datasets"] if d not in datasets]:
         print(f"  shown, ranked on the research board only (license): {', '.join(apart)}")
     if research and (restricted := [d for d in datasets if not admitted(d)]):
-        print("  under a license the official board does not admit: "
-              + ", ".join(f"{d} ({restriction(descriptor(d))})" for d in restricted))
+        print("  on the research board only: "
+              + ", ".join(f"{d} ({restriction(descriptor(d)) or 'not accepted yet'})" for d in restricted))

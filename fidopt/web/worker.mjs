@@ -4,7 +4,7 @@
 // depends on Accept says so (Vary: Accept). The Worker runs for the pages and for what is no file; every other file is
 // served without it, and the headers of _headers are the assets' own, kept on what it passes on.
 //
-// The API (fidopt/api.py, /api/v1/, described by /openapi.json) is files too. Under /api/ the Worker runs first: a
+// The API (fidopt/api.py, /api/v2/, described by /openapi.json) is files too. Under /api/ the Worker runs first: a
 // request that is no GET or HEAD, or an address that is no file, gets a problem details object (RFC 9457) in JSON,
 // never a page.
 
@@ -17,7 +17,7 @@ const CATALOG = 'application/linkset+json; profile="https://www.rfc-editor.org/i
 // A problem details object (RFC 9457), with what to do next: the API's errors are JSON, never a page.
 function problem(status, code, title, detail, instance, headers = {}) {
   const body = {type: `${DOCS}#errors`, title, status, detail, instance, code,
-                hint: "The API's resources are listed at /api/v1/index.json and described by /openapi.json."};
+                hint: "The API's resources are listed at /api/v2/index.json and described by /openapi.json."};
   return new Response(JSON.stringify(body), {status, headers: {"Content-Type": "application/problem+json", "Access-Control-Allow-Origin": "*",
                                                                "Cache-Control": "no-store", ...headers}});
 }
@@ -29,8 +29,8 @@ async function serveApi(request, env, pathname, path = null) {
   if (!["GET", "HEAD"].includes(request.method))
     return problem(405, "method_not_allowed", "Method not allowed", `The fidopt API is read-only: ${request.method} is not allowed on ${pathname}.`, pathname, {Allow: READ});
   // the API's root, the anchor of its catalog (/.well-known/api-catalog), is its index
-  const root = ["/api", "/api/", "/api/v1", "/api/v1/"].includes(pathname);
-  path ??= root ? "/api/v1/index.json" : null;
+  const root = ["/api", "/api/", "/api/v2", "/api/v2/"].includes(pathname);
+  path ??= root ? "/api/v2/index.json" : null;
   const reply = await (path ? file(env, request, path) : env.ASSETS.fetch(request));
   if (reply.status !== 404) return reply;
   const response = problem(404, "not_found", "Not found", `No resource of the fidopt API is at ${pathname}.`, pathname);

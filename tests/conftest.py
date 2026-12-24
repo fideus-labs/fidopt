@@ -102,7 +102,8 @@ def scripted(monkeypatch, scripts: dict):
 
 def described(title, **info):
     """A descriptor with every field a page reads, of an open dataset of two test cases and one development case."""
-    return {"title": title, "description": f"{title}, made up for a test.", "anatomy": ["abdomen"], "alignment": "provider",
+    return {"title": title, "description": f"{title}, made up for a test.", "anatomy": ["abdomen"],
+            **({"alignment": "provider"} if info.get("task", "registration") == "registration" else {}),  # a pair's start, a registration's alone
             "split": "2 test cases.", "origin": ["https://example.org"], "dimension": 3, "unit": "mm",
             "license": "CC-BY-4.0", "notes": [], "cases": ["c1", "c2"], "development": ["d1"],
             "source": {"layout": {}}, **info}

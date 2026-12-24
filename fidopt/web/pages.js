@@ -27,8 +27,9 @@ const trainedOn = m => [["", m], ...Object.entries(m.presets ?? {}).filter(([, v
   .map(([title, {trained_on}]) => (title ? `${esc(title)}: ` : "") + (!trained_on ? "not declared" : !trained_on.length ? "no test case of the corpus, as its app declares"
     : `saw ${trained_on.map(d => SETS[d] ? setLink(d) : esc(d)).join(", ")}: never run there`)).join("<br>");
 // How a pair starts: as delivered, or from the start the benchmark gives it (PROTOCOL.md, "Alignment").
-const START = {provider: "delivered aligned", "image-centres": "start: the images' centers together", "elastix-translation": "start: a translation, by the benchmark",
-               ...Object.fromEntries(["", "-centred", "-oriented"].map(how => [`elastix-rigid${how}`, "start: a rigid alignment, by the benchmark"]))};
+const START = {provider: "delivered aligned", "image-centres": "start: the images' centers together",
+               ...Object.fromEntries(["", "-centred", "-oriented"].flatMap(how => [[`elastix-translation${how}`, "start: a translation, by the benchmark"],
+                                                                                 [`elastix-rigid${how}`, "start: a rigid alignment, by the benchmark"]]))};
 const boardName = d => `fidopt's ${RESEARCH ? "research " : ""}leaderboard · ${SETS[d].title}`;
 
 // A task, for the home page: what it asks, what the corpus holds of it in a sentence, three of its problems by name,

@@ -120,7 +120,7 @@ const rankedGrades = d => ["labels", "landmarks", "target"].map(k => SETS[d].tru
 // Do its terms let anyone use it, whatever the use (its corpus repository follows).
 const isOpen = d => !SETS[d]?.restriction;
 // How a dataset is found on the datasets page: every dataset of the corpus, whatever its license, by what it is.
-const FAMILY = {pet: "nuclear", spect: "nuclear", fluorescence: "microscopy", em: "microscopy", shg: "microscopy", brightfield: "microscopy",
+const FAMILY = {pet: "nuclear", spect: "nuclear", fluorescence: "microscopy", chlorophyll: "microscopy", em: "microscopy", shg: "microscopy", brightfield: "microscopy",
                 histology: "microscopy", fundus: "photo", optical: "photo", sar: "photo", dermoscopy: "photo", endoscopy: "photo"};
 const family = modality => FAMILY[modality] ?? modality;
 const BROWSE = {

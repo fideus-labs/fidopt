@@ -1600,7 +1600,7 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     assert "'spdx' was unexpected" in odd and "CC-BY-9.0 is not in licenses.json" in odd
     assert any("'origin' is a required property" in p for p in lint.dataset("Bare"))
     assert any("device" in p for p in lint.method("deviceless")) and any("training_license" in p for p in lint.method("untold"))
-    with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "task": "synthesis"}):
+    with mock.patch.object(lint, "descriptor", lambda name: {**{k: v for k, v in descriptor(name).items() if k != "alignment"}, "task": "synthesis"}):
         assert any("is a registration track" in p for p in lint.dataset("Twice"))  # a track without a task is a registration's
     assert any("beside its source" in p for p in lint.dataset("Elsewhere"))
     assert any("track lung" in p for p in lint.dataset("Twice"))
@@ -1611,6 +1611,10 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
         assert any("Missing, which is no dataset" in p for p in lint.dataset("Twice")) == found
     assert lint.method("deviceless")
     assert any("xr" in p for p in corpus.flaws("app", {"modalities": ["xr"]}))
+    assert corpus.flaws("leaderboard", None)  # what is not an object is refused, not an error
+    assert any(p.startswith("alignment") for p in corpus.flaws("dataset", {"task": "segmentation", "alignment": "provider"}))  # a pair's start, of a registration alone
+    assert any(p.startswith("url") for p in corpus.flaws("license", {"name": "x", "use": "open", "url": "javascript:alert(1)"}))  # a link is a web address
+    assert not [p for p in corpus.flaws("dataset", {"source": {"layout": {"fixed_ignore": "i.mha"}}}) if "fixed_ignore" in p]
     assert "unsaid" not in run.methods()  # an app that does not say what it is run on is not a method
     monkeypatch.setattr(published, "notes", lambda: [{"method": "whole", "dataset": "Nowhere", "note": "n"}])
     with contextlib.redirect_stdout(io.StringIO()) as out:
@@ -2157,7 +2161,7 @@ def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
     for array, path in ((source, case / "image.ome.zarr"), (target, case / "truth" / "target.ome.zarr")):
         store.write(sitk.GetImageFromArray(array), path)
     hub(monkeypatch, root, {"SynTest": {
-        "title": "t", "task": "synthesis", "anatomy": ["pelvis"], "setting": "x", "modalities": ["mr", "ct"], "alignment": "provider", "origin": [],
+        "title": "t", "task": "synthesis", "anatomy": ["pelvis"], "setting": "x", "modalities": ["mr", "ct"], "origin": [],
         "cases": ["c1"], "truth": {"target": "the real CT"}, "source": {"layout": {"image": "i.nii.gz", "target": "t.nii.gz"}}}},
         # a method that knows the answer: 5 off in the mask, 50 around it, 1000 in the air
         {"plus5": {"title": "plus5", "task": "synthesis", "device": "cpu", "summary": "", "source": "", "version": "0", "license": "MIT", "paper": ""}})
@@ -2370,6 +2374,9 @@ def test_a_build_says_what_a_person_must_look_at(monkeypatch, tmp_path, capsys):
         (tmp_path / "datasets" / "Pairs" / "dataset.json").write_text(json.dumps({**info, **wrong}))
         with pytest.raises(SystemExit, match=next(iter(wrong))):
             build.build("Pairs", tmp_path / "raw", None, False)
+    (tmp_path / "datasets" / "Pairs" / "dataset.json").write_text(json.dumps({k: v for k, v in info.items() if k != "alignment"}))
+    with pytest.raises(SystemExit, match="'alignment' is a required property"):  # a registration that does not say how its pairs start
+        build.build("Pairs", tmp_path / "raw", None, False)
 
 
 def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(monkeypatch, tmp_path, capsys):
@@ -2386,6 +2393,8 @@ def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(mo
     monkeypatch.setattr(sys, "argv", ["fidopt", "run", "silent", "Any", "--machine", "m"])
     with pytest.raises(SystemExit, match="trained_on"):
         cli.main()
+    with pytest.raises(SystemExit, match="no method nobody"):  # a name that is no method's, said as such
+        check.declared("nobody")
 
 
 def test_a_revision_of_the_corpus_is_listed_once(tmp_path, monkeypatch):

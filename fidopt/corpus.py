@@ -342,7 +342,7 @@ def flaws(kind: str, info: dict) -> list[str]:
     """What is wrong with what a file of this kind says (contract.json), its licenses among those licenses.json lists."""
     from jsonschema import Draft202012Validator  # here: few commands need it
     contract = Draft202012Validator({**json.loads(CONTRACT.read_text()), "$ref": f"#/$defs/{kind}"})
-    parts = {part for key in ("license", "training_license") if isinstance(info.get(key), str) for part in info[key].split(" AND ")}
+    parts = {part for key in ("license", "training_license") if isinstance(info, dict) and isinstance(info.get(key), str) for part in info[key].split(" AND ")}
     return ([f"{'.'.join(map(str, e.absolute_path)) or 'it'}: {e.message}"[:300] for e in contract.iter_errors(info)]
             + [f"{part} is not in {LICENSES}, with its name and the use it leaves" for part in sorted(parts - {"NONE", *licenses()})])
 

@@ -93,9 +93,10 @@ def commands() -> str:
 def files() -> str:
     """Every JSON file people write, as a table of its keys (fidopt/contract.json)."""
     defs = json.loads((ROOT / "fidopt" / "contract.json").read_text())["$defs"]
+    shown = set()  # what is described once ($ref) has its keys under the first key that takes it
 
     def rows(spec: dict, path: str = "") -> list[str]:
-        shared = defs[spec["$ref"].rpartition("/")[2]]["properties"] if "$ref" in spec else {}
+        shared = defs[spec["$ref"].rpartition("/")[2]].get("properties", {}) if "$ref" in spec else {}
         out = []
         for key, value in {**spec.get("properties", {}), **shared}.items():
             if value is True:  # KonfAI's own
@@ -103,7 +104,9 @@ def files() -> str:
             values = (defs[value["$ref"].rpartition("/")[2]] if "$ref" in value else value.get("items", {}) if value.get("type") == "array" else value)
             choice = " One of " + ", ".join(f"`{v}`" for v in values["enum"]) + "." if len(values.get("enum", [])) > 1 else ""
             needed = " **Required.**" if key in spec.get("required", ()) else ""
-            out += [f"| `{path}{key}` | {value.get('description', '').replace('|', chr(92) + '|')}{choice}{needed} |", *(rows(value, f"{path}{key}.") if "properties" in value else [])]
+            inner = "properties" in value or ("$ref" in value and value["$ref"] not in shown)
+            shown.add(value.get("$ref"))
+            out += [f"| `{path}{key}` | {value.get('description', '').replace('|', chr(92) + '|')}{choice}{needed} |", *(rows(value, f"{path}{key}.") if inner else [])]
         return out
     out = []
     for name in ("dataset", "app", "preset", "license", "machine", "note", "leaderboard"):

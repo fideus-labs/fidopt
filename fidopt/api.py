@@ -1,6 +1,6 @@
 """fidopt's API: the leaderboards, the datasets and the methods of https://fidopt.io as JSON, read-only, with no key.
 
-`fidopt site OUT` writes it with the pages, from the same data: OUT/api/v1/index.json, the lists (leaderboards.json,
+`fidopt site OUT` writes it with the pages, from the same data: OUT/api/v2/index.json, the lists (leaderboards.json,
 datasets.json, methods.json) and one file a leaderboard, a dataset and a method (leaderboards/NAME.json, ...). It is
 described by OUT/openapi.json (OpenAPI 3.1, SPEC) and named by the catalog at /.well-known/api-catalog (RFC 9727),
 which the site's Worker (web/worker.mjs) serves from OUT/api/catalog.json: the workflow's artifact holds no hidden
@@ -14,8 +14,8 @@ on every dataset, each saying its protocol. The scores of each case are not here
 from .corpus import slug
 from .published import NUMBERS
 
-VERSION = "1.1.0"  # the API's, in info.version; its paths say v1, which a change that breaks a reader would move
-ROOT = "api/v1"
+VERSION = "2.0.0"  # the API's, in info.version; its paths say v2, which a change that breaks a reader would move
+ROOT = "api/v2"
 COST = ("seconds", "ram_mb", "vram_mb")
 SCORES = [k for k in NUMBERS if k not in COST]
 PROBLEM = "application/problem+json"

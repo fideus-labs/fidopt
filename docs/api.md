@@ -6,8 +6,8 @@ OpenAPI 3.1 at [fidopt.io/openapi.json](https://fidopt.io/openapi.json) and name
 [fidopt.io/.well-known/api-catalog](https://fidopt.io/.well-known/api-catalog).
 
 ```bash
-curl https://fidopt.io/api/v1/index.json
-curl https://fidopt.io/api/v1/leaderboards/heart-mr-same.json
+curl https://fidopt.io/api/v2/index.json
+curl https://fidopt.io/api/v2/leaderboards/heart-mr-same.json
 ```
 
 Every resource is a file: a request is a GET (or a HEAD), and a response can be kept for five minutes. The API can be
@@ -41,5 +41,7 @@ An error is a problem details object (RFC 9457), `Content-Type: application/prob
 
 ## Versions
 
-`info.version` in the description is the API's; the paths say `v1`. A field may be added within `v1`; a change that
-would break a reader comes under a new path.
+`info.version` in the description is the API's; the paths say `v2`. A field may be added within `v2`; a change that
+would break a reader comes under a new path. `v2` names a license, what is not open in it and what the official
+leaderboards admit as the files do (`license`, `restriction`, `admitted`), and gives `region` as a list; `v1` is no
+longer written.

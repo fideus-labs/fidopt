@@ -28,7 +28,7 @@ const unopen = why => why ? tag(why, "warn", "Its license, or the license of the
 const pos = p => p == null ? "" : `<span class="pos p${Math.min(p, 4)}">${p}</span>`;
 // A license in words, each part linked to its text, and what its holders say where that does not tell it.
 const licenseOf = info => info.license.split(" AND ").map(part => D.licenses[part] ?? {name: part})
-  .map(l => l.url ? `<a href="${esc(l.url)}" rel="noopener">${esc(l.name)}</a>` : esc(l.name)).join(" and ");
+  .map(l => web(l.url) ? `<a href="${esc(l.url)}" rel="noopener">${esc(l.name)}</a>` : esc(l.name)).join(" and ");
 // What keeps a dataset off the official board, the research one ranking it: its license, or the maintainers' word to come.
 const apart = dataset => SETS[dataset].admitted ? "" : isOpen(dataset) ? tag("unofficial", "warn", "Brought to the benchmark, not accepted yet: ranked on the research board only.")
   : tag(SETS[dataset].restriction, "warn", "Not an open license: ranked on the research board only.");

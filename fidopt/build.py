@@ -816,7 +816,7 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
         return
     if split not in SPLITS or (record and split == "train"):
         raise SystemExit(f"a case is built into one of {', '.join(SPLITS)}, and only the test and development cases have checksums")
-    if why := [flaw for flaw in flaws("dataset", info) if flaw.startswith(("source", "development_source", "alignment"))]:
+    if why := [flaw for flaw in flaws("dataset", info) if re.match(r"(it: ')?(development_source|source|alignment)\b", flaw)]:  # what a build reads, wrong or missing
         raise SystemExit(f"{dataset}'s descriptor (docs/files.md): {'; '.join(why)}")
     if record:  # the checksums go beside a local copy's descriptor: refused before the build, not after it
         writable(dataset)

@@ -36,6 +36,8 @@
     "moving_mask": {"type": "string", "minLength": 1, "description": "The mask of the moving image."},
     "fixed_labels": {"type": "string", "minLength": 1, "description": "The label map of the fixed image."},
     "moving_labels": {"type": "string", "minLength": 1, "description": "The label map of the moving image."},
+    "fixed_ignore": {"type": "string", "minLength": 1, "description": "The region of the fixed image that is not scored, never given to methods."},
+    "moving_ignore": {"type": "string", "minLength": 1, "description": "The region of the moving image that is not scored, never given to methods."},
     "fixed_landmarks": {"type": "string", "minLength": 1, "description": "The landmarks on the fixed image."},
     "moving_landmarks": {"type": "string", "minLength": 1, "description": "The landmarks on the moving image."},
     "landmarks": {
@@ -244,7 +246,7 @@
     "development_source": {
      "type": "object",
      "description": "Where its development cases come from, when from elsewhere.",
-     "properties": {"layout": {"$ref": "#/$defs/layout"}}
+     "properties": {"layout": {"$ref": "#/$defs/layout", "description": "Which file of a development case folder is which image: the keys of `source.layout`."}}
     },
     "split": {"type": "string", "minLength": 1, "description": "How the cases were chosen, in two or three sentences. Required without `from`."},
     "truth": {
@@ -303,7 +305,11 @@
    "additionalProperties": false,
    "required": ["title", "description", "task", "license", "modalities", "anatomy", "dimension", "unit", "origin", "cases", "truth", "notes", "tracks"],
    "allOf": [
-    {"if": {"properties": {"task": {"const": "registration"}}}, "then": {"required": ["setting", "alignment"]}},
+    {
+     "if": {"properties": {"task": {"const": "registration"}}},
+     "then": {"required": ["setting", "alignment"]},
+     "else": {"properties": {"alignment": {"not": {"description": "only a registration says how its pairs start"}}}}
+    },
     {"if": {"not": {"required": ["from"]}}, "then": {"required": ["source", "split"]}}
    ]
   },
@@ -312,7 +318,7 @@
    "description": "licenses.json, one license",
    "properties": {
     "name": {"type": "string", "minLength": 1, "description": "Its name."},
-    "url": {"type": "string", "minLength": 1, "description": "Its text."},
+    "url": {"type": "string", "pattern": "^https?://", "description": "Its text."},
     "use": {"enum": ["open", "restricted", "ask"]}
    },
    "additionalProperties": false,

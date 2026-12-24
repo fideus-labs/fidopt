@@ -4,7 +4,7 @@
                          OUT/404.html, OUT/style.css, OUT/logo.svg, OUT/logo-light.svg, OUT/logo-dark.svg, OUT/robots.txt,
                          OUT/sitemap.xml, OUT/llms.txt, OUT/llms-full.txt, OUT/og.png, OUT/npm/<library> (VENDOR), OUT/thumbs/<dataset>.webp and OUT/thumbs/<repository>/<app>[.input].webp,
                          and beside each page in HTML its Markdown, OUT/index.md, OUT/<route>/index.md and OUT/404.md,
-                         and the API (api.py): OUT/api/v1/..., OUT/openapi.json and OUT/api/catalog.json
+                         and the API (api.py): OUT/api/v2/..., OUT/openapi.json and OUT/api/catalog.json
 
 The page is the results, the dataset and method descriptors and the machines, read from Hugging Face
 (the corpus, the apps and the scores repositories) at generation time: it is regenerated, never edited. Its sources are in web/: index.html, style.css, and the scripts in
