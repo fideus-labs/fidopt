@@ -148,6 +148,11 @@
     "models": {"type": "array", "description": "The files of its weights, `[]` when it has none."},
     "inputs": {"type": "object", "description": "What it is given, by name: an input it does not list is never given."},
     "outputs": {"type": "object", "description": "What it writes, by name."},
+    "portable_assets": {
+     "type": "array",
+     "description": "The files of its exported graph, as konfai-apps lists them: KonfAI Edge alone reads them.",
+     "items": {"type": "string", "minLength": 1}
+    },
     "inputs_evaluations": true,
     "inputs_uncertainties": true,
     "model_files": true,
