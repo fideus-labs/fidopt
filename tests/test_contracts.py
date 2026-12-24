@@ -1320,13 +1320,32 @@ def test_a_gpu_another_process_keeps_stops_the_command(monkeypatch):
     monkeypatch.setattr(run, "_gpu_apps", lambda gpu="": {4242: 900.0})
     monkeypatch.setattr(run, "WAIT", 0)
     monkeypatch.setattr(run.time, "sleep", lambda seconds: None)
+    monkeypatch.setenv("FIDOPT_DATA", "corpus")
+    monkeypatch.delenv("FIDOPT_RESULTS", raising=False)
     with pytest.raises(SystemExit, match="4242"):
         run.exclusive("0")
     run.exclusive("cpu")  # a run on the CPU waits for no GPU
-    monkeypatch.setenv("FIDOPT_DATA", "corpus")
     monkeypatch.setenv("FIDOPT_RESULTS", str(corpus.development_results()))  # a development run shares its GPU
     run.exclusive("0")
     assert run.foreign({os.getppid(): 900.0}, [os.getpid()]) == []
+
+
+@pytest.mark.parametrize("corpus_here", [True, False])
+def test_a_check_shares_the_gpu_with_or_without_a_case(monkeypatch, corpus_here):
+    """Its times are never published (PROTOCOL.md, time and memory): waiting for the GPU cost a campaign half an hour
+    an app, and left out the methods the synthetic pair alone can prove."""
+    monkeypatch.setenv("FIDOPT_RESULTS", "results")  # what the command writes there is undone with the test
+    monkeypatch.setenv("FIDOPT_DATA", "corpus")
+    if not corpus_here:
+        monkeypatch.delenv("FIDOPT_DATA")
+    monkeypatch.setattr(run, "_gpu_apps", lambda gpu="": {4242: 900.0})
+    monkeypatch.setattr(run, "WAIT", 0)
+    monkeypatch.setattr(check, "declared", lambda method: True)
+    monkeypatch.setattr(check, "check", lambda method, gpu: run.exclusive(gpu) is None)
+    monkeypatch.setattr(sys, "argv", ["fidopt", "check", "zero", "--gpu", "0"])
+    with pytest.raises(SystemExit) as end:
+        cli.main()
+    assert end.value.code == 0
 
 
 def test_setup_takes_torch_where_its_version_is(monkeypatch, tmp_path):
@@ -1366,7 +1385,8 @@ def test_an_environment_of_the_apps_from_before_an_upgrade_is_refused(monkeypatc
     run.ready([sys.executable])
 
 
-def test_a_child_a_run_started_is_its_own_on_the_gpu_another_process_is_not():
+def test_a_child_a_run_started_is_its_own_on_the_gpu_another_process_is_not(monkeypatch):
+    monkeypatch.setenv("FIDOPT_DATA", "corpus")  # a benchmark run's, not a check's
     child = subprocess.Popen(["sleep", "5"])
     try:
         assert run.foreign({child.pid: 100.0, 1: 50.0}, [os.getpid()]) == [1]

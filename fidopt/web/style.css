@@ -114,7 +114,6 @@ main > .band:first-child, main > .sub:first-child { margin-top: calc(-1 * var(--
 .band::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(ellipse 80% 70% at 50% 42%, transparent 52%, var(--band) 100%), linear-gradient(transparent 72%, var(--band)); }
 .band .wrap { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; padding-block: 120px 236px; }
-.band .eyebrow { color: var(--spark); margin: 0; letter-spacing: 0.14em; }
 .band h1 { font: 680 clamp(38px, 6.6vw, 86px)/0.98 var(--display); font-stretch: 116%; letter-spacing: -0.035em; max-width: 16ch;
   text-shadow: 0 2px 34px rgb(0 0 0 / 0.55); }
 .band p { color: #c9cdd6; font-size: 18px; max-width: 56ch; text-shadow: 0 1px 18px rgb(0 0 0 / 0.75); }
@@ -326,9 +325,6 @@ dialog .controls { padding: 0 20px 12px; }
 .edge .flow .picks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .edge .flow label.chip { cursor: pointer; }
 .edge .flow small { grid-column: 3; color: var(--muted); font-size: 13px; }
-.edge .flow small b { color: var(--ink); font-weight: 600; }
-.edge .flow details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
-.edge .flow details[open] { display: flex; gap: 6px; align-items: center; }
 .edge .btn[disabled] { opacity: .45; cursor: not-allowed; }
 .edge .progress { display: grid; gap: 4px; min-height: 18px; }
 .edge .progress progress { width: 100%; height: 6px; accent-color: var(--accent); }
