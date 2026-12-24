@@ -2197,7 +2197,7 @@ def test_a_dataset_derived_from_another_takes_its_images_and_keeps_the_partition
         "Pairs": {"cases": ["p1", "p2"], "development": ["d1"], "license": "CC-BY-4.0", 
                   "truth": {"labels": {"1": "liver"}}},
         "Organs": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed", "moving"]}},
-        "Tumor": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed"], "labels": "tumor"},
+        "Tumor": {"task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed"], "labels": "tumour"},  # the set's name, as the hub writes it
                    "truth": {"labels": {"1": "tumor"}}, "unofficial": True},  # brought, not accepted yet
         "Synth": {"task": "synthesis", "from": {"dataset": "Pairs", "source": "moving", "target": "fixed"}, "license": "CC-BY-NC-4.0"}})
     monkeypatch.setenv("FIDOPT_DATA", str(tmp_path))
