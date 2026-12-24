@@ -529,5 +529,6 @@ def main() -> None:
                 dataset_name(a.on[0])
             except argparse.ArgumentTypeError as error:
                 parser.error(f"argument --on: {error}")
-            os.environ["FIDOPT_RESULTS"] = str(corpus.development_results())  # as a development run: its times are never published
+        if a.on or "FIDOPT_DATA" in os.environ:  # as a development run: its times are never published, so it shares the GPU
+            os.environ["FIDOPT_RESULTS"] = str(corpus.development_results())
         sys.exit(0 if declared(a.method) and (check_on(a.method, *a.on, a.gpu) if a.on else check(a.method, a.gpu)) else 1)
