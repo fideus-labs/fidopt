@@ -159,7 +159,6 @@ const pages = {
     // corpus's images; app.js shows another of them every few seconds
     const shown = featured()[0];
     return `<div class="band"><canvas id="grid" aria-hidden="true"></canvas><div class="wrap">
-        <div class="eyebrow">${Object.values(TASKS).join(" · ")}</div>
         <h1>A frictionless research exchange for biomedical imaging</h1>
         <p>Massive shared data corpus, code that re-runs, and continuous open leaderboards, all in one place. Tune your method, or find the very best one for your dataset.</p>
         <div class="actions"><a class="btn primary" href="#/registration">See the leaderboards</a><a class="btn" href="#/datasets">Explore the datasets</a></div>
@@ -170,7 +169,6 @@ const pages = {
         <div class="pane"><div id="featured"${attrs({"data-dataset": shown})}>${shown ? glance(shown) : ""}</div>${tiles.length ? `<div class="mosaic">${tiles.map(d => `<a href="#/dataset/${esc(d)}" title="${esc(SETS[d].title)}">${picture(d)}</a>`).join("")}</div>` : ""}</div></div>` : ""}
       <ul class="figures"><li><b>${count(sets.length)}</b><span>datasets</span><small>${names.filter(isOpen).length} under an open licence</small></li>
         <li><b>${count(casesOf(names))}</b><span>test cases</span><small>the same for every method</small></li>
-        <li><b>${Object.keys(TASKS).length}</b><span>tasks</span><small>${Object.values(TASKS).join(", ").toLowerCase()}</small></li>
         <li><b>${tally("modality").length}</b><span>kinds of image</span><small>from CT and MR to microscopy</small></li>
         <li><b>${count(KNOWN.length)}</b><span>methods</span><small>${KNOWN.filter(m => run.has(m)).length} with results, each a port held to its authors' results</small></li>
         <li><b>${count(results)}</b><span>results scored</span><small>each with its case, its machine and its date</small></li></ul>
@@ -179,7 +177,7 @@ const pages = {
         <div><b>2 · The method</b><h3>Ported, and held to its authors' results</h3><p>A <a href="${DOCS("read", "using-a-method")}" rel="noopener">KonfAI app</a> at a fixed version that gives what the authors' own code gives, with their default settings, from the same starting point as every other method.</p></div>
         <div><b>3 · The score</b><h3>One scoring code, every score by case</h3><p>Scored the organisers' way where a challenge defines a measure. A failure counts against the method. Click a score to look at its case.</p></div></div></section>
       <section><div class="head"><h2>The corpus at a glance <span class="dim">Every part of a bar opens the datasets it counts.</span></h2><a href="#/datasets">Open the datasets</a></div>
-        <div class="glance"><div><h3>By task</h3>${stack("task")}</div><div><h3>By who made the annotations</h3>${stack("truth")}</div><div><h3>By licence</h3>${stack("licence")}</div></div>
+        <div class="glance"><div><h3>By who made the annotations</h3>${stack("truth")}</div><div><h3>By licence</h3>${stack("licence")}</div></div>
         <div class="glance"><div><h3>By kind of image</h3>${bars("modality")}</div><div><h3>By region</h3>${bars("region")}</div></div></section>
       <section><h2>Three tasks <span class="dim">Each has its own datasets, sorted by kind of problem: the same organ, the same kind of image, the same question.</span></h2>
         <div class="tasks">${Object.keys(TASKS).map(taskCard).join("")}</div></section>

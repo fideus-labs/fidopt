@@ -121,10 +121,9 @@ const scene = (name, lazy = "") => { const ref = D.known[name].app;
 // box stands first on the method's page; `over`, it is the window a card of the catalogue opens, under the method's
 // name and with a link to its page.
 const WHERE = {edge: "Browser", slicer: "3D Slicer", terminal: "Terminal", python: "Python"};
-// In the browser, for an app KonfAI Edge runs from Hugging Face (D.edge), in three steps: an image (the reader's, or the
-// first case of a dataset the method is ranked on), the run, then the app's evaluation of what it made against that
-// case's truth; what was given and what the run made in a viewer of the box, to save (viewer.js, edge). KonfAI Edge's elements run
-// it, unseen: the app, or a registration run with no graph by <impact-reg>.
+// In the browser, for an app KonfAI Edge runs from Hugging Face (D.edge), in two steps: an image (the reader's, or the
+// first case of a dataset the method is ranked on), then the run; what was given and what the run made in a viewer of the
+// box, to save (viewer.js, edge). KonfAI Edge's elements run it, unseen: the app, or a registration run with no graph by <impact-reg>.
 const NIFTI = "One file: .nii.gz, .nii, .mha or .nrrd. A DICOM series: open it in 3D Slicer and save it as .nii.gz first.";
 const inBrowser = (method, task, repo) => { const named = Object.values(METHODS[base(method)].labels ?? {}), ranked = ORDER.filter(d => SETS[d].board.some(l => l.method === method));
   const dataset = ranked.find(d => Object.values(SETS[d].truth?.labels ?? {}).some(n => named.includes(n))) ?? ranked[0], pair = task === "registration";
@@ -133,12 +132,10 @@ const inBrowser = (method, task, repo) => { const named = Object.values(METHODS[
     + `<li><b>Image</b><div class="picks">${dataset ? `<button class="chip" type="button" data-edge-case="${esc(dataset)}" data-script>First case of ${esc(SETS[dataset].title)}</button>` : ""}`
     + (pair ? file("fixed", "Your fixed image") + file("moving", "Your moving image") : file("image", "Your image")) + `</div><small data-edge-given>${NIFTI}</small></li>`
     + `<li><b>Run</b><div class="picks"><button class="btn primary" type="button" data-edge-run disabled data-script>Run</button></div><small data-edge-hint>Choose an image first</small></li>`
-    + (pair ? "" : `<li><b>Evaluation</b><div class="picks">${file("truth", "Your truth")}<details><summary>Mask, optional</summary>${file("mask", "Mask of the scored pixels")}</details></div>`
-      + `<small data-edge-score>Against the case's truth when the image is a case of the dataset, or against yours</small></li>`)
     + `</ol><div class="progress"><progress data-edge-bar hidden></progress><small data-edge-line></small></div>`
     + `<div class="view" hidden><div class="viewer"><canvas data-edge-canvas></canvas></div><label hidden><span>Result</span><input type="range" min="0" max="1" step="0.02" value="0.5" data-edge-blend aria-label="How much of the result shows"></label><details class="small" data-edge-key hidden></details><p class="picks" data-edge-save></p></div>`
     + (pair ? `<impact-reg id="edge-run" repo="${esc(repo)}" preset="${esc(method.slice(repo.length + 1))}" hidden></impact-reg>`
-      : `<konfai-inference id="edge-run" ref="${esc(method)}" hidden></konfai-inference><konfai-evaluation for="edge-run" hidden></konfai-evaluation>`)
+      : `<konfai-inference id="edge-run" ref="${esc(method)}" hidden></konfai-inference>`)
     + `</div>`; };
 // An environment of its own: a system's Python refuses pip.
 const VENV = "python3 -m venv env && . env/bin/activate\npip install konfai-apps";
