@@ -1428,6 +1428,32 @@ def test_the_datasets_of_a_structure_are_found_by_its_names(monkeypatch, tmp_pat
         cli.main()
 
 
+def test_the_catalog_is_the_datasets_the_methods_and_the_corpus_built_here(monkeypatch, tmp_path, capsys):
+    """``fidopt catalog``: what an agent chooses from, as JSON; with a dataset, its descriptor and its task's methods."""
+    sample_hub(monkeypatch, tmp_path)
+    for folder in ("Seg/test/c1", "Syn/test", "results/laptop"):  # a case, a split without one, the development rows
+        (tmp_path / "corpus" / folder).mkdir(parents=True)
+    monkeypatch.setenv("FIDOPT_DATA", str(tmp_path / "corpus"))
+
+    def catalog(*arguments):
+        monkeypatch.setattr(sys, "argv", ["fidopt", "catalog", *arguments])
+        cli.main()
+        return json.loads(capsys.readouterr().out)
+
+    every = catalog()
+    assert [d["name"] for d in every["datasets"]] == ["RegClosed", "RegOpen", "Seg", "Syn"]
+    assert {m["name"]: m["task"] for m in every["methods"]} == {"me/Apps:Reg": "registration", "me/Apps:Seg": "segmentation", "me/Apps:Syn": "synthesis"}
+    assert every["methods"][0] == {"name": "me/Apps:Reg", "task": "registration", "title": "A registration", "summary": "Made up.",
+                                   "license": "MIT", "version": "1.0", "device": "cpu", "modalities": None}
+    assert every["corpus"] == {"path": str(tmp_path / "corpus"), "datasets_present": ["Seg"]}
+    of_task = catalog("--task", "synthesis")
+    assert [d["name"] for d in of_task["datasets"]] == ["Syn"] and [m["name"] for m in of_task["methods"]] == ["me/Apps:Syn"]
+    one = catalog("Seg")
+    assert one["dataset"]["cases"] == ["c1", "c2"] and one["dataset"]["task"] == "segmentation" and one["methods"] == ["me/Apps:Seg"]
+    monkeypatch.delenv("FIDOPT_DATA")
+    assert catalog("Seg")["corpus"] == {"path": None, "datasets_present": []}
+
+
 def test_the_ranking_is_the_mean_rank_over_the_shared_metrics():
     lines = {("a", "m"): {"cases": 2, "of": 2, "dice": 0.8, "sdlogj": 0.3}, ("b", "m"): {"cases": 2, "of": 2, "dice": 0.7, "sdlogj": 0.1},
              ("c", "m"): {"cases": 1, "of": 2, "dice": 0.99, "sdlogj": 0.0}}
