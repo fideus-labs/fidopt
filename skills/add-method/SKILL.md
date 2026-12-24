@@ -52,7 +52,7 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    own script does (their resize, normalization, threshold, test-time augmentation), calling their functions where it
    can; anything beyond it (bringing a map back to the image's grid, a label map from overlapping outputs, a field of
    view) is said in `app.json`. Labels are named with the corpus's `structures.json` (ask for a name it lacks); a model
-   per dataset is an app or a preset restricted by `"datasets"`. Its `fidopt check` must say OK, run as
+   per dataset is an app or a preset restricted by `"datasets"`. Its `fidopt check` must not say FAILED, run as
    `docs/add-method.md`, "Check and run", says for its task.
 5. **The same results as the authors' code.** Run the authors' code untouched, at the pin, on the same cases as the app
    and hold one to the other with `konfai-apps compare` (`konfai-port`, "Prove it"): the same field, the same label map

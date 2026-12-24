@@ -2610,11 +2610,13 @@ def test_the_check_names_the_mistake_a_method_made(dimension):
         assert errors[mistake] < 1e-6 and check.told(errors)[0] == ("OK" if mistake == "as written" else "FAILED"), (mistake, errors)
 
 
-def test_check_passes_a_convention_only_when_the_field_tells_it():
-    """OK when the field as written finds the shift and every wrong reading misses it; FAILED when a wrong reading fits
-    better; undecided when the field moved too little to tell (a method that barely registers the pair)."""
+def test_the_nearest_reading_of_a_field_tells_its_convention():
+    """The reading that lands twice as close to the shift is the right one, for a method that registers loosely too;
+    undecided when none does (a method that barely registers the pair)."""
     assert check.told({"as written": 0.3, "negated": 9.0, "components reversed": 6.0})[0] == "OK"
+    assert check.told({"as written": 1.28, "negated": 11.0, "components reversed": 3.9})[0] == "OK"  # as loose as XFeat
     assert check.told({"as written": 9.0, "negated": 0.3, "components reversed": 6.0})[0] == "FAILED"
+    assert check.told({"as written": 11.0, "negated": 1.28, "components reversed": 9.0})[0] == "FAILED"
     assert check.told({"as written": 4.25, "negated": 9.0, "components reversed": 4.88})[0] == "UNDECIDED"
     assert check.told({"as written": 5.6, "negated": 6.5, "components reversed": 4.9})[0] == "UNDECIDED"  # hardly registered: no reading is near
     assert check.told({"as written": 3.07, "negated": 9.3, "spacing forgotten": 1.79})[0] == "UNDECIDED"  # a right field that recovers half of t

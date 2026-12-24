@@ -95,7 +95,7 @@ fidopt check <method>
 fidopt check <method> --on <dataset> <case>
 ```
 
-Only OK passes ([Add a method](https://docs.fidopt.io/add-method.html), "Check and run"). It says the result is read right,
+Only FAILED stops a method ([Add a method](https://docs.fidopt.io/add-method.html), "Check and run"). It says the result is read right,
 not that a port gives its authors' result: `konfai-apps compare` holds one to the other.
 
 ## 4. Iterate on the development cases

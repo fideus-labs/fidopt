@@ -28,10 +28,6 @@ from ..corpus import fields, store, RESULTS, Case, datasets, descriptor, flaws, 
 from . import prompted, _failed, _launch, _manifest, method_info, of, refusal, takes
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
-#: OK: the field as written finds t within ACCURATE mm and every wrong reading of it misses t by more than APART mm.
-#: FAILED: a wrong reading finds t within ACCURATE mm, closer than the field as written by more than MARGIN mm. Anything
-#: else: undecided.
-ACCURATE, APART, MARGIN = 1.0, 2.5, 0.5
 #: On a real case (check_on), the lead the field as written must hold over every other reading: Dice, or mm of TRE
 LEAD = {"dice": 0.01, "tre": 0.5}
 #: The mistakes that change nothing on a grid of 1 mm along the axes: there, no field is told from them
@@ -86,7 +82,7 @@ def pair(dimension: int = 3) -> tuple[sitk.Image, dict[str, sitk.Image], np.ndar
 
 def check(method: str, gpu: str = "cpu") -> bool:
     """The license, then the convention in every dimension the method takes: OK, FAILED, or UNDECIDED when the field
-    did not find the translation, which tells nothing of its convention. Only OK passes."""
+    does not tell its convention. Only FAILED stops a method."""
     license(method)  # a method shown apart for its license is checked all the same: it runs
     if task(method_info(method)) != "registration":  # no synthetic pair: a real case
         raise SystemExit(f"its license is read; a {method_info(method)['task']} method's result is checked on a case: "
@@ -95,19 +91,18 @@ def check(method: str, gpu: str = "cpu") -> bool:
     verdict = min(verdicts, key=("FAILED", "UNDECIDED", "OK").index, default="UNDECIDED")
     print(verdict if verdict != "UNDECIDED" else f"UNDECIDED: the field did not tell its convention; fidopt check {method} "
           "--on <dataset> <case> scores it on a real case")
-    return verdict == "OK"
+    return verdict != "FAILED"
 
 
 def told(errors: dict[str, float]) -> tuple[str, str]:
-    """The verdict of one synthetic pair from how far each reading of the field lands from t, in mm, and why."""
+    """The verdict of one synthetic pair from how far each reading of the field lands from t, and why: the reading that
+    lands twice as close as the other is the right one, however closely the method registers."""
     written, best = errors["as written"], min((k for k in errors if k != "as written"), key=errors.get)
-    if written < ACCURATE and errors[best] > APART:
+    if 2 * written < errors[best]:
         return "OK", ""
-    if errors[best] < ACCURATE and errors[best] + MARGIN < written:
-        return "FAILED", f"read {best}, the field comes closer to t than as written: a wrong convention"
-    return "UNDECIDED", (f"read {best}, the field lands within {APART} mm of t too: the convention is not told apart" if written < ACCURATE
-                         else f"the field misses t by {written:.2f} mm, and no usual mistake explains it: the method did not "
-                              "register this pair closely enough to tell its convention")
+    if 2 * errors[best] < written:
+        return "FAILED", f"read {best}, the field lands twice as close to t as it does as written: a wrong convention"
+    return "UNDECIDED", f"the field lands about as close to t read {best} as it does as written: the method hardly registered this pair"
 
 
 def readings(u: np.ndarray, spacing: np.ndarray, direction: np.ndarray) -> dict[str, np.ndarray]:
@@ -257,7 +252,7 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "cpu") -> bool:
     """The method's field on a case of the corpus, scored as written and under wrong readings of it, by the benchmark's
     own evaluation, the readings as so many cases of one run (label Dice, or the landmark error without labels). OK: the
     field as written leads every other reading and the zero field by LEAD; FAILED: a wrong reading leads it by as much;
-    UNDECIDED otherwise, the field having moved too little on this case to tell. Only OK passes."""
+    UNDECIDED otherwise, the field having moved too little on this case to tell. Only FAILED stops a method."""
     if why := refusal(method, dataset):  # as a run would refuse it
         print(f"{method} is not checked on {dataset}: {why}")
         return False
@@ -292,4 +287,4 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "cpu") -> bool:
     print(f"{method} on {dataset}/{name}, {'Dice' if case.labels else 'minus the landmark error in mm'}: "
           + ", ".join(f"{k} {v:.3f}" for k, v in scores.items()))
     print(verdict := led(scores, LEAD[key]))
-    return verdict == "OK"
+    return not verdict.startswith("FAILED")

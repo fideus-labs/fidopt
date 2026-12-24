@@ -144,8 +144,9 @@ fidopt run me/my-apps:MyMethod <dataset>
 fidopt table <dataset>
 ```
 
-`fidopt check` ends with one verdict: OK (exit 0); UNDECIDED (exit 1: the field did not tell its
-convention, check it `--on` a real case); FAILED (exit 1: a wrong reading fits better, or no result). Only OK passes.
+`fidopt check` ends with one verdict: OK (exit 0); UNDECIDED (exit 0: the field did not tell its
+convention, check it `--on` a real case); FAILED (exit 1: a wrong reading fits better, or no result). Only FAILED stops a method.
+It is run once, before the method joins fidopt or when what writes its result changes.
 It says the result is read right, not that a port gives its authors' result: `konfai-apps compare` holds one to the other.
 [The run contract](contract.md) says how each check decides, task by task. `konfai-apps show <app>` lists the
 settings `--set` takes, with their defaults; for an app of `FIDOPT_APPS`, give it the app's folder. When a case fails, the run

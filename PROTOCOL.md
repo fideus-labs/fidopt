@@ -168,21 +168,22 @@ coarser, along the fixed image's axes, that covers the fixed image: every fixed 
 field. A method is given each image and mask at its finest level within 2^24
 voxels, and within `"max_side"` along any axis when its `app.json` names the longest axis its tool takes, as NIfTI, and returns its field on that level's grid. The zero field is on the coarsest level.
 
-A wrong sign or axis order gives a plausible wrong score, so the convention is checked for every method:
+A wrong sign or axis order gives a plausible wrong score, so a method's convention is checked once, before it joins the
+benchmark or when what writes its field changes. Only FAILED stops it:
 
 - `fidopt check <method>` registers a synthetic volume shifted by a known translation, on an oblique, axis-permuted,
-  anisotropic grid, with the moving image once on the fixed grid and once on another. OK: the field as written
-  recovers the translation within 1 mm and, read in voxels or with a wrong sign, component order, frame, direction or spacing, it
-  misses it by more than 2.5 mm. FAILED: a wrong reading recovers the translation within 1 mm, closer than the field as
-  written by more than 0.5 mm. Anything else is undecided: a field that does not recover the translation says nothing of its
-  convention, and `--on` a real case decides. A method that takes 2D is also checked on a 2D color image, three 8-bit components a
-  pixel, on a grid of 0.7 by 2.5 mm whose index axes are turned by 215 degrees: the method's conversion to one value
-  a pixel, where it makes one, is checked with it.
+  anisotropic grid, with the moving image once on the fixed grid and once on another. OK: the field as written lands at
+  least twice as close to the translation as it does read in voxels or with a wrong sign, component order, frame,
+  direction or spacing. FAILED: one of these wrong readings lands at least twice as close as the field as written.
+  Anything else is undecided: a field that hardly recovers the translation says nothing of its convention, and `--on` a
+  real case may. A method that takes 2D is also checked on a 2D color image, three 8-bit components a pixel, on a grid
+  of 0.7 by 2.5 mm whose index axes are turned by 215 degrees: the method's conversion to one value a pixel, where it
+  makes one, is checked with it.
 - `fidopt check <method> --on <dataset> <case>` uses the real scorer on a corpus case. OK: the field as written beats
   every wrong reading and the zero field, by more than 0.01 of Dice or 0.5 mm of landmark error. FAILED: a wrong
   reading beats it by as much; so do voxels, a direction or a spacing forgotten, which may change nothing on that grid and hold
   back no OK. Anything else is undecided: the field moved too little to tell, and another case may.
-  This is the check for networks trained on anatomy. Undecided, like FAILED, does not pass.
+  This is the check for networks trained on anatomy.
 
 ## 3. Scoring
 

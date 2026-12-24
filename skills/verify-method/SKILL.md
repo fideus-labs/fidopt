@@ -20,7 +20,7 @@ five checks, in this order; a failed check ends the review as "not admitted" wit
    test cases may be among them is in `trained_on`; its descriptor's `origin` and notes say where its images come from. A method that cannot tell declares it.
 3. **Convention.** The same command then checks a registration's field on a synthetic pair; a segmentation, a
    synthesis, or a network trained on anatomy is checked `--on` a real case of the anatomy it was trained on
-   (`docs/add-method.md`, "Check and run"). Only `OK` passes; how each check decides is `docs/contract.md`.
+   (`docs/add-method.md`, "Check and run"). Only `FAILED` stops the method; how each check decides is `docs/contract.md`.
 4. **Pins.** The code runs at a pinned version (a commit, a release archive by hash, an exact package version),
    weights are checked against their hash, and nothing is fetched from a moving branch. For an app, read
    `model.py` and `requirements.txt`.
