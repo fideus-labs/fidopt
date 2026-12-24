@@ -164,6 +164,22 @@ def dataset_name(name: str) -> str:
                                                                  "fidopt datasets lists them; one of your own is read where FIDOPT_DATASETS says"))
 
 
+def listing(task: str | None = None, structure: str | None = None) -> list[dict]:
+    """The datasets, of one task and whose labels hold one structure when these are named, each by what its descriptor
+    says to choose it."""
+    from .structures import match
+    held = corpus.sizes()
+    labels = lambda info: found if isinstance(found := info.get("truth", {}).get("labels"), dict) else {}
+    sided = {i: f"{structure} {side}" for i, side in enumerate(("", "left", "right"))}  # hippocampus finds the left one too
+    return [{"name": name, "task": corpus.task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),
+             "modalities": info.get("modalities"), "dimension": info.get("dimension", 3),
+             "cases": len(info.get("cases", [])), "development": len(info.get("development", [])), "bytes": held.get(name),
+             "license": info.get("license"), "tracks": info.get("tracks", []),
+             "structures": list(labels(info).values())}
+            for name in corpus.datasets() if task in (None, corpus.task(info := corpus.descriptor(name)))
+            and (not structure or any(match(labels(info), sided).values()))]
+
+
 def arguments() -> argparse.ArgumentParser:
     """Every command and its options: what ``--help`` prints, and what the documentation's commands page is written from."""
     parser = argparse.ArgumentParser(prog="fidopt", description=__doc__)
@@ -182,6 +198,13 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--task", choices=("registration", "segmentation", "synthesis"), help="only the datasets of this task")
     p.add_argument("--structure", metavar="NAME", help="only the datasets whose labels hold this structure: spleen, left kidney")
     p.add_argument("--json", action="store_true", help="every field of the list as JSON, for an agent to read")
+
+    p = add("catalog", help="Print what there is to choose from as JSON, for an agent to read: the datasets as fidopt datasets --json "
+                            "lists them, the methods (name, task, title, summary, license, version, device, modalities) and the "
+                            "datasets that have a case under $FIDOPT_DATA.")
+    p.add_argument("dataset", nargs="?", type=dataset_name, metavar="DATASET",
+                   help="this dataset's whole descriptor, and the names of its task's methods, in place of the lists")
+    p.add_argument("--task", choices=("registration", "segmentation", "synthesis"), help="only the datasets and the methods of this task")
 
     sampling = argparse.ArgumentParser(add_help=False)  # more development cases, or the cases to train on: get and build
     sampling.add_argument("--count", type=int, metavar="N",
@@ -327,17 +350,7 @@ def main() -> None:
     if os.environ.get("FIDOPT_WORK"):  # the folder every command's scratch goes under
         Path(os.environ["FIDOPT_WORK"]).mkdir(parents=True, exist_ok=True)
     if a.command == "datasets":
-        from .structures import match
-        held = corpus.sizes()
-        labels = lambda info: found if isinstance(found := info.get("truth", {}).get("labels"), dict) else {}
-        sided = {i: f"{a.structure} {side}" for i, side in enumerate(("", "left", "right"))}  # hippocampus finds the left one too
-        listed = [{"name": name, "task": corpus.task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),
-                   "modalities": info.get("modalities"), "dimension": info.get("dimension", 3),
-                   "cases": len(info.get("cases", [])), "development": len(info.get("development", [])), "bytes": held.get(name),
-                   "license": info.get("license"), "tracks": info.get("tracks", []),
-                   "structures": list(labels(info).values())}
-                  for name in corpus.datasets() if a.task in (None, corpus.task(info := corpus.descriptor(name)))
-                  and (not a.structure or any(match(labels(info), sided).values()))]
+        listed = listing(a.task, a.structure)
         if a.json:
             print(json.dumps(listed))
         if not listed:
@@ -347,6 +360,17 @@ def main() -> None:
         for d in [] if a.json else listed:
             print(f"{d['name']:{w}s}{d['task']:14s}{kind(d):{wk}s}{d['cases']:>5d} test{d['development']:>4d} dev  "
                   f"{corpus.weight(d['bytes']) if d['bytes'] else '':>8s}  {d['license'] or '':{ws}s}{d['title'] or ''}")
+    elif a.command == "catalog":
+        from .run import method_info, methods
+        one = corpus.descriptor(a.dataset) if a.dataset else None
+        task = corpus.task(one) if one else a.task
+        found = [{"name": method, "task": corpus.task(info), **{k: info.get(k) for k in ("title", "summary", "license", "version", "device", "modalities")}}
+                 for method in methods() if task in (None, corpus.task(info := method_info(method)))]
+        data = os.environ.get("FIDOPT_DATA")  # not corpus.root(): the descriptors and the apps are read without the corpus
+        here = [d for d in corpus.datasets() if data and any(p.is_dir() for s in corpus.SPLITS for p in (Path(data) / d / s).glob("*"))]
+        print(json.dumps({**({"dataset": {**one, "task": task}, "methods": [m["name"] for m in found]} if one
+                             else {"datasets": listing(a.task), "methods": found}),
+                          "corpus": {"path": data, "datasets_present": here}}))
     elif a.command == "get":
         if a.test and (a.count or a.train):
             raise SystemExit("--test downloads the test cases as they are: it goes alone")
