@@ -86,13 +86,24 @@ def served(name):
     return html_baseurl + ("" if name == "index" else name)
 
 
+# What llms.txt says of a page that opens on commands or a table, where the others give their first sentence.
+SAID = {
+    "evaluate": "Development cases, scores, the boards.",
+    "add-method": "A KonfAI app, and what its app.json says.",
+    "add-dataset": "The descriptor, the build, the pull request.",
+    "review": "Send a corrected file, or say what is wrong.",
+    "commands": "Every command and its options.",
+    "environment": "Where fidopt reads and writes.",
+}
+
+
 def for_agents(app, error):
-    """sitemap.xml and llms.txt (llmstxt.org) of the pages built, each in llms.txt with its first
+    """sitemap.xml and llms.txt (llmstxt.org) of the pages built, each in llms.txt with its line of SAID, or its first
     sentence."""
     if error or app.builder.name != "html":
         return
     pages = sorted(app.env.found_docs, key=lambda name: (name != "index", name))
-    first = lambda name: next((p.astext().replace("\n", " ").split(". ")[0].rstrip(".") + "."
+    first = lambda name: SAID.get(name) or next((p.astext().replace("\n", " ").split(". ")[0].rstrip(".") + "."
                                for p in app.env.get_doctree(name).findall(lambda n: n.tagname == "paragraph" and n.parent.tagname != "entry")), "")
     out = Path(app.outdir)
     for name in pages:  # the Markdown each page links (extra-head.html)
