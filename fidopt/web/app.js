@@ -206,29 +206,48 @@ document.addEventListener("click", event => {
   for (const d of PICKED) if (SETS[d]?.task === inTask) PICKED.delete(d);
   ticked(inTask);
 });
+// The window over the page, a method's run box in it: the one asked for as it was left, or a new one. A box whose run
+// is asked or goes on, or whose result waits (konfai-jobs, viewer.js), stays behind it; any other leaves.
+const boxOf = html => document.createRange().createContextualFragment(html).firstElementChild;
+const goesOn = app => app && ("asked" in app.dataset || app.running || document.querySelector("konfai-jobs")?.has(app));
+function inWindow(name, config, way, focus) {
+  const over = pick("over"), boxes = [...over.querySelectorAll(".run")], at = {method: name, config, way};
+  const box = boxes.find(box => Object.keys(at).every(key => !at[key] || box.dataset[key] === at[key])) ?? boxOf(runBox(name, config, way, true));
+  for (const other of boxes) {
+    if (other === box) continue;
+    if (goesOn(other.querySelector("konfai-app"))) { other.hidden = true; continue; }
+    if (!box.isConnected && other.dataset.method === name) box.querySelector(".scene")?.replaceWith(other.querySelector(".scene"));  // the picture as the reader left it
+    other.remove();
+  }
+  box.hidden = false;
+  if (!box.isConnected) {
+    over.append(box);
+    if (way === "edge") edge(box.querySelector(".edge")).catch(error => { box.querySelector("[data-edge-line]").textContent = failed(error); });
+  }
+  over.ariaLabel = box.querySelector("h2").textContent;
+  if (!over.open) over.showModal();
+  if (focus) box.querySelector(focus).focus();
+}
 // A method's run box: another preset, another way to run it. Its picture stays as the reader
 // left it. The line over the picture follows the reader's hand.
 document.addEventListener("click", event => {
   const pressed = event.target.closest(".run button:is([data-config], [data-way])");
   if (!pressed) return;
-  const box = pressed.closest(".run"), key = "config" in pressed.dataset ? "config" : "way";
-  const next = document.createRange().createContextualFragment(runBox(box.dataset.method, pressed.dataset.config ?? box.dataset.config, pressed.dataset.way ?? box.dataset.way, !!box.closest("dialog"))).firstElementChild;
+  const box = pressed.closest(".run"), key = "config" in pressed.dataset ? "config" : "way", {method, config, way} = {...box.dataset, ...pressed.dataset};
+  if (box.closest("dialog") || way === "edge") return inWindow(method, config, way, `button.on[data-${key}]`);  // a run outlives the page it is asked from
+  const next = boxOf(runBox(method, config, way));
   next.querySelector(".scene")?.replaceWith(box.querySelector(".scene"));
   box.replaceWith(next);
-  const runs = next.querySelector(".edge");
-  if (runs) edge(runs).catch(error => { runs.querySelector("[data-edge-line]").textContent = failed(error); });
   next.querySelector(`button.on[data-${key}]`).focus();
 });
-// The box that runs a method in the browser (viewer.js, edge): a case of a dataset, the reader's files, Run.
+// The box that runs a method in the browser (viewer.js, edge): KonfAI Edge's block, given a case of a dataset.
 document.addEventListener("click", event => {
-  const button = event.target.closest(".edge button:is([data-edge-case], [data-edge-run])");
+  const button = event.target.closest(".edge button[data-edge-case]");
   if (!button) return;
-  const done = "edgeRun" in button.dataset ? edgeRun(button) : edgeCase(button);
-  done.catch(error => button.closest(".edge").said(failed(error), null));
-});
-document.addEventListener("change", event => {
-  const input = event.target.closest(".edge input[data-edge-file]");
-  if (input?.files.length) edgeGiven(input.closest(".edge"), {[input.dataset.edgeFile]: input.files[0]}).catch(error => input.closest(".edge").said(error.message, null));
+  const app = button.closest(".edge").querySelector("konfai-app");
+  button.disabled = true;  // while it is read: a second press would run it twice
+  app.dataset.asked = "";
+  edgeCase(button).catch(error => { delete app.dataset.asked; button.closest(".edge").querySelector("[data-edge-line]").textContent = failed(error); }).finally(() => { button.disabled = false; });
 });
 document.addEventListener("input", event => { if (event.target.matches(".scene input")) event.target.parentElement.style.setProperty("--x", `${event.target.value}%`); });
 // A card of the methods' catalog opens its method over the page: its picture and where to run it, its page a link
@@ -238,12 +257,12 @@ document.addEventListener("click", event => {
   const name = event.target.closest(".methods .method")?.dataset.method;
   if (!name || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
-  const over = pick("over");
-  over.innerHTML = `<button class="shut" type="button" aria-label="Close">×</button>${runBox(name, undefined, "terminal", true)}`;
-  over.showModal();
+  inWindow(name);
 });
-document.addEventListener("click", event => { if (event.target.id === "over" || event.target.closest("#over .shut")) pick("over").close(); });  // its ground, or the cross
+document.addEventListener("click", event => { if (event.target.id === "over" || event.target.closest("#over .shut, #over a[href^='#/']")) pick("over").close(); });  // its ground, the cross, or a link to the page under it
 window.addEventListener("hashchange", () => pick("over").close());
+document.addEventListener("click", event => { const link = event.target.closest("a[href^=http]"); if (link && !link.target && !event.defaultPrevented && [...document.querySelectorAll("konfai-app")].some(goesOn)) { event.preventDefault(); open(link.href, "_blank", "noopener"); } });  // a run, or its result, ends with its page
+window.addEventListener("beforeunload", event => { if ([...document.querySelectorAll("konfai-app")].some(app => app.running)) event.preventDefault(); });  // a run ends with its page: the browser asks
 document.addEventListener("pointermove", event => {
   const line = event.pointerType === "mouse" && event.target.closest?.(".method")?.querySelector(".scene span"), r = line?.getBoundingClientRect?.();
   if (r) line.style.setProperty("--x", `${Math.max(0, Math.min(100, 100 * (event.clientX - r.left) / r.width))}%`);

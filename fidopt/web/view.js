@@ -124,22 +124,24 @@ const scene = (name, lazy = "") => { const ref = D.known[name].app;
 // box stands first on the method's page; `over`, it is the window a card of the catalog opens, under the method's
 // name and with a link to its page.
 const WHERE = {edge: "Browser", slicer: "3D Slicer", terminal: "Terminal", python: "Python"};
-// In the browser, for an app KonfAI Edge runs from Hugging Face (D.edge), in two steps: an image (the reader's, or the
-// first case of a dataset the method is ranked on), then the run; what was given and what the run made in a viewer of the
-// box, to save (viewer.js, edge). KonfAI Edge's elements run it, unseen: the app, or a registration run with no graph by <impact-reg>.
-const NIFTI = "One file: .nii.gz, .nii, .mha or .nrrd. A DICOM series: open it in 3D Slicer and save it as .nii.gz first.";
-const inBrowser = (method, task, repo) => { const named = Object.values(METHODS[base(method)].labels ?? {}), ranked = ORDER.filter(d => SETS[d].board.some(l => l.method === method));
-  const dataset = ranked.find(d => Object.values(SETS[d].truth?.labels ?? {}).some(n => named.includes(n))) ?? ranked[0], pair = task === "registration";
-  const file = (key, text) => `<label class="chip">${text}<input type="file" data-edge-file="${key}" accept=".nii,.gz,.mha,.nrrd"></label>`;
-  return `<div class="edge" data-task="${esc(task)}"><p class="small">KonfAI Edge runs the model in this browser: your images stay on this machine. The first run downloads the model, often hundreds of megabytes, and this browser keeps it.</p><ol class="flow">`
-    + `<li><b>Image</b><div class="picks">${dataset ? `<button class="chip" type="button" data-edge-case="${esc(dataset)}" data-script>First case of ${esc(SETS[dataset].title)}</button>` : ""}`
-    + (pair ? file("fixed", "Your fixed image") + file("moving", "Your moving image") : file("image", "Your image")) + `</div><small data-edge-given>${NIFTI}</small></li>`
-    + `<li><b>Run</b><div class="picks"><button class="btn primary" type="button" data-edge-run disabled data-script>Run</button></div><small data-edge-hint>Choose an image first</small></li>`
-    + `</ol><div class="progress"><progress data-edge-bar hidden></progress><small data-edge-line></small></div>`
-    + `<div class="view" hidden><div class="viewer"><canvas data-edge-canvas></canvas></div><label hidden><span>Result</span><input type="range" min="0" max="1" step="0.02" value="0.5" data-edge-blend aria-label="How much of the result shows"></label><details class="small" data-edge-key hidden></details><p class="picks" data-edge-save></p></div>`
-    + (pair ? `<impact-reg id="edge-run" repo="${esc(repo)}" preset="${esc(method.slice(repo.length + 1))}" hidden></impact-reg>`
-      : `<konfai-inference id="edge-run" ref="${esc(method)}" hidden></konfai-inference>`)
-    + `</div>`; };
+// In the browser, for an app KonfAI Edge runs from Hugging Face (D.edge): KonfAI Edge's block (<konfai-app>), its fields
+// and Run on the left, its result on the right in the place of the method's picture. One button gives it the first case
+// of a dataset the method is ranked on, with its truth, and runs it (viewer.js, edgeCase); neither a registration nor a
+// prompted app is scored here. Its other tasks are on
+// KonfAI's page of the app.
+const APPS = "https://fideus-labs.github.io/KonfAI/apps.html?app=";
+// The marks a prompted app takes on the image: one that takes no correction reads its first prompt alone.
+const marksOf = ({protocols, corrections}) => !protocols?.length ? "" : ` prompts="${protocols.map(p => p !== "click" ? p : corrections === false ? "positive" : "positive negative").join(" ")}"`;
+const inBrowser = (name, method) => { const line = d => SETS[d].board.find(l => l.method === method), known = d => Object.keys(SETS[d].matched?.[base(method)] ?? {}).length;
+  const worth = d => line(d).ssim ?? (line(d).dice ?? 0) * Math.log2(1 + known(d));  // where it does best, over several structures: a liver alone shows little of an app that finds 117
+  const able = ORDER.filter(d => line(d) && (SETS[d].task !== "segmentation" || known(d)) && !/-ND\b/.test(SETS[d].license));  // no derivatives: its cases are not on Hugging Face
+  const light = Math.max(60, 4 * Math.min(...able.map(d => line(d).seconds ?? 0)));  // a first try is short: over a minute and four times its quickest dataset is too long, unless no score tells them apart
+  const [dataset] = able.filter(d => !worth(d) || !(line(d).seconds > light)).sort((a, b) => worth(b) - worth(a));
+  if (!("Suspending" in WebAssembly)) return `<div class="edge"><p>It runs in this page with Chrome or Edge 137 or later, on a computer. Elsewhere: 3D Slicer, a terminal or Python, above.</p>${scene(name)}</div>`;  // JSPI, by which the engine waits on the graphics card
+  return `<div class="edge"><p class="try">${dataset ? `<button class="btn" type="button" data-edge-case="${esc(dataset)}" data-script>Try it on ${esc(SETS[dataset].title)}</button>` : ""}<small data-edge-line role="status"></small></p>`
+    + `<konfai-app ref="${esc(method)}" data-title="${esc(named(appAt(name))[0])}" chain="inference${about(name).task === "registration" || factsOf(method).protocols?.length ? "" : " evaluation"}"${marksOf(factsOf(method))}></konfai-app>${scene(name)}`
+    + `<p class="small">Your images stay on this machine.<span data-edge-weight></span></p>`
+    + `<p class="small"><a href="${APPS}${esc(method.split("#")[0])}" rel="noopener">Score a result you have, uncertainty, training: on KonfAI Apps</a></p></div>`; };
 // An environment of its own: a system's Python refuses pip.
 const VENV = "python3 -m venv env && . env/bin/activate\npip install konfai-apps";
 const runBox = (name, config, way = "terminal", over = false) => {
@@ -148,15 +150,15 @@ const runBox = (name, config, way = "terminal", over = false) => {
   const press = (key, value, text) => { const on = value === {way, config: method}[key];
     return `<button class="chip${on ? " on" : ""}" type="button" data-${key}="${esc(value)}" aria-pressed="${on}" data-script>${esc(text)}</button>`; };
   const door = (text, href, go) => `<div class="to"><p>${text}</p><a class="btn primary" href="${esc(href)}" rel="noopener">${go}</a></div>`;
-  return `<section class="run" id="run" data-method="${esc(name)}" data-config="${esc(method)}" data-way="${esc(way)}">${scene(name)}<div class="how">`
-    + (over ? `<div class="tags">${methodTags(name)}</div><h2 id="over-title" tabindex="-1" autofocus>${esc(named(appAt(name))[0])}</h2><p>${esc(info.summary)}</p>`
+  return `<section class="run"${over ? "" : ` id="run"`} data-method="${esc(name)}" data-config="${esc(method)}" data-way="${esc(way)}">${way === "edge" ? "" : scene(name)}<div class="how">`
+    + (over ? `<div class="tags">${methodTags(name)}</div><h2 tabindex="-1" autofocus>${esc(named(appAt(name))[0])}</h2><p>${esc(info.summary)}</p>`
       : `<h2>Run it <span class="dim">With its KonfAI app, at the benchmark's settings.</span></h2>`)
     // the presets its app.json offers: ways to run the app, each a list of settings it applies
     + (configs.length > 1 ? `<div class="picks" role="group" aria-label="Preset">${configs.map(([text, m]) => press("config", m, text)).join("")}</div>`
       + (method.includes("#") ? `<p class="small">${esc(presetOf(method).summary)}</p>` : "") : "")
     + (over ? `<h3>Where do you want to run it?</h3>` : "")
     + `<div class="picks where" role="group" aria-label="Where to run it">${Object.entries(WHERE).filter(([k]) => k !== "edge" || D.edge.includes(app.ref)).map(([k, text]) => press("way", k, text)).join("")}</div>`
-    + (way === "edge" ? inBrowser(method, info.task, repo)
+    + (way === "edge" ? inBrowser(name, method)
       : way === "slicer" ? door(`The KonfAI extension runs it in 3D Slicer, beside your images: install <b>PyTorch</b> and <b>KonfAI</b> from Slicer's Extensions Manager; in its panel, <b>+</b>, then <b>Add from Hugging Face…</b>, <code>${esc(repo)}</code> and <code>${esc(folder)}</code>.`,
         "https://github.com/vboussot/SlicerKonfAI#-quick-start", "How to install it")
       : way === "python" ? copyable(`# pip install konfai-apps\n${app.python}`)

@@ -664,6 +664,13 @@ def test_an_app_runs_in_the_browser_by_its_graph_or_the_element_its_app_json_nam
     assert site.edged({app: {"app": f"me/Apps:{app}"} for app in ("Graph", "Element", "Neither")}) == ["me/Apps:Element", "me/Apps:Graph"]
 
 
+def test_a_truth_is_given_to_the_browser_under_the_app_s_own_labels(drawn_data):
+    """The browser scores a segmentation against the truth's labels written as the app writes them, met by name."""
+    sets = json.loads(drawn_data)["datasets"]
+    assert sets["Seg"]["matched"] == {"me/Apps:Seg": {"1": 1, "2": 2}}
+    assert sets["Seg2"]["matched"] == {"me/Apps:Seg": {"1": 2}}  # the spleen, the dataset's first label, is the app's second
+
+
 def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsys):
     """A method's picture is its app's own, <app>/preview.webp in the app's repository: written beside the datasets'
     thumbnails, shown on the method's card and, on its page, beside the command that runs it. A method whose app carries
@@ -755,16 +762,6 @@ def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
     assert kept.read_bytes() == body
     monkeypatch.setattr(site, "VENDOR", {"npm/c@1/x.js": "0" * 64})
     monkeypatch.setattr(site.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(b"another file"))
-    with pytest.raises(SystemExit, match="digest"):
-        site.vendor(tmp_path / "out")
-    # KonfAI Edge's package, a file of web/: served as it is, checked against its digest as well
-    (tmp_path / "web/edge").mkdir(parents=True)
-    (tmp_path / "web/edge/a.js").write_bytes(b"x")
-    monkeypatch.setattr(site, "WEB", tmp_path / "web")
-    monkeypatch.setattr(site, "VENDOR", {"edge/a.js": hashlib.sha256(b"x").hexdigest()})
-    site.vendor(tmp_path / "out")
-    assert (tmp_path / "out/edge/a.js").read_bytes() == b"x"
-    (tmp_path / "web/edge/a.js").write_bytes(b"y")
     with pytest.raises(SystemExit, match="digest"):
         site.vendor(tmp_path / "out")
 

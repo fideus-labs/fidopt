@@ -56,7 +56,6 @@ include = ["fidopt*"]
 namespaces = false  # the folders with an __init__.py: web and runners are fidopt's data
 
 [tool.setuptools.package-data]
-# web/edge (KonfAI Edge, 18 MB) stays out: only fidopt site reads it, from a clone of the repository
 fidopt = ["contract.json", "web/*", "runners/*.py"]
 "fidopt.evaluation" = ["*.yml"]
 

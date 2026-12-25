@@ -47,7 +47,7 @@ import huggingface_hub
 
 from .. import __version__
 from ..boards import published, tables
-from ..corpus import truth, LEADERBOARDS, admitted, common, dataset_file, datasets, descriptor, licenses, restriction, slug, task, tracks
+from ..corpus import structures, truth, LEADERBOARDS, admitted, common, dataset_file, datasets, descriptor, licenses, restriction, slug, task, tracks
 from ..run import applies, method_info, methods, refusal, split
 from ..run.prompted import PROTOCOLS, protocols
 from . import api, as_markdown
@@ -57,9 +57,8 @@ WEB = Path(__file__).parents[1] / "web"
 SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "contribute.js", "app.js")
 # The libraries the app loads and the fonts the pages are set in, served by the site itself, so that no script of another
 # host runs where a reader's Hugging Face token is kept, and no reader is known to another host: {their path on
-# cdn.jsdelivr.net, or in web/ for KonfAI Edge's package (web/edge/, built by KonfAI Edge's web/build.sh): their
-# sha256}. Each is served at its path without @ or + (served), which Cloudflare would redirect to their escapes, a
-# module's imports of the others written to match.
+# cdn.jsdelivr.net: their sha256}. Each is served at its path without @ or + (served), which Cloudflare would redirect
+# to their escapes, a module's imports of the others written to match.
 VENDOR = json.loads((WEB / "vendor.json").read_text())
 # What a page may load and run (_headers): its own scripts and the inline ones of index.html by their digest (added at
 # build), WebAssembly and eval (the codecs of the stores, built by emscripten, make their bindings with new Function), the
@@ -140,6 +139,12 @@ def data() -> dict:
                       "ignore": "ignore" in info.get("source", {}).get("layout", {})}  # a region neither map is scored in
         if info.get("alignment", "provider") != "provider" and (n := tables.redone(name, info["cases"])):
             sets[name]["redone"] = n
+        if task(info) == "segmentation" and (labels := info.get("truth", {}).get("labels")):
+            # each truth id written under the id the app gives that structure, for the browser's evaluation: a structure
+            # the app writes as several ids (a merge) is left out, the truth holds it as one
+            sets[name]["matched"] = {app: {i: ids[0] for i, ids in structures.match(labels, terms).items() if len(ids) == 1}
+                                     for app in {split(m)[0] for m in sets[name]["applicable"]}
+                                     if (terms := method_info(app).get("labels"))}
         # the board of each protocol prompted methods ran under on it (prompted.py): their lines, never the board's
         prompts = {}
         for p in PROTOCOLS:  # each line with its cases' rows, as a board's: the viewer draws their result images
@@ -364,12 +369,7 @@ def llms(content: dict, sections: list, full: bool) -> str:
 
 
 def fetched(path: str, digest: str) -> bytes:
-    """A file of VENDOR checked against its digest: one of web/ as it is, one of cdn.jsdelivr.net kept in the user's
-    cache once fetched."""
-    if not path.startswith("npm/"):
-        if hashlib.sha256(body := (WEB / path).read_bytes()).hexdigest() != digest:
-            raise SystemExit(f"{path}: not the file its digest names")
-        return body
+    """A file of VENDOR checked against its digest: one of cdn.jsdelivr.net, kept in the user's cache once fetched."""
     kept = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "fidopt" / "npm" / digest
     body = kept.read_bytes() if kept.exists() else b""
     if hashlib.sha256(body).hexdigest() != digest:  # not kept yet, or kept in part
@@ -388,7 +388,7 @@ def served(path: str) -> str:
 
 
 def vendor(out: Path) -> None:
-    """OUT/npm/ and OUT/edge/: the libraries and fonts of VENDOR, a module's imports of the others to where they are served."""
+    """OUT/npm/: the libraries and fonts of VENDOR, a module's imports of the others to where they are served."""
     for top in {path.split("/")[0] for path in VENDOR}:
         shutil.rmtree(out / top, ignore_errors=True)
     for path, digest in VENDOR.items():
