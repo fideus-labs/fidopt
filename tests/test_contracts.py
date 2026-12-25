@@ -1908,7 +1908,7 @@ def test_a_dataset_read_from_the_hub_writes_its_starts_beside_its_cases(monkeypa
     assert build._kept("D", case) == here / "alignment"
 
 
-def test_a_case_built_again_is_built_afresh(monkeypatch, tmp_path):
+def test_a_case_built_again_is_built_afresh(monkeypatch, tmp_path, capsys):
     """Building a case over its former build gives the same files: the warp's points are drawn once, not added to
     those of the former build, and a file the former build left is gone; its test cases are built by who holds the
     secret their warp is drawn with, and refused, the former build untouched, without it."""
@@ -1918,6 +1918,7 @@ def test_a_case_built_again_is_built_afresh(monkeypatch, tmp_path):
         case = built(Path(folder), "Warped", {"fixed.mha": image, "moving.mha": image},
                      {"alignment": "provider", "modalities": ["mr", "mr"], "warp": {"amplitude_mm": 3, "spacing_mm": 12, "points": 30},
                       "source": {"layout": {"fixed": "fixed.mha", "moving": "moving.mha"}}})
+        assert "look:" not in capsys.readouterr().out  # its truth is the warp's points
         first = np.loadtxt(case.folder / "truth" / "fixed_landmarks.csv", delimiter=",")
         (case.folder / "truth" / "left_over.csv").write_text("1,2,3\n")
         build.build("Warped", Path(folder) / "source", None, record=False)

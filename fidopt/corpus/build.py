@@ -758,7 +758,9 @@ def doubts(folder: Path, info: dict) -> list[str]:
     not name, a target with a value that is no number (a large store's voxels are not read). Landmarks that are not pairs
     are refused."""
     truth, points = folder / "truth", []
-    found = [] if any(truth.iterdir()) else ["it holds no ground truth: the layout names none, or by a key that is not one of docs/add-dataset.md"]
+    # a known warp writes its points after this
+    found = [] if any(truth.iterdir()) or info.get("warp", {}).get("points") else [
+        "it holds no ground truth: the layout names none, or by a key that is not one of docs/add-dataset.md"]
     names = info.get("truth", {}).get("labels")
     for side in ("image", "fixed", "moving"):
         if not (image := folder / f"{side}{store.SUFFIX}").exists():
