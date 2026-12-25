@@ -26,7 +26,8 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
 
 0. **Screen first.** Candidates come from `methods/screening.json` of the apps repository of their task, the
    screening of that task's published methods: each row with its code and weights licenses, training data and
-   verdict. A method not in it gets its row in the same pull request as its app (Finish).
+   verdict. It holds the methods fidopt does not have: one that comes in needs no row, and its row, when it has one,
+   leaves with the pull request that brings its app.
 1. **License, code and weights.** Read both on their own pages: the repository's LICENSE and the weights' host (model
    card, release, Zenodo, figshare). The rule is PROTOCOL.md, section 5: `app.json` declares the real license, and a
    license that is not among the open ones is marked beside the results. With no license, or terms that forbid running it here, stop and say why. Weights on Google Drive with no statement beside them are taken

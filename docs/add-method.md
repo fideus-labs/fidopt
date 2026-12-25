@@ -172,9 +172,6 @@ konfai-apps bundle MyMethod --out bundled --app-json app.json --config Predictio
   --support-root . --support-file model.py=model.py
 konfai-apps check bundled/MyMethod
 hf auth login
-# the list of the published methods looked at: add its row, with the keys of the others, when it has none
-# (a method of your own, not published yet, needs none: skip this line)
-hf download fideus-labs/fidopt-registration methods/screening.json --local-dir bundled
 hf upload fideus-labs/fidopt-registration bundled . --exclude "**/__pycache__/*" --create-pr --commit-message "Add MyMethod"
 ```
 
