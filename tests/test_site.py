@@ -212,6 +212,11 @@ def test_a_board_says_what_a_method_left_off_it_lacks(drawn_data):
     assert "is the only method ranked here" in only and "but the source as given" in only and "No method is ranked here yet" in none
 
 
+def test_an_address_names_a_page_of_the_site_only(drawn_data):
+    """An address whose first part is what every object has (constructor) opens no page: the router finds none."""
+    assert value(drawn_data, '["constructor", "toString", "__proto__", "methods"].map(k => !!pages[k])') == [False, False, False, True]
+
+
 def test_a_reader_keeps_favorites_in_their_browser(drawn_data, monkeypatch):
     """A star on each card and beside a dataset's title keeps it as a favorite, in the reader's browser only, to find it
     again: the gallery opens on a row of the task's favorites, then every challenge as without them; a favorite of

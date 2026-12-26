@@ -148,6 +148,7 @@ function trackPage(name) {
 }
 
 const pages = {
+  __proto__: null,  // an address names a page of this list, never what every object has
   home() {
     const sets = Object.values(SETS), names = Object.keys(SETS);
     // the methods as the Methods page lists them, and those of them with a result; a method runs in one or more configurations
