@@ -22,7 +22,7 @@ from pathlib import Path
 
 import huggingface_hub
 
-from ..corpus import builds, descriptor, results, task, unslug, use
+from ..corpus import builds, descriptor, results, slug, task, unslug, use
 
 #: The scores of the datasets of each ``use``, as the corpus splits them (corpus.CORPORA)
 REPOS = {"open": "fideus-labs/fidopt-results", "restricted": "fideus-labs/fidopt-results-restrictive"}
@@ -30,6 +30,8 @@ REPOS = {"open": "fideus-labs/fidopt-results", "restricted": "fideus-labs/fidopt
 UNREAD: set[str] = set()
 TASKS = ("registration", "segmentation", "synthesis")
 EVALUATIONS = "evaluations"
+#: The most paths the hub answers for in one request: it refuses 1000 parameters
+ASKED = 900
 #: The row's values kept as columns of a line, beside the row itself: its measures and costs, then what dates it.
 NUMBERS = ("dice", "sdice", "dice_first", "dice_auc", "sdice_auc", "hd95", "tre", "sdlogj", "mae", "psnr", "ssim", "rtre", "seg_dice", "seg_hd95", "folds",
            "seconds", "ram_mb", "vram_mb")
@@ -105,14 +107,22 @@ def machines() -> dict[str, dict]:
 
 
 def images() -> set[str]:
-    """The result images kept beside the scores, each by its folder, <machine>/<method>/<dataset>/<case>; none when they
-    cannot be listed."""
+    """The published rows' result images, each by its folder, <machine>/<method>/<dataset>/<case>; none when they cannot
+    be read. They are asked for by path: the hub lists no repository of this many files (an empty list, and no error)."""
+    paths = [f"{machine}/{slug(method)}/{name}/{case.replace('/', '__')}" for table in TASKS for name, lines in _table(table).items()
+             for (method, machine), rows in lines.items() for case in rows]
+    kept: set[str] = set()
     try:
-        files = [f.rfilename for repository in REPOS.values() for f in huggingface_hub.HfApi().dataset_info(repository).siblings]
+        for repository in REPOS.values():
+            here = {found.path for at in range(0, len(paths), ASKED)
+                    for found in huggingface_hub.HfApi().get_paths_info(repository, paths[at:at + ASKED], repo_type="dataset")}
+            if not here:  # each repository holds some
+                raise LookupError(repository)
+            kept |= here
     except Exception as error:  # the network, a missing token
-        print(f"fidopt: the results' images could not be listed ({type(error).__name__})", file=sys.stderr)
+        print(f"fidopt: the results' images could not be read ({type(error).__name__}: {error})", file=sys.stderr)
         return set()
-    return {f.rsplit("/", 2)[0] for f in files if f.endswith(".ome.zarr/zarr.json")}
+    return kept
 
 
 def _read(path: Path | None, *columns: str) -> list[dict]:
