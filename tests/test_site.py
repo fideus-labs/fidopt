@@ -586,15 +586,19 @@ def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_c
 
 def test_a_line_s_structures_are_its_method_s_own_and_its_kept_images_are_listed(monkeypatch):
     """A segmentation's score on each structure is the mean over the cases that hold it, of the structures its method
-    writes; a distance is over the cases that have one. The result images kept are read from the repositories' files."""
+    writes; a distance is over the cases that have one. The result images kept are those of the published rows, asked for by path."""
     rows = {"c1": {"per_structure": {"liver": [0.9, 2.0, 0.8], "spleen": [0.0, None, 0.0]}},
             "c2": {"per_structure": {"liver": [0.7, 4.0, 0.6], "kidney": [0.5, 9.0, 0.5]}},
             "c4": {"per_structure": {"liver": [0.8, 3.0, 0.7], "spleen": [0.0, None, 0.0]}, "spurious": ["spleen"]}, "c3": {"error": "out of memory"}}
     assert tables.by_structure(rows, {"liver", "spleen"}) == {"liver": [0.8, 3.0], "spleen": [0.0, None]}
-    files = {published.REPOS[next(iter(published.REPOS))]: ["m/me--A--R/Seg/c1/labels.ome.zarr/zarr.json", "m/me--A--R/Seg/c1/labels.ome.zarr/0/zarr.json", "m/seg.parquet"]}
-    listed = lambda self, repository: types.SimpleNamespace(siblings=[types.SimpleNamespace(rfilename=f) for f in files.get(repository, [])])
-    monkeypatch.setattr("huggingface_hub.HfApi.dataset_info", listed)
-    assert published.images() == {"m/me--A--R/Seg/c1"}
+    held = dict(zip(published.REPOS.values(), ({"m/me--A--R/Seg/c1"}, {"m/me--A--R/Seg/a__b"})))
+    monkeypatch.setattr(published, "_table", lambda name: {"Seg": {("me/A:R", "m"): dict.fromkeys(["c1", "a/b", "c2"], "{}")}} if name == "segmentation" else {})
+    monkeypatch.setattr("huggingface_hub.HfApi.get_paths_info", lambda self, repository, paths, repo_type:
+                        [types.SimpleNamespace(path=p) for p in paths if p in held[repository]])
+    monkeypatch.setattr(published, "ASKED", 2)
+    assert published.images() == {"m/me--A--R/Seg/c1", "m/me--A--R/Seg/a__b"}
+    held[published.REPOS["open"]] = set()  # a repository that answers nothing: no image is known, never half of them
+    assert published.images() == set()
 
 
 def test_the_top_bar_names_five_sections_and_the_documentation():
