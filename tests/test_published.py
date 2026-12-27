@@ -71,6 +71,16 @@ def test_results_computed_elsewhere_are_never_published(hub):
     assert (local / "submitted" / "mine" / "x.json").exists()
 
 
+def test_a_line_whose_cases_ran_two_versions_is_not_published(hub):
+    """One case run again after the app or KonfAI changed: the line's mean would be neither version's."""
+    line = lambda case, konfai: {("m", "ants", "x", case): {"case": case, "tre": 1.0, "konfai": konfai}}
+    published.publish(tree(hub / "former", {**line("a", "1.9.1"), **line("b", "1.9.1")}))
+    with pytest.raises(SystemExit, match="different versions"):
+        published.publish(tree(hub / "one", line("a", "1.9.2")))
+    published.publish(tree(hub / "both", {**line("a", "1.9.2"), **line("b", "1.9.2")}))
+    assert {row["konfai"] for row in published.rows("x")[("ants", "m")].values()} == {"1.9.2"}
+
+
 def test_the_tables_give_back_the_rows_as_written_and_a_machines_rows_read_over_them(hub, monkeypatch):
     local = tree(hub / "local", ROWS)
     sent = published.publish(local, drop=True)

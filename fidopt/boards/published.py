@@ -255,12 +255,17 @@ def _refuse_unpublished(found: Rows) -> None:
 
 
 def _refuse_partial(found: Rows, held: Rows) -> None:
-    """Stop at a line that is not whole, with the rows the hub holds of it, or that has a failed case."""
+    """Stop at a line that is not whole, with the rows the hub holds of it, or that has a failed case, or whose cases
+    did not run the same app with the same KonfAI: a mean over them would be no version's."""
     for line in sorted({key[:3] for key in found}):
         cases = descriptor(board(line[2])[0])["cases"]
-        if left := [c for c in cases if "error" in found.get((*line, c), held.get((*line, c), {"error": ""}))]:
+        rows = {c: found.get((*line, c), held.get((*line, c), {"error": ""})) for c in cases}
+        if left := [c for c, row in rows.items() if "error" in row]:
             raise SystemExit(f"{'/'.join(line)}: {len(left)} of its {len(cases)} cases missing or failed, {left[0]} the first: only a "
                              "whole line is published, nothing sent; run it again (fidopt run)")
+        if len({tuple(row.get(k) for k in ("app", "version", "app_revision", "konfai")) for row in rows.values()}) > 1:
+            raise SystemExit(f"{'/'.join(line)}: its cases ran different versions of the app or of KonfAI, nothing sent; run it again "
+                             "without --case: the cases of an older version run again (fidopt run)")
 
 
 def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
