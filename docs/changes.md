@@ -44,5 +44,9 @@ written from the descriptor (`fidopt lint --fix DATASET`).
 **From Python.** The modules are in folders: `fidopt.store` is `fidopt.corpus.store`, and `fidopt.fetch`, which a
 `prepare.py` imports, `fidopt.corpus.fetch`.
 
+**Scores.** A case KonfAI could not score is a failed row that says why, no longer a row without its measure. A label map
+with a negative value is refused: use 0 for the background. `fidopt publish` refuses a line whose cases ran different
+versions of the app or of KonfAI: run the method again without `--case`.
+
 **The API.** Its paths say `v2` ([API](api.md)): `license`, `restriction` and `admitted` say what a dataset or a
 method allows, `region` is a list.
