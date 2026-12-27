@@ -1,7 +1,7 @@
 # Choose a method and use it
 
 For a reader of [fidopt.io](https://fidopt.io) with images and a question. Nothing to install to read; no code to run a
-method in a browser or in 3D Slicer.
+method in 3D Slicer.
 
 ## Find the leaderboard that looks like your problem
 
@@ -50,8 +50,6 @@ has, magenta what only the method has. If the ground truth is the one that is wr
 A method is a **KonfAI app**: the authors' model with what runs it, at a fixed version. Its page on fidopt.io has the ways to run
 it. In each, the model runs on your computer, and your images stay there:
 
-- **Browser**, for the methods that have it (*Runs on: A browser too*, on the methods page): choose your image, press Run, look
-  at the result and save it. A large image needs a graphics card, and may not fit.
 - **3D Slicer**: from Slicer's Extensions Manager, install **PyTorch** and **KonfAI**, then load your image, a DICOM series
   too, and choose the app ([how to](https://github.com/vboussot/SlicerKonfAI#-quick-start)).
 - **Terminal** and **Python**: the commands the page gives, in a Python environment of their own (on Windows,
@@ -61,7 +59,7 @@ it. In each, the model runs on your computer, and your images stay there:
   method's model comes on top.
   The method's page gives the time a case took on each dataset; the dataset's page, its memory too.
 
-The browser and the terminal read an image as one file, `.nii.gz`, `.nii`, `.mha` or `.nrrd`; the terminal a photograph too
+The terminal reads an image as one file, `.nii.gz`, `.nii`, `.mha` or `.nrrd`, a photograph too
 (`.png`, `.jpg`, `.tif`), 8 bits a color for a method made for photographs or radiographs. A DICOM series: open it in 3D Slicer,
 then save it as `.nii.gz`. A CT keeps its Hounsfield units: an export made for the screen, 0 to 255, gives wrong outlines.
 
