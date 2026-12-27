@@ -318,7 +318,8 @@ def _konfai(runs: dict, outputs: dict[Case, Path], gpu: str, work: Path) -> tupl
             if not (code := subprocess.run([str(Path(sys.executable).with_name("konfai")), "EVALUATION", "-c", str(config), "-y",
                                             *([] if sys.stderr.isatty() else ["-q"]),  # a person at a terminal sees how far it is
                                             "--evaluations-dir", str(work / "Evaluations"), *device],
-                                           env={**os.environ, "KONFAI_APPS_INSTALL_REQUIREMENTS": "0"}).returncode):
+                                           env={**os.environ, "KONFAI_APPS_INSTALL_REQUIREMENTS": "0",
+                                                **({} if gpu == "cpu" else {"CUDA_VISIBLE_DEVICES": gpu})}).returncode):  # the method's GPU (run.started)
                 break
             print(f"scoring failed on the {'CPU' if '--cpu' in device else f'GPU {gpu}: again on the CPU'}", file=sys.stderr, flush=True)
         if code:
