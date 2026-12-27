@@ -330,6 +330,7 @@ const pages = {
           <p>What a reader chooses is kept in their own browser: the light or dark theme, the task last opened, and the favorite datasets. Clearing the site's data in the browser forgets them.</p></div>
         <div><h2>Hugging Face</h2>
           <p>The images a reader looks at are read from Hugging Face, which hosts the corpus and the results. A sign-in with Hugging Face, to send a correction, is kept in this tab until it is closed, and goes to Hugging Face alone.</p>
+          <p>An image of yours, chosen in <b>Run it</b>, is sent nowhere: the model is downloaded from Hugging Face and runs in the browser.</p>
           <p>A correction sent is a pull request on Hugging Face, under the reader's account, public as every pull request there.</p>
           <h2>The host</h2>
           <p>fidopt.io is served by Cloudflare, which handles each request under <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">its own privacy policy</a>. <a href="https://fideus.io/privacy" rel="noopener">Fideus Labs' privacy policy</a> covers the rest. A question: <a href="#/contact">contact us</a>.</p></div></section></div>`;
