@@ -203,8 +203,8 @@ const isBest = (top, k, l) => top[k] !== undefined && formatted(k, l[k]) === top
 // A dataset's results: grouped by what the numbers say, no registration under them; apart, the results run with a
 // challenge's settings, and folded, those that are not ranked (pairs still missing). A line that failed everywhere is not on the site (site.py). An older
 // run of a method, once a later one is ranked, is not shown: a board says where a method stands, not where it stood.
-function resultsTable(name) {
-  const set = SETS[name], lines = set.board, main = mainMetric(name), skipped = set.unranked || [], reg = set.task === "registration", word = NOUN[set.task];
+function resultsTable(name, lines = SETS[name].board) {
+  const set = SETS[name], main = mainMetric(name), skipped = set.unranked || [], reg = set.task === "registration", word = NOUN[set.task];
   const others = Object.keys(METRIC).filter(k => k !== main && k !== "sdlogj" && lines.some(l => l[k] != null));
   const starred = ranked(name).length ? others.filter(k => !orderedOn(name).includes(k)) : [];
   const top = lines.filter(l => l.rank != null), tuned = lines.filter(l => l.tuned);
@@ -309,7 +309,7 @@ function pairTable(name, key) {
   const cell = (line, pair) => {
     const result = line.rows[pair];
     if (!result) return `<td class="n"></td>`;
-    const open = viewAttrs(name, pair, line.method);
+    const open = line.method === "identity" || lineOf(name, line.method) === line ? viewAttrs(name, pair, line.method) : "";  // of a method run twice, the viewer shows one line
     if (result.error) return `<td class="n"><a${open} title="${esc(pair)}: ${esc(result.error)}"><span class="tag bad" style="margin:0">failed</span></a></td>`;
     const g = key === "sdlogj" || line.method === "identity" ? 0 : better * diff(line, pair);
     return `<td class="n h" style="--tone:var(--${g >= 0 ? "good" : "bad"});--a:${(55 * Math.abs(g) / top).toFixed(0)}%">`
@@ -343,13 +343,13 @@ function sortable() {
 }
 function sortBy(th) {
   const name = th.closest("table").dataset.set, key = th.dataset.key, down = th.getAttribute("aria-sort") === "ascending";
-  SETS[name].board.sort((a, b) => {
+  const lines = [...SETS[name].board].sort((a, b) => {  // a copy: the page drawn again is in the board's own order
     const [x, y] = [a[key], b[key]];
     if (x == null || y == null) return (x == null) - (y == null);
     return (typeof x === "string" ? x.localeCompare(y) : x - y) * (down ? -1 : 1);
   });
   const host = document.getElementById("results"), at = [...host.querySelectorAll("th")].indexOf(th);
-  host.innerHTML = resultsTable(name);
+  host.innerHTML = resultsTable(name, lines);
   host.querySelectorAll(`th[data-key="${key}"]`).forEach(cell => cell.setAttribute("aria-sort", down ? "descending" : "ascending"));
   sortable();
   const sorted = host.querySelectorAll("th")[at];

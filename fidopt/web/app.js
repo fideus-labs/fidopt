@@ -3,7 +3,9 @@
 const HOME = document.title;
 let drawn = "", from = null;  // `from`: the last page drawn that was not a dataset's, the section a dataset's page lights
 async function route() {
-  const [path, board] = decodeURIComponent(location.hash).split("?");
+  let address = location.hash;
+  try { address = decodeURIComponent(address); } catch {}  // a stray % is read as it is: the page of that name is missing
+  const [path, board] = address.split("?");
   if (board === "research" || board === "official") RESEARCH = board === "research";  // otherwise the board stays, and the address says so
   else if (RESEARCH && !path.includes("/view/")) history.replaceState(null, "", `${path || "#/"}?research`);
   const [kind = "", name, part, pair, method] = path.replace(/^#\/?/, "").split("/");
@@ -24,7 +26,7 @@ async function route() {
     if (name === "filter") toShown();
     afterDraw(page, name, part, pair);
   }
-  if (viewing && SETS[name]) openViewer(name, pair, method);  // an address can name a result to look at
+  if (viewing && SETS[name]?.cases.some(c => slug(c) === pair)) openViewer(name, pair, method);  // an address can name a result to look at; a case since removed opens none
   else if (pick("look").open) { look.origin = location.hash; pick("look").close(); }  // Back, or another address, while one is looked at
 }
 
