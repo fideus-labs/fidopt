@@ -649,7 +649,7 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     out = tmp_path / "site"
     site.build(out)
     assert json.loads(next(out.glob("data.*.json")).read_text())["previews"] == {"me/Apps:Reg": False}
-    assert json.loads(next(out.glob("data.*.json")).read_text())["edge"] == ["me/Apps:Reg"]
+    assert json.loads(next(out.glob("data.*.json")).read_text())["edge"] == []  # not offered yet, though the app holds its graph
     assert (out / "thumbs/me/Apps/Reg.webp").read_bytes() == b"RIFF"
     cards = (out / "methods/index.html").read_text()  # the card of reg, of the three: the others show their name
     assert cards.count('<img src="../thumbs/me/Apps/Reg.webp"') == 2 and cards.count('class="scene none"') == 2

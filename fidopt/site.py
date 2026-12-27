@@ -423,7 +423,7 @@ def build(out: Path) -> Path:
             shutil.copyfile(found, out / "thumbs" / f"{name}.webp")  # its content: the cache's file is read-only, a build is run again
             content["thumbs"].append(name)
     content["previews"] = previews(content["known"], out)
-    content["edge"] = edged(content["known"])
+    content["edge"] = []  # edged(content["known"]) once KonfAI Edge is released: until then no page offers the browser
     # the Hugging Face OAuth app a reader signs in with to open a correction as a pull request (web/contribute.js): a client
     # id is public; without one, the page says how to open it on Hugging Face by hand
     content["hf_client"] = os.environ.get("FIDOPT_HF_CLIENT_ID", "")

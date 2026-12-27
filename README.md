@@ -110,8 +110,8 @@ are listed on [fidopt.io](https://fidopt.io) and in the card of each repository.
 ## The baselines
 
 Every baseline is a [KonfAI app](https://huggingface.co/fideus-labs/fidopt-registration), and the app is all there is:
-what the benchmark runs is what you run, with the same command, from the command line, in 3D Slicer through
-SlicerKonfAI or in the browser on WebGPU through KonfAI's Rust engine. The network weights are checked against their
+what the benchmark runs is what you run, with the same command, from the command line or in 3D Slicer through
+SlicerKonfAI. The network weights are checked against their
 hash; why a port, and how close to its authors' results it must come, is in
 [the protocol](https://docs.fidopt.io/protocol.html) ("How methods run"). An app's settings are in its
 `Prediction.yml`, what runs and how to cite it in its `app.json`. A method brought to the official board is published

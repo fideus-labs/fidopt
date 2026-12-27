@@ -345,8 +345,8 @@ its own.
 **Why a port.** One contract for every method: the same inputs, a result in the same convention and on the same grid,
 read by the same scorer, with no glue of its own. One engine measures every method's time and memory.
 KonfAI streams a volume by patches within the machine's memory, so a large image fits; a gain in the engine speeds up
-every method at once; and each app runs the same from the command line, in 3D Slicer
-or in a web browser, with no environment of its own to install.
+every method at once; and each app runs the same from the command line and in 3D Slicer,
+with no environment of its own to install.
 
 **Two tiers.** Tier 1 compares each tool's defaults. Tier 2 holds settings chosen for a task, by a challenge's
 organisers, by the authors for their entry, or by anyone who names the cases they tuned on. A tier 2 line is a
