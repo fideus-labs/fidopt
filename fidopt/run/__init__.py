@@ -586,9 +586,9 @@ def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> t
     """The method's field on the case, with what it cost; the cost and an error when it returns none. On a large case
     the method is given the levels it can hold (large.inputs) and returns a field that covers the fixed
     image; the zero field is on its coarsest level."""
-    fixed = large.grid(case.fixed) if case.large else store.read(case.fixed)
+    fixed = store.geometry(case.fixed)  # its grid alone: the method holds the image, not this process
     if method == "identity":
-        return {}, fields.zero(large.read(case.fixed, -1) if case.large else fixed)
+        return {}, fields.zero(large.grid(case.fixed, -1) if case.large else fixed)
     modalities = descriptor(case.dataset)["modalities"]
     given = work.parent / f"{work.name}_inputs"  # the levels of a large case it can hold; else the stores as they are
     images = large.inputs(case, given, method_info(method)) if case.large else \
@@ -674,12 +674,12 @@ def _unfit(result: sitk.Image, case: Case, name: str, labels: bool = False) -> s
     """Why a label map (``labels``) or a synthetic image cannot be scored: off the case image's grid; for a label map,
     a value that is not a label (label_map_flaw), for an image other channels than the target's or a value that float32
     cannot hold."""
-    if error := fields.off_grid(result, store.read(case.image), name):
+    if error := fields.off_grid(result, store.geometry(case.image), name):
         return error
     values = sitk.GetArrayViewFromImage(result)
     if labels:
         return f"{name} is not a label map: {flaw}" if (flaw := label_map_flaw(values)) else None
-    if (channels := result.GetNumberOfComponentsPerPixel()) != (asked := store.read(case.target).GetNumberOfComponentsPerPixel()):
+    if (channels := result.GetNumberOfComponentsPerPixel()) != (asked := store.channels(case.target)):
         return f"{name} has {channels} channels for the target's {asked}"
     return None if np.isfinite(values).all() else f"{name} holds non-finite values"
 
@@ -698,7 +698,7 @@ def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image 
             if error := _unfit(result, case, path.name, labels=kind == "segmentation"):
                 raise ValueError(error)
             return {}, sitk.Cast(result, sitk.sitkInt32) if kind == "segmentation" else result
-        fixed = large.grid(case.fixed) if case.large else store.read(case.fixed)
+        fixed = store.geometry(case.fixed)
         if not voxels:
             return {}, fields.read(path, fixed, coarse=case.large)
         if case.large:  # on a grid of its own: in voxels of which grid?

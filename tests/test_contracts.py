@@ -746,6 +746,18 @@ def test_a_case_konfai_leaves_out_is_a_failure_that_says_why(monkeypatch, tmp_pa
     assert "lacks a group" in rows["bare"]["error"] and rows["broken"].keys() == {"error"}, rows
 
 
+def test_the_geometry_of_a_case_stands_for_its_image(tmp_path):
+    """A field made from the grid alone is the one made from the image, and the channels are counted without the voxels."""
+    image = sitk.GetImageFromArray(np.zeros((6, 7, 8, 3), np.uint8), isVector=True)
+    image.SetSpacing((0.7, 1.1, 2.3)), image.SetOrigin((-3.5, 1.25, 40.0)), image.SetDirection(sitk.Euler3DTransform((0, 0, 0), 0.1, -0.2, 0.3).GetMatrix())
+    store.write(image, tmp_path / "a.ome.zarr")
+    sitk.WriteImage(image, str(tmp_path / "a.mha"))
+    for path in (tmp_path / "a.ome.zarr", tmp_path / "a.mha"):
+        assert store.same(fields.zero(store.geometry(path)), fields.zero(store.read(path))) and store.channels(path) == 3
+    store.write(sitk.VectorIndexSelectionCast(image, 0), tmp_path / "b.ome.zarr")
+    assert store.channels(tmp_path / "b.ome.zarr") == 1
+
+
 def test_a_label_at_the_border_is_carried_as_itk_resamples(monkeypatch, tmp_path):
     """A field that reads less than half a voxel outside the moving map finds its border label there, not background."""
     (tmp_path / "truth").mkdir()
@@ -771,7 +783,7 @@ def test_a_mask_goes_to_an_app_that_declares_an_input_for_it(monkeypatch, tmp_pa
         (tmp_path / f"{name}.json").write_text(json.dumps({"inputs": inputs}))
         run._on_image(name, case, tmp_path / "work", "cpu", 1, ["ct"], "label map", "SEG.nii.gz")
     assert given == ["", str(case.mask)]
-    monkeypatch.setattr(run.store, "read", lambda path: None)
+    monkeypatch.setattr(run.store, "geometry", lambda path: None)
     pair = types.SimpleNamespace(dataset="Reg", large=False, fixed="f", moving="m", fixed_mask="fm", moving_mask="mm")
     for name, inputs in (("pair", ("Fixed", "Moving")), ("masks", ("Fixed", "Moving", "FixedMask", "MovingMask"))):
         (tmp_path / f"{name}.json").write_text(json.dumps({"inputs": dict.fromkeys(inputs, {})}))

@@ -84,7 +84,7 @@ def _mask(mask: sitk.Image, image_path: Path, destination: Path) -> None:
     if mask.GetSize() == reader.GetSize():
         mask.SetOrigin(reader.GetOrigin()), mask.SetSpacing(reader.GetSpacing()), mask.SetDirection(reader.GetDirection())
     else:
-        mask = sitk.Resample(mask, store.read(image_path), sitk.Transform(), sitk.sitkNearestNeighbor, 0)
+        mask = sitk.Resample(mask, reader.GetSize(), sitk.Transform(), sitk.sitkNearestNeighbor, reader.GetOrigin(), reader.GetSpacing(), reader.GetDirection(), 0)
     _write(sitk.Cast(mask != 0, sitk.sitkUInt8), destination)
 
 

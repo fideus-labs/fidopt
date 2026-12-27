@@ -91,6 +91,12 @@ def grid(path, level: int = 0) -> Grid:
     return Grid(found.size, found.spacing, tuple(origin.tolist()), tuple(direction.ravel().tolist()))
 
 
+def channels(path) -> int:
+    """How many values a pixel of the image holds."""
+    image = _levels(path)[0]
+    return int(image.data.shape[image.dims.index("c")]) if "c" in image.dims else 1
+
+
 def described(name: str, channels: int, levels: list[str], spacing, origin, direction=None) -> dict:
     """A store's ``ome`` attribute: its ``levels``, each twice as coarse as the one before, under the geometry given
     along x, y(, z) (``direction`` row-major, as ITK's; the world's axes by default)."""

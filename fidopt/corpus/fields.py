@@ -59,21 +59,23 @@ def _held(field: sitk.Image) -> sitk.Image:
     return field
 
 
-def zero(fixed: sitk.Image) -> sitk.Image:
-    field = sitk.Image(fixed.GetSize(), sitk.sitkVectorFloat32, fixed.GetDimension())
-    field.CopyInformation(fixed)
+def _on(field: sitk.Image, fixed) -> sitk.Image:
+    """``field`` with the geometry of ``fixed`` (an image, or its geometry read the same way)."""
+    field.SetSpacing(fixed.GetSpacing()), field.SetOrigin(fixed.GetOrigin()), field.SetDirection(fixed.GetDirection())
     return field
 
 
-def from_voxels(displacement: np.ndarray, fixed: sitk.Image) -> sitk.Image:
+def zero(fixed) -> sitk.Image:
+    return _on(sitk.Image(fixed.GetSize(), sitk.sitkVectorFloat32, fixed.GetDimension()), fixed)
+
+
+def from_voxels(displacement: np.ndarray, fixed) -> sitk.Image:
     """A Learn2Reg field, ``displacement[i, j, k] = (di, dj, dk)`` in voxels along the index axes, as a benchmark field:
     u = D S d, with D the direction and S the spacing of the fixed image."""
     n = fixed.GetDimension()
     to_world = np.array(fixed.GetDirection()).reshape(n, n) @ np.diag(fixed.GetSpacing())
     array = np.ascontiguousarray(np.transpose(displacement, (*reversed(range(n)), n)) @ to_world.T, dtype=np.float32)
-    field = sitk.GetImageFromArray(array, isVector=True)
-    field.CopyInformation(fixed)
-    return _held(field)
+    return _held(_on(sitk.GetImageFromArray(array, isVector=True), fixed))
 
 
 def gray(image: sitk.Image) -> sitk.Image:
