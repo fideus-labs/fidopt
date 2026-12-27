@@ -40,9 +40,17 @@ const HF = dataset => { const corpus = `${HUB}/datasets/${corpusOf(dataset)}/res
   return {corpus, results: corpus.replace("/fidopt", "/fidopt-results")}; };  // fidopt-results[-restrictive]: the scores of the same license
 const ZARRITA = "/npm/zarrita-0.7.5/esm.js";
 const VOXELS = 2 ** 24, SIDE = 512, STAGES = [[0, 0], [2 ** 21, 256], [VOXELS, SIDE]];  // voxels and side of each stage
-const live = {zarr: null, pyramids: new Map(), stores: new Map(), fields: new Map()};
-// What is read once a visit, by its key; a read that failed is forgotten, so that the next one tries again.
-const once = (cache, key, read) => { if (!cache.has(key)) cache.set(key, read().catch(error => { cache.delete(key); throw error; })); return cache.get(key); };
+// A cache with `most` keeps the latest read alone: the levels and the field of the last cases seen (a large case is 100 MB).
+const recent = most => Object.assign(new Map(), {most});
+const live = {zarr: null, pyramids: new Map(), stores: recent(36), fields: recent(12)};
+// What is read once, by its key; a read that failed is forgotten, so that the next one tries again.
+const once = (cache, key, read) => {
+  const kept = cache.get(key) ?? read().catch(error => { cache.delete(key); throw error; });
+  cache.delete(key);  // the latest asked for goes last
+  cache.set(key, kept);
+  if (cache.size > cache.most) cache.delete(cache.keys().next().value);
+  return kept;
+};
 const absent = error => /NotFound/.test(error.name + error._tag);  // zarrita's word for a file that is not there
 
 // zarrita's store contract (get, getRange) over a Hugging Face repository, each file read whole, once a store: a level is
@@ -146,19 +154,24 @@ async function readStore(base, path, channels = [], stage = STAGES.length - 1) {
   });
 }
 
-// world (LPS) point -> continuous index of an image, and back
-function toIndex(image, point) {
-  const n = image.dims.length, m = Array.from({length: n * n}, (_, i) => image.direction[i] * image.spacing[i % n]);
-  const d = point.map((p, r) => p - image.origin[r]);
+// world (LPS) point -> continuous index of an image, written over `to`: the matrix is inverted once, for millions of points
+function indexer(image) {
+  const n = image.dims.length, m = Array.from({length: n * n}, (_, i) => image.direction[i] * image.spacing[i % n]), [x, y, z] = image.origin;
   if (n === 2) {
-    const det = m[0] * m[3] - m[1] * m[2];
-    return [(m[3] * d[0] - m[1] * d[1]) / det, (-m[2] * d[0] + m[0] * d[1]) / det];
+    const [a, b, c, e] = m, det = a * e - b * c;
+    return (point, to) => { const d0 = point[0] - x, d1 = point[1] - y; to[0] = (e * d0 - b * d1) / det; to[1] = (-c * d0 + a * d1) / det; return to; };
   }
   const [a, b, c, e, f, g, h, i, j] = m, det = a * (f * j - g * i) - b * (e * j - g * h) + c * (e * i - f * h);
-  return [((f * j - g * i) * d[0] - (b * j - c * i) * d[1] + (b * g - c * f) * d[2]) / det,
-          (-(e * j - g * h) * d[0] + (a * j - c * h) * d[1] - (a * g - c * e) * d[2]) / det,
-          ((e * i - f * h) * d[0] - (a * i - b * h) * d[1] + (a * f - b * e) * d[2]) / det];
+  const m0 = f * j - g * i, m1 = b * j - c * i, m2 = b * g - c * f, m3 = -(e * j - g * h), m4 = a * j - c * h, m5 = a * g - c * e, m6 = e * i - f * h, m7 = a * i - b * h, m8 = a * f - b * e;
+  return (point, to) => {
+    const d0 = point[0] - x, d1 = point[1] - y, d2 = point[2] - z;
+    to[0] = (m0 * d0 - m1 * d1 + m2 * d2) / det;
+    to[1] = (m3 * d0 + m4 * d1 - m5 * d2) / det;
+    to[2] = (m6 * d0 - m7 * d1 + m8 * d2) / det;
+    return to;
+  };
 }
+const toIndex = (image, point) => indexer(image)(point, []);
 
 // The landmarks of a CSV (world coordinates, x,y[,z]) as small balls on an image's grid.
 function balls(text, image) {
@@ -235,12 +248,17 @@ function readField(base, path, row) {
   });
 }
 
-// A field as the displacement at a world point: trilinear, the nearest sample past the grid; u is stored z, y, x.
+// A field as the displacement at a world point: trilinear, the nearest sample past the grid; u is stored z, y, x. Each
+// call writes over the former's answer.
 function fieldSampler({u, size, step, low}) {
-  const n = size.length, strides = [n, n * size[0], n * size[0] * (size[1] ?? 1)];
+  const n = size.length, strides = [n, n * size[0], n * size[0] * (size[1] ?? 1)], i0 = new Int32Array(n), w = new Float64Array(n), out = new Float64Array(n);
   return point => {
-    const f = point.map((p, a) => Math.min(Math.max((p - low[a]) / step[a], 0), size[a] - 1));
-    const i0 = f.map(Math.floor), w = f.map((v, a) => v - i0[a]), out = new Array(n).fill(0);
+    for (let a = 0; a < n; a++) {
+      const f = Math.min(Math.max((point[a] - low[a]) / step[a], 0), size[a] - 1);
+      i0[a] = f;  // its whole part, f being no less than 0
+      w[a] = f - i0[a];
+      out[a] = 0;
+    }
     for (let corner = 0; corner < 1 << n; corner++) {
       let weight = 1, offset = 0;
       for (let a = 0; a < n; a++) {
@@ -262,13 +280,13 @@ function resample(grid, image, nearest, displacement = null) {
     for (let i = 0; i < gray.length; i++) gray[i] = (image.data[3 * i] + image.data[3 * i + 1] + image.data[3 * i + 2]) / 3;
     image = {...image, data: gray, rgb: false};
   }
-  const n = grid.dims.length, [nx, ny, nz = 1] = grid.dims;
+  const n = grid.dims.length, [nx, ny, nz = 1] = grid.dims, m = grid.direction.map((v, i) => v * grid.spacing[i % n]);
   const out = nearest ? new image.data.constructor(nx * ny * nz) : new Float32Array(nx * ny * nz);
+  const at = indexer(image), point = new Float64Array(n), index = new Float64Array(n);  // written over at each voxel
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-    const index = n === 3 ? [i, j, k] : [i, j];
-    const point = grid.origin.map((o, r) => o + index.reduce((sum, v, c) => sum + grid.direction[r * n + c] * grid.spacing[c] * v, 0));
-    const shift = displacement ? displacement(point) : null;
-    out[i + nx * (j + ny * k)] = sample(image, toIndex(image, shift ? point.map((p, a) => p + shift[a]) : point), nearest);
+    for (let r = 0; r < n; r++) point[r] = grid.origin[r] + (n === 3 ? m[r * n] * i + m[r * n + 1] * j + m[r * n + 2] * k : m[r * n] * i + m[r * n + 1] * j);
+    if (displacement) { const shift = displacement(point); for (let r = 0; r < n; r++) point[r] += shift[r]; }
+    out[i + nx * (j + ny * k)] = sample(image, at(point, index), nearest);
   }
   return {...grid, data: out, rgb: false};
 }
@@ -283,14 +301,14 @@ function inWorker(kind, args) {
         const [grid, image, third, field] = args, moved = kind === "warp" ? fieldSampler(field) : null;
         const out = kind === "warp" ? {image: resample(grid, image, false, moved), labels: third ? resample(grid, third, true, moved) : null}
                                     : resample(grid, image, third);
-        postMessage([id, out, null]);
+        postMessage([id, out, null], [out, out.image, out.labels].flatMap(made => made?.data ? [made.data.buffer] : []));
       } catch (error) { postMessage([id, null, String(error)]); }
     };`;
-    const worker = new Worker(URL.createObjectURL(new Blob([[toIndex, sample, resample, fieldSampler].join("\n"), body], {type: "text/javascript"})));
+    const worker = new Worker(URL.createObjectURL(new Blob([[indexer, sample, resample, fieldSampler].join("\n"), body], {type: "text/javascript"})));
     worker.onmessage = ({data: [id, out, error]}) => { const [resolve, reject] = ON_GRID.jobs.get(id); ON_GRID.jobs.delete(id); error ? reject(new Error(error)) : resolve(out); };
     return worker;
   })();
-  return new Promise((resolve, reject) => { const id = ++ON_GRID.next; ON_GRID.jobs.set(id, [resolve, reject]); ON_GRID.worker.postMessage([id, kind, args]); });
+  return new Promise((resolve, reject) => { const id = ++ON_GRID.next; ON_GRID.jobs.set(id, [resolve, reject]); ON_GRID.worker.postMessage([id, kind, [{...args[0], data: null}, ...args.slice(1)]]); });  // the grid's voxels are not read
 }
 
 // An image on a grid: as it is when it is already on that grid (a label map stored on its image's), else resampled.
@@ -330,7 +348,7 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
   const levels = [base, moving, fixedLabels, movingLabels, result].map(image => image?.level ?? "").join();
   if (levels === drawn) return {same: true, levels};
   const out = {base: niftiUrl(base, "base.nii"), over: null, labels: [], points: [], result: !before, levels,
-               moved: movingLabels && new Set(movingLabels.data), refine: [base, moving, fixedLabels, movingLabels, result].some(image => image?.refinable)};
+               moved: movingLabels && distinct(movingLabels.data), refine: [base, moving, fixedLabels, movingLabels, result].some(image => image?.refinable)};
   // beside a result, both maps as they are scored: without the region the dataset leaves out (evaluation.stage_segmentation)
   const region = ignored && (await onGrid(base, ignored, true)).data;
   const scored = image => region ? {...image, data: image.data.map((v, i) => region[i] ? 0 : v)} : image;
@@ -357,6 +375,14 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
   out.region = !!region;
   out.has = {labels: !!(files.labels_fixed && (fixedLabels || !on)), points: !!files.points_fixed};
   return out;
+}
+
+// The values a label map holds: a run of one value is looked at once, for the millions of voxels of a map.
+function distinct(values) {
+  const found = new Set();
+  let last;
+  for (let i = 0; i < values.length; i++) if (values[i] !== last) found.add(last = values[i]);
+  return found;
 }
 
 // Nothing to show, or not yet: no image of a former case or method left behind, no legend, no slider.
@@ -467,10 +493,10 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
   look.labels = nv.volumes.slice(first, first + labels.length);
   look.labels.forEach(volume => { volume.values = volume.img.slice(); });
   look.words = labels.length > 1 ? [words.truth, before ? words.other : words.carried(method)] : [words.truth];
-  const [ours, theirs] = look.labels.map(volume => new Set(volume.values));
+  const held = look.labels.map(volume => distinct(volume.values)), [ours, theirs] = held;
   look.uncounted = theirs ? uncounted(set, ours, volumes.moved ?? theirs, !before && lineIn(look.dataset, method)?.structures) : new Set();
   look.region = volumes.region;
-  const present = [...new Set(look.labels.flatMap(volume => [...new Set(volume.values)]))].filter(Boolean).sort((a, b) => a - b);
+  const present = [...new Set(held.flatMap(values => [...values]))].filter(Boolean).sort((a, b) => a - b);
   const names = typeof set.truth.labels === "object" ? set.truth.labels : {};
   const choice = pick("look-structure"), keep = choice.value;
   choice.innerHTML = `<option value="all">all</option>` + (labels.length > 1 ? `<option value="differences">differences</option>` : "") + present.map(k => `<option value="${k}">${k}${names[k] ? " " + esc(names[k]) : ""}</option>`).join("");

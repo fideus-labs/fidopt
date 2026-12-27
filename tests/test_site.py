@@ -574,6 +574,29 @@ def test_a_point_is_found_in_a_tilted_volume():
     assert value(empty, f"toIndex({json.dumps(tilted)}, {point})") == pytest.approx(voxel)
 
 
+def test_an_image_is_drawn_on_another_grid_where_the_field_sends_each_voxel():
+    """An image whose value is a sum of the world's coordinates, read back on a tilted grid: each voxel holds that sum at
+    its own point, moved by the field."""
+    image = {"dims": [20, 20, 20], "spacing": [2, 3, 1], "origin": [-20, -30, -10], "direction": [1, 0, 0, 0, 1, 0, 0, 0, 1]}
+    grid = {"dims": [3, 2, 2], "spacing": [1, 2, 3], "origin": [1, -2, 0], "direction": [v / 3 for v in (2, -1, 2, 2, 2, -1, -1, 2, 2)]}
+    total = lambda p: p[0] + 10 * p[1] + 100 * p[2]
+    world = lambda g, index: [g["origin"][r] + sum(g["direction"][3 * r + c] * g["spacing"][c] * v for c, v in enumerate(index)) for r in range(3)]
+    voxels = lambda g: [(i, j, k) for k in range(g["dims"][2]) for j in range(g["dims"][1]) for i in range(g["dims"][0])]
+    held = f"{{...{json.dumps(image)}, components: 1, data: Float32Array.from({[total(world(image, v)) for v in voxels(image)]})}}"
+    field = "{u: Float32Array.from([-1, 0.5, 2]), size: [1, 1, 1], step: [1, 1, 1], low: [0, 0, 0]}"  # z, y, x: (2, 0.5, -1) everywhere
+    empty = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}})
+    still, moved = value(empty, f"[null, fieldSampler({field})].map(by => [...resample({json.dumps(grid)}, {held}, false, by).data])")
+    assert still == pytest.approx([total(world(grid, v)) for v in voxels(grid)], rel=1e-5)
+    assert moved == pytest.approx([v + total((2, 0.5, -1)) for v in still], rel=1e-5)
+
+
+def test_the_viewer_keeps_the_last_images_read():
+    """A cache with a limit forgets what was asked for the longest ago, and a read that failed is tried again."""
+    empty = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}})
+    ask = 'const kept = recent(2); for (const key of ["a", "b", "a", "c"]) once(kept, key, async () => key);'
+    assert value(empty, "[[...kept.keys()], [...distinct([0, 0, 3, 3, 0, 1])]]", ask) == [["a", "c"], [0, 3, 1]]
+
+
 def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_client_id(drawn_data):
     """Without the OAuth app's client id the case's form shows how to open the pull request on Hugging Face; with one,
     it asks for the sign-in first. Each says where the
