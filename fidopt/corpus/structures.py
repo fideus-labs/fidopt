@@ -6,6 +6,7 @@ written first or last), through the aliases of ``structures.json``, at the root 
 ``esophagus``), and its merges (``kidneys`` is ``kidney_left`` and ``kidney_right``). The canonical names are
 TotalSegmentator's where it has the structure, in its spelling: ``kidney_right``, ``lung_upper_lobe_left``.
 """
+import functools
 import json
 import re
 
@@ -22,6 +23,7 @@ def vocabulary() -> dict:
     return json.loads(common("structures.json").read_text())
 
 
+@functools.cache  # every synonym of structures.json, for each name looked up
 def normalize(name: str) -> str:
     """``Right Kidney``, ``right_kidney``, ``Kidney (R)`` and ``kidney_right`` are one name: lower case, words joined
     by underscores, a side moved to the end."""

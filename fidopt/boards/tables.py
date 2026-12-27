@@ -120,12 +120,12 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
     unregistered pair has no row, which leaves the line incomplete. A prompted method's line under its ``protocol``:
     over the cases with lesions to prompt."""
     cases = descriptor(dataset)["cases"] if cases is None else cases
-    kind, zero = task(descriptor(dataset)), reference(dataset, cases)
+    kind = task(descriptor(dataset))
     failed = [c for c in cases if c in rows and "error" in rows[c]]
     if kind == "segmentation":
         zero = {c: {"dice": 0.0, "sdice": 0.0, **({"dice_first": 0.0, "dice_auc": 0.0, "sdice_auc": 0.0} if protocol else {}), "hd95": None} for c in cases}
-    elif kind == "synthesis":  # the source as given is a reference, not what a failed synthesis scores
-        zero = {}
+    else:  # a synthesis's source as given is a reference, not what a failed one scores
+        zero = reference(dataset, cases) if failed and kind == "registration" else {}
     out = {"cases": sum(c in rows for c in cases) - sum(c not in zero for c in failed), "of": len(cases), "failed": len(failed)}
     if kind == "segmentation" and not protocol:
         named = set(descriptor(dataset)["truth"]["labels"].values())
