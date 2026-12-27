@@ -403,7 +403,7 @@ def headers(page: str) -> str:
     """_headers: the immutable files kept for good, and on every address the headers of safety, CSP among them."""
     inline = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'"
                       for s in re.findall(r"<script>(.*?)</script>", page, flags=re.S))
-    return ("".join(f"/{kind}\n  Cache-Control: public, max-age=31536000, immutable\n" for kind in ("data.*", "leaderboards.*", "app.*", "npm/*"))
+    return ("".join(f"/{kind}\n  Cache-Control: public, max-age=31536000, immutable\n" for kind in ("data.*", "rows.*", "leaderboards.*", "app.*", "npm/*"))
             # the API: read from anywhere (CORS), kept a few minutes; its catalog's media type is the Worker's (RFC 9727)
             + "/api/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300\n"  # every version, and catalog.json
             + "/openapi.json\n  Access-Control-Allow-Origin: *\n  Content-Type: application/openapi+json\n"
@@ -437,25 +437,35 @@ def build(out: Path) -> Path:
     words = lambda pattern, route: html.unescape(said(pattern, pages[route]))
     sections = [("The benchmark", [(words(r"<h1>(.*?)</h1>", r), r, words(r'<p class="lede">(.*?)</p>', r)) for r in PLAIN]), *sections]
     script = "\n".join((WEB / name).read_text() for name in SCRIPTS)
-    for former in [*out.glob("data.*.json"), *out.glob("leaderboards.*.json"), *out.glob("app.*.js")]:  # a former build's
+    for former in [*out.glob("data.*.json"), *out.glob("rows.*.json"), *out.glob("leaderboards.*.json"), *out.glob("app.*.js")]:  # a former build's
         former.unlink()
     # named by their content, kept by the browser for good (_headers): a reader who comes back fetches none again. The
-    # rows of the challenges' own leaderboards, which a dataset's page alone shows, come after the rest (app.js)
+    # rows of the results, each line holding the place of its own in their file, and those of the challenges' own
+    # leaderboards, which a dataset's page alone shows, come after the rest (app.js)
     named = lambda kind, body, suffix: f"{kind}.{hashlib.sha256(body.encode()).hexdigest()[:12]}.{suffix}"
+    rows = []
+
+    def placed(lines: list) -> list:
+        rows.extend(line["rows"] for line in lines)
+        return [{**line, "rows": n} for n, line in enumerate(lines, len(rows) - len(lines))]
+
     theirs = {n: s["leaderboards"] for n, s in content["datasets"].items() if s.get("leaderboards")}
     boards = json.dumps({n: [b["rows"] for b in each] for n, each in theirs.items()}, separators=(",", ":"))
-    files = {"leaderboards": named("leaderboards", boards, "json")}
-    datasets = {n: {**s, "leaderboards": [{k: v for k, v in b.items() if k != "rows"} for b in theirs[n]]} if n in theirs else s
+    datasets = {n: {**s, "board": placed(s["board"]),
+                    **({"prompted": {p: placed(lines) for p, lines in s["prompted"].items()}} if "prompted" in s else {}),
+                    **({"leaderboards": [{k: v for k, v in b.items() if k != "rows"} for b in theirs[n]]} if n in theirs else {})}
                 for n, s in content["datasets"].items()}
+    later = json.dumps(rows, separators=(",", ":"))
+    files = {"leaderboards": named("leaderboards", boards, "json"), "rows": named("rows", later, "json")}
     tracks = {n: {k: v for k, v in t.items() if k != "board"} for n, t in content["tracks"].items()}  # the page ranks them itself, the API reads them
     light = json.dumps({**content, "datasets": datasets, "tracks": tracks, **files}, separators=(",", ":"))
-    files |= {"__DATAFILE__": named("data", light, "json"), "__APPFILE__": named("app", script, "js")}
-    for name, body in ((files["leaderboards"], boards), (files["__DATAFILE__"], light), (files["__APPFILE__"], script)):
+    files |= {"__DATAFILE__": named("data", light, "json"), "__APPFILE__": named("app", script, "js"), "__ROWSFILE__": files["rows"]}
+    for name, body in ((files["leaderboards"], boards), (files["rows"], later), (files["__DATAFILE__"], light), (files["__APPFILE__"], script)):
         (out / name).write_text(body)
     # home drawn in the page, so that it shows before the data comes; the plain pages listed where no script runs
     page = (WEB / "index.html").read_text().replace("/*STYLE*/", (WEB / "style.css").read_text())
     page = page.replace("__INDEX__", pages["home"] + f"<noscript>{index(content, sections, 2)}</noscript>")
-    for key, value in (("__DATAFILE__", files["__DATAFILE__"]), ("__APPFILE__", files["__APPFILE__"]),
+    for key, value in (*((key, files[key]) for key in ("__DATAFILE__", "__APPFILE__", "__ROWSFILE__")),
                        ("__FOOT__", f"fidopt {content['version']}. Generated on {content['generated']} from the repository's results.")):
         page = page.replace(key, value)
     footer = re.search(r'<footer class="end">.*?</footer>', page, re.S)[0]

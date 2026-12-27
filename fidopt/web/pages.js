@@ -238,8 +238,9 @@ const pages = {
     const link = next => `#/methods/${keys.map(f => next[f]).join("+")}`;
     enter(choice.task);
     const {task: _, ...facets} = METHOD_FACETS;  // the task is chosen with the tabs, as on every section
-    const found = methodsMatching(choice).sort((a, b) => (choice.sort === "ranked" ? rankedSets(b) - rankedSets(a) : 0) || title(appAt(a)).localeCompare(title(appAt(b))));
-    const card = k => { const m = about(k), n = rankedSets(k), [name] = named(appAt(k));
+    const ranked = rankedSets();
+    const found = methodsMatching(choice).sort((a, b) => (choice.sort === "ranked" ? (ranked[b] ?? 0) - (ranked[a] ?? 0) : 0) || title(appAt(a)).localeCompare(title(appAt(b))));
+    const card = k => { const m = about(k), n = ranked[k], [name] = named(appAt(k));
       return `<article class="method" data-method="${esc(k)}">${scene(k, ` loading="lazy"`) || `<div class="scene none"><i>${esc(name)}</i></div>`}`
         + `<div><div class="tags">${methodTags(k)}</div><h3><a href="#/method/${esc(k)}">${esc(name)}</a></h3><p>${esc(m.summary)}</p>`
         + `<footer><span>${n ? `Ranked on ${n} dataset${n > 1 ? "s" : ""}` : `Not ranked ${RESEARCH ? "" : "on the official board "}yet`}</span><span>${m.restriction ? unopen(m.restriction) : licenseOf(m)}</span></footer></div></article>`; };

@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import io
+import itertools
 import json
 import re
 import subprocess
@@ -675,6 +676,11 @@ def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     sample_hub(monkeypatch, tmp_path / "hub")
     monkeypatch.setattr(site, "previews", lambda methods, out: {})  # nor the apps' pictures
     monkeypatch.setattr(site, "vendor", lambda out: None)  # nor the libraries (test_the_libraries_are_the_sites_own)
+    content = site.data()  # with lines, each with its rows
+    line = lambda method, dice: {"method": method, "machine": "m", "cases": 2, "of": 2, "rank": None, "dice": dice, "notes": [], "rows": {"c1": {"dice": dice}, "c2": {"dice": dice}}}
+    content["datasets"]["RegOpen"]["board"] = [line("me/Apps:Reg", 0.8), line("identity", 0.5)]
+    content["datasets"]["Seg"].update(board=[line("me/Apps:Seg", 0.9)], prompted={"box": [line("me/Apps:Seg", 0.7)]})
+    monkeypatch.setattr(site, "data", lambda: content)
     out = tmp_path / "site"
     for page in (site.build(out), out / "404.html"):  # the one page, and a plain one
         for name in re.findall(r'(?:src|href)="/?([\w.-]+\.(?:svg|css))"', page.read_text()):
@@ -684,9 +690,13 @@ def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     index = (out / "index.html").read_text()
     data, app = re.search(r'href="(data\.\w{12}\.json)"', index)[1], re.search(r'href="(app\.\w{12}\.js)"', index)[1]
     assert "<h1" in index.split('<main id="page">')[1] and '"datasets":' not in index
-    theirs = json.loads((out / data).read_text())["leaderboards"]
-    assert json.loads((out / theirs).read_text()) == {} and (out / app).read_text().startswith("// ")
-    assert all(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable" in (out / "_headers").read_text() for kind in ("data", "leaderboards", "app"))
+    # the rows, case by case, in a file of their own, each line of the data holding its place there
+    light = json.loads((out / data).read_text())
+    rows = json.loads((out / light["rows"]).read_text())
+    lines = lambda content: [line for s in content["datasets"].values() for line in [*s["board"], *itertools.chain(*s.get("prompted", {}).values())]]
+    assert [rows[line["rows"]] for line in lines(light)] == [line["rows"] for line in lines(content)] and len(rows) == 4
+    assert json.loads((out / light["leaderboards"]).read_text()) == {} and f'href="{light["rows"]}"' in index and (out / app).read_text().startswith("// ")
+    assert all(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable" in (out / "_headers").read_text() for kind in ("data", "rows", "leaderboards", "app"))
     # every inline script of the page runs under its CSP, by its digest, and no other inline one would
     csp = re.search(r"Content-Security-Policy: (.*)", (out / "_headers").read_text())[1]
     inline = re.findall(r"<script>(.*?)</script>", index, flags=re.S)

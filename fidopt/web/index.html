@@ -31,6 +31,7 @@
 <!-- the page draws at once: the data and the scripts, named by their content and kept by the browser, come after it -->
 <link rel="preload" href="__DATAFILE__" as="fetch" crossorigin>
 <link rel="preload" href="__APPFILE__" as="script">
+<link rel="preload" href="__ROWSFILE__" as="fetch" crossorigin fetchpriority="low">
 <script>if (location.hash.length > 2) document.documentElement.classList.add("routing");  // another page than home: none until the app draws it</script>
 <style>
 /*STYLE*/

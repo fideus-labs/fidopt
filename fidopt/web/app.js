@@ -12,8 +12,11 @@ async function route() {
   const page = !kind ? "home" : pages[kind] ? kind : "missing", viewing = part === "view";
   const key = [page, name, viewing ? "" : part, viewing ? "" : pair, RESEARCH].join("/");
   if (key !== drawn) {
+    const asked = location.hash, unread = page === "dataset" && await ROWS;
+    if (location.hash !== asked) return;  // the reader went elsewhere meanwhile
     drawn = key;
     pick("page").innerHTML = pages[page](name, part, pair);
+    if (unread) pick("page").prepend(Object.assign(document.createElement("p"), {className: "note", textContent: unread}));
     document.documentElement.classList.remove("routing");
     // after the page: its links open on the task the page has just entered. A dataset's page is its challenge's
     // leaderboard, opened from the leaderboards or from the datasets: the bar lights the section it was opened from.
@@ -61,7 +64,9 @@ async function afterDraw(page, name, part, pair) {
   if (at) pick(at)?.scrollIntoView();
   sortable();
   if (page === "home") { drawGrid(); turn(); }
-  if (page === "dataset") drawCorrections();
+  const proposed = pick("corrections");  // read from Hugging Face, a request or more each: once they are near the screen
+  if (proposed) new IntersectionObserver((seen, watch) => { if (seen.some(at => at.isIntersecting)) { watch.disconnect(); drawCorrections(); } },
+    {rootMargin: "400px"}).observe(proposed);
   const find = pick("find");  // the datasets page's search: the cards whose words hold every word typed
   if (find) find.oninput = () => {
     const words = typed(find.value);
@@ -281,6 +286,11 @@ pick("menu").onclick = event => event.currentTarget.setAttribute("aria-expanded"
 window.addEventListener("hashchange", route);
 window.addEventListener("resize", drawGrid);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) drawGrid(); });
+// The rows of the results, case by case: only a dataset's page shows them, and waits for them (route). Each line holds the
+// place of its rows in their file. Gives what to say when they could not be read.
+const ROWS = fetch(D.rows).then(reply => reply.json()).then(rows => {
+  for (const set of Object.values(SETS)) for (const line of linesOf(set)) line.rows = rows[line.rows];
+}).catch(() => "The results case by case could not be loaded: the site was just updated, or the connection failed. Reload the page.");
 hfBack().then(route);  // back from a sign-in with Hugging Face, the page the reader left
 if (THEIRS) fetch(THEIRS).then(reply => reply.json()).then(rows => {  // a dataset's page shows them once they are here
   for (const [name, each] of Object.entries(rows)) SETS[name].leaderboards.forEach((board, i) => board.rows = each[i]);
