@@ -59,7 +59,7 @@ What an app is given and what it returns, task by task, is `docs/contract.md`: r
    `app.json` saying what the benchmark must know of it (`docs/add-method.md`: what its weights saw, its device,
    source, version, paper). Run `fidopt check <repository>:<App>`, with `--on <dataset> <case>` for a segmentation, a
    synthesis or a network trained on anatomy (`docs/add-method.md`, "Check and run"). It prints the license first,
-   and must say OK.
+   and must not say FAILED; UNDECIDED means the field moved too little on this case to tell: try another.
 9. **Compare with the authors' tool** run by hand on the same case, as step 5 of the `add-method` skill says, and
    report the numbers.
 

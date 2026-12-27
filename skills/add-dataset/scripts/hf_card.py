@@ -10,7 +10,7 @@ import os
 
 from huggingface_hub import CommitOperationAdd, HfApi
 from huggingface_hub.hf_api import RepoFolder
-from huggingface_hub.utils import build_hf_headers, http_backoff
+from huggingface_hub.utils import EntryNotFoundError, build_hf_headers, http_backoff
 
 from fidopt import corpus
 
@@ -77,7 +77,7 @@ def held(api: HfApi, repo: str, folder: str) -> int | None:
     """How many cases a split folder of the copy holds; None when absent."""
     try:
         entries = list(api.list_repo_tree(repo, repo_type="dataset", path_in_repo=folder))
-    except Exception:  # noqa: BLE001  the folder does not exist
+    except EntryNotFoundError:  # any other error stops the card: it would say "no" of a folder that is there
         return None
     return sum(isinstance(e, RepoFolder) for e in entries) or None
 
