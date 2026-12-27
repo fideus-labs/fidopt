@@ -49,7 +49,7 @@ in `fidopt/contract.json`, which `fidopt lint` checks and the documentation show
 - A fidfab run (`.fidfab/run.env` is there) has no signing key: it commits without `-S`, and whoever brings its branch
   to `main` signs its commits first (`git rebase --force-rebase -S origin/main`). Its plans stay in `.fidfab/`.
 - A release: the new `version` of `pyproject.toml` on `main`, then the tag `v<version>` on that commit; `publish.yml`
-  builds it and sends it to PyPI. Tag when Valentin or Matt says so.
+  runs the tests, builds it and sends it to PyPI. Tag when Valentin or Matt says so.
 - Tools' own folders (`.serena/`, `.venv`) stay out of the repository.
 
 ## Writing

@@ -4,9 +4,16 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:  # publish.yml, before a version is sent
 
 permissions:
   contents: read
+
+# a push replaces the run of the one before it on its pull request: an agent's run pushes a checkpoint every few minutes.
+# On main, and for a tag, every run goes to its end
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   contracts:
