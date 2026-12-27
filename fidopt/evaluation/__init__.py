@@ -286,9 +286,10 @@ class _Plain(yaml.SafeDumper):
 def _konfai(runs: dict, outputs: dict[Case, Path], gpu: str, work: Path) -> tuple[dict, str]:
     """Each run of ``configuration`` written as KonfAI's ``Evaluation.yml`` and run by ``konfai EVALUATION`` on the case
     folders under ``Dataset``, and the maps an earlier run saved (``Warped``), the patches under the memory budget of each process:
-    the per-case report under the cases' names, and the files KonfAI wrote back, every default resolved, the record
-    of how the rows were scored (the scratch folder written ``$WORK``)."""
-    report: dict = {"case": {}}
+    the per-case report under the cases' names, the cases a run left out with why (``lost``: a file it could not read, a
+    group only other cases have), as rows that failed, and the files KonfAI wrote back, every default resolved, the
+    record of how the rows were scored (the scratch folder written ``$WORK``)."""
+    report: dict = {"case": {}, "lost": {}}
     records = []
     for name, (metrics, groups) in runs.items():
         if not metrics:
@@ -322,9 +323,18 @@ def _konfai(runs: dict, outputs: dict[Case, Path], gpu: str, work: Path) -> tupl
             print(f"scoring failed on the {'CPU' if '--cpu' in device else f'GPU {gpu}: again on the CPU'}", file=sys.stderr, flush=True)
         if code:
             raise SystemExit(f"the results could not be scored (konfai EVALUATION, exit {code}): what failed is said above; no row was written")
-        report["case"].update(_named(json.loads((work / "Evaluations" / name / "Metric_TRAIN.json").read_text())["case"], outputs))
+        told = json.loads((work / "Evaluations" / name / "Metric_TRAIN.json").read_text())
+        report["case"].update(_named(told["case"], outputs))
+        lost = {folder.name for folder in (work / "Dataset").glob("*")} - {case for values in told["case"].values() for case in values}
+        report["lost"].update(_named({"error": {case: "KonfAI did not score it: " + told.get("set_aside", {}).get(case, "it lacks a group other cases have")
+                                                for case in lost}}, outputs)["error"])
         records.append(config.read_text().replace(str(work.resolve()), "$WORK").replace(str(work), "$WORK"))
     return report, "---\n".join(records)
+
+
+def failed(report: dict) -> dict[str, dict]:
+    """The rows of the cases KonfAI left out: failures, whatever another run of the evaluation measured on them."""
+    return {case: {"error": why} for case, why in report["lost"].items()}
 
 
 def _evaluate(dataset: str, outputs: dict[Case, Path], gpu: str, stage, runs: dict, rows) -> tuple[dict[str, dict], str]:
@@ -335,7 +345,7 @@ def _evaluate(dataset: str, outputs: dict[Case, Path], gpu: str, stage, runs: di
         work = Path(scratch)
         staged = {case.name: stage(case, output, work / "Dataset" / case.slug) for case, output in outputs.items()}
         report, record = _konfai(runs, outputs, gpu, work)
-    return rows(dataset, report, staged), record
+    return rows(dataset, report, staged) | failed(report), record
 
 
 def evaluate_segmentation(dataset: str, outputs: dict[Case, Path], gpu: str = "cpu") -> tuple[dict[str, dict], str]:
@@ -439,7 +449,7 @@ def evaluate_registration(dataset: str, outputs: dict[Case, Path], gpu: str = "c
         for case, field in staged.items():
             stage(case, field, work / "Dataset" / case.slug)
         report, record = _konfai(blocks(dataset, list(staged), work / "Warped", coarse), outputs, gpu, work)
-    out = rows(report)
+    out = rows(report) | failed(report)
     for case in cases:  # ANHIR's relative error: the TRE over the length of the fixed image's diagonal
         if "tre" in out.get(case.name, {}):
             geometry = store.geometry(case.fixed)  # its size and spacing alone: an image is not read for them

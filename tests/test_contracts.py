@@ -718,6 +718,33 @@ def test_konfai_scores_a_2d_case_as_the_reference_scorer_does(monkeypatch, tmp_p
     assert np.isclose(row["rtre"], row["tre"] / np.linalg.norm(np.multiply((64, 48), (0.5, 0.8))))
 
 
+def test_a_case_konfai_leaves_out_is_a_failure_that_says_why(monkeypatch, tmp_path):
+    """KonfAI scores the cases it can read and ends well: a case that lacks the landmarks the others have, or whose field
+    it cannot read, is a failed row, never one without a measure that passes for a good one."""
+    image = sitk.Image([24, 20, 16], sitk.sitkUInt8) + 1
+    outputs = {}
+    for name in ("whole", "bare", "broken"):
+        (tmp_path / name / "truth").mkdir(parents=True)
+        store.write(image, tmp_path / name / "fixed.ome.zarr")
+        if name != "bare":
+            for side in ("fixed", "moving"):
+                np.savetxt(tmp_path / name / "truth" / f"{side}_landmarks.csv", [[3.0, 4.0, 5.0]], delimiter=",")
+        sitk.WriteImage(fields.zero(image), str(tmp_path / name / "DVF.nii.gz"))
+        outputs[Case("x", name, tmp_path / name)] = tmp_path / name / "DVF.nii.gz"
+    staged = evaluation.stage
+
+    def stage(case, field, folder):
+        staged(case, field, folder)
+        if case.name == "broken":
+            os.truncate(folder / "DVF.mha", 1000)
+
+    monkeypatch.setattr(evaluation, "stage", stage)
+    monkeypatch.setattr(evaluation, "descriptor", lambda dataset: {})
+    rows = evaluation.evaluate_registration("x", outputs)[0]
+    assert rows["whole"]["tre"] == 0 and "error" not in rows["whole"]
+    assert "lacks a group" in rows["bare"]["error"] and rows["broken"].keys() == {"error"}, rows
+
+
 def test_a_label_at_the_border_is_carried_as_itk_resamples(monkeypatch, tmp_path):
     """A field that reads less than half a voxel outside the moving map finds its border label there, not background."""
     (tmp_path / "truth").mkdir()

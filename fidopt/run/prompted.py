@@ -481,8 +481,11 @@ def evaluate(dataset: str, outputs: dict, gpu: str = "cpu") -> tuple[dict[str, d
                   *(("surface", {"tolerance_mm": mm, "labels": sorted(labels[mm])}) for mm in sorted(labels))]
         report, record = evaluation._konfai(evaluation.configuration("prompted", blocks) if labels else {}, {}, gpu, work)
     values = {(*key.split(":")[2:], name): value for key, per_case in report["case"].items() for name, value in per_case.items()}
-    rows = {}
+    rows, lost = {}, evaluation.failed(report)
     for case, held in found.items():
+        if unread := [lost[name] for step in range(CORRECTIONS + 1) if (name := f"{case.slug}__s{step}") in lost]:
+            rows[case.name] = unread[0]
+            continue
         def score(step: int, metric: str, target: dict) -> float:  # not held: 0
             value = values.get((metric, str(target["id"]), f"{case.slug}__s{step}"))
             return 0.0 if value is None or np.isnan(value) else float(value)
