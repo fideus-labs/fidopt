@@ -436,13 +436,14 @@ RESULTS = {"registration": "field", "segmentation": "label map", "synthesis": "s
 
 
 def label_map_flaw(values) -> str | None:
-    """Why an array is no label map, or None: a label map holds whole numbers within int32's range."""
+    """Why an array is no label map, or None: a label map holds whole numbers, 0 or more, within int32's range."""
     import numpy as np
 
     if np.issubdtype(values.dtype, np.floating) and not (np.isfinite(values).all() and np.array_equal(values, np.round(values))):
         return "it holds values that are not whole numbers"
-    limits = np.iinfo(np.int32)
-    if values.size and (values.min() < limits.min or values.max() > limits.max):
+    if values.size and values.min() < 0:
+        return "it holds negative values"
+    if values.size and values.max() > np.iinfo(np.int32).max:
         return "it holds values out of int32's range"
     return None
 

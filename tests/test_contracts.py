@@ -568,10 +568,11 @@ def test_a_result_computed_elsewhere_is_read_whatever_the_task(monkeypatch, tmp_
         assert "non-finite" in run.submitted(case, out, False)[0]["error"]
     (out / "pair__side.nii.gz").write_bytes(b"not an image")  # a failed case, not a failed scoring run
     assert "error" in run.submitted(case, out, False)[0]
-    # a label map holds whole numbers within int32's range, whatever its type
+    # a label map holds whole numbers, 0 or more, within int32's range, whatever its type
     flaw = corpus.label_map_flaw
     assert flaw(np.array([0, 2**31 - 1], np.uint64)) is None and flaw(np.array([2.0, 7.0])) is None
     assert flaw(np.array([3, 2**31], np.uint64)) and flaw(np.array([np.inf], np.float32))
+    assert "negative" in flaw(np.array([0, -1, 4], np.int16))  # -1 for "outside" would take the name of the last label
 def test_an_empty_list_of_cases_is_no_case_at_all(monkeypatch, tmp_path):
     # a dataset with no development pair, tuned on: its empty list must not fall back to the test cases
     monkeypatch.setattr(corpus, "descriptor", lambda dataset: {"cases": ["t1"], "development": []})
