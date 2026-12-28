@@ -134,7 +134,7 @@ const APPS = "https://fideus-labs.github.io/KonfAI/apps.html?app=";
 const marksOf = ({protocols, corrections}) => !protocols?.length ? "" : ` prompts="${protocols.map(p => p !== "click" ? p : corrections === false ? "positive" : "positive negative").join(" ")}"`;
 const inBrowser = (name, method) => { const line = d => SETS[d].board.find(l => l.method === method), known = d => Object.keys(SETS[d].matched?.[base(method)] ?? {}).length;
   const worth = d => line(d).ssim ?? (line(d).dice ?? 0) * Math.log2(1 + known(d));  // where it does best, over several structures: a liver alone shows little of an app that finds 117
-  const able = ORDER.filter(d => line(d) && (SETS[d].task !== "segmentation" || known(d)) && !/-ND\b/.test(SETS[d].license));  // no derivatives: its cases are not on Hugging Face
+  const able = ORDER.filter(d => line(d) && (SETS[d].task !== "segmentation" || known(d)) && !SETS[d].license.split(" AND ").some(part => D.licenses[part]?.use === "ask"));  // its cases are not on Hugging Face
   const light = Math.max(60, 4 * Math.min(...able.map(d => line(d).seconds ?? 0)));  // a first try is short: over a minute and four times its quickest dataset is too long, unless no score tells them apart
   const [dataset] = able.filter(d => !worth(d) || !(line(d).seconds > light)).sort((a, b) => worth(b) - worth(a));
   if (!("Suspending" in WebAssembly)) return `<div class="edge"><p>It runs in this page with Chrome or Edge 137 or later, on a computer. Elsewhere: 3D Slicer, a terminal or Python, above.</p>${scene(name)}</div>`;  // JSPI, by which the engine waits on the graphics card

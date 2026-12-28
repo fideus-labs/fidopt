@@ -24,8 +24,9 @@ from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
 from .. import evaluation
-from ..corpus import fields, store, RESULTS, Case, datasets, descriptor, flaws, license_name, present, restriction, slug, task, written
-from . import prompted, _failed, _launch, _manifest, method_info, of, refusal, takes
+from ..corpus import fields, store, RESULTS, Case, datasets, descriptor, license_name, present, restriction, slug, task
+from ..corpus.lint import method as flaws
+from . import prompted, _failed, _launch, method_info, of, refusal, takes
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
 #: On a real case (check_on), the lead the field as written must hold over every other reading: Dice, or mm of TRE
@@ -47,7 +48,7 @@ def declared(method: str) -> bool:
     """Does the app.json say what it must (docs/files.md): its license, its device, the datasets its weights saw, where
     it is never run? A name the corpus does not hold is told: misspelled, it would stop no run."""
     method_info(method)  # a name that is no method's is refused here, before its app.json is read
-    if wrong := flaws("app", written(_manifest(method))):
+    if wrong := flaws(method):
         print(f"{method}: FAILED, its app.json (docs/files.md): {'; '.join(wrong)}")
         return False
     seen = method_info(method)["trained_on"]

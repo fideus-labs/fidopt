@@ -51,6 +51,7 @@ without an app, see [Evaluate your method](evaluate.md).
 | `Prediction.yml` | KonfAI's prediction config: the model, the steps before and after it, the method's settings |
 | `app.json` | what the app is and how to cite it; a segmentation's `terminology` names its labels |
 | `requirements.txt` | the packages it needs, pinned: konfai-apps installs them on first use into the environment they run in: the apps' own, with `fidopt run` and with the `konfai-apps` that `fidopt setup` names at its end |
+| `LICENSE` | the text of its license, for an app that holds code or weights: in its folder, by hand after the bundle, or at its repository's root. `fidopt check` refuses one without it |
 | `preview.webp` | optional, its picture: a real result on a transparent ground, as the published apps' are (`ANTs_SyN/preview.webp` in fidopt-registration), with `preview_input.webp` for a registration or a synthesis, 800 pixels high, put in the bundled folder by hand: the method's card and page show it |
 
 The templates of an app that calls a tool are in the repository, under

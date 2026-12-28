@@ -671,6 +671,16 @@ def test_a_truth_is_given_to_the_browser_under_the_app_s_own_labels(drawn_data):
     assert sets["Seg2"]["matched"] == {"me/Apps:Seg": {"1": 2}}  # the spleen, the dataset's first label, is the app's second
 
 
+def test_the_browser_is_given_a_case_that_is_on_hugging_face(drawn_data):
+    content = json.loads(drawn_data)
+    content["licenses"]["LicenseRef-no-redistribution"] = {"name": "Not redistributed", "use": "ask"}
+    content["datasets"]["Seg"]["board"] = [{"method": "me/Apps:Seg", "dice": 0.9, "seconds": 1.0}]
+    offered = lambda: re.findall(r'data-edge-case="(\w+)"', value(json.dumps(content), 'inBrowser("me--Apps--Seg", "me/Apps:Seg")', "WebAssembly.Suspending = 1;"))  # noqa: E731
+    assert offered() == ["Seg"]
+    content["datasets"]["Seg"]["license"] = "CC-BY-4.0 AND LicenseRef-no-redistribution"
+    assert offered() == []
+
+
 def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsys):
     """A method's picture is its app's own, <app>/preview.webp in the app's repository: written beside the datasets'
     thumbnails, shown on the method's card and, on its page, beside the command that runs it. A method whose app carries

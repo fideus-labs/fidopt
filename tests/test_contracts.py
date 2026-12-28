@@ -2577,6 +2577,17 @@ def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(mo
         check.declared("nobody")
 
 
+def test_an_app_that_publishes_weights_or_code_holds_their_license(monkeypatch, tmp_path):
+    hub(monkeypatch, tmp_path, methods={"Ported": APP, "Settings": APP})
+    monkeypatch.setenv("FIDOPT_APPS", str(tmp_path / "apps"))
+    (tmp_path / "apps" / "Ported" / "model.safetensors").touch(), (tmp_path / "apps" / "Settings" / "Prediction.yml").touch()
+    assert "holds no LICENSE" in " ".join(lint.method("Ported")) and not check.declared("Ported") and check.declared("Settings")
+    for place in (tmp_path / "apps" / "LICENSE", tmp_path / "apps" / "Ported" / "LICENSE"):
+        place.touch()
+        assert check.declared("Ported")
+        place.unlink()
+
+
 def test_a_revision_of_the_corpus_is_listed_once(tmp_path, monkeypatch):
     """The corpus is read at every command: a revision is fetched as far as knowing its datasets takes (its root's files
     and each descriptor), a dataset's other files when it is first used, never its cases; a revision fetched is not

@@ -4,9 +4,12 @@
     fidopt lint [DATASET ...]    the datasets named; by default every dataset, then every method and every note
     fidopt lint --fix DATASET    writes the dataset's LICENSE.md from its descriptor first
 """
+import functools
 import json
 import re
 from pathlib import Path
+
+import huggingface_hub
 
 from .. import corpus, run
 from ..boards import published
@@ -110,8 +113,19 @@ def dataset(name: str) -> list[str]:
     return found
 
 
+WORK = (".onnx", ".pt", ".py", ".safetensors", ".wasm")  # what an app publishes under a license: its weights, its code
+_listed = functools.cache(huggingface_hub.list_repo_files)
+
+
 def method(name: str) -> list[str]:
-    return flaws("app", corpus.written(run._manifest(name))) + (["its folder's name holds --, which separates the parts of a method's name in a path"] if "--" in name.rpartition(":")[2] else [])
+    path = run._manifest(name)
+    app, root = path.parent.name, path.parents[1]
+    found = flaws("app", corpus.written(path)) + (["its folder's name holds --, which separates the parts of a method's name in a path"] if "--" in name.rpartition(":")[2] else [])
+    files = ([p.relative_to(root).as_posix() for p in (*root.glob("LICENSE"), *path.parent.rglob("*"))] if run._local(name)
+             else [] if huggingface_hub.constants.HF_HUB_OFFLINE else _listed(run.split(name)[0].rpartition(":")[0], revision=root.name))
+    if any(f.startswith(f"{app}/") and f.endswith(WORK) for f in files) and not {"LICENSE", f"{app}/LICENSE"} & {*files}:
+        found.append("it publishes weights or code, and holds no LICENSE, in its folder or at its repository's root")
+    return found
 
 
 def lint(names: list[str], fix: bool = False) -> int:
