@@ -143,7 +143,7 @@ const inBrowser = (name, method) => { const line = d => SETS[d].board.find(l => 
     + `<p class="small">Your images stay on this machine.<span data-edge-weight></span></p>`
     + `<p class="small"><a href="${APPS}${esc(method.split("#")[0])}" rel="noopener">Score a result you have, uncertainty, training: on KonfAI Apps</a></p></div>`; };
 // An environment of its own: a system's Python refuses pip.
-const VENV = "python3 -m venv env && . env/bin/activate\npip install konfai-apps";
+const venv = pip => `python3 -m venv env && . env/bin/activate\npip install ${pip}`;
 const runBox = (name, config, way = "terminal", over = false) => {
   const configs = configurations(name), [, method] = configs.find(([, m]) => m === config) ?? configs[0];
   const info = about(name), app = appOf(method), asked = factsOf(method).protocols ?? [], [repo, folder] = app.ref.split(":"), n = rankedSets()[name];
@@ -162,7 +162,7 @@ const runBox = (name, config, way = "terminal", over = false) => {
       : way === "slicer" ? door(`The KonfAI extension runs it in 3D Slicer, beside your images: install <b>PyTorch</b> and <b>KonfAI</b> from Slicer's Extensions Manager; in its panel, <b>+</b>, then <b>Add from Hugging Face…</b>, <code>${esc(repo)}</code> and <code>${esc(folder)}</code>.`,
         "https://github.com/vboussot/SlicerKonfAI#-quick-start", "How to install it")
       : way === "python" ? copyable(`# pip install konfai-apps\n${app.python}`)
-      : copyable(`${VENV}\n${app.command}`, esc(VENV) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")))
+      : copyable(`${venv(app.pip)}\n${app.command}`, esc(venv(app.pip)) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")))
     + `<p class="small">${app.command.includes("--gpu") && ["terminal", "python"].includes(way) ? `Without an NVIDIA GPU, leave out <code>${way === "python" ? "gpu=[0]," : "--gpu 0"}</code>. ` : ""}${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}${asked.length ? `<b>points.fcsv</b> says where the structure is: points of 3D Slicer, each named ${[asked.includes("click") && "<code>positive</code> (on it) or <code>negative</code> (off it)", asked.includes("box") && "<code>box</code> (two opposite corners around it)"].filter(Boolean).join(", or ")}. ` : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p>`
     + (over ? `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Its results on ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>` : "")
     + `</div></section>`;

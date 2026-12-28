@@ -2,7 +2,7 @@
 
 ## 0.1.1
 
-**Upgrade: `pip install -U fidopt`.** The corpus changed with this release, and 0.1.0 can no longer read it: its official
+**Upgrade: `pip install -U fidopt`**, which brings KonfAI 1.9.2. The corpus changed with this release, and 0.1.0 can no longer read it: its official
 boards come out empty, without an error.
 
 One contract now says what every file holds ([What each file says](files.md)), and 0.1.1 reads nothing else: update

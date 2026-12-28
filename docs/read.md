@@ -76,17 +76,18 @@ run (`-i a.nii.gz b.nii.gz`, or a folder), and their results are `P000`, `P001`.
 a folder of its own for each, or the last result replaces the others. `--output-format nii.gz` writes NIfTI in place of
 `.mha`.
 
-- **A registration** is a transform: a displacement field (`DisplacementField.mha`) or a `Transform.h5`, that brings the moving
-  image onto the fixed one. In 3D Slicer, load it as a transform, put the moving image under it (module *Transforms*), then
-  harden it. It gives, for a point of the fixed image, where it lies in the moving one: a landmark of the fixed image goes
-  straight through it, one of the moving image through its inverse. In Python:
+- **A registration** through `impact-reg-konfai register` is the moving image brought onto the fixed one (`P000/Moved`) and the
+  transform that does it (`P000/Transform.h5`); through `konfai-apps`, the transform alone, a displacement field
+  (`DisplacementField.mha`) or a `Transform.h5`. To bring another image along, in 3D Slicer, load it as a transform, put the
+  image under it (module *Transforms*), then harden it. The transform gives, for a point of the fixed image, where it lies in
+  the moving one: a landmark of the fixed image goes straight through it, one of the moving image through its inverse. In Python:
 
 ```python
 import SimpleITK as sitk
 
 fixed, moving = sitk.ReadImage("fixed.nii.gz"), sitk.ReadImage("moving.nii.gz")
-transform = sitk.DisplacementFieldTransform(sitk.ReadImage("DisplacementField.mha", sitk.sitkVectorFloat64))
-# or: transform = sitk.ReadTransform("Transform.h5")
+transform = sitk.ReadTransform("Transform.h5")
+# or: transform = sitk.DisplacementFieldTransform(sitk.ReadImage("DisplacementField.mha", sitk.sitkVectorFloat64))
 # -1000: what stands outside the moving image, air in a CT; 0 in an MR, or in a label map (with sitk.sitkNearestNeighbor)
 sitk.WriteImage(sitk.Resample(moving, fixed, transform, sitk.sitkLinear, -1000), "aligned.nii.gz")
 ```

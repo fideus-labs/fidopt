@@ -6,6 +6,7 @@ import json
 import os
 import re
 import runpy
+import shlex
 import shutil
 import signal
 import struct
@@ -1047,6 +1048,76 @@ def test_a_contained_run_sees_its_files_alone_and_writes_its_folder_alone(tmp_pa
     assert "FIDOPT_TOKEN" not in passed and "FIDOPT_APP_SET" in passed and given["FIDOPT_APP_SET"] == "a=1\nb=2"
     assert {"HOME=/tmp", "HF_HUB_OFFLINE=1", "CUDA_VISIBLE_DEVICES=0", "NVIDIA_VISIBLE_DEVICES=1"} <= set(passed)
     assert docker[docker.index("--gpus") + 1] == "device=1"
+
+
+def _app_run(tmp_path, arguments, outputs):
+    """runners/app.py over an app whose konfai-apps writes ``outputs``, {path: image} under its -o folder, each in the form
+    its path names (KonfAI's own writer); the folder the runner wrote its result in."""
+    from konfai.utils.dataset import Dataset
+    from konfai.utils.utils import path_format_token, storage_form
+    written, out = tmp_path / "written", tmp_path / "out"
+    for path, image in outputs.items():
+        path = written / path
+        Dataset(str(path.parent.parent), path_format_token(path)).write(path.name.removesuffix(storage_form(path)), path.parent.name, image)
+    fake = tmp_path / "konfai-apps"
+    fake.write_text(f'#!/bin/sh\nwhile [ "$1" != -o ]; do shift; done\ncp -r {shlex.quote(str(written))} "$2"\n')
+    fake.chmod(0o755)
+    out.mkdir()
+    environment = {**os.environ, "FIDOPT_APP": "me/Apps:X", "FIDOPT_APP_RUNNER": str(fake), "CUDA_VISIBLE_DEVICES": ""}
+    done = subprocess.run([sys.executable, str(run.RUNNER / "app.py"), *(str(a) for a in arguments(out))], env=environment,
+                          capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    return out
+
+
+def _grid(image):
+    return image.GetSize(), image.GetOrigin(), image.GetSpacing(), image.GetDirection()
+
+
+def test_an_apps_image_is_read_in_the_form_it_was_written(tmp_path):
+    """A segmentation app's label map, a MetaImage or an OME-Zarr store, becomes SEG.nii.gz voxel for voxel; the inference
+    stack beside it is not the output."""
+    labels = sitk.GetImageFromArray(np.random.default_rng(0).integers(0, 3, (6, 7, 8)).astype(np.uint8))
+    labels.SetSpacing((0.8, 1.2, 2.5))
+    labels.SetOrigin((-3.0, 4.0, 10.0))
+    image = tmp_path / "image.nii.gz"
+    sitk.WriteImage(labels, str(image))
+    for form in (".mha", ".ome.zarr"):
+        folder = tmp_path / form
+        out = _app_run(folder, lambda out: ["segmentation", image, out, "ct"],
+                       {f"Prediction/Dataset/P000/Segmentation{form}": labels, f"Prediction/Dataset/P000/InferenceStack{form}": labels})
+        seg = sitk.ReadImage(str(out / "SEG.nii.gz"))
+        assert seg.GetPixelID() == sitk.sitkUInt8 and np.allclose(sum(_grid(seg), ()), sum(_grid(labels), ())), form
+        assert np.array_equal(sitk.GetArrayFromImage(seg), sitk.GetArrayFromImage(labels)), form
+
+
+def test_an_apps_field_is_read_in_the_form_it_was_written(tmp_path):
+    """A registration app's DisplacementField, a MetaImage or an OME-Zarr store, or its Transform.h5 sampled on the
+    fixed grid of a NIfTI or a store, becomes DVF.nii.gz."""
+    fixed = sitk.GetImageFromArray(np.zeros((5, 6, 7), np.float32))
+    fixed.SetSpacing((1.5, 1.0, 2.0))
+    fixed.SetOrigin((1.0, -2.0, 3.0))
+    field = sitk.GetImageFromArray(np.random.default_rng(1).standard_normal((5, 6, 7, 3)).astype(np.float32), isVector=True)
+    field.CopyInformation(fixed)
+    shift = sitk.TranslationTransform(3, (1.0, -2.0, 0.5))
+    stored = tmp_path / "fixed" / "c1" / "fixed.ome.zarr"
+    from konfai.utils.dataset import Dataset
+    Dataset(str(stored.parent.parent), "omezarr").write("fixed", "c1", fixed)
+    nifti = tmp_path / "nifti" / "c1" / "fixed.nii.gz"  # a case's folder, as the corpus lays one out
+    nifti.parent.mkdir(parents=True)
+    sitk.WriteImage(fixed, str(nifti))
+    for name, given, expected in [("a.mha", nifti, field), ("b.ome.zarr", stored, field),
+                                  ("c.nii.gz", nifti, shift), ("d.ome.zarr", stored, shift)]:
+        folder, form = tmp_path / name, name[1:]
+        if isinstance(expected, sitk.Transform):
+            (folder / "written" / "Prediction" / "Dataset" / "P000").mkdir(parents=True)
+            sitk.WriteTransform(expected, str(folder / "written" / "Prediction" / "Dataset" / "P000" / "Transform.h5"))
+            expected = sitk.TransformToDisplacementField(expected, sitk.sitkVectorFloat64, *_grid(fixed))
+        out = _app_run(folder, lambda out: ["registration", given, given, out, "ct", "ct"],
+                       {} if expected is not field else {f"Prediction/Dataset/P000/DisplacementField{form}": field})
+        dvf = sitk.ReadImage(str(out / "DVF.nii.gz"))
+        assert np.allclose(sum(_grid(dvf), ()), sum(_grid(fixed), ())), name
+        assert np.allclose(sitk.GetArrayFromImage(dvf), sitk.GetArrayFromImage(expected), atol=1e-6), name
 
 
 def test_a_link_a_contained_app_leaves_is_not_followed(monkeypatch, tmp_path):
