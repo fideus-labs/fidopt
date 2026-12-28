@@ -62,7 +62,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/0a/7b/18a8c0bcec9182c05a0b3ec2a776bba4ead82750a55ff798e8d406dae604/sphinxcontrib_htmlhelp-2.1.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/0b/35/1cceccc5fcb50fa2ed53e2aa278cd032f3902682a73e763fb1ac3be8e6fa/rich_argparse-1.8.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/0c/d5/c5db1ea3394c6e1732fb3286b3bd878b59507a8f77d32a2cebda7d7b7cd4/donfig-0.8.1.post1-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/11/a3/3eef2e55ec03cc2292b3b811c70a6aa0c95572cf976835a3fb4ca14b9748/konfai_apps-1.9.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/14/48/4e237c2bdf843b527a6f5ef23681974335ff92653b5729290d9d44539916/mdit_py_plugins-0.8.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/18/9e/fe8e0e95757f448e97099819bdfcd0efeea28b85abb4944c13fa9165fe16/markdown_it_py-4.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/1d/f2/1371707ce438ba9a43f9d24089828494ec6f9396e28cd7903aa704dd6306/pillow-13.0.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
@@ -70,7 +69,9 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/24/25/1de2678b631f5a49215c6c96fff41ba892b0a34df68d6d80292b1b48aa7f/pytest-9.1.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/27/83/859ecdd180cacc13b1f7e857abf8582a64552ea7a061057a6c716e790fce/sphinxcontrib_qthelp-2.0.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/28/50/f203ff3a3ddfe19308efc83c5a3a29ed02bf786732ec35e68bf9162f3365/safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+      - pypi: https://files.pythonhosted.org/packages/28/59/c34e19521a63ff4957ab42f086bdb2825b299bb4eedfa66a08c1d4e56c23/konfai-1.9.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2a/6c/4df62db7d535c9b55abf7dfc92f86f15234eb82f7f45ce9ffc2be9f70743/urllib3-2.8.1-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/2b/7a/b926a2ab7a9588c9480266cfbd45994c3ed803a6f1d8847ddb7845738d6b/konfai_apps-1.9.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2c/58/ca301544e1fa93ed4f80d724bf5b194f6e4b945841c5bfd555878eea9fcb/referencing-0.37.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/30/a7/caf58945e4b58d65a2e1600a58874c054186ed409c4ea39de423a0862dcb/idna-3.22-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl
@@ -121,7 +122,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/a8/4a/67f4e98c62659da186013cf1855cb30bf5d6be7ceb458faa4524b40153be/itkwasm_downsample_wasi-2.0.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/aa/a8/0fed9cde3b8197c99b0981bc53ee7f84cc38a3805a4c5f1c1003cda50588/charset_normalizer-3.5.3-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl
-      - pypi: https://files.pythonhosted.org/packages/ae/62/d69ea7f1cbb17a38c6c69147d1bfda864f585f8bec161e943863afb463c4/konfai-1.9.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/b2/fb/85c0edea48a72b7db76984948826028c77ae47a2486b2b794f1417b5b116/connected_components_3d-4.1.1-cp314-cp314-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/b3/f6/b16f524cd61d4347b87882350a00869b99d52c1830618a323bd06eb77d0b/itkwasm_downsample-2.0.2-py3-none-any.whl
@@ -181,12 +181,13 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/0b/35/1cceccc5fcb50fa2ed53e2aa278cd032f3902682a73e763fb1ac3be8e6fa/rich_argparse-1.8.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/0c/40/c30c7fdca9afdae6f550d59724884e43941c80de30002591f111fbc998bc/connected_components_3d-4.1.1-cp314-cp314-macosx_11_0_arm64.whl
       - pypi: https://files.pythonhosted.org/packages/0c/d5/c5db1ea3394c6e1732fb3286b3bd878b59507a8f77d32a2cebda7d7b7cd4/donfig-0.8.1.post1-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/11/a3/3eef2e55ec03cc2292b3b811c70a6aa0c95572cf976835a3fb4ca14b9748/konfai_apps-1.9.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/14/48/4e237c2bdf843b527a6f5ef23681974335ff92653b5729290d9d44539916/mdit_py_plugins-0.8.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/18/9e/fe8e0e95757f448e97099819bdfcd0efeea28b85abb4944c13fa9165fe16/markdown_it_py-4.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/24/25/1de2678b631f5a49215c6c96fff41ba892b0a34df68d6d80292b1b48aa7f/pytest-9.1.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/27/83/859ecdd180cacc13b1f7e857abf8582a64552ea7a061057a6c716e790fce/sphinxcontrib_qthelp-2.0.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/28/59/c34e19521a63ff4957ab42f086bdb2825b299bb4eedfa66a08c1d4e56c23/konfai-1.9.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2a/6c/4df62db7d535c9b55abf7dfc92f86f15234eb82f7f45ce9ffc2be9f70743/urllib3-2.8.1-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/2b/7a/b926a2ab7a9588c9480266cfbd45994c3ed803a6f1d8847ddb7845738d6b/konfai_apps-1.9.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2c/58/ca301544e1fa93ed4f80d724bf5b194f6e4b945841c5bfd555878eea9fcb/referencing-0.37.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/30/a7/caf58945e4b58d65a2e1600a58874c054186ed409c4ea39de423a0862dcb/idna-3.22-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl
@@ -240,7 +241,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/a8/4a/67f4e98c62659da186013cf1855cb30bf5d6be7ceb458faa4524b40153be/itkwasm_downsample_wasi-2.0.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/ad/40/e2d117b048d47282ade906fbfd92814cbee5647afc13fda88a3406039372/markupsafe-3.0.4-cp314-cp314-macosx_11_0_arm64.whl
-      - pypi: https://files.pythonhosted.org/packages/ae/62/d69ea7f1cbb17a38c6c69147d1bfda864f585f8bec161e943863afb463c4/konfai-1.9.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/b3/f6/b16f524cd61d4347b87882350a00869b99d52c1830618a323bd06eb77d0b/itkwasm_downsample-2.0.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/b5/f4/0bf6f1ac9ba7ee2ffe9914aeb410a1035a0c1a3c42f122388d7fc950bc4b/pillow-13.0.0-cp314-cp314-macosx_11_0_arm64.whl
@@ -295,7 +295,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/0a/7b/18a8c0bcec9182c05a0b3ec2a776bba4ead82750a55ff798e8d406dae604/sphinxcontrib_htmlhelp-2.1.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/0b/35/1cceccc5fcb50fa2ed53e2aa278cd032f3902682a73e763fb1ac3be8e6fa/rich_argparse-1.8.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/0c/d5/c5db1ea3394c6e1732fb3286b3bd878b59507a8f77d32a2cebda7d7b7cd4/donfig-0.8.1.post1-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/11/a3/3eef2e55ec03cc2292b3b811c70a6aa0c95572cf976835a3fb4ca14b9748/konfai_apps-1.9.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/14/48/4e237c2bdf843b527a6f5ef23681974335ff92653b5729290d9d44539916/mdit_py_plugins-0.8.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/16/d0/a746280d0987413e443c26f19fe5c559fb3034160ee0a7307ae2d85e8d59/simpleitk-2.5.6-cp311-abi3-win_amd64.whl
       - pypi: https://files.pythonhosted.org/packages/18/9e/fe8e0e95757f448e97099819bdfcd0efeea28b85abb4944c13fa9165fe16/markdown_it_py-4.4.0-py3-none-any.whl
@@ -305,7 +304,9 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/23/20/bb6982b26a40bb43951265ba29d4c246ef0ff59c9fdcdf0ed04e0687de4d/pyyaml-6.0.3-cp314-cp314-win_amd64.whl
       - pypi: https://files.pythonhosted.org/packages/24/25/1de2678b631f5a49215c6c96fff41ba892b0a34df68d6d80292b1b48aa7f/pytest-9.1.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/27/83/859ecdd180cacc13b1f7e857abf8582a64552ea7a061057a6c716e790fce/sphinxcontrib_qthelp-2.0.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/28/59/c34e19521a63ff4957ab42f086bdb2825b299bb4eedfa66a08c1d4e56c23/konfai-1.9.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2a/6c/4df62db7d535c9b55abf7dfc92f86f15234eb82f7f45ce9ffc2be9f70743/urllib3-2.8.1-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/2b/7a/b926a2ab7a9588c9480266cfbd45994c3ed803a6f1d8847ddb7845738d6b/konfai_apps-1.9.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2c/27/06c3195259a31bdb650cc1aeca66d51e8727f21b90d84ef5cdc8d14aba8a/google_crc32c-1.9.1-cp314-cp314-win_amd64.whl
       - pypi: https://files.pythonhosted.org/packages/2c/58/ca301544e1fa93ed4f80d724bf5b194f6e4b945841c5bfd555878eea9fcb/referencing-0.37.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/30/a7/caf58945e4b58d65a2e1600a58874c054186ed409c4ea39de423a0862dcb/idna-3.22-py3-none-any.whl
@@ -359,7 +360,6 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/a6/82/0dbc9bc77b49cfb9268dc2b2b1dcd04346c8c7ed52e272b76a628a941656/zarr-3.4.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/a8/4a/67f4e98c62659da186013cf1855cb30bf5d6be7ceb458faa4524b40153be/itkwasm_downsample_wasi-2.0.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/ae/62/d69ea7f1cbb17a38c6c69147d1bfda864f585f8bec161e943863afb463c4/konfai-1.9.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/af/2e/59f3ab896f5a8c76a3d009c40015a32660b1b05b0ff055efcee3aa977caa/zarrista-0.1.0-cp311-abi3-win_amd64.whl
       - pypi: https://files.pythonhosted.org/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/b3/f6/b16f524cd61d4347b87882350a00869b99d52c1830618a323bd06eb77d0b/itkwasm_downsample-2.0.2-py3-none-any.whl
@@ -1295,8 +1295,8 @@ packages:
   - dask[array]
   - ngff-zarr
   - zarr>=3
-  - konfai[imaging,smp]>=1.9.1
-  - konfai-apps>=1.9.1
+  - konfai[imaging,smp]>=1.9.2
+  - konfai-apps>=1.9.2
   - huggingface-hub
   - requests
   - pyarrow
@@ -1526,21 +1526,6 @@ packages:
   - pytest ; extra == 'test'
   - cloudpickle ; extra == 'test'
   requires_python: '>=3.8'
-- pypi: https://files.pythonhosted.org/packages/11/a3/3eef2e55ec03cc2292b3b811c70a6aa0c95572cf976835a3fb4ca14b9748/konfai_apps-1.9.1-py3-none-any.whl
-  name: konfai-apps
-  version: 1.9.1
-  sha256: 4346fe58f3122e0aa3d994350a6f54ddf6cd3217858865f68760573d8df2974a
-  requires_dist:
-  - konfai[check,monitoring]==1.9.1
-  - simpleitk
-  - requests
-  - requests-toolbelt
-  - huggingface-hub
-  - fastapi ; extra == 'server'
-  - uvicorn ; extra == 'server'
-  - python-multipart ; extra == 'server'
-  - wasmtime ; extra == 'extension'
-  requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/14/48/4e237c2bdf843b527a6f5ef23681974335ff92653b5729290d9d44539916/mdit_py_plugins-0.8.0-py3-none-any.whl
   name: mdit-py-plugins
   version: 0.8.0
@@ -1764,6 +1749,89 @@ packages:
   - safetensors[numpy] ; extra == 'torch'
   - torch>=2.4 ; extra == 'torch'
   requires_python: '>=3.10'
+- pypi: https://files.pythonhosted.org/packages/28/59/c34e19521a63ff4957ab42f086bdb2825b299bb4eedfa66a08c1d4e56c23/konfai-1.9.2-py3-none-any.whl
+  name: konfai
+  version: 1.9.2
+  sha256: eaa027de15fb5c728a4c9324f4a45de8b58e39b0411b353e23a04b0a901f8fd3
+  requires_dist:
+  - torch>=2.5,<2.16
+  - tqdm
+  - numpy>=2
+  - ruamel-yaml
+  - psutil
+  - safetensors
+  - simpleitk>=2.0 ; extra == 'itk'
+  - h5py ; extra == 'hdf5'
+  - nvidia-ml-py ; extra == 'monitoring'
+  - tensorboard ; extra == 'tensorboard'
+  - simpleitk>=2.0 ; extra == 'imaging'
+  - h5py ; extra == 'imaging'
+  - pydicom ; extra == 'imaging'
+  - zarr>=3 ; extra == 'imaging'
+  - ngff-zarr>=0.49 ; extra == 'imaging'
+  - dask ; extra == 'imaging'
+  - vtk ; extra == 'vtk'
+  - lpips ; extra == 'lpips'
+  - segmentation-models-pytorch ; extra == 'smp'
+  - submitit ; extra == 'cluster'
+  - pydicom ; extra == 'dicom'
+  - zarr>=3 ; extra == 'omezarr'
+  - ngff-zarr>=0.49 ; extra == 'omezarr'
+  - dask ; extra == 'omezarr'
+  - s3fs ; extra == 's3'
+  - aiohttp ; extra == 's3'
+  - onnx ; extra == 'export'
+  - onnxruntime ; extra == 'export'
+  - onnxscript>=0.6.1 ; extra == 'export'
+  - onnx-ir>=0.1.15 ; extra == 'export'
+  - torch>=2.7,!=2.9.* ; extra == 'export'
+  - jsonschema ; extra == 'check'
+  - monai<1.6 ; extra == 'monai'
+  - konfai[itk] ; extra == 'all'
+  - konfai[hdf5] ; extra == 'all'
+  - konfai[monitoring] ; extra == 'all'
+  - konfai[tensorboard] ; extra == 'all'
+  - konfai[vtk] ; extra == 'all'
+  - konfai[lpips] ; extra == 'all'
+  - konfai[cluster] ; extra == 'all'
+  - konfai[dicom] ; extra == 'all'
+  - konfai[omezarr] ; extra == 'all'
+  - konfai[s3] ; extra == 'all'
+  - konfai[export] ; extra == 'all'
+  - konfai[check] ; extra == 'all'
+  - konfai[smp] ; extra == 'all'
+  - huggingface-hub ; extra == 'all'
+  - simpleitk>=2.0 ; extra == 'dev'
+  - h5py ; extra == 'dev'
+  - pydicom ; extra == 'dev'
+  - zarr>=3 ; extra == 'dev'
+  - ngff-zarr[validate]>=0.49 ; extra == 'dev'
+  - dask ; extra == 'dev'
+  - scikit-image ; extra == 'dev'
+  - onnx ; extra == 'dev'
+  - onnxruntime ; extra == 'dev'
+  - onnxscript>=0.6.1 ; extra == 'dev'
+  - onnx-ir>=0.1.15 ; extra == 'dev'
+  - torch>=2.7,!=2.9.* ; extra == 'dev'
+  - jsonschema ; extra == 'dev'
+  - nvidia-ml-py ; extra == 'dev'
+  - tensorboard ; extra == 'dev'
+  - pytest ; extra == 'dev'
+  - pytest-cov ; extra == 'dev'
+  - pytest-xdist ; extra == 'dev'
+  - pre-commit ; extra == 'dev'
+  - ruff==0.15.2 ; extra == 'dev'
+  - mypy ; extra == 'dev'
+  - build ; extra == 'dev'
+  - types-requests ; extra == 'dev'
+  - sphinx>=7.0 ; extra == 'dev'
+  - shibuya ; extra == 'dev'
+  - myst-parser ; extra == 'dev'
+  - sphinx-autodoc-typehints ; extra == 'dev'
+  - sphinx-copybutton ; extra == 'dev'
+  - sphinx-togglebutton ; extra == 'dev'
+  - sphinx-tabs ; extra == 'dev'
+  requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/2a/6c/4df62db7d535c9b55abf7dfc92f86f15234eb82f7f45ce9ffc2be9f70743/urllib3-2.8.1-py3-none-any.whl
   name: urllib3
   version: 2.8.1
@@ -1775,6 +1843,21 @@ packages:
   - pysocks>=1.5.6,!=1.5.7,<2.0 ; extra == 'socks'
   - backports-zstd>=1.0.0 ; python_full_version < '3.14' and extra == 'zstd'
   requires_python: '>=3.10'
+- pypi: https://files.pythonhosted.org/packages/2b/7a/b926a2ab7a9588c9480266cfbd45994c3ed803a6f1d8847ddb7845738d6b/konfai_apps-1.9.2-py3-none-any.whl
+  name: konfai-apps
+  version: 1.9.2
+  sha256: 7711b6e2134a43f8b46eb720bdebabc11e9f1384351ccd532a1f0b1ea7666692
+  requires_dist:
+  - konfai[check,monitoring,omezarr]==1.9.2
+  - simpleitk
+  - requests
+  - requests-toolbelt
+  - huggingface-hub
+  - fastapi ; extra == 'server'
+  - uvicorn ; extra == 'server'
+  - python-multipart ; extra == 'server'
+  - wasmtime ; extra == 'extension'
+  requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/2c/27/06c3195259a31bdb650cc1aeca66d51e8727f21b90d84ef5cdc8d14aba8a/google_crc32c-1.9.1-cp314-cp314-win_amd64.whl
   name: google-crc32c
   version: 1.9.1
@@ -2880,90 +2963,6 @@ packages:
   version: 3.0.4
   sha256: 52704c5d36eb6dda8866493decd61111fff86244c9b1ad225ca01b9e91e5970f
   requires_python: '>=3.9'
-- pypi: https://files.pythonhosted.org/packages/ae/62/d69ea7f1cbb17a38c6c69147d1bfda864f585f8bec161e943863afb463c4/konfai-1.9.1-py3-none-any.whl
-  name: konfai
-  version: 1.9.1
-  sha256: 51508dec2d72348ab0f07915868448c6972a0a1d6f789c14a441d879b43a0d23
-  requires_dist:
-  - torch>=2.5,<2.16
-  - tqdm
-  - numpy>=2
-  - ruamel-yaml
-  - psutil
-  - safetensors
-  - simpleitk>=2.0 ; extra == 'itk'
-  - h5py ; extra == 'hdf5'
-  - nvidia-ml-py ; extra == 'monitoring'
-  - tensorboard ; extra == 'tensorboard'
-  - simpleitk>=2.0 ; extra == 'imaging'
-  - h5py ; extra == 'imaging'
-  - pydicom ; extra == 'imaging'
-  - zarr>=3 ; extra == 'imaging'
-  - ngff-zarr>=0.49 ; extra == 'imaging'
-  - dask ; extra == 'imaging'
-  - vtk ; extra == 'vtk'
-  - lpips ; extra == 'lpips'
-  - segmentation-models-pytorch ; extra == 'smp'
-  - submitit ; extra == 'cluster'
-  - pydicom ; extra == 'dicom'
-  - zarr>=3 ; extra == 'omezarr'
-  - ngff-zarr>=0.49 ; extra == 'omezarr'
-  - dask ; extra == 'omezarr'
-  - s3fs ; extra == 's3'
-  - aiohttp ; extra == 's3'
-  - onnx ; extra == 'export'
-  - onnxruntime ; extra == 'export'
-  - onnxscript>=0.6.1 ; extra == 'export'
-  - onnx-ir>=0.1.15 ; extra == 'export'
-  - torch>=2.7,!=2.9.* ; extra == 'export'
-  - jsonschema ; extra == 'check'
-  - monai ; extra == 'monai'
-  - konfai[itk] ; extra == 'all'
-  - konfai[hdf5] ; extra == 'all'
-  - konfai[monitoring] ; extra == 'all'
-  - konfai[tensorboard] ; extra == 'all'
-  - konfai[vtk] ; extra == 'all'
-  - konfai[lpips] ; extra == 'all'
-  - konfai[cluster] ; extra == 'all'
-  - konfai[dicom] ; extra == 'all'
-  - konfai[omezarr] ; extra == 'all'
-  - konfai[s3] ; extra == 'all'
-  - konfai[export] ; extra == 'all'
-  - konfai[check] ; extra == 'all'
-  - konfai[smp] ; extra == 'all'
-  - huggingface-hub ; extra == 'all'
-  - simpleitk>=2.0 ; extra == 'dev'
-  - h5py ; extra == 'dev'
-  - pydicom ; extra == 'dev'
-  - zarr>=3 ; extra == 'dev'
-  - ngff-zarr[validate]>=0.49 ; extra == 'dev'
-  - dask ; extra == 'dev'
-  - scikit-image ; extra == 'dev'
-  - onnx ; extra == 'dev'
-  - onnxruntime ; extra == 'dev'
-  - onnxscript>=0.6.1 ; extra == 'dev'
-  - onnx-ir>=0.1.15 ; extra == 'dev'
-  - torch>=2.7,!=2.9.* ; extra == 'dev'
-  - jsonschema ; extra == 'dev'
-  - nvidia-ml-py ; extra == 'dev'
-  - tensorboard ; extra == 'dev'
-  - pytest ; extra == 'dev'
-  - pytest-cov ; extra == 'dev'
-  - pytest-xdist ; extra == 'dev'
-  - jsonschema ; extra == 'dev'
-  - pre-commit ; extra == 'dev'
-  - ruff==0.15.2 ; extra == 'dev'
-  - mypy ; extra == 'dev'
-  - build ; extra == 'dev'
-  - types-requests ; extra == 'dev'
-  - sphinx>=7.0 ; extra == 'dev'
-  - shibuya ; extra == 'dev'
-  - myst-parser ; extra == 'dev'
-  - sphinx-autodoc-typehints ; extra == 'dev'
-  - sphinx-copybutton ; extra == 'dev'
-  - sphinx-togglebutton ; extra == 'dev'
-  - sphinx-tabs ; extra == 'dev'
-  requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/af/2e/59f3ab896f5a8c76a3d009c40015a32660b1b05b0ff055efcee3aa977caa/zarrista-0.1.0-cp311-abi3-win_amd64.whl
   name: zarrista
   version: 0.1.0
