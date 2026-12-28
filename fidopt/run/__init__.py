@@ -417,18 +417,28 @@ def contained(image: str, name: str, arguments: list[str], environment: dict[str
 
 def _gpu_apps(gpu: str = "") -> dict[int, float]:
     """The processes on the GPU ``gpu`` (every GPU when none) and the MB each holds."""
-    try:
-        listing = subprocess.run(["nvidia-smi", *(["-i", gpu] if gpu else []), "--query-compute-apps=pid,used_memory",
-                                  "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=5).stdout
-    except (OSError, subprocess.SubprocessError):
-        return {}
-    rows = [line.split(",") for line in listing.splitlines()]
+    rows = [line.split(",") for line in _nvidia_smi(*(["-i", gpu] if gpu else []), "--query-compute-apps=pid,used_memory", "--format=csv,noheader,nounits")]
     return {int(r[0]): float(r[1]) for r in rows if len(r) == 2 and r[0].strip().isdigit()}
 
 
-def foreign(apps: dict[int, float], roots: list[int]) -> list[int]:
-    """The processes of ``apps`` that descend from none of ``roots``: another's, not a run's own (a child it started
-    a moment ago included); none that matters to a run that ``shares`` its GPU."""
+def _nvidia_smi(*arguments: str) -> list[str]:
+    try:
+        return subprocess.run(["nvidia-smi", *arguments], capture_output=True, text=True, timeout=5).stdout.splitlines()
+    except (OSError, subprocess.SubprocessError):
+        return []
+
+
+def drawing(gpu: str = "") -> set[int]:
+    """The processes that draw on the GPU ``gpu`` (type G or C+G; every GPU when none): a desktop's, a browser's. Many open a compute context too, and
+    keep it idle: it is no sign of another run. None where the driver does not say."""
+    # shortcut: a program that draws and computes (3D Slicer, Blender) is not seen, look at its use (pmon -s u) if one disturbs runs
+    rows = [line.split() for line in _nvidia_smi("pmon", *(["-i", gpu] if gpu else []), "-c", "1", "-s", "m")]
+    return {int(r[1]) for r in rows if len(r) > 2 and r[1].isdigit() and "G" in r[2]}
+
+
+def foreign(apps: dict[int, float], roots: list[int], gpu: str = "") -> list[int]:
+    """The processes of ``apps``, on the GPU ``gpu``, that descend from none of ``roots``: another's, not a run's own (a child it started
+    a moment ago included) nor draws; none that matters to a run that ``shares`` its GPU."""
     if shares():
         return []
     found = []
@@ -439,7 +449,7 @@ def foreign(apps: dict[int, float], roots: list[int]) -> list[int]:
             continue  # gone since nvidia-smi listed it
         if not lineage & set(roots):
             found.append(pid)
-    return found
+    return sorted({*found} - drawing(gpu)) if found else []
 
 
 def tree(pid: int) -> list[psutil.Process]:
@@ -470,7 +480,7 @@ def sampled(members: list[psutil.Process], gpu: str, peaks: dict, app: psutil.Pr
     apps = _gpu_apps(gpu) if gpu != "cpu" else {}
     peaks["ram_mb"] = max(peaks["ram_mb"], ram)
     peaks["vram_mb"] = max(peaks["vram_mb"], sum(mb for pid, mb in apps.items() if pid in own))
-    return bool(foreign(apps, own))
+    return bool(foreign(apps, own, gpu))
 
 
 def kill(members: list[psutil.Process]) -> None:
@@ -495,12 +505,12 @@ def shares() -> bool:
 
 
 def exclusive(gpu: str) -> None:
-    """Wait until no other process is on the GPU: a run has it to itself or does not start (PROTOCOL.md, time and
+    """Wait until no other process computes on the GPU: a run has it to itself or does not start (PROTOCOL.md, time and
     memory), unless it ``shares`` it. The wait is bounded: a GPU still taken after ``WAIT`` seconds stops the command."""
     if gpu == "cpu" or shares():
         return
     end, said = time.monotonic() + WAIT, False
-    while others := _gpu_apps(gpu):
+    while others := _gpu_apps(gpu).keys() - drawing(gpu):
         if time.monotonic() > end:
             raise SystemExit(f"GPU {gpu} is used by process {', '.join(map(str, others))}: a run needs the GPU to itself")
         if not said:

@@ -1537,6 +1537,23 @@ def test_a_child_a_run_started_is_its_own_on_the_gpu_another_process_is_not(monk
         child.kill()
 
 
+def test_a_desktop_on_the_gpu_is_not_another_run(monkeypatch):
+    """Its programs open a compute context they keep idle: nvidia-smi lists them with those that compute."""
+    monkeypatch.setenv("FIDOPT_DATA", "corpus")
+    monkeypatch.delenv("FIDOPT_RESULTS", raising=False)
+    monkeypatch.setattr(run, "WAIT", 0)
+    monkeypatch.setattr(run.time, "sleep", lambda seconds: None)
+    types = {"0": "C+G", "1": "C"}  # it draws on the first GPU, and only computes on the second
+    monkeypatch.setattr(run, "_nvidia_smi", lambda *a: ["# gpu pid type fb ccpm command", *(
+        f"    {gpu}          1   {kind}     56      0    launcher" for gpu, kind in types.items() if "-i" not in a or gpu == a[a.index("-i") + 1])]
+                        if "pmon" in a else ["1, 56"])
+    run.exclusive("0")
+    assert not run.sampled([psutil.Process()], "0", {"ram_mb": 0.0, "vram_mb": 0.0})
+    with pytest.raises(SystemExit, match="process 1:"):
+        run.exclusive("1")
+    assert run.sampled([psutil.Process()], "1", {"ram_mb": 0.0, "vram_mb": 0.0})
+
+
 def test_a_method_writing_part_of_the_structures_is_scored_on_those_its_coverage_shown(monkeypatch, tmp_path):
     """A sub-task that writes the glands of a head and neck set is not scored 0 on the 24 structures it never writes;
     a structure it writes but missed on a case still counts 0."""
