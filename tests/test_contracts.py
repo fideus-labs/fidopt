@@ -1189,18 +1189,19 @@ def test_a_command_stopped_leaves_no_process_of_its_app(tmp_path):
 
 
 def test_what_a_launcher_of_the_app_takes_is_not_the_apps(tmp_path):
-    """FIDOPT_APP_PYTHON may name a sandbox, which starts the app's Python after a while and stays beside it."""
+    """FIDOPT_APP_PYTHON may name a sandbox, which starts the app's Python after a while, stays beside it and ends after it."""
     launcher, app = tmp_path / "python", ["-c", "import time; time.sleep(1.5)", "a b", ""]
     launcher.write_text(f"""#!/bin/sh
-{sys.executable} -c 'import time; time.sleep(1.2); held = b"x" * 300_000_000; time.sleep(4)' &
-sleep 1
+{sys.executable} -c 'import time; time.sleep(2.2); held = b"x" * 300_000_000; time.sleep(5)' &
+sleep 2
 {sys.executable} "$@"
+sleep 0.7
 kill $!
 """)
     launcher.chmod(0o755)
     alone, through = (run.measure([python, *app], dict(os.environ), tmp_path / "log", 60) for python in (sys.executable, str(launcher)))
     assert alone[0] == through[0] == 0
-    assert 1.4 < alone[1]["seconds"] < 2.4 and 1.4 < through[1]["seconds"] < 2.4
+    assert 1.4 < alone[1]["seconds"] < 2.4 and 2.1 < through[1]["seconds"] < 3.4
     assert through[1]["ram_mb"] < 150
 
 

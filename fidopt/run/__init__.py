@@ -448,14 +448,15 @@ def tree(pid: int) -> list[psutil.Process]:
     return [root, *root.children(recursive=True)]
 
 
-def launched(members: list[psutil.Process], arguments: list[str]) -> psutil.Process:
+def launched(members: list[psutil.Process], arguments: list[str]) -> psutil.Process | None:
     """The process of the app among ``members``: the first with these arguments and no other. It is theirs all, but where
-    FIDOPT_APP_PYTHON names a launcher (a sandbox, say), whose start and memory are not the app's."""
+    FIDOPT_APP_PYTHON names a launcher (a sandbox, say), whose start and memory are not the app's. None before it starts;
+    its callers keep it once found, for a launcher may end after it."""
     for member in sorted(members, key=lambda p: p.create_time()):
         with contextlib.suppress(psutil.Error):
             if member.cmdline()[1:] == arguments[1:]:
                 return member
-    return members[0]
+    return None
 
 
 def sampled(members: list[psutil.Process], gpu: str, peaks: dict, app: psutil.Process | None = None) -> bool:
@@ -523,6 +524,7 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
         process = subprocess.Popen(arguments, env=environment, stdout=stream, stderr=subprocess.STDOUT)
 
         def sample() -> None:
+            app = None
             while not stop.wait(0.5):
                 try:
                     if box and not inside[0]:
@@ -530,7 +532,7 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
                         inside[0] = int(found) if found.isdigit() else 0
                     roots = [process.pid, *([inside[0]] if inside[0] else [])]
                     members = [member for root in roots for member in tree(root)]
-                    app = None if box else launched(members, arguments)
+                    app = app or (None if box else launched(members, arguments))
                     late[0] = app.create_time() - members[0].create_time() if app else 0.0
                     # another process on its GPU: the run's time and memory are not its own (a container's are, once it is found)
                     if sampled(members, "cpu" if box and not inside[0] else gpu, peaks, app):

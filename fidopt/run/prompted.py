@@ -238,12 +238,13 @@ class Session:
 
     def _sample(self) -> None:
         from . import launched, sampled, tree
+        app = None
         while self.process.poll() is None:
             with contextlib.suppress(psutil.Error):
                 # a load or a step run while another process was on its GPU: produce runs the case again (run.exclusive)
                 members = tree(self.process.pid)
-                app = launched(members, self.arguments)
-                self.late = app.create_time() - members[0].create_time()
+                app = app or launched(members, self.arguments)
+                self.late = app.create_time() - members[0].create_time() if app else 0.0
                 self.shared |= sampled(members, self.gpu, self.peaks, app) and self.busy
             time.sleep(0.5)
 
