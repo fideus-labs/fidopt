@@ -806,7 +806,8 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
         "me/Apps:Lungs": {**facts, "title": "Lung mask, KonfAI port", "summary": "The lungs.", "masks": "required",
                           "presets": {"fast": {"description": "A coarser grid.", "set": ["grid=4"], "tuned": True}}},
         "me/Apps:Prompted": {**facts, "title": "Prompted", "summary": "A structure by its name.", "presets_only": True,
-                             "presets": {"eye": {"description": "The eye.", "set": ["structure=eye"]}}}})
+                             "presets": {"eye": {"description": "The eye.", "set": ["structure=eye"]}}},
+        "me/Apps:Flat": {**facts, "title": "Flat", "summary": "Pairs of photographs.", "dimensions": [2]}})
     content = site.data()
     assert content["known"]["me--Apps--Lungs"] == {"app": "me/Apps:Lungs", "runs": ["me/Apps:Lungs", "me/Apps:Lungs#fast"]}
     assert content["known"]["me--Apps--Prompted"] == {"app": "me/Apps:Prompted", "runs": ["me/Apps:Prompted#eye"]}
@@ -823,6 +824,8 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     assert value(json.dumps(content), '[appOf("me/Apps:Lungs#fast").command, title("me/Apps:Lungs#fast"), known("me/Apps@abc:Lungs#fast")]') == [
         "impact-reg-konfai register me/Apps:Lungs#fast -f fixed.nii.gz -m moving.nii.gz --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz -o out --gpu 0",
         "Lung mask · fast", "me--Apps--Lungs"]
+    assert value(json.dumps(content), '[appOf("me/Apps:Flat").pip, appOf("me/Apps:Flat").command]') == [  # register refuses an app of 2D images only
+        "konfai-apps", "konfai-apps infer me/Apps:Flat -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0"]
 
 
 def test_a_prompted_method_s_lines_are_on_its_page_and_its_dataset_s(drawn_data):

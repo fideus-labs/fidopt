@@ -178,17 +178,19 @@ function leaderboard(datasets) {
 
 // A method's KonfAI app, which its name is (<repository>:<App>[#<preset>], as konfai-apps takes it): its folder on
 // Hugging Face, and what runs it on one case at the benchmark's settings ("set" in its app.json): the package to install,
-// the command for a terminal and the lines for Python. A registration app runs through impact-reg-konfai.
+// the command for a terminal and the lines for Python. A registration app runs through impact-reg-konfai, which refuses
+// one of 2-D images only.
 function appOf(method) {
   const info = factsOf(method), ref = base(method), [repo, folder] = ref.split(":");
   // a setting the benchmark fills per pair ({fixed_modality}, {registration}) is left to the app's default
   const set = (info.set ?? []).filter(x => !x.includes("{")), gpu = info.device === "gpu";
   const pair = (info.task ?? "registration") === "registration", masks = info.masks === "required";
+  const register = pair && String(info.dimensions) !== "2";
   const prompts = info.protocols?.length ? ["points.fcsv"] : [], files = !pair ? ["image.nii.gz", ...prompts]
     : ["fixed.nii.gz", "moving.nii.gz", ...(masks ? ["fixed_mask.nii.gz", "moving_mask.nii.gz"] : [])];
-  const run = pair ? `impact-reg-konfai register ${method} -f fixed.nii.gz -m moving.nii.gz${masks ? " --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz" : ""}`
+  const run = register ? `impact-reg-konfai register ${method} -f fixed.nii.gz -m moving.nii.gz${masks ? " --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz" : ""}`
     : `konfai-apps infer ${method} ${files.map(f => `-i ${f}`).join(" ")}`;
-  return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`, pip: pair ? "impact-reg-konfai" : "konfai-apps",
+  return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`, pip: register ? "impact-reg-konfai" : "konfai-apps",
           command: `${run} -o out${gpu ? " --gpu 0" : ""}${set.map(x => ` --set=${x}`).join("")}`,
           python: `from pathlib import Path\nfrom konfai_apps import KonfAIApp\n\napp = KonfAIApp(\n    "${method}",\n    download=False,\n    force_update=False,\n)\n`
             + `app.infer(\n    [${files.map(f => `[Path("${f}")]`).join(", ")}],\n    output=Path("out"),${gpu ? " gpu=[0]," : ""}`
