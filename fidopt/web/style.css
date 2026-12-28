@@ -158,7 +158,7 @@ main > .wrap > *, section > *, .rows > * { min-width: 0; }
 .rows { display: flex; flex-direction: column; gap: 36px; }
 section > h3 .dim { color: var(--faint); font-weight: 400; margin-left: 6px; }
 footer.end { background: var(--band); color: var(--band-muted); font-size: 13.5px; border-top: 1px solid var(--band-line); }
-footer.end .wrap { padding-block: 48px 52px; display: grid; grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(120px, 1fr)); gap: 32px 28px; }
+footer.end .wrap { padding-block: 48px 52px; display: grid; grid-template-columns: minmax(220px, 1.6fr) repeat(5, minmax(96px, 1fr)); gap: 32px 28px; }
 footer.end .about-us { display: flex; flex-direction: column; gap: 10px; }
 footer.end .about-us p { max-width: 34ch; }
 footer.end #foot { font: 11.5px var(--mono); }
