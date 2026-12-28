@@ -65,6 +65,21 @@
      "description": "The version of the authors' code that runs, a release or a commit, and the weights; a change of the app that changes its results says so here (port of <date>), and its lines run again. Required of a method."
     },
     "paper": {"type": "string", "minLength": 1, "description": "What to cite."},
+    "related": {
+     "type": "array",
+     "description": "Other publications and pages that help understand the method: what it builds on, what came after it, a study that measures it. Shown on its page, under the reference.",
+     "items": {
+      "type": "object",
+      "required": ["title", "url"],
+      "properties": {
+       "title": {"type": "string", "minLength": 1, "description": "Its authors, title and year."},
+       "url": {"type": "string", "pattern": "^https://", "description": "Where to read it, its DOI if it has one."},
+       "note": {"type": "string", "minLength": 1, "description": "What it brings, in a few words."}
+      },
+      "additionalProperties": false
+     },
+     "minItems": 1
+    },
     "license": {
      "$ref": "#/$defs/spdx",
      "description": "The license, as SPDX identifiers joined by AND: of the code and of the weights, of the images and of the annotations. `LicenseRef-<terms>` where SPDX has none. Each is listed in `licenses.json`, with its name, its text and the use it leaves, which decides the board or the mark ([the protocol](protocol.md), section 5)."

@@ -96,6 +96,15 @@ Most apps need no more than these, beside what every KonfAI app says (`descripti
 `inputs`, `outputs`): the `wrap-method` skill's templates hold a whole file for each task. `training_license` is the license of the data the method learned from, `NONE` when
 it learned from none. [What each file says](files.md) lists every key.
 
+`related` lists other publications and pages that help understand the method, beside the `paper` to cite. They are shown
+on its page:
+
+```json
+"related": [
+  {"title": "Author et al., An earlier method, 2023", "url": "https://doi.org/...", "note": "the network it starts from"}
+]
+```
+
 A segmentation runs where the dataset's ground truth holds at least one of the structures its `terminology` names (names
 matched as in scoring); a prompted one, where it holds lesions. A registration whose `FixedMask` input is required runs only on the datasets that give masks.
 

@@ -1792,6 +1792,8 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     assert corpus.flaws("leaderboard", None)  # what is not an object is refused, not an error
     assert any(p.startswith("alignment") for p in corpus.flaws("dataset", {"task": "segmentation", "alignment": "provider"}))  # a pair's start, of a registration alone
     assert any(p.startswith("url") for p in corpus.flaws("license", {"name": "x", "use": "open", "url": "javascript:alert(1)"}))  # a link is a web address
+    assert [any(p.startswith("related") for p in corpus.flaws("app", {"related": said})) for said in (
+        [{"title": "A", "url": "https://doi.org/1"}], [{"title": "A", "url": "javascript:alert(1)"}], [{"title": "A"}], [])] == [False, True, True, True]
     assert not [p for p in corpus.flaws("dataset", {"source": {"layout": {"fixed_ignore": "i.mha"}}}) if "fixed_ignore" in p]
     assert "unsaid" not in run.methods()  # an app that does not say what it is run on is not a method
     assert descriptor("Elsewhere")["credit"] == good["credit"]  # a derived dataset owes its source's creators the same

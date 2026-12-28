@@ -59,7 +59,7 @@ def _method_summary(site: str, content: dict, name: str, ranked: int) -> dict:
             "task": m.get("task") or "registration", "license": m.get("license"), "training_license": m.get("training_license"),
             "restriction": m.get("restriction"),
             "version": m.get("version"), "device": m.get("device"), "modalities": m.get("modalities", []),
-            "source": m.get("source"), "paper": m.get("paper"), "presets": list(m.get("presets") or {}), "datasets_ranked": ranked,
+            "source": m.get("source"), "paper": m.get("paper"), "related": m.get("related", []), "presets": list(m.get("presets") or {}), "datasets_ranked": ranked,
             **_links(site, f"method/{name}", f"methods/{name}")}
 
 
@@ -189,6 +189,7 @@ SCHEMAS = {
         "task": TASK, "license": LICENSE, "restriction": RESTRICTION,
         "training_license": {"type": ["string", "null"], "description": "The license of the data it learned from, written as license is: NONE when it learned from none, NOASSERTION for a part whose terms nobody established, which restricts nothing here."},
         "version": _nullable(_str), "device": _nullable(_str), "modalities": _strings, "source": _nullable(_str), "paper": _nullable(_str),
+        "related": {"type": "array", "description": "Other publications and pages about the method.", "items": _object({"title": _str, "url": _url, "note": _str}, required=["title", "url"])},
         "presets": _strings, "datasets_ranked": _int, **_links_schema}),
     "Method": {"allOf": [_ref("MethodSummary"), _object({
         "structures": _strings, "trained_on": _nullable({**_strings, "description": "The datasets its weights learned from; null when it does not say."}),
