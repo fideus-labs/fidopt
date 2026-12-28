@@ -32,7 +32,8 @@ written from the descriptor (`fidopt lint --fix DATASET`).
 | `tier: 2` in a preset | `tuned: true` |
 | `xr` in `modalities` | `xray` |
 
-`license` is one SPDX expression for the code and the weights, and a method says `dimensions`.
+`license` is one SPDX expression for the code and the weights, and a method says `dimensions`. `related` is new: the
+publications to read beside the one to cite ([Add your method](add-method.md)).
 
 **Where the cases are.** `FIDOPT_DEV` and `FIDOPT_TRAIN` are gone: a dataset's cases are under
 `$FIDOPT_DATA/<dataset>/`, in `test/`, `development/` and `train/`, where `fidopt get` builds them.

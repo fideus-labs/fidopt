@@ -781,12 +781,15 @@ def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
 def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     sample_hub(monkeypatch, tmp_path)
     hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "javascript:alert(1)", "version": "1", "paper": "", "license": "MIT", "original": {"memory": "3 GB, <b>10 GB</b> with theirs.", "result": "The same labels."},
-                                                        "trained_on": [], "presets": {"a": {}, "b": {"trained_on": ["Seg"]}}}})
+                                                        "trained_on": [], "presets": {"a": {}, "b": {"trained_on": ["Seg"]}},
+                                                        "related": [{"title": "Before <two>", "url": "https://doi.org/1", "note": "the network it starts from"}, {"title": "Odd", "url": "javascript:alert(1)"}]}})
     pages = site.drawn(json.dumps(site.data()), ["method/me--Apps--Reg", "method/me--Apps--Seg", "method/me--Apps--Two"])
     assert 'saw <a href="#/dataset/Seg">Liver CT</a>: never run there' in pages["method/me--Apps--Reg"]
     assert "not declared" in pages["method/me--Apps--Seg"]
     two = pages["method/me--Apps--Two"]  # the app's own, then the preset that says another
     assert 'href="javascript:' not in two  # a source that is not a web address is no link
+    assert '<dt>Related publications</dt><dd><a href="https://doi.org/1" rel="noopener">Before &lt;two&gt;</a>: the network it starts from<br>Odd</dd>' in two
+    assert "Related publications" not in pages["method/me--Apps--Reg"]
     assert "<dd>The same labels.<br>3 GB, &lt;b&gt;10 GB&lt;/b&gt; with theirs.</dd>" in two and "authors' own tool" not in pages["method/me--Apps--Reg"].replace("&#39;", "'")
     assert "no test case of the corpus" in two and "b: saw" in two and "a: " not in two and "not declared" not in two
 
