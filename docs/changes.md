@@ -1,5 +1,18 @@
 # Changes
 
+## 0.1.2
+
+**Upgrade: `pip install -U fidopt`**. Nothing you wrote changes.
+
+**A launcher of the apps' Python.** `FIDOPT_APP_PYTHON` may name one, a sandbox say: the time it takes to start the app
+and its own RAM are left out of a run's `seconds`, `load_seconds` and `ram_mb`. What it must do is in
+[Environment](environment.md).
+
+**A machine with a screen.** A benchmark run no longer waits for the programs that draw on its GPU, a desktop's or a
+browser's; it still waits for those that only compute.
+
+A run without a launcher is measured as in 0.1.1.
+
 ## 0.1.1
 
 **Upgrade: `pip install -U fidopt`**, which brings KonfAI 1.9.2. The corpus changed with this release, and 0.1.0 can no longer read it: its official
