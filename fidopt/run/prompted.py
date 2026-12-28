@@ -204,7 +204,7 @@ class Session:
     """
 
     def __init__(self, method: str, gpu: str, log: Path, timeout: float, modality: str):
-        from . import method_info, started
+        from . import launched, method_info, started, tree
         self.method, self.gpu = method, gpu
         arguments, environment = started(method, gpu)
         environment["FIDOPT_MODALITY"] = modality
@@ -215,8 +215,9 @@ class Session:
         self.lines: queue.Queue = queue.Queue()
         self.peaks = {"ram_mb": 0.0, "vram_mb": 0.0}
         self.shared, self.busy = False, True  # loading the model, then during each step
+        self.arguments = [*arguments, "--serve"]
         start = time.time()
-        self.process = subprocess.Popen([*arguments, "--serve"], env=environment, stdin=subprocess.PIPE,
+        self.process = subprocess.Popen(self.arguments, env=environment, stdin=subprocess.PIPE,
                                         stdout=subprocess.PIPE, stderr=self.log, text=True)
         threading.Thread(target=self._read, daemon=True).start()
         threading.Thread(target=self._sample, daemon=True).start()
@@ -224,7 +225,12 @@ class Session:
         if answer != "ready":
             self.close()
             raise RuntimeError(f"the method did not load: {answer}")
-        self.load_seconds, self.busy = round(time.time() - start, 2), False
+        load, self.busy = time.time() - start, False
+        with contextlib.suppress(psutil.Error):  # it stopped once ready: its first step says so
+            members = tree(self.process.pid)
+            if app := launched(members, self.arguments):
+                load -= app.create_time() - members[0].create_time()
+        self.load_seconds = round(load, 2)
 
     def _read(self) -> None:
         for line in self.process.stdout:
@@ -236,11 +242,14 @@ class Session:
         self.lines.put("error the method stopped")
 
     def _sample(self) -> None:
-        from . import sampled, tree
+        from . import launched, sampled, tree
+        app = None
         while self.process.poll() is None:
             with contextlib.suppress(psutil.Error):
                 # a load or a step run while another process was on its GPU: produce runs the case again (run.exclusive)
-                self.shared |= sampled(tree(self.process.pid), self.gpu, self.peaks) and self.busy
+                members = tree(self.process.pid)
+                app = app or launched(members, self.arguments)
+                self.shared |= sampled(members, self.gpu, self.peaks, app) and self.busy
             time.sleep(0.5)
 
     def _answer(self, timeout: float) -> str:

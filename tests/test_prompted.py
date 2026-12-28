@@ -5,6 +5,7 @@ stand-in method that paints the boxes and the clicks it is given: it improves wi
 points in the contract's order (i, j, k), and not when it reads them reversed, which is the error the contract invites.
 """
 import json
+import os
 import sys
 import textwrap
 from collections import namedtuple
@@ -223,6 +224,17 @@ def test_a_session_reads_the_points_in_the_contracts_order(stand_in, protocol, m
     assert right["dice"] - right["dice_first"] > wrong["dice"] - wrong["dice_first"] + 0.05
     assert 0 <= right["dice_auc"] <= prompted.CORRECTIONS - 1
     assert right["load_seconds"] >= 0 and len(right["step_seconds"]) == prompted.CORRECTIONS + 1
+
+
+def test_the_load_of_a_session_leaves_out_what_its_launcher_takes(tmp_path):
+    launcher = tmp_path / "python"  # ready between two samples of its processes
+    launcher.write_text(f'#!/bin/sh\nsleep 1.1\n{sys.executable} "$@"\n')
+    launcher.chmod(0o755)
+    app = ["-c", "import sys; print('fidopt: ready', flush=True); sys.stdin.read()"]
+    with mock.patch.object(run, "method_info", lambda _: {}), mock.patch.object(run, "started", lambda *_: ([str(launcher), *app], dict(os.environ))):
+        session = prompted.Session("m", "cpu", tmp_path / "log", 60, "ct")
+    session.close()
+    assert session.load_seconds < 0.8
 
 
 def test_a_box_alone_scores_what_its_cuboid_scores(stand_in):
