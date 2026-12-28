@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import io
+import itertools
 import json
 import re
 import subprocess
@@ -14,7 +15,8 @@ import pytest
 import referencing.jsonschema
 
 from conftest import SAMPLE, boarded, described, hub, sample_hub
-from fidopt import published, run, site, tables
+from fidopt.boards import published, tables
+from fidopt import run, site
 from fidopt.corpus import slug
 from fidopt.site import SCRIPTS, WEB
 
@@ -37,7 +39,7 @@ for (const task of Object.keys(TASKS))  // no ranking mixes two kinds of problem
 
 
 APP, PAGE = "someone/their-apps:HippoConvex", "someone--their-apps--HippoConvex"  # an app of a repository of its own, and its page
-METHOD = {"title": "HippoConvex", "summary": "ConvexAdam at other settings.", "device": "gpu", "version": "1", "licence": "Apache-2.0", "paper": "", "source": ""}
+METHOD = {"title": "HippoConvex", "summary": "ConvexAdam at other settings.", "device": "gpu", "version": "1", "license": "Apache-2.0", "paper": "", "source": ""}
 
 
 def value(text: str, expression: str, before: str = ""):
@@ -64,7 +66,7 @@ def test_an_app_of_any_repository_is_on_the_boards_under_its_own_name(tmp_path, 
     """An app with rows is on the boards under its own name, whatever repository holds it; rows of a dataset its
     app.json does not apply to are kept off them."""
     boarded(monkeypatch, tmp_path, {**described("P", setting="same patient", modalities=["mr", "us"]), "cases": ["a", "b"], "task": "registration"},
-            {"me/Apps:Elsewhere": {"licence": "Apache-2.0", "datasets": ["Another"]}, APP: METHOD}, "ProstateMRUS")
+            {"me/Apps:Elsewhere": {"license": "Apache-2.0", "datasets": ["Another"]}, APP: METHOD}, "ProstateMRUS")
     rows = {"a": {"case": "a", "tre": 4.0}, "b": {"case": "b", "tre": 4.2}}
     monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {(APP, "m"): rows, ("me/Apps:Elsewhere", "m"): rows})
     assert [key for key, _ in tables.board("ProstateMRUS")] == [(APP, "m")]
@@ -80,7 +82,7 @@ def line(method: str, tre: float, rank: float | None = None, places: list | None
 def plain(content: dict, task: str) -> dict:
     """The site's first dataset of a task with several cases, without an official leaderboard nor a unit of its own."""
     return {k: v for k, v in next(s for s in content["datasets"].values() if s["task"] == task and len(s["cases"]) > 1).items()
-            if k not in ("official", "leaderboards", "unit", "unranked")}
+            if k not in ("challenge_measures", "leaderboards", "unit", "unranked")}
 
 
 def test_a_challenge_answers_before_its_numbers(drawn_data):
@@ -102,7 +104,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     for name, board in boards.items():
         content["datasets"][name] = {**base, "title": name, "admitted": True, "cases": base["cases"][:2], "previews": {}, "board": board}
     content["tracks"] = {"one": {"title": "One", "datasets": ["SetA", "SetD"]}, "two": {"title": "Two", "datasets": ["SetB", "SetC"]}}
-    content["methods"]["alpha"] = {**METHOD, "title": "alpha", "open": True, "presets": {}}
+    content["methods"]["alpha"] = {**METHOD, "title": "alpha", "presets": {}}
     content["known"]["alpha"] = {"app": "alpha", "runs": ["alpha"]}
     content["thumbs"] = ["SetA", "SetC"]
     content["datasets"]["SetA"]["applicable"] = ["alpha", "me/Reg:New#one", "me/Reg:New#two"]
@@ -142,14 +144,14 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     waiting = value(json.dumps(content), 'notRunYet("SetA")')
     assert ": me/Reg:New." in waiting and "settings" not in waiting  # its other preset still is
     content["datasets"]["SetA"]["cases"] = [f"p{i}" for i in range(6)]  # enough for the test to tell two methods apart
-    assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test cannot tell them apart." in value(json.dumps(content), 'answer(SETS.SetA.board, "SetA")')
-    tie = board.index("1–2: the places a method could hold. The test does not tell it from the methods there.")
+    assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test does not find it better on the main measure." in value(json.dumps(content), 'answer(SETS.SetA.board, "SetA")')
+    tie = board.index("1–2: the places a method could hold. It is tied with the methods there: of two, the test does not find the higher better on the main measure.")
     assert board.index("Checked against") < ordered < said < table < tie and "?research" not in board  # one dataset: the same lines on both boards
     assert board.count("<table") == 1 and 'class="sortable"' in board
     assert re.search(r"No result here yet: me/Reg:New \(2 settings\)\.", board)
     assert board.count("<summary>How it is ranked</summary>") == 1
     assert '<img class="face" src="thumbs/SetA.webp"' in one and f'<div class="titled"><h1>SetA</h1>{unstarred.format("SetA")}' in one  # its star beside its title
-    held = '<span class="pos p{}">{}</span><small class="ci" title="The test does not tell it from the methods in these places: it could hold any of them">{}</small>'
+    held = '<span class="pos p{}">{}</span><small class="ci" title="Tied with the methods in these places: of two, the test does not find the higher better on the main measure. It could hold any of them">{}</small>'
     assert held.format(1, 1, "1–2") in board and held.format(2, 2, "1–2") in board and '<span class="pos p3">3</span></td>' in board
     assert f"TRE mm {lower}" in board and f"SDlogJ {lower}" in board and board.count(">View</a>") == 2 and '<tr class="ref">' in board  # alpha's and the reference's
     # a method's page: its place on each dataset, a tie as the places it could hold
@@ -210,6 +212,11 @@ def test_a_board_says_what_a_method_left_off_it_lacks(drawn_data):
     said = 'answer([{method: "whole", rank: 1}, {method: "identity", rank: 2}], "Syn") + answer([{method: "identity", rank: 1}], "Syn")'
     only, none = value(json.dumps(content), said).split("</p>")[:2]
     assert "is the only method ranked here" in only and "but the source as given" in only and "No method is ranked here yet" in none
+
+
+def test_an_address_names_a_page_of_the_site_only(drawn_data):
+    """An address whose first part is what every object has (constructor) opens no page: the router finds none."""
+    assert value(drawn_data, '["constructor", "toString", "__proto__", "methods"].map(k => !!pages[k])') == [False, False, False, True]
 
 
 def test_a_reader_keeps_favorites_in_their_browser(drawn_data, monkeypatch):
@@ -281,8 +288,8 @@ def test_a_dataset_shows_its_challenges_own_leaderboards(drawn_data):
     board = {"title": "Phase <one>", "url": "https://x.grand-challenge.org/evaluation/one/leaderboard/", "fetched": "2026-12-20", "note": "Its own <note>.",
              "columns": ["#", "User", "TRE"], "rows": [["1", {"text": "ann", "url": "https://x.org/ann"}, "1.83"], ["2", "bob", "1.85"]]}
     paper = {"title": "Its paper", "url": "https://x.org/paper", "on": "its test set", "columns": ["Method"], "rows": [["carl"]]}
-    content["datasets"][name].update(leaderboards=[paper, board], official={"board": "Its 2021 task"}, cases=content["datasets"][name]["cases"][:2], previews={},
-                                     board=[{**line("alpha", 2.0, 1, [1, 1]), "official": {"TRE": {"mean": 2, "std": 1}}}])
+    content["datasets"][name].update(leaderboards=[paper, board], challenge_measures={"board": "Its 2021 task"}, cases=content["datasets"][name]["cases"][:2], previews={},
+                                     board=[{**line("alpha", 2.0, 1, [1, 1]), "challenge_measures": {"TRE": {"mean": 2, "std": 1}}}])
     page = site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"]
     head = '<h2>Phase &lt;one&gt; <span class="dim">The challenge\'s official leaderboard.</span></h2>'
     assert page.index(head) < page.index("scored as Its 2021 task scores") < page.index('<details class="more"><summary>Its paper</summary>') < page.index("carl")
@@ -294,19 +301,19 @@ def test_a_dataset_shows_its_challenges_own_leaderboards(drawn_data):
     assert "Phase &lt;one&gt;" not in site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"]
 
 
-def test_a_licence_that_is_not_open_is_marked_wherever_its_method_is_ranked(drawn_data):
-    """The licence a method's line is marked with is beside its name in its dataset's table, in the first lines of a
+def test_a_license_that_is_not_open_is_marked_wherever_its_method_is_ranked(drawn_data):
+    """The license a method's line is marked with is beside its name in its dataset's table, in the first lines of a
     card and in a ranking over several datasets; the days its lines ran are on its page; what lines measured on two
     machines cost is not compared."""
     content = json.loads(drawn_data)
     base, app = plain(content, "registration"), next(iter(content["known"]))
-    mine = {**line(content["known"][app]["app"], 1.0, 1, [1, 1]), "licence": "CC-BY-NC-4.0", "date": "2026-12-01"}
+    mine = {**line(content["known"][app]["app"], 1.0, 1, [1, 1]), "restriction": "CC BY-NC 4.0", "date": "2026-12-01"}
     content["datasets"] = {n: {**base, "title": n, "admitted": True, "previews": {}, "board": [mine, {**line("beta", 2.0, 2, [2, 2]), "machine": second}]}
                            for n, second in (("SetA", "m"), ("SetB", "other"))}
     a, b, together, home, method = (site.drawn(json.dumps(content), ["dataset/SetA", "dataset/SetB", "registration/together/SetA+SetB", "registration", f"method/{app}"]).values())
     for page in (a, b, together, home):
-        assert page.count("CC-BY-NC-4.0") >= 1
-    assert "CC-BY-NC-4.0" in home.split('<ol class="podium">')[1].split("</li>")[0] and "2026-12-01" in method and "Run from 2026-12-01 to 2026-12-01." in a
+        assert page.count("CC BY-NC 4.0") >= 1
+    assert "CC BY-NC 4.0" in home.split('<ol class="podium">')[1].split("</li>")[0] and "2026-12-01" in method and "Run from 2026-12-01 to 2026-12-01." in a
     assert '<td class="n best">1</td>' in a and '<td class="n best">1</td>' not in b
 
 
@@ -390,7 +397,7 @@ def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     pages = site.drawn(json.dumps(content), [f"dataset/{d1}", f"dataset/{d1}/truth/{case}", "contribute", f"method/{slug(method)}", "about"])
     truth = pages[f"dataset/{d1}"].split('<section id="truth">')[1]
     assert 'id="truth-case"' in truth and 'id="correction"' not in truth
-    assert "One version so far: the ground truth as its provider released it." in truth
+    assert "One version so far: no correction has been taken yet." in truth
     assert 'id="correction"' in pages[f"dataset/{d1}/truth/{case}"] and f'value="{case}" selected' in pages[f"dataset/{d1}/truth/{case}"]
     assert not [page for page, drawn in pages.items() if "scout" in drawn.lower()]
 
@@ -428,7 +435,7 @@ globalThis.fetch = async (address, options = {}) => {
   const url = new URL(address, "https://fidopt.io/"), [, num, path] = url.pathname.match(/refs%2Fpr%2F(\d+)\/(.+)$/) ?? [];
   if (url.host !== "huggingface.co") return {ok: false, status: 404};  // a static host: no votes kept
   if (!url.pathname.endsWith("/discussions") && !num) return {ok: false, status: 404};
-  const repo = url.pathname.includes("/fidopt-restrictive/") ? hub.restrictive : hub;  // the corpus of each licence
+  const repo = url.pathname.includes("/fidopt-restrictive/") ? hub.restrictive : hub;  // the corpus of each license
   const per = hub.per ?? 50, at = per * (+url.searchParams.get("p") || 0);  // Hugging Face's pages of pull requests
   if (num && url.pathname.startsWith("/datasets/")) return json(Object.fromEntries(repo.files[num])[path]);
   const under = num && repo.files[num].filter(([file]) => file.startsWith(`${path}/`));
@@ -440,7 +447,7 @@ const bytes = async commit => ({...commit, files: await Promise.all(commit.files
   const urls = [await openCorrection({dataset: "Set", case: "pair/fixed", what: "labels", note: "the mass\nis out, ask @someone"},
                                      {"labels.nii.gz": new Blob(["fixed"])}, "12 voxels: liver (+12)"),
                 await openCorrection({dataset: "Set", case: "c2", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nifti"])})];
-  vm.runInThisContext('SETS.Closed = {use: "non-commercial"}');  // a dataset under non-commercial terms
+  vm.runInThisContext('SETS.Closed = {restriction: "CC BY-NC 4.0"}');  // a dataset under non-commercial terms
   urls.push(await openCorrection({dataset: "Closed", case: "c3", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nc"])}));
   const list = await corrections(), table = correctionsTable(list.filter(c => c.dataset === "Set"));
   const hand = byHand({dataset: "Set", case: "c2", what: "landmarks", note: "wrong"}, {"labels.nii.gz": new Blob(["x"]), "liver_1_.nii.gz": new File(["x"], "liver (1).nii.gz")});
@@ -538,7 +545,7 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     assert "beside your files: <code>labels.nii.gz</code> and <code>liver (1).nii.gz</code>, renamed <code>liver_1_.nii.gz</code>." in hand and "Correct the reference of Set, case c2" in hand
     # a file is read before it is sent: what it holds, or why it cannot go
     *others, between, whole = seen["checks"]
-    assert between == {"wrong": "it holds 0.5, between two labels: it was interpolated. Resample a label map with the nearest neighbour"} and whole["changes"] == "1 voxel: 1 (+1)"
+    assert between == {"wrong": "it holds 0.5, between two labels: it was interpolated. Resample a label map with the nearest neighbor"} and whole["changes"] == "1 voxel: 1 (+1)"
     assert [next(iter(c.items())) for c in others] == [
         ("said", "2 points in each image."), ("wrong", "fixed_landmarks.csv, row 1: a row is x,y,z, numbers alone, with no header"),
         ("wrong", "the fixed image has 1 points, the moving one 2: a row is the same point in both"),
@@ -550,7 +557,7 @@ def test_a_corrected_file_is_compared_on_the_voxels_whatever_the_order_of_its_ax
     """A tool may write the same image with an axis reversed or two swapped: the same voxels, read in the corpus's order
     before they are compared. An image moved by a voxel, or on other voxels, is not on the same grid."""
     grid = {"data": list(range(6)), "dims": [3, 2], "spacing": [1, 2], "origin": [0, 0], "direction": [1, 0, 0, 1]}
-    turned = {"data": [2, 5, 1, 4, 0, 3], "dims": [2, 3], "spacing": [2, 1], "origin": [2, 0], "direction": [0, -1, 1, 0]}  # y first, then x backwards
+    turned = {"data": [2, 5, 1, 4, 0, 3], "dims": [2, 3], "spacing": [2, 1], "origin": [2, 0], "direction": [0, -1, 1, 0]}  # y first, then x backward
     moved = {**turned, "origin": [3, 0]}
     held = lambda image: f"{{...{json.dumps(image)}, data: Int16Array.from({image['data']})}}"
     empty = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}})
@@ -565,6 +572,29 @@ def test_a_point_is_found_in_a_tilted_volume():
     point = [o + sum(tilted["direction"][3 * r + c] * tilted["spacing"][c] * v for c, v in enumerate(voxel)) for r, o in enumerate(tilted["origin"])]
     empty = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}})
     assert value(empty, f"toIndex({json.dumps(tilted)}, {point})") == pytest.approx(voxel)
+
+
+def test_an_image_is_drawn_on_another_grid_where_the_field_sends_each_voxel():
+    """An image whose value is a sum of the world's coordinates, read back on a tilted grid: each voxel holds that sum at
+    its own point, moved by the field."""
+    image = {"dims": [20, 20, 20], "spacing": [2, 3, 1], "origin": [-20, -30, -10], "direction": [1, 0, 0, 0, 1, 0, 0, 0, 1]}
+    grid = {"dims": [3, 2, 2], "spacing": [1, 2, 3], "origin": [1, -2, 0], "direction": [v / 3 for v in (2, -1, 2, 2, 2, -1, -1, 2, 2)]}
+    total = lambda p: p[0] + 10 * p[1] + 100 * p[2]
+    world = lambda g, index: [g["origin"][r] + sum(g["direction"][3 * r + c] * g["spacing"][c] * v for c, v in enumerate(index)) for r in range(3)]
+    voxels = lambda g: [(i, j, k) for k in range(g["dims"][2]) for j in range(g["dims"][1]) for i in range(g["dims"][0])]
+    held = f"{{...{json.dumps(image)}, components: 1, data: Float32Array.from({[total(world(image, v)) for v in voxels(image)]})}}"
+    field = "{u: Float32Array.from([-1, 0.5, 2]), size: [1, 1, 1], step: [1, 1, 1], low: [0, 0, 0]}"  # z, y, x: (2, 0.5, -1) everywhere
+    empty = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}})
+    still, moved = value(empty, f"[null, fieldSampler({field})].map(by => [...resample({json.dumps(grid)}, {held}, false, by).data])")
+    assert still == pytest.approx([total(world(grid, v)) for v in voxels(grid)], rel=1e-5)
+    assert moved == pytest.approx([v + total((2, 0.5, -1)) for v in still], rel=1e-5)
+
+
+def test_the_viewer_keeps_the_last_images_read():
+    """A cache with a limit forgets what was asked for the longest ago, and a read that failed is tried again."""
+    empty = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}})
+    ask = 'const kept = recent(2); for (const key of ["a", "b", "a", "c"]) once(kept, key, async () => key);'
+    assert value(empty, "[[...kept.keys()], [...distinct([0, 0, 3, 3, 0, 1])]]", ask) == [["a", "c"], [0, 3, 1]]
 
 
 def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_client_id(drawn_data):
@@ -585,15 +615,19 @@ def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_c
 
 def test_a_line_s_structures_are_its_method_s_own_and_its_kept_images_are_listed(monkeypatch):
     """A segmentation's score on each structure is the mean over the cases that hold it, of the structures its method
-    writes; a distance is over the cases that have one. The result images kept are read from the repositories' files."""
+    writes; a distance is over the cases that have one. The result images kept are those of the published rows, asked for by path."""
     rows = {"c1": {"per_structure": {"liver": [0.9, 2.0, 0.8], "spleen": [0.0, None, 0.0]}},
             "c2": {"per_structure": {"liver": [0.7, 4.0, 0.6], "kidney": [0.5, 9.0, 0.5]}},
             "c4": {"per_structure": {"liver": [0.8, 3.0, 0.7], "spleen": [0.0, None, 0.0]}, "spurious": ["spleen"]}, "c3": {"error": "out of memory"}}
     assert tables.by_structure(rows, {"liver", "spleen"}) == {"liver": [0.8, 3.0], "spleen": [0.0, None]}
-    files = {published.REPOS[next(iter(published.REPOS))]: ["m/me--A--R/Seg/c1/labels.ome.zarr/zarr.json", "m/me--A--R/Seg/c1/labels.ome.zarr/0/zarr.json", "m/seg.parquet"]}
-    listed = lambda self, repository: types.SimpleNamespace(siblings=[types.SimpleNamespace(rfilename=f) for f in files.get(repository, [])])
-    monkeypatch.setattr("huggingface_hub.HfApi.dataset_info", listed)
-    assert published.images() == {"m/me--A--R/Seg/c1"}
+    held = dict(zip(published.REPOS.values(), ({"m/me--A--R/Seg/c1"}, {"m/me--A--R/Seg/a__b"})))
+    monkeypatch.setattr(published, "_table", lambda name: {"Seg": {("me/A:R", "m"): dict.fromkeys(["c1", "a/b", "c2"], "{}")}} if name == "segmentation" else {})
+    monkeypatch.setattr("huggingface_hub.HfApi.get_paths_info", lambda self, repository, paths, repo_type:
+                        [types.SimpleNamespace(path=p) for p in paths if p in held[repository]])
+    monkeypatch.setattr(published, "ASKED", 2)
+    assert published.images() == {"m/me--A--R/Seg/c1", "m/me--A--R/Seg/a__b"}
+    held[published.REPOS["open"]] = set()  # a repository that answers nothing: no image is known, never half of them
+    assert published.images() == set()
 
 
 def test_the_top_bar_names_five_sections_and_the_documentation():
@@ -630,6 +664,23 @@ def test_an_app_runs_in_the_browser_by_its_graph_or_the_element_its_app_json_nam
     assert site.edged({app: {"app": f"me/Apps:{app}"} for app in ("Graph", "Element", "Neither")}) == ["me/Apps:Element", "me/Apps:Graph"]
 
 
+def test_a_truth_is_given_to_the_browser_under_the_app_s_own_labels(drawn_data):
+    """The browser scores a segmentation against the truth's labels written as the app writes them, met by name."""
+    sets = json.loads(drawn_data)["datasets"]
+    assert sets["Seg"]["matched"] == {"me/Apps:Seg": {"1": 1, "2": 2}}
+    assert sets["Seg2"]["matched"] == {"me/Apps:Seg": {"1": 2}}  # the spleen, the dataset's first label, is the app's second
+
+
+def test_the_browser_is_given_a_case_that_is_on_hugging_face(drawn_data):
+    content = json.loads(drawn_data)
+    content["licenses"]["LicenseRef-no-redistribution"] = {"name": "Not redistributed", "use": "ask"}
+    content["datasets"]["Seg"]["board"] = [{"method": "me/Apps:Seg", "dice": 0.9, "seconds": 1.0}]
+    offered = lambda: re.findall(r'data-edge-case="(\w+)"', value(json.dumps(content), 'inBrowser("me--Apps--Seg", "me/Apps:Seg")', "WebAssembly.Suspending = 1;"))  # noqa: E731
+    assert offered() == ["Seg"]
+    content["datasets"]["Seg"]["license"] = "CC-BY-4.0 AND LicenseRef-no-redistribution"
+    assert offered() == []
+
+
 def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsys):
     """A method's picture is its app's own, <app>/preview.webp in the app's repository: written beside the datasets'
     thumbnails, shown on the method's card and, on its page, beside the command that runs it. A method whose app carries
@@ -648,9 +699,11 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     assert (out / "thumbs/me/Apps/Reg.webp").read_bytes() == b"RIFF"
     cards = (out / "methods/index.html").read_text()  # the card of reg, of the three: the others show their name
     assert cards.count('<img src="../thumbs/me/Apps/Reg.webp"') == 2 and cards.count('class="scene none"') == 2
-    page = (out / "method/me--Apps--Reg/index.html").read_text()  # the result, and the same in grey past the line: this app carries one picture
+    page = (out / "method/me--Apps--Reg/index.html").read_text()  # the result, and the same in gray past the line: this app carries one picture
     assert page.count('<img src="../../thumbs/me/Apps/Reg.webp"') == 2 and 'class="scene' not in (out / "method/me--Apps--Seg/index.html").read_text()
-    assert "konfai-apps infer me/Apps:Reg <span>-i fixed.nii.gz</span> <span>-i moving.nii.gz</span> <span>-o out</span>" in page  # an option with its value
+    # a registration app through impact-reg-konfai, the others through konfai-apps; an option with its value
+    assert "pip install impact-reg-konfai\nimpact-reg-konfai register me/Apps:Reg <span>-f fixed.nii.gz</span> <span>-m moving.nii.gz</span> <span>-o out</span>" in page
+    assert "pip install konfai-apps\nkonfai-apps infer me/Apps:Seg <span>-i image.nii.gz</span>" in (out / "method/me--Apps--Seg/index.html").read_text()
     assert 'data-way="terminal"' in page and "data-script" not in page  # the choices are the app's: a plain page gives the command
     cards = json.loads(next(out.glob("data.*.json")).read_text())["known"]
     (tmp_path / "held" / "Reg" / "preview_input.webp").write_bytes(b"WEBP")  # what the result was made from, beside it
@@ -665,6 +718,11 @@ def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     sample_hub(monkeypatch, tmp_path / "hub")
     monkeypatch.setattr(site, "previews", lambda methods, out: {})  # nor the apps' pictures
     monkeypatch.setattr(site, "vendor", lambda out: None)  # nor the libraries (test_the_libraries_are_the_sites_own)
+    content = site.data()  # with lines, each with its rows
+    line = lambda method, dice: {"method": method, "machine": "m", "cases": 2, "of": 2, "rank": None, "dice": dice, "notes": [], "rows": {"c1": {"dice": dice}, "c2": {"dice": dice}}}
+    content["datasets"]["RegOpen"]["board"] = [line("me/Apps:Reg", 0.8), line("identity", 0.5)]
+    content["datasets"]["Seg"].update(board=[line("me/Apps:Seg", 0.9)], prompted={"box": [line("me/Apps:Seg", 0.7)]})
+    monkeypatch.setattr(site, "data", lambda: content)
     out = tmp_path / "site"
     for page in (site.build(out), out / "404.html"):  # the one page, and a plain one
         for name in re.findall(r'(?:src|href)="/?([\w.-]+\.(?:svg|css))"', page.read_text()):
@@ -674,9 +732,13 @@ def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     index = (out / "index.html").read_text()
     data, app = re.search(r'href="(data\.\w{12}\.json)"', index)[1], re.search(r'href="(app\.\w{12}\.js)"', index)[1]
     assert "<h1" in index.split('<main id="page">')[1] and '"datasets":' not in index
-    theirs = json.loads((out / data).read_text())["leaderboards"]
-    assert json.loads((out / theirs).read_text()) == {} and (out / app).read_text().startswith("// ")
-    assert all(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable" in (out / "_headers").read_text() for kind in ("data", "leaderboards", "app"))
+    # the rows, case by case, in a file of their own, each line of the data holding its place there
+    light = json.loads((out / data).read_text())
+    rows = json.loads((out / light["rows"]).read_text())
+    lines = lambda content: [line for s in content["datasets"].values() for line in [*s["board"], *itertools.chain(*s.get("prompted", {}).values())]]
+    assert [rows[line["rows"]] for line in lines(light)] == [line["rows"] for line in lines(content)] and len(rows) == 4
+    assert json.loads((out / light["leaderboards"]).read_text()) == {} and f'href="{light["rows"]}"' in index and (out / app).read_text().startswith("// ")
+    assert all(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable" in (out / "_headers").read_text() for kind in ("data", "rows", "leaderboards", "app"))
     # every inline script of the page runs under its CSP, by its digest, and no other inline one would
     csp = re.search(r"Content-Security-Policy: (.*)", (out / "_headers").read_text())[1]
     inline = re.findall(r"<script>(.*?)</script>", index, flags=re.S)
@@ -714,21 +776,11 @@ def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
     monkeypatch.setattr(site.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(b"another file"))
     with pytest.raises(SystemExit, match="digest"):
         site.vendor(tmp_path / "out")
-    # KonfAI Edge's package, a file of web/: served as it is, checked against its digest as well
-    (tmp_path / "web/edge").mkdir(parents=True)
-    (tmp_path / "web/edge/a.js").write_bytes(b"x")
-    monkeypatch.setattr(site, "WEB", tmp_path / "web")
-    monkeypatch.setattr(site, "VENDOR", {"edge/a.js": hashlib.sha256(b"x").hexdigest()})
-    site.vendor(tmp_path / "out")
-    assert (tmp_path / "out/edge/a.js").read_bytes() == b"x"
-    (tmp_path / "web/edge/a.js").write_bytes(b"y")
-    with pytest.raises(SystemExit, match="digest"):
-        site.vendor(tmp_path / "out")
 
 
 def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     sample_hub(monkeypatch, tmp_path)
-    hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "javascript:alert(1)", "version": "1", "paper": "", "licence": "MIT", "original": {"memory": "3 GB, <b>10 GB</b> with theirs.", "result": "The same labels."},
+    hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "javascript:alert(1)", "version": "1", "paper": "", "license": "MIT", "original": {"memory": "3 GB, <b>10 GB</b> with theirs.", "result": "The same labels."},
                                                         "trained_on": [], "presets": {"a": {}, "b": {"trained_on": ["Seg"]}}}})
     pages = site.drawn(json.dumps(site.data()), ["method/me--Apps--Reg", "method/me--Apps--Seg", "method/me--Apps--Two"])
     assert 'saw <a href="#/dataset/Seg">Liver CT</a>: never run there' in pages["method/me--Apps--Reg"]
@@ -743,7 +795,7 @@ def test_a_page_says_what_its_app_needs_and_which_starts_were_redone(monkeypatch
     """A method's page shows its app's own description, without its markup; a dataset's, how many of its test pairs start
     from an alignment redone with the ground truth."""
     sample_hub(monkeypatch, tmp_path)
-    hub(monkeypatch, tmp_path, {"RegOpen": {**SAMPLE["datasets"]["RegOpen"], "aligned": False}},
+    hub(monkeypatch, tmp_path, {"RegOpen": {**SAMPLE["datasets"]["RegOpen"], "alignment": "elastix-rigid"}},
         {"me/Apps:Reg": {**SAMPLE["methods"]["me/Apps:Reg"], "about": "Needs <b>make</b><br>to run."}})
     checked = tmp_path / "checked.json"
     checked.write_text(json.dumps({"c1": {"correction": "translation"}, "c2": {}, "d1": {"correction": "translation"}}))
@@ -755,39 +807,42 @@ def test_a_page_says_what_its_app_needs_and_which_starts_were_redone(monkeypatch
 
 
 def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypatch, tmp_path):
-    """A card of the catalogue is a KonfAI app, a folder that holds its app.json: it takes its name and its presets
+    """A card of the catalog is a KonfAI app, a folder that holds its app.json: it takes its name and its presets
     there, the app as it is and each preset being what the benchmark runs; an app that runs only through its presets
     offers no other choice."""
     sample_hub(monkeypatch, tmp_path / "hub")
-    facts = {"device": "gpu", "source": "", "version": "1", "paper": "", "licence": "MIT", "trained_on": []}
+    facts = {"device": "gpu", "source": "", "version": "1", "paper": "", "license": "MIT", "trained_on": []}
     hub(monkeypatch, tmp_path / "hub", methods={
         "me/Apps:Lungs": {**facts, "title": "Lung mask, KonfAI port", "summary": "The lungs.", "masks": "required",
-                          "presets": {"fast": {"description": "A coarser grid.", "set": ["grid=4"], "tier": 2}}},
+                          "presets": {"fast": {"description": "A coarser grid.", "set": ["grid=4"], "tuned": True}}},
         "me/Apps:Prompted": {**facts, "title": "Prompted", "summary": "A structure by its name.", "presets_only": True,
-                             "presets": {"eye": {"description": "The eye.", "set": ["structure=eye"]}}}})
+                             "presets": {"eye": {"description": "The eye.", "set": ["structure=eye"]}}},
+        "me/Apps:Flat": {**facts, "title": "Flat", "summary": "Pairs of photographs.", "dimensions": [2]}})
     content = site.data()
     assert content["known"]["me--Apps--Lungs"] == {"app": "me/Apps:Lungs", "runs": ["me/Apps:Lungs", "me/Apps:Lungs#fast"]}
     assert content["known"]["me--Apps--Prompted"] == {"app": "me/Apps:Prompted", "runs": ["me/Apps:Prompted#eye"]}
     fast = content["methods"]["me/Apps:Lungs"]["presets"]["fast"]  # what the preset says over its app, less what nothing reads
-    assert fast["summary"] == "A coarser grid." and "tier" not in fast
+    assert fast["summary"] == "A coarser grid." and "tuned" not in fast
     assert ("Lung mask, KonfAI port", "method/me--Apps--Lungs", "The lungs.") in dict(site.listed(content))["Methods"]
     pages = site.drawn(json.dumps(content), ["methods", "method/me--Apps--Lungs", "method/me--Apps--Prompted", "method/me--Apps--Nope", "missing"])
     cards = pages["methods"]  # its app's name, how it is run in a tag
     assert '<h3><a href="#/method/me--Apps--Lungs">Lung mask</a></h3>' in cards and ">KonfAI port</span>" in cards
     lungs, prompted = pages["method/me--Apps--Lungs"], pages["method/me--Apps--Prompted"]  # a card's choices: the app as it is, and its presets
     assert "<h1>Lung mask</h1>" in lungs and 'data-config="me/Apps:Lungs#fast"' in lungs and ">Default</button>" in lungs
-    assert 'aria-label="Preset"' not in prompted and "konfai-apps infer me/Apps:Prompted#eye" in prompted  # its one preset, no choice
+    assert 'aria-label="Preset"' not in prompted and "impact-reg-konfai register me/Apps:Prompted#eye" in prompted  # its one preset, no choice
     assert pages["method/me--Apps--Nope"] == pages["missing"]
     assert value(json.dumps(content), '[appOf("me/Apps:Lungs#fast").command, title("me/Apps:Lungs#fast"), known("me/Apps@abc:Lungs#fast")]') == [
-        "konfai-apps infer me/Apps:Lungs#fast -i fixed.nii.gz -i moving.nii.gz -i fixed_mask.nii.gz -i moving_mask.nii.gz -o out --gpu 0",
+        "impact-reg-konfai register me/Apps:Lungs#fast -f fixed.nii.gz -m moving.nii.gz --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz -o out --gpu 0",
         "Lung mask · fast", "me--Apps--Lungs"]
+    assert value(json.dumps(content), '[appOf("me/Apps:Flat").pip, appOf("me/Apps:Flat").command]') == [  # register refuses an app of 2D images only
+        "konfai-apps", "konfai-apps infer me/Apps:Flat -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0"]
 
 
 def test_a_prompted_method_s_lines_are_on_its_page_and_its_dataset_s(drawn_data):
     """A method that runs only from prompts has its lines on each protocol's board of a dataset, and on its own page
     with its place there; the methods list counts it as ranked, and its page says no "No result yet"."""
     content = json.loads(drawn_data)
-    content["methods"][APP] = {**METHOD, "open": True, "presets": {}}
+    content["methods"][APP] = {**METHOD, "presets": {}}
     content["known"][PAGE] = {"app": APP, "runs": [APP]}
     cases = content["datasets"]["RegOpen"]["cases"]
     content["datasets"]["RegOpen"]["prompted"] = {"box": [{"method": APP, "machine": "m", "cases": len(cases), "of": len(cases), "failed": 0,
@@ -806,7 +861,7 @@ def test_a_prompted_method_s_lines_are_on_its_page_and_its_dataset_s(drawn_data)
 def test_a_page_in_markdown_keeps_its_headings_lists_tables_and_links():
     """as_markdown: a page's words, its links whole from its address, a table's head of two rows its columns alone,
     and nothing a reader needs a script for."""
-    from fidopt.as_markdown import markdown
+    from fidopt.site.as_markdown import markdown
     page = ('<div class="sub"><h1>Brain <span>MR</span></h1><p class="lede">One <b>test </b>set, <a href="../../dataset/X/">X</a>.</p></div>'
             '<ul class="plain"><li>a<small>3</small></li><li><a href="#/about">About</a><a href="../">Up</a></li></ul>'
             '<table><thead><tr><th colspan="2">Accuracy</th></tr><tr><th>Method</th><th>Dice | ↑</th></tr></thead>'
@@ -823,8 +878,8 @@ def test_a_page_in_markdown_keeps_its_headings_lists_tables_and_links():
 WORKER = r"""
 const {default: worker, wantsMarkdown} = await import(process.argv[1]);
 const files = {"/index.html": "<h1>home</h1>", "/index.md": "# home", "/about/index.html": "<h1>about</h1>", "/about/index.md": "# about",
-               "/404.html": "<h1>missing</h1>", "/404.md": "# Nothing here", "/style.css": "body{}", "/api/v1/index.json": '{"name":"fidopt API"}',
-               "/api/v1/datasets/ACDC.json": '{"name":"ACDC"}', "/api/catalog.json": '{"linkset":[]}'};
+               "/404.html": "<h1>missing</h1>", "/404.md": "# Nothing here", "/style.css": "body{}", "/api/v2/index.json": '{"name":"fidopt API"}',
+               "/api/v2/datasets/ACDC.json": '{"name":"ACDC"}', "/api/catalog.json": '{"linkset":[]}'};
 const type = path => path.endsWith(".md") ? "text/markdown" : path.endsWith(".css") ? "text/css" : path.endsWith(".json") ? "application/json" : "text/html";
 const ASSETS = {async fetch(request) {  // the assets as Cloudflare serves them: html_handling's auto-trailing-slash
   const {pathname} = new URL(request.url ?? request);
@@ -840,9 +895,9 @@ for (const [path, accept] of [["/", "text/markdown"], ["/", "text/html,*/*"], ["
   said[`${path} ${accept}`] = [reply.status, reply.headers.get("Content-Type"), reply.headers.get("Vary"), reply.headers.get("X-Kept"), await reply.text()];
 }
 // the API: its files as they are, its root its index, and every error a problem details object, never a page
-for (const [method, path, kept] of [["GET", "/.well-known/api-catalog", true], ["GET", "/api/v1/datasets/ACDC.json"], ["GET", "/api/v1/datasets/Nope.json"], ["HEAD", "/api/v1/nope"],
-                              ["POST", "/api/v1/datasets/ACDC.json"], ["DELETE", "/api/v1/index.json"], ["OPTIONS", "/api/v1/index.json"],
-                              ["GET", "/api/v1/"], ["GET", "/api"], ["GET", "/.well-known/api-catalog"], ["HEAD", "/.well-known/api-catalog"],
+for (const [method, path, kept] of [["GET", "/.well-known/api-catalog", true], ["GET", "/api/v2/datasets/ACDC.json"], ["GET", "/api/v2/datasets/Nope.json"], ["HEAD", "/api/v2/nope"],
+                              ["POST", "/api/v2/datasets/ACDC.json"], ["DELETE", "/api/v2/index.json"], ["OPTIONS", "/api/v2/index.json"],
+                              ["GET", "/api/v2/"], ["GET", "/api"], ["GET", "/.well-known/api-catalog"], ["HEAD", "/.well-known/api-catalog"],
                               ["POST", "/.well-known/api-catalog"]]) {
   const reply = await worker.fetch(new Request(`https://fidopt.io${path}`, {method, headers: {Accept: "text/html", ...(kept ? {"If-None-Match": '"kept"'} : {})}}), {ASSETS});
   said[`${method} ${path}${kept ? " kept" : ""}`] = [reply.status, reply.headers.get("Content-Type"), reply.headers.get("Allow"), reply.headers.get("Access-Control-Allow-Origin"), await reply.text(), reply.headers.get("Link")];
@@ -868,20 +923,20 @@ def test_the_worker_serves_markdown_to_a_reader_that_asks_and_html_to_the_others
     assert said["/style.css text/markdown"][:2] == [200, "text/css"]
     assert said["weights"] == [True, False, False, False, False, False]
     # the API (api.py): its files as they are, its root its index; an error is a problem details object (RFC 9457)
-    assert said["GET /api/v1/datasets/ACDC.json"][:2] == [200, "application/json"] and said["GET /api/v1/datasets/ACDC.json"][4] == '{"name":"ACDC"}'
-    assert said["GET /api/v1/"][4] == said["GET /api"][4] == '{"name":"fidopt API"}'
+    assert said["GET /api/v2/datasets/ACDC.json"][:2] == [200, "application/json"] and said["GET /api/v2/datasets/ACDC.json"][4] == '{"name":"ACDC"}'
+    assert said["GET /api/v2/"][4] == said["GET /api"][4] == '{"name":"fidopt API"}'
     problem = "application/problem+json"
-    status, kind, _, anyone, body, _ = said["GET /api/v1/datasets/Nope.json"]
+    status, kind, _, anyone, body, _ = said["GET /api/v2/datasets/Nope.json"]
     assert (status, kind, anyone) == (404, problem, "*")
     body = json.loads(body)
-    assert body["status"] == 404 and body["code"] == "not_found" and body["instance"] == "/api/v1/datasets/Nope.json" and "/openapi.json" in body["hint"]
+    assert body["status"] == 404 and body["code"] == "not_found" and body["instance"] == "/api/v2/datasets/Nope.json" and "/openapi.json" in body["hint"]
     assert set(body) == set(site.api.SCHEMAS["Problem"]["required"])
-    assert said["HEAD /api/v1/nope"][:2] == [404, problem] and said["HEAD /api/v1/nope"][4] == ""
+    assert said["HEAD /api/v2/nope"][:2] == [404, problem] and said["HEAD /api/v2/nope"][4] == ""
     for method in ("POST", "DELETE"):
-        status, kind, allow, _, body, _ = said[f"{method} /api/v1/{'datasets/ACDC' if method == 'POST' else 'index'}.json"]
+        status, kind, allow, _, body, _ = said[f"{method} /api/v2/{'datasets/ACDC' if method == 'POST' else 'index'}.json"]
         assert (status, kind, allow, json.loads(body)["code"]) == (405, problem, "GET, HEAD, OPTIONS", "method_not_allowed")
-    assert said["OPTIONS /api/v1/index.json"][:4] == [204, None, "GET, HEAD, OPTIONS", "*"]
-    # the catalogue (RFC 9727) at its well-known address, in its own media type
+    assert said["OPTIONS /api/v2/index.json"][:4] == [204, None, "GET, HEAD, OPTIONS", "*"]
+    # the catalog (RFC 9727) at its well-known address, in its own media type
     catalog = 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"'
     assert f"const CATALOG = '{catalog}';" in (WEB / "worker.mjs").read_text()  # the Worker's media type
     link = '</.well-known/api-catalog>; rel="api-catalog"'  # RFC 9727, section 2: on HEAD, and on GET
@@ -937,10 +992,10 @@ def _validator(spec: dict, path: str) -> jsonschema.Draft202012Validator:
 
 
 def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(sample_site):
-    """api.py: each file under api/v1/ is what its operation in openapi.json says it returns (its JSON Schema); every
+    """api.py: each file under api/v2/ is what its operation in openapi.json says it returns (its JSON Schema); every
     operation has a unique operationId, a description, typed parameters and a response schema, and an error response;
-    every dataset, method and leaderboard of the pages has its file; the catalogue (RFC 9727) names the description;
-    _headers gives the catalogue its media type and lets any origin read the API; llms.txt and the pages lead to it."""
+    every dataset, method and leaderboard of the pages has its file; the catalog (RFC 9727) names the description;
+    _headers gives the catalog its media type and lets any origin read the API; llms.txt and the pages lead to it."""
     out = sample_site
     spec = json.loads((out / "openapi.json").read_text())
     assert spec["openapi"] == "3.1.0" and spec["servers"] == [{"url": "https://fidopt.io"}]
@@ -950,15 +1005,15 @@ def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(sam
         assert o["description"] and o["summary"] and all(p["schema"]["type"] == "string" and p["required"] for p in o.get("parameters", []))
         assert "schema" in o["responses"]["200"]["content"]["application/json"] and "application/problem+json" in o["responses"]["404"]["content"]
     jsonschema.Draft202012Validator.check_schema({"$defs": spec["components"]["schemas"]})
-    written = sorted(p.relative_to(out).as_posix() for p in (out / "api/v1").rglob("*.json"))
+    written = sorted(p.relative_to(out).as_posix() for p in (out / "api/v2").rglob("*.json"))
     for path in written:
         validator = _validator(spec, path)
         errors = [f"{list(e.absolute_path)}: {e.message}" for e in validator.iter_errors(json.loads((out / path).read_text()))]
         assert not errors, (path, errors[:3])
     content = json.loads(next(out.glob("data.*.json")).read_text())
-    assert set(written) == {"api/v1/index.json", "api/v1/leaderboards.json", "api/v1/datasets.json", "api/v1/methods.json",
-                            *(f"api/v1/datasets/{k}.json" for k in content["datasets"]), *(f"api/v1/methods/{k}.json" for k in content["known"]),
-                            *(f"api/v1/leaderboards/{k}.json" for k in content["tracks"])}
+    assert set(written) == {"api/v2/index.json", "api/v2/leaderboards.json", "api/v2/datasets.json", "api/v2/methods.json",
+                            *(f"api/v2/datasets/{k}.json" for k in content["datasets"]), *(f"api/v2/methods/{k}.json" for k in content["known"]),
+                            *(f"api/v2/leaderboards/{k}.json" for k in content["tracks"])}
     for path in written:  # every page a resource names is a page the site writes
         body = json.loads((out / path).read_text())
         for item in [body, *body.get("datasets", []), *body.get("methods", []), *body.get("leaderboards", [])]:
@@ -966,15 +1021,15 @@ def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(sam
                 route = item["url"][len(site.SITE):]
                 assert (out / route / "index.html").is_file() and (out / route / "index.md").is_file(), item["url"]
                 assert item["api"] == f"{site.SITE}{path}" if item is body else (out / item["api"][len(site.SITE):]).is_file()
-    method = json.loads((out / "api/v1/methods.json").read_text())["methods"][0]
+    method = json.loads((out / "api/v2/methods.json").read_text())["methods"][0]
     results = json.loads((out / method["api"][len(site.SITE):]).read_text())["results"]
     assert method["datasets_ranked"] == len({r["dataset"] for r in results if r["rank"] is not None})
     catalog = json.loads((out / "api/catalog.json").read_text())["linkset"][0]  # served at /.well-known/api-catalog
     assert catalog["service-desc"] == [{"href": f"{site.SITE}openapi.json", "type": "application/openapi+json"}] and catalog["service-doc"]
     headers = (out / "_headers").read_text()
-    # every file of the API, the catalogue's own address (api/catalog.json) included, read from any origin
+    # every file of the API, the catalog's own address (api/catalog.json) included, read from any origin
     assert "/api/*\n  Access-Control-Allow-Origin: *" in headers and 'rel="api-catalog"' in headers
-    assert f"{site.SITE}openapi.json" in (out / "llms.txt").read_text() and "/api/v1/index.json" in (out / "llms.txt").read_text()
+    assert f"{site.SITE}openapi.json" in (out / "llms.txt").read_text() and "/api/v2/index.json" in (out / "llms.txt").read_text()
     index = (out / "index.html").read_text()
     assert '<link rel="service-desc" type="application/openapi+json" href="/openapi.json"' in index and "https://github.com/fideus-labs\"" in index
 
@@ -986,19 +1041,19 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
     line = {"machine": "m", "cases": 2, "of": 2, "failed": 0, "date": "2026-12-17", "notes": [], "ci": {"dice": 0.01}}
     content = {"version": "0.1.0", "generated": "2026-12-18",
                "tracks": {"t": {"title": "T", "task": "segmentation", "datasets": ["Lesions"], "board": [{"method": "me/Apps:Seg#theirs", "rank": 1.0, "ranks": {"Lesions": 1.0}}]}},
-               "datasets": {"Lesions": {"title": "Lesions", "task": "segmentation", "description": "d", "modalities": ["ct"], "spdx": "CC-BY-4.0",
-                                        "licence": "CC BY 4.0", "admitted": True, "cases": ["a", "b"], "notes": [], "origin": ["https://example.org"],
-                                        "board": [{**line, "method": "me/Apps:Seg#theirs", "licence": "GPL-3.0", "dice": 0.8, "rank": 1.0, "places": [1, 1]}],
+               "datasets": {"Lesions": {"title": "Lesions", "task": "segmentation", "description": "d", "modalities": ["ct"], "license": "CC-BY-4.0",
+                                        "admitted": True, "cases": ["a", "b"], "notes": [], "origin": ["https://example.org"],
+                                        "board": [{**line, "method": "me/Apps:Seg#theirs", "restriction": "GPL 3.0", "dice": 0.8, "rank": 1.0, "places": [1, 1]}],
                                         "prompted": {"box": [{**line, "method": "me/Apps:Prompt", "dice": 0.9, "dice_first": 0.85, "rank": 1.0, "places": [1, 1]}],
                                                      "click": [{**line, "method": "me/Apps:Prompt", "dice": 0.7, "dice_auc": 0.6}]}}},
                "methods": {"me/Apps:Seg": {"title": "Seg", "task": "segmentation"}, "me/Apps:Prompt": {"title": "Prompt", "task": "segmentation"}},
                "known": {"me--Apps--Seg": {"app": "me/Apps:Seg"}, "me--Apps--Prompt": {"app": "me/Apps:Prompt"}}}
     files = site.api.files(content, site.SITE, site.DOCS)
-    dataset, prompt = files["api/v1/datasets/Lesions.json"], files["api/v1/methods/me--Apps--Prompt.json"]
+    dataset, prompt = files["api/v2/datasets/Lesions.json"], files["api/v2/methods/me--Apps--Prompt.json"]
     assert [l["method"] for l in dataset["leaderboard"]] == ["me--Apps--Seg"] and set(dataset["prompted"]) == {"box", "click"}
     assert [(r["protocol"], r["scores"]) for r in prompt["results"]] == [("box", {"dice": 0.9, "dice_first": 0.85}), ("click", {"dice": 0.7, "dice_auc": 0.6})]
-    assert prompt["datasets_ranked"] == 0 and files["api/v1/methods/me--Apps--Seg.json"]["datasets_ranked"] == 1
-    assert files["api/v1/leaderboards/t.json"]["ranking"][0]["restriction"] == "GPL-3.0"  # the preset's licence, not its app's
+    assert prompt["datasets_ranked"] == 0 and files["api/v2/methods/me--Apps--Seg.json"]["datasets_ranked"] == 1
+    assert files["api/v2/leaderboards/t.json"]["ranking"][0]["restriction"] == "GPL 3.0"  # the preset's license, not its app's
     assert dataset["notes"] == [] and dataset["source"] == ["https://example.org"]  # a descriptor's string, as a list
     spec = site.api.spec(site.SITE, site.DOCS)
     for path, body in files.items():

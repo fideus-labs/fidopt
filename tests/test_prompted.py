@@ -1,6 +1,6 @@
-"""Segmentation from prompts (fidopt/prompted.py), without the corpus and without a GPU: pytest tests/test_prompted.py.
+"""Segmentation from prompts (fidopt/run/prompted.py), without the corpus and without a GPU: pytest tests/test_prompted.py.
 
-The boxes and the clicks are held to the challenge organisers' own code (cvpr25_reference.py). A whole session runs a
+The boxes and the clicks are held to the challenge organizers' own code (cvpr25_reference.py). A whole session runs a
 stand-in method that paints the boxes and the clicks it is given: it improves with its corrections when it reads the
 points in the contract's order (i, j, k), and not when it reads them reversed, which is the error the contract invites.
 """
@@ -15,23 +15,24 @@ import pytest
 import SimpleITK as sitk
 from scipy import ndimage
 
-from fidopt import prompted, run, store
-from fidopt.corpus import Case
+from fidopt.run import prompted
+from fidopt import run
+from fidopt.corpus import store, Case
 
 import cvpr25_reference as reference  # the challenge's own code, with its connected components (cc3d)
 
 
-def ellipsoid(shape, centre, radii) -> np.ndarray:
+def ellipsoid(shape, center, radii) -> np.ndarray:
     grid = np.indices(shape, dtype=float)
-    return sum(((g - c) / r) ** 2 for g, c, r in zip(grid, centre, radii)) <= 1
+    return sum(((g - c) / r) ** 2 for g, c, r in zip(grid, center, radii)) <= 1
 
 
 def blobs(rng: np.random.RandomState, shape) -> np.ndarray:
     """A lumpy lesion: a few overlapping ellipsoids."""
     mask = np.zeros(shape, bool)
     for _ in range(rng.randint(1, 4)):
-        centre = [rng.uniform(0.3, 0.7) * s for s in shape]
-        mask |= ellipsoid(shape, centre, [rng.uniform(2, 0.3 * s) for s in shape])
+        center = [rng.uniform(0.3, 0.7) * s for s in shape]
+        mask |= ellipsoid(shape, center, [rng.uniform(2, 0.3 * s) for s in shape])
     return mask
 
 
@@ -74,7 +75,7 @@ def test_a_right_mask_gets_no_click():
     assert prompted.correction(target.copy(), target) is None
 
 
-def test_targets_are_lesions_of_at_least_a_tenth_of_a_millilitre():
+def test_targets_are_lesions_of_at_least_a_tenth_of_a_milliliter():
     truth = np.zeros((20, 40, 40), np.uint8)
     truth[ellipsoid(truth.shape, (10, 10, 10), (4, 6, 6))] = 2
     truth[ellipsoid(truth.shape, (10, 10, 21), (4, 6, 6))] = 2  # touches the first: one lesion
@@ -119,7 +120,7 @@ def test_lesion_structures():
 STAND_IN = """
 import json, os, sys
 import numpy as np, SimpleITK as sitk
-from fidopt import store  # the case's image is its OME-Zarr store, as an app reads it
+from fidopt.corpus import store  # the case's image is its OME-Zarr store, as an app reads it
 
 reversed_ = bool(os.environ.get("STAND_IN_REVERSED"))
 
@@ -264,13 +265,13 @@ def test_a_step_that_times_out_stops_the_session_and_fails_its_case_steps_not_th
 
 
 def test_each_target_is_scored_at_the_tolerance_of_its_structure(tmp_path, monkeypatch):
-    """Two cases, and the same id a liver in one and a tumour in the other: each surface Dice at its own structure's
+    """Two cases, and the same id a liver in one and a tumor in the other: each surface Dice at its own structure's
     tolerance, 3 mm and 0.5 mm, for a mask 2 voxels of 1 mm off."""
-    monkeypatch.setattr(prompted, "descriptor", lambda _: {"truth": {"tolerance_mm": {"liver": 3.0, "tumour": 0.5}}})
+    monkeypatch.setattr(prompted, "descriptor", lambda _: {"truth": {"tolerance_mm": {"liver": 3.0, "tumor": 0.5}}})
     truth = np.zeros((24, 24, 24), np.uint16)
     truth[4:12, 4:12, 2:10], truth[4:12, 4:12, 14:20] = 1, 2
     outputs, Named = {}, namedtuple("Named", "name slug")
-    for name, structures in (("a", ("liver", "tumour")), ("b", ("tumour", "liver"))):
+    for name, structures in (("a", ("liver", "tumor")), ("b", ("tumor", "liver"))):
         folder = tmp_path / name
         folder.mkdir()
         sitk.WriteImage(sitk.GetImageFromArray(truth), str(folder / "TARGETS.mha"))
@@ -281,8 +282,8 @@ def test_each_target_is_scored_at_the_tolerance_of_its_structure(tmp_path, monke
     rows, _ = prompted.evaluate("any", outputs)
     for row in rows.values():
         score = {t["structure"]: t for t in row["per_target"]}
-        assert score["liver"]["dice"] == score["tumour"]["dice"] == [0.75] * (prompted.CORRECTIONS + 1)
-        assert score["liver"]["sdice"][-1] == 1 and 0.2 < score["tumour"]["sdice"][-1] < 0.9
+        assert score["liver"]["dice"] == score["tumor"]["dice"] == [0.75] * (prompted.CORRECTIONS + 1)
+        assert score["liver"]["sdice"][-1] == 1 and 0.2 < score["tumor"]["sdice"][-1] < 0.9
 
 
 def test_a_mask_off_the_image_s_grid_or_unreadable_fails_its_step(tmp_path):

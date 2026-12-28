@@ -2,12 +2,12 @@
 
 The leaderboards, the datasets and the methods of [fidopt.io](https://fidopt.io) as JSON: read-only, with no key and no
 account, the same data as the pages and written with them each time the site is generated. The API is described in
-OpenAPI 3.1 at [fidopt.io/openapi.json](https://fidopt.io/openapi.json) and named by the API catalogue (RFC 9727) at
+OpenAPI 3.1 at [fidopt.io/openapi.json](https://fidopt.io/openapi.json) and named by the API catalog (RFC 9727) at
 [fidopt.io/.well-known/api-catalog](https://fidopt.io/.well-known/api-catalog).
 
 ```bash
-curl https://fidopt.io/api/v1/index.json
-curl https://fidopt.io/api/v1/leaderboards/heart-mr-same.json
+curl https://fidopt.io/api/v2/index.json
+curl https://fidopt.io/api/v2/leaderboards/heart-mr-same.json
 ```
 
 Every resource is a file: a request is a GET (or a HEAD), and a response can be kept for five minutes. The API can be
@@ -41,5 +41,7 @@ An error is a problem details object (RFC 9457), `Content-Type: application/prob
 
 ## Versions
 
-`info.version` in the description is the API's; the paths say `v1`. A field may be added within `v1`; a change that
-would break a reader comes under a new path.
+`info.version` in the description is the API's; the paths say `v2`. A field may be added within `v2`; a change that
+would break a reader comes under a new path. `v2` names a license, what is not open in it and what the official
+leaderboards admit as the files do (`license`, `restriction`, `admitted`), and gives `region` as a list; `v1` is no
+longer written.

@@ -43,7 +43,7 @@ The maintainers answer on Hugging Face, which e-mails you. No score changes befo
 | Task | What you send |
 |---|---|
 | Segmentation | `labels`: the label map, on the grid of the one it replaces, in the dataset's label ids |
-| Registration | `landmarks`: the two files `fixed_landmarks.csv` and `moving_landmarks.csv`, one row a point, the same point on the same row of both; `x,y,z` (`x,y` in 2D), no header, in millimetres (or the dataset's unit), in LPS, as ITK writes them. Or `fixed_labels` or `moving_labels`: the label map of that image, on its grid |
+| Registration | `landmarks`: the two files `fixed_landmarks.csv` and `moving_landmarks.csv`, one row a point, the same point on the same row of both; `x,y,z` (`x,y` in 2D), no header, in millimeters (or the dataset's unit), in LPS, as ITK writes them. Or `fixed_labels` or `moving_labels`: the label map of that image, on its grid |
 | Synthesis | `mask`: where the target must not be scored (the body changed between the two acquisitions, or the target is off the source). Or `target`: the target registered again to the source, on its grid |
 
 In **3D Slicer**, load the label map as a segmentation and export it with the image as its reference volume. When a segment
@@ -59,8 +59,7 @@ For an image too large for a browser, or many cases. A test case comes with `fid
 
 ```python
 import SimpleITK as sitk
-from fidopt import store
-from fidopt.corpus import cases
+from fidopt.corpus import store, cases
 
 case = cases("AMOS_CTCT_Seg", ["pair_0192_0193/fixed"])[0]
 sitk.WriteImage(store.read(case.image), "image.nii.gz")
@@ -82,7 +81,7 @@ One folder, `corrections/<dataset>/<case>/<id>/`: the corrected file or files as
 | `by` | the reader's Hugging Face name |
 | `files` | the files beside it |
 
-It goes to the corpus repository of the dataset's licence, `fideus-labs/fidopt` or `fideus-labs/fidopt-restrictive`,
+It goes to the corpus repository of the dataset's license, `fideus-labs/fidopt` or `fideus-labs/fidopt-restrictive`,
 never on `main`. The dataset's page lists it: open, accepted (merged) or not accepted (closed).
 
 ## For the maintainers: accept one
@@ -109,7 +108,8 @@ fidopt truth <dataset> --what "the stomach of pair_0192_0193" --correction <addr
 Send the case, then the folder, to the corpus repository:
 
 ```bash
-# fideus-labs/fidopt-restrictive for a non-commercial dataset
+# fideus-labs/fidopt-restrictive for a dataset whose license is not open; one that is not redistributed
+# (`ask` in licenses.json) sends its folder alone, never a case
 hf upload fideus-labs/fidopt $FIDOPT_DATA/<dataset>/test/<case> <dataset>/test/<case> --type dataset
 hf upload fideus-labs/fidopt $FIDOPT_DATASETS/<dataset> <dataset> --type dataset
 ```

@@ -1,8 +1,8 @@
 # Result images
 
 The site shows a method's result over the case it was run on. The corpus images are read live from the Hugging Face
-dataset of the dataset's licence, `fideus-labs/fidopt` or `fideus-labs/fidopt-restrictive`; the results from the
-scores' repository of the same licence, `fideus-labs/fidopt-results` or `fideus-labs/fidopt-results-restrictive`, laid
+dataset of the dataset's license, `fideus-labs/fidopt` or `fideus-labs/fidopt-restrictive`; the results from the
+scores' repository of the same license, `fideus-labs/fidopt-results` or `fideus-labs/fidopt-results-restrictive`, laid
 out as below.
 
 A row without a result image still shows its case.
@@ -25,7 +25,7 @@ an error in its row has no folder. A new run of the case replaces its folder.
 
 - Zarr v3, compressed with zstd. A field is a preview, one array in one chunk, small enough to read whole.
 - The world frame is the case images' physical space as fidopt reads them: ITK's LPS axes, in the dataset's unit
-  (millimetres unless its descriptor's `unit` says otherwise).
+  (millimeters unless its descriptor's `unit` says otherwise).
 - The group's attributes include `fidopt`, the row the store belongs to:
 
   ```json
@@ -47,7 +47,7 @@ an error in its row has no folder. A new run of the case replaces its folder.
 ## Segmentation and synthesis
 
 `labels.ome.zarr` is the method's label map, in the dataset's label values. `image.ome.zarr` is the synthetic image,
-in its own values. Each is the method's output whole, on its own grid, in the corpus's own format (`fidopt.store.write`:
+in its own values. Each is the method's output whole, on its own grid, in the corpus's own format (`fidopt.corpus.store.write`:
 OME-NGFF 0.6, a pyramid in sharded chunks, its levels made by the most frequent label or by the mean): it can be looked
 at down to its full resolution, and scored again without running the method.
 
@@ -67,7 +67,7 @@ it. KonfAI reads it back as a field (`konfai.utils.ome_zarr.is_displacement_fiel
 
 - **Array `scale0/image`:** shape `[3, z, y, x]` (2D: `[2, y, x]`), float16, one plane a component, in the order of
   the axes: `u_z, u_y, u_x`. fidopt's fields and ITK give `u_x, u_y, u_z`: reverse them. KonfAI reads them in ITK's
-  order, in millimetres.
+  order, in millimeters.
 - **Grid:** axis-aligned in the world frame (the rotation the store holds is the identity), covering the fixed image's
   world bounding box. Isotropic spacing, the longest side at most 128 samples in 3D, 512 in 2D. The method's full field
   is sampled at these points (linear interpolation); the viewer interpolates linearly between samples.
@@ -77,5 +77,5 @@ it. KonfAI reads it back as a field (`konfai.utils.ome_zarr.is_displacement_fiel
 
 A 2D field drops the `z` axis everywhere.
 
-`fidopt.previews.displacements(field, fixed, path, row)` writes one (`unit=` for a dataset in another unit). A reader
+`fidopt.run.previews.displacements(field, fixed, path, row)` writes one (`unit=` for a dataset in another unit). A reader
 gives a point of the fixed image outside the field's grid the nearest sample.

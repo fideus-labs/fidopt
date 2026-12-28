@@ -75,7 +75,7 @@ def grand_challenge(url: str) -> dict:
         if not found["data"] or start >= found["recordsFiltered"]:
             break
     keep = [i for i, c in enumerate(columns) if any(row[i] for row in rows)]  # a column no row fills says nothing
-    return {"title": cell(re.sub(r"</?a\b[^>]*>", "", title.group(1))), "url": url, "platform": "grand-challenge", "fetched": datetime.date.today().isoformat(),
+    return {"title": cell(re.sub(r"</?a\b[^>]*>", "", title.group(1))), "url": url, "fetched": datetime.date.today().isoformat(),
             "columns": [columns[i] for i in keep], "rows": [[row[i] for i in keep] for row in rows]}
 
 

@@ -4,7 +4,7 @@
                          OUT/404.html, OUT/style.css, OUT/logo.svg, OUT/logo-light.svg, OUT/logo-dark.svg, OUT/robots.txt,
                          OUT/sitemap.xml, OUT/llms.txt, OUT/llms-full.txt, OUT/og.png, OUT/npm/<library> (VENDOR), OUT/thumbs/<dataset>.webp and OUT/thumbs/<repository>/<app>[.input].webp,
                          and beside each page in HTML its Markdown, OUT/index.md, OUT/<route>/index.md and OUT/404.md,
-                         and the API (api.py): OUT/api/v1/..., OUT/openapi.json and OUT/api/catalog.json
+                         and the API (api.py): OUT/api/v2/..., OUT/openapi.json and OUT/api/catalog.json
 
 The page is the results, the dataset and method descriptors and the machines, read from Hugging Face
 (the corpus, the apps and the scores repositories) at generation time: it is regenerated, never edited. Its sources are in web/: index.html, style.css, and the scripts in
@@ -45,19 +45,20 @@ from string import Template
 
 import huggingface_hub
 
-from . import __version__, api, as_markdown, published, tables, truth
-from .corpus import LEADERBOARDS, admitted, restricted_licence, common, dataset_file, datasets, descriptor, slug, task, tracks
-from .run import applies, method_info, methods, refusal, split
-from .prompted import PROTOCOLS, protocols
+from .. import __version__
+from ..boards import published, tables
+from ..corpus import structures, truth, LEADERBOARDS, admitted, common, dataset_file, datasets, descriptor, licenses, restriction, slug, task, tracks
+from ..run import applies, method_info, methods, refusal, split
+from ..run.prompted import PROTOCOLS, protocols
+from . import api, as_markdown
 
 ROW = (*api.SCORES, "error", "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
-WEB = Path(__file__).with_name("web")
+WEB = Path(__file__).parents[1] / "web"
 SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "contribute.js", "app.js")
 # The libraries the app loads and the fonts the pages are set in, served by the site itself, so that no script of another
 # host runs where a reader's Hugging Face token is kept, and no reader is known to another host: {their path on
-# cdn.jsdelivr.net, or in web/ for KonfAI Edge's package (web/edge/, built by KonfAI Edge's web/build.sh): their
-# sha256}. Each is served at its path without @ or + (served), which Cloudflare would redirect to their escapes, a
-# module's imports of the others written to match.
+# cdn.jsdelivr.net: their sha256}. Each is served at its path without @ or + (served), which Cloudflare would redirect
+# to their escapes, a module's imports of the others written to match.
 VENDOR = json.loads((WEB / "vendor.json").read_text())
 # What a page may load and run (_headers): its own scripts and the inline ones of index.html by their digest (added at
 # build), WebAssembly and eval (the codecs of the stores, built by emscripten, make their bindings with new Function), the
@@ -76,8 +77,8 @@ PLAIN = (*published.TASKS, "datasets", "methods", "about", "contact", "privacy")
 PARTS = ("truth",)  # the parts of a page an address can name: #/dataset/NAME/truth
 # What no page, the API nor this file reads, left out of the data: of a dataset's descriptor (its family stays: FidLab
 # reads it), of an app's facts or a preset's.
-UNREAD = {"descriptor": {"source", "draw", "licence_note", "shared_subjects", "large", "warp", "development_source"},
-          "app": {"tta", "training_licence", "monomodal", "rigid", "max_side", "datasets", "box", "channels", "tier"}}
+UNREAD = {"descriptor": {"source", "draw", "shared_subjects", "large", "warp", "development_source"},
+          "app": {"tta", "monomodal", "rigid", "max_side", "datasets", "box", "channels", "tuned"}}
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
 const fs = require("fs"), vm = require("vm"), {data, routes} = JSON.parse(fs.readFileSync(0, "utf8"));
@@ -129,15 +130,21 @@ def data() -> dict:
             if all("error" in row for row in rows.values()):  # failed on every case it ran: it says nothing, and is not shown
                 continue
             entry = shown_line((method, machine), line, rows, name, name)
-            if "official" in info:
-                entry["official"] = tables.official(name, method, rows)
+            if "challenge_measures" in info:
+                entry["challenge_measures"] = tables.challenge_measures(name, method, rows)
             board.append(entry)
-        sets[name] = {**kept(info, "descriptor"), "task": task(info), "admitted": admitted(name),
+        sets[name] = {**kept(info, "descriptor"), "task": task(info), "admitted": admitted(name), "restriction": restriction(info),
                       "board": board, "applicable": [m for m in shown if applies(m, name) and not protocols(m)],
                       "saw": [m for m in shown if "trained_on" in (refusal(m, name) or "")],  # kept off it: their weights saw its cases
-                      "ignore": "ignore" in info.get("source", {}).get("layout", {})}  # a region neither map is scored in
-        if not info.get("aligned", True) and (n := tables.redone(name, info["cases"])):
+                      "ignore": any(k.endswith("ignore") for k in (descriptor(info["from"]["dataset"]) if "from" in info else info)["source"]["layout"])}  # a region neither map is scored in
+        if info.get("alignment", "provider") != "provider" and (n := tables.redone(name, info["cases"])):
             sets[name]["redone"] = n
+        if task(info) == "segmentation" and (labels := info.get("truth", {}).get("labels")):
+            # each truth id written under the id the app gives that structure, for the browser's evaluation: a structure
+            # the app writes as several ids (a merge) is left out, the truth holds it as one
+            sets[name]["matched"] = {app: {i: ids[0] for i, ids in structures.match(labels, terms).items() if len(ids) == 1}
+                                     for app in {split(m)[0] for m in sets[name]["applicable"]}
+                                     if (terms := method_info(app).get("labels"))}
         # the board of each protocol prompted methods ran under on it (prompted.py): their lines, never the board's
         prompts = {}
         for p in PROTOCOLS:  # each line with its cases' rows, as a board's: the viewer draws their result images
@@ -159,13 +166,13 @@ def data() -> dict:
         app, _, preset = split(method)
         if app not in described:
             facts = method_info(app)
-            described[app] = {**kept(facts, "app"), "open": (marked := restricted_licence(facts)) is None, "marked": marked, "presets": {}}
+            described[app] = {**kept(facts, "app"), "restriction": restriction(facts), "presets": {}}
         if preset:
             described[app]["presets"][preset] = kept(method_info(method), "app")
     return finite({
         "version": __version__, "generated": datetime.date.today().isoformat(), "datasets": sets, "tracks": boards,
         "methods": described, "known": known(described),
-        "machines": published.machines(),
+        "machines": published.machines(), "licenses": licenses(),
         "thumbs": [], "previews": {}, "edge": []})
 
 
@@ -234,17 +241,19 @@ def known(methods: dict) -> dict:
 
 def described(content: dict, route: str) -> dict | None:
     """The schema.org facts of a dataset's or a method's page, each one also in its words as the app draws it (a
-    dataset's licence and source under About the data)."""
+    dataset's license and source under About the data)."""
     kind, _, name = route.partition("/")
+    texts = content["licenses"]
+    legal = lambda info: [texts.get(part, {}).get("url") or {"@type": "CreativeWork", "name": texts.get(part, {}).get("name", part)}
+                          for part in (info.get("license") or "").split(" AND ") if part]
     if kind == "dataset":
-        d, spdx = content["datasets"][name], content["datasets"][name]["spdx"]
-        single = re.fullmatch(r"[\w.+-]+", spdx) and spdx != "NOASSERTION" and not spdx.startswith("LicenseRef-")
+        d = content["datasets"][name]
         facts = {"@type": "Dataset", "name": d["title"], "description": d["description"], "isBasedOn": d["origin"],
-                 "license": f"https://spdx.org/licenses/{spdx}.html" if single else {"@type": "CreativeWork", "name": d["licence"]}}
+                 "license": legal(d)}
     elif kind == "method":
         m = api._app(content, name)[1]
         facts = {"@type": "SoftwareApplication", "name": m["title"], "description": m.get("summary"), "softwareVersion": m.get("version"),
-                 "license": m.get("licence") and {"@type": "CreativeWork", "name": m["licence"]}, "sameAs": m.get("source"), "citation": m.get("paper")}
+                 "license": legal(m), "sameAs": m.get("source"), "citation": m.get("paper")}
     else:
         return None
     return {"@context": "https://schema.org", **{k: v for k, v in facts.items() if v}, "url": f"{SITE}{route}/"}
@@ -292,6 +301,8 @@ def listed(content: dict) -> list:
     ways to run a method, as index.html lists them where no script runs and llms.txt for agents."""
     run = [("konfai-apps", "https://pypi.org/project/konfai-apps/", "The command line that runs a method's KonfAI app: "
             "`pip install konfai-apps`, then the `konfai-apps infer` command on the method's page."),
+           ("impact-reg-konfai", "https://pypi.org/project/impact-reg-konfai/", "The command line that runs a 3D registration "
+            "method's app: `pip install impact-reg-konfai`, then the `impact-reg-konfai register` command on the method's page."),
            ("fidopt", "https://pypi.org/project/fidopt/", "The benchmark's own command line: `pip install fidopt`, then "
             f"`fidopt score` to score your method on a dataset's development cases ({DOCS}evaluate.html).")]
     run += [(repo, f"https://huggingface.co/{repo}", "KonfAI apps of the methods here.") for repo in repositories(content["known"])]
@@ -302,11 +313,11 @@ def listed(content: dict) -> list:
     apis = [("The fidopt API", f"{SITE}{api.ROOT}/index.json", "The leaderboards, datasets and methods as JSON, read-only "
              f"and with no key ({DOCS}api)."), ("Its OpenAPI description", f"{SITE}openapi.json", "OpenAPI 3.1: every operation, "
              "its parameters and the JSON Schema of what it returns."),
-            ("Its catalogue", f"{SITE}.well-known/api-catalog", "RFC 9727: the API, its description and its documentation.")]
+            ("Its catalog", f"{SITE}.well-known/api-catalog", "RFC 9727: the API, its description and its documentation.")]
     return [("Docs", docs), ("API", apis), ("Run a method", run),
             ("Leaderboards", [(t["title"], f"{t.get('task') or 'registration'}/{k}", f"{(t.get('task') or 'registration').capitalize()} leaderboard.")
                               for k, t in content["tracks"].items()]),
-            ("Methods", [(m["title"], f"method/{k}", m["summary"] + (f" Licence: {m['marked']}." if m.get("marked") else "")) for k in content["known"] for m in [api._app(content, k)[1]]]),
+            ("Methods", [(m["title"], f"method/{k}", m["summary"] + (f" License: {m['restriction']}." if m.get("restriction") else "")) for k in content["known"] for m in [api._app(content, k)[1]]]),
             ("Datasets", [(d["title"], f"dataset/{k}", d["description"]) for k, d in content["datasets"].items()])]
 
 
@@ -321,8 +332,8 @@ USES = ["Which method to use for a registration, segmentation or synthesis probl
         "task, setting, pair of modalities and region, on test cases they never saw.",
         "How well a published method does on a dataset, with the method's version, every score's machine and date, and what it "
         "is checked against.",
-        "A test set for biomedical images: each dataset's licence, its source and who made its annotations.",
-        "How to run a method at the benchmark's settings: each method's page gives the `konfai-apps infer` command of its KonfAI app.",
+        "A test set for biomedical images: each dataset's license, its source and who made its annotations.",
+        "How to run a method at the benchmark's settings: each method's page gives the command of its KonfAI app.",
         "How a method of your own compares with the published ones: `pip install fidopt`, score it on a dataset's "
         f"development cases, then read the leaderboard ({DOCS}evaluate.html)."]
 HOW = (f"Every page is plain HTML, and Markdown for a request with `Accept: text/markdown` (or at `index.md` beside "
@@ -360,12 +371,7 @@ def llms(content: dict, sections: list, full: bool) -> str:
 
 
 def fetched(path: str, digest: str) -> bytes:
-    """A file of VENDOR checked against its digest: one of web/ as it is, one of cdn.jsdelivr.net kept in the user's
-    cache once fetched."""
-    if not path.startswith("npm/"):
-        if hashlib.sha256(body := (WEB / path).read_bytes()).hexdigest() != digest:
-            raise SystemExit(f"{path}: not the file its digest names")
-        return body
+    """A file of VENDOR checked against its digest: one of cdn.jsdelivr.net, kept in the user's cache once fetched."""
     kept = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "fidopt" / "npm" / digest
     body = kept.read_bytes() if kept.exists() else b""
     if hashlib.sha256(body).hexdigest() != digest:  # not kept yet, or kept in part
@@ -384,7 +390,7 @@ def served(path: str) -> str:
 
 
 def vendor(out: Path) -> None:
-    """OUT/npm/ and OUT/edge/: the libraries and fonts of VENDOR, a module's imports of the others to where they are served."""
+    """OUT/npm/: the libraries and fonts of VENDOR, a module's imports of the others to where they are served."""
     for top in {path.split("/")[0] for path in VENDOR}:
         shutil.rmtree(out / top, ignore_errors=True)
     for path, digest in VENDOR.items():
@@ -399,8 +405,8 @@ def headers(page: str) -> str:
     """_headers: the immutable files kept for good, and on every address the headers of safety, CSP among them."""
     inline = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'"
                       for s in re.findall(r"<script>(.*?)</script>", page, flags=re.S))
-    return ("".join(f"/{kind}\n  Cache-Control: public, max-age=31536000, immutable\n" for kind in ("data.*", "leaderboards.*", "app.*", "npm/*"))
-            # the API: read from anywhere (CORS), kept a few minutes; its catalogue's media type is the Worker's (RFC 9727)
+    return ("".join(f"/{kind}\n  Cache-Control: public, max-age=31536000, immutable\n" for kind in ("data.*", "rows.*", "leaderboards.*", "app.*", "npm/*"))
+            # the API: read from anywhere (CORS), kept a few minutes; its catalog's media type is the Worker's (RFC 9727)
             + "/api/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300\n"  # every version, and catalog.json
             + "/openapi.json\n  Access-Control-Allow-Origin: *\n  Content-Type: application/openapi+json\n"
             + '/\n  Link: </.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc"; type="application/openapi+json"\n'
@@ -433,25 +439,35 @@ def build(out: Path) -> Path:
     words = lambda pattern, route: html.unescape(said(pattern, pages[route]))
     sections = [("The benchmark", [(words(r"<h1>(.*?)</h1>", r), r, words(r'<p class="lede">(.*?)</p>', r)) for r in PLAIN]), *sections]
     script = "\n".join((WEB / name).read_text() for name in SCRIPTS)
-    for former in [*out.glob("data.*.json"), *out.glob("leaderboards.*.json"), *out.glob("app.*.js")]:  # a former build's
+    for former in [*out.glob("data.*.json"), *out.glob("rows.*.json"), *out.glob("leaderboards.*.json"), *out.glob("app.*.js")]:  # a former build's
         former.unlink()
     # named by their content, kept by the browser for good (_headers): a reader who comes back fetches none again. The
-    # rows of the challenges' own leaderboards, which a dataset's page alone shows, come after the rest (app.js)
+    # rows of the results, each line holding the place of its own in their file, and those of the challenges' own
+    # leaderboards, which a dataset's page alone shows, come after the rest (app.js)
     named = lambda kind, body, suffix: f"{kind}.{hashlib.sha256(body.encode()).hexdigest()[:12]}.{suffix}"
+    rows = []
+
+    def placed(lines: list) -> list:
+        rows.extend(line["rows"] for line in lines)
+        return [{**line, "rows": n} for n, line in enumerate(lines, len(rows) - len(lines))]
+
     theirs = {n: s["leaderboards"] for n, s in content["datasets"].items() if s.get("leaderboards")}
     boards = json.dumps({n: [b["rows"] for b in each] for n, each in theirs.items()}, separators=(",", ":"))
-    files = {"leaderboards": named("leaderboards", boards, "json")}
-    datasets = {n: {**s, "leaderboards": [{k: v for k, v in b.items() if k != "rows"} for b in theirs[n]]} if n in theirs else s
+    datasets = {n: {**s, "board": placed(s["board"]),
+                    **({"prompted": {p: placed(lines) for p, lines in s["prompted"].items()}} if "prompted" in s else {}),
+                    **({"leaderboards": [{k: v for k, v in b.items() if k != "rows"} for b in theirs[n]]} if n in theirs else {})}
                 for n, s in content["datasets"].items()}
+    later = json.dumps(rows, separators=(",", ":"))
+    files = {"leaderboards": named("leaderboards", boards, "json"), "rows": named("rows", later, "json")}
     tracks = {n: {k: v for k, v in t.items() if k != "board"} for n, t in content["tracks"].items()}  # the page ranks them itself, the API reads them
     light = json.dumps({**content, "datasets": datasets, "tracks": tracks, **files}, separators=(",", ":"))
-    files |= {"__DATAFILE__": named("data", light, "json"), "__APPFILE__": named("app", script, "js")}
-    for name, body in ((files["leaderboards"], boards), (files["__DATAFILE__"], light), (files["__APPFILE__"], script)):
+    files |= {"__DATAFILE__": named("data", light, "json"), "__APPFILE__": named("app", script, "js"), "__ROWSFILE__": files["rows"]}
+    for name, body in ((files["leaderboards"], boards), (files["rows"], later), (files["__DATAFILE__"], light), (files["__APPFILE__"], script)):
         (out / name).write_text(body)
     # home drawn in the page, so that it shows before the data comes; the plain pages listed where no script runs
     page = (WEB / "index.html").read_text().replace("/*STYLE*/", (WEB / "style.css").read_text())
     page = page.replace("__INDEX__", pages["home"] + f"<noscript>{index(content, sections, 2)}</noscript>")
-    for key, value in (("__DATAFILE__", files["__DATAFILE__"]), ("__APPFILE__", files["__APPFILE__"]),
+    for key, value in (*((key, files[key]) for key in ("__DATAFILE__", "__APPFILE__", "__ROWSFILE__")),
                        ("__FOOT__", f"fidopt {content['version']}. Generated on {content['generated']} from the repository's results.")):
         page = page.replace(key, value)
     footer = re.search(r'<footer class="end">.*?</footer>', page, re.S)[0]

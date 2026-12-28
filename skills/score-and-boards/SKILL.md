@@ -8,7 +8,7 @@ license: Apache-2.0
 
 This skill covers the evaluation and its boards: `fidopt/` (except what `add-dataset` and `add-method` name), its
 evaluations, `tests/`, README, PROTOCOL, CONTRIBUTING, `docs/` and the site. It never edits the corpus repositories or
-the published scores (`fidopt/published.py`, their one copy on Hugging Face): rescoring rows is the corpus's work
+the published scores (`fidopt/boards/published.py`, their one copy on Hugging Face): rescoring rows is the corpus's work
 (`add-dataset`).
 
 PROTOCOL.md section 3 (scoring) and 5 (leaderboards) are the reference; this skill is the order of work.
@@ -50,7 +50,7 @@ KonfAI releases it, take that version in `pyproject.toml` for `konfai` and `konf
 Gate it: score the same cases before and after, the zero field and random smooth fields on several datasets of each
 task (scratch under `$FIDOPT_WORK`, GPU jobs one at a time), and compare every row value. A refactor must give
 identical values (1e-12); a deliberate change must show only the values it meant to change, and the corpus then
-rescores the stored rows. `fidopt table --parity` checks the Learn2Reg tasks against the organisers' own
+rescores the stored rows. `fidopt table --parity` checks the Learn2Reg tasks against the organizers' own
 zero-field values.
 
 ## The boards
@@ -62,7 +62,7 @@ is `line["ci"]`, the paired test between two lines `tables.separated`, and the p
 ## The site
 
 `pixi run serve` writes `_build/site` and serves it on 127.0.0.1:8090 (without pixi: `fidopt site --help`). What it
-writes, for readers, agents and crawlers, and where each picture comes from is the docstring of `fidopt/site.py`. After
+writes, for readers, agents and crawlers, and where each picture comes from is the docstring of `fidopt/site/__init__.py`. After
 a change to the page, open it and look (the `agent-browser` skill) at a dataset's page, a task's page and one of its
 leaderboards, in both themes and at phone width.
 

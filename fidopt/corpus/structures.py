@@ -1,17 +1,18 @@
 """Anatomical structures by name: how a dataset's labels meet a method's.
 
 A segmentation method writes its own label ids with its own names (its ``terminology``); a dataset names its labels
-in its descriptor (``truth.labels``, id to name). Names are matched after normalisation (case, punctuation, a side
+in its descriptor (``truth.labels``, id to name). Names are matched after normalization (case, punctuation, a side
 written first or last), through the aliases of ``structures.json``, at the root of the corpus repository (one name for ``oesophagus`` and
 ``esophagus``), and its merges (``kidneys`` is ``kidney_left`` and ``kidney_right``). The canonical names are
 TotalSegmentator's where it has the structure, in its spelling: ``kidney_right``, ``lung_upper_lobe_left``.
 """
+import functools
 import json
 import re
 
 import numpy as np
 
-from .corpus import common
+from . import common
 
 SIDES = {"left": "left", "right": "right", "l": "left", "r": "right", "lt": "left", "rt": "right", "lh": "left", "rh": "right"}
 PREFIXES = {"ctx"}  # FreeSurfer's cortical parcels, ctx-lh-superiorfrontal
@@ -22,7 +23,8 @@ def vocabulary() -> dict:
     return json.loads(common("structures.json").read_text())
 
 
-def normalise(name: str) -> str:
+@functools.cache  # every synonym of structures.json, for each name looked up
+def normalize(name: str) -> str:
     """``Right Kidney``, ``right_kidney``, ``Kidney (R)`` and ``kidney_right`` are one name: lower case, words joined
     by underscores, a side moved to the end."""
     words = [w for w in re.split(r"[^a-z0-9]+", name.lower()) if w and w not in PREFIXES]
@@ -32,9 +34,9 @@ def normalise(name: str) -> str:
 
 
 def canonical(name: str, table: dict) -> str:
-    """The name under which a structure is scored: the normalised name, through the aliases."""
-    normalised = normalise(name)
-    return next((normalise(target) for target, names in table["aliases"].items() if normalised in map(normalise, names)), normalised)
+    """The name under which a structure is scored: the normalized name, through the aliases."""
+    normalized = normalize(name)
+    return next((normalize(target) for target, names in table["aliases"].items() if normalized in map(normalize, names)), normalized)
 
 
 def match(labels: dict, terminology: dict) -> dict[int, list[int]]:

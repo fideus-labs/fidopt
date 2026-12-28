@@ -1,5 +1,5 @@
 """The scores' one copy: the tables give back the rows as written, a machine's rows read over them, each dataset's in the
-repository of its licence, and a commit that does not hold what was sent removes nothing."""
+repository of its license, and a commit that does not hold what was sent removes nothing."""
 import json
 import os
 import shutil
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from fidopt import published, tables
+from fidopt.boards import published, tables
 
 ROWS = {("m", "ants", "x", "a"): {"case": "a", "tre": 2.0, "per_label": {"1": [0.5, None]}, "date": "2026-10-30"},
         ("m", "ants", "x", "b"): {"case": "b", "hd95": float("nan"), "tre": 4.0},
@@ -46,7 +46,7 @@ def hub(monkeypatch, tmp_path):
     monkeypatch.setattr(fidopt.run, "described", lambda method: method != "unpublished")  # every other method published
     monkeypatch.setattr(fidopt.run, "undeclared", lambda method: False)
     monkeypatch.setattr(published, "task", lambda info: "registration")
-    monkeypatch.setattr(published, "descriptor", lambda name: {"cases": ["a", "b"], "use": "non-commercial" if name == "r" else "open"})
+    monkeypatch.setattr(published, "descriptor", lambda name: {"cases": ["a", "b"], "license": "CC-BY-NC-4.0" if name == "r" else "CC-BY-4.0"})
     monkeypatch.setattr(tables, "descriptor", lambda name: {"cases": ["a", "b"]})
     monkeypatch.setattr(tables, "builds", lambda name, cases: dict.fromkeys(cases))  # no build recorded
     monkeypatch.setattr(published, "builds", lambda name, cases: dict.fromkeys(cases))
@@ -69,6 +69,16 @@ def test_results_computed_elsewhere_are_never_published(hub):
     published.publish(local, drop=True)
     assert not any(method == "mine" for method, _ in published.rows("x"))
     assert (local / "submitted" / "mine" / "x.json").exists()
+
+
+def test_a_line_whose_cases_ran_two_versions_is_not_published(hub):
+    """One case run again after the app or KonfAI changed: the line's mean would be neither version's."""
+    line = lambda case, konfai: {("m", "ants", "x", case): {"case": case, "tre": 1.0, "konfai": konfai}}
+    published.publish(tree(hub / "former", {**line("a", "1.9.1"), **line("b", "1.9.1")}))
+    with pytest.raises(SystemExit, match="different versions"):
+        published.publish(tree(hub / "one", line("a", "1.9.2")))
+    published.publish(tree(hub / "both", {**line("a", "1.9.2"), **line("b", "1.9.2")}))
+    assert {row["konfai"] for row in published.rows("x")[("ants", "m")].values()} == {"1.9.2"}
 
 
 def test_the_tables_give_back_the_rows_as_written_and_a_machines_rows_read_over_them(hub, monkeypatch):
@@ -123,11 +133,11 @@ def test_rows_sent_from_two_machines_at_once_are_never_lost(hub, monkeypatch):
     assert published._hub(published.REPOS["open"], None)[0].keys() == {*ROWS, ("n", "ants", "x", "a"), ("n", "ants", "x", "b")}
 
 
-def test_a_datasets_rows_go_to_the_repository_of_its_licence_and_are_read_from_there(hub):
+def test_a_datasets_rows_go_to_the_repository_of_its_license_and_are_read_from_there(hub):
     """Commercial and non-commercial data never share a repository: neither do their scores."""
     sent = published.publish(tree(hub / "local", {**ROWS, **R}))
     assert sorted(sent) == sorted(published.REPOS.values())
-    assert {key[2] for key in published._hub(published.REPOS["non-commercial"], None)[0]} == {"r"}
+    assert {key[2] for key in published._hub(published.REPOS["restricted"], None)[0]} == {"r"}
     assert {key[2] for key in published._hub(published.REPOS["open"], None)[0]} == {"x"}
     assert published.rows("r")[("ants", "m")]["a"]["tre"] == 4.0 and published.scored() == {"x", "r"}
 
@@ -136,7 +146,7 @@ def test_nothing_is_sent_while_one_repository_cannot_be_read(hub, monkeypatch):
     """Every table is read before the first commit: no repository gets the rows while another's table is unknown."""
     read = published._hub
     def unreadable(repository, at):
-        if repository == published.REPOS["non-commercial"]:
+        if repository == published.REPOS["restricted"]:
             raise OSError("no access")
         return read(repository, at)
     monkeypatch.setattr(published, "_hub", unreadable)
@@ -147,8 +157,8 @@ def test_nothing_is_sent_while_one_repository_cannot_be_read(hub, monkeypatch):
 
 def test_an_ask_datasets_rows_lie_with_the_non_commercial_ones(monkeypatch):
     """A dataset whose cases are not redistributed keeps its scores in the restrictive repository, never the open one."""
-    monkeypatch.setattr(published, "descriptor", lambda name: {"use": "ask"})
-    assert published.repo("y") == published.REPOS["non-commercial"]
+    monkeypatch.setattr(published, "descriptor", lambda name: {"license": "LicenseRef-no-redistribution"})
+    assert published.repo("y") == published.REPOS["restricted"]
 
 
 def test_a_folder_named_by_fidopt_results_stands_alone(hub, monkeypatch):

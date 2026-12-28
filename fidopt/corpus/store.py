@@ -75,6 +75,14 @@ def geometry(path):
     return reader
 
 
+def channels(path) -> int:
+    """How many values a pixel of the image holds, read without its voxels."""
+    if stored(path):
+        from . import large
+        return large.channels(path)
+    return geometry(path).GetNumberOfComponents()
+
+
 def write(image: sitk.Image, path: Path) -> None:
     """``image`` as the store ``path``: its voxels, type, channels and geometry as they are."""
     from . import large

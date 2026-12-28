@@ -4,8 +4,8 @@
 // shown: which call of show() is the latest
 const look = {dataset: null, index: 0, nv: null, origin: "", shown: 0};
 const pick = id => document.getElementById(id);
-// The ground truth in green, a result in magenta, where they agree in white: told apart by a colour-blind reader too.
-const COLOURS = {fixed: ["truth", "#2ecc71"], moving: ["result", "#e04fd8"], both: ["both", "#ffffff"]};
+// The ground truth in green, a result in magenta, where they agree in white: told apart by a color-blind reader too.
+const COLORS = {fixed: ["truth", "#2ecc71"], moving: ["result", "#e04fd8"], both: ["both", "#ffffff"]};
 const PHONE = globalThis.matchMedia?.("(max-width: 640px)").matches;
 
 // NiiVue itself, once: it draws, and reads the files a reader gives.
@@ -20,10 +20,10 @@ async function planes(canvas) {
   const nv = new niivue.Niivue({backColor: [0.03, 0.045, 0.06, 1], show3Dcrosshair: false, isColorbar: false, isRadiologicalConvention: true,  // the patient's left on the right, as radiologists read
                                 crosshairWidth: 0.5, multiplanarShowRender: 0, multiplanarLayout: PHONE ? 2 : 3});  // the planes in a row, two by two on a phone
   await nv.attachToCanvas(canvas);
-  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), ramp = (name, colours) => { const stops = [[0, "#000000"], ...colours], [R, G, B] = [0, 1, 2].map(c => stops.map(([, hex]) => rgb(hex)[c]));
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), ramp = (name, colors) => { const stops = [[0, "#000000"], ...colors], [R, G, B] = [0, 1, 2].map(c => stops.map(([, hex]) => rgb(hex)[c]));
     nv.addColormap(name, {R, G, B, A: stops.map(([at]) => at && 255), I: stops.map(([at]) => at)}); };  // nothing under the threshold
-  for (const [name, hex] of Object.values(COLOURS)) ramp(name, [[1, hex], [255, hex]]);
-  ramp("compared", [[1, 0], [100, 0], [101, 1], [200, 1], [201, 2], [255, 2]].map(([at, k]) => [at, Object.values(COLOURS)[k][1]]));  // 1, 2, 3: truth alone, result alone, both
+  for (const [name, hex] of Object.values(COLORS)) ramp(name, [[1, hex], [255, hex]]);
+  ramp("compared", [[1, 0], [100, 0], [101, 1], [200, 1], [201, 2], [255, 2]].map(([at, k]) => [at, Object.values(COLORS)[k][1]]));  // 1, 2, 3: truth alone, result alone, both
   nv.setSliceType(nv.sliceTypeMultiplanar);
   return nv;
 }
@@ -33,16 +33,24 @@ async function engine() {  // not named niivue: that is the library's global
 }
 
 // Images read live from Hugging Face: the case's images from the corpus, a method's field from the scores, each in the
-// repository of the dataset's licence (corpusOf), never mixed (docs/results-format.md). A case is drawn as its levels arrive (STAGES): every store at its coarsest pyramid level
+// repository of the dataset's license (corpusOf), never mixed (docs/results-format.md). A case is drawn as its levels arrive (STAGES): every store at its coarsest pyramid level
 // first (one chunk), then within a quarter of a million voxels, then at its finest level within VOXELS voxels and SIDE
 // a side; each handed to NiiVue as a NIfTI built in memory, so that images on different grids overlay by their headers.
 const HF = dataset => { const corpus = `${HUB}/datasets/${corpusOf(dataset)}/resolve/main/`;
-  return {corpus, results: corpus.replace("/fidopt", "/fidopt-results")}; };  // fidopt-results[-restrictive]: the scores of the same licence
+  return {corpus, results: corpus.replace("/fidopt", "/fidopt-results")}; };  // fidopt-results[-restrictive]: the scores of the same license
 const ZARRITA = "/npm/zarrita-0.7.5/esm.js";
 const VOXELS = 2 ** 24, SIDE = 512, STAGES = [[0, 0], [2 ** 21, 256], [VOXELS, SIDE]];  // voxels and side of each stage
-const live = {zarr: null, pyramids: new Map(), stores: new Map(), fields: new Map()};
-// What is read once a visit, by its key; a read that failed is forgotten, so that the next one tries again.
-const once = (cache, key, read) => { if (!cache.has(key)) cache.set(key, read().catch(error => { cache.delete(key); throw error; })); return cache.get(key); };
+// A cache with `most` keeps the latest read alone: the levels and the field of the last cases seen (a large case is 100 MB).
+const recent = most => Object.assign(new Map(), {most});
+const live = {zarr: null, pyramids: new Map(), stores: recent(36), fields: recent(12)};
+// What is read once, by its key; a read that failed is forgotten, so that the next one tries again.
+const once = (cache, key, read) => {
+  const kept = cache.get(key) ?? read().catch(error => { cache.delete(key); throw error; });
+  cache.delete(key);  // the latest asked for goes last
+  cache.set(key, kept);
+  if (cache.size > cache.most) cache.delete(cache.keys().next().value);
+  return kept;
+};
 const absent = error => /NotFound/.test(error.name + error._tag);  // zarrita's word for a file that is not there
 
 // zarrita's store contract (get, getRange) over a Hugging Face repository, each file read whole, once a store: a level is
@@ -74,12 +82,12 @@ function caseFiles(dataset, pair) {
   if (from) {
     const [name, side] = from.images ? [pair.slice(0, pair.lastIndexOf("/")), pair.slice(pair.lastIndexOf("/") + 1)] : [pair, from.source];
     const root = `${from.dataset}/test/${name}/`, extra = from.labels ? `_${from.labels}` : "";
-    return from.images ? {base: `${root}${side}.ome.zarr`, labels_fixed: `${root}truth/${side}_labels${extra}.ome.zarr`}
-                       : {base: `${root}${from.target}.ome.zarr`, moving: `${root}${from.source}.ome.zarr`};
+    return from.images ? {base: `${root}${side}.ome.zarr`, labels_fixed: `${root}truth/${side}_labels${extra}.ome.zarr`, ignore: set.ignore && `${root}truth/${side}_ignore.ome.zarr`}
+                       : {base: `${root}${from.target}.ome.zarr`, moving: `${root}${from.source}.ome.zarr`, mask: `${root}${from.source}_mask.ome.zarr`};
   }
   const root = `${dataset}/test/${pair}/`;
   if (task === "segmentation") return {base: `${root}image.ome.zarr`, labels_fixed: `${root}truth/labels.ome.zarr`, ignore: set.ignore && `${root}truth/ignore.ome.zarr`};
-  if (task === "synthesis") return {base: `${root}truth/target.ome.zarr`, moving: `${root}image.ome.zarr`};
+  if (task === "synthesis") return {base: `${root}truth/target.ome.zarr`, moving: `${root}image.ome.zarr`, mask: `${root}mask.ome.zarr`};
   return {base: `${root}fixed.ome.zarr`, moving: `${root}moving.ome.zarr`, labels_fixed: `${root}truth/fixed_labels.ome.zarr`,
           labels_moving: `${root}truth/moving_labels.ome.zarr`, points_fixed: `${root}truth/fixed_landmarks.csv`,
           points_moving: `${root}truth/moving_landmarks.csv`};
@@ -110,14 +118,14 @@ function pyramid(base, path) {
 }
 
 // A store at the level of a stage (STAGES; the last by default; its finest whatever its size for WHOLE) as {data (x fastest), dims, spacing, origin, direction
-// (row-major, LPS, as fidopt reads it), rgb, level, refinable: a finer level is still to come}; null if absent.
+// (row-major, LPS, as fidopt reads it), rgb, components, level, refinable: a finer level is still to come}; null if absent. With no `channels` named (null), every one is kept, `components` of them: what a run takes.
 const WHOLE = "whole";
 const sequence = channels => ["t1c", "t1", "flair", "t2"].find(name => channels.includes(name)) ?? channels[0];  // the one shown of several
 async function readStore(base, path, channels = [], stage = STAGES.length - 1) {
   const p = await pyramid(base, path);
   if (!p) return null;
   const level = stage === WHOLE ? 0 : p.levels[stage];
-  return once(live.stores, `${base}${path}@${level}`, async () => {
+  return once(live.stores, `${base}${path}@${level}${channels ? "" : " every channel"}`, async () => {
     const z = live.zarr, {group, ms, axes, spatial} = p;
     let {data, shape} = await z.get(await z.open.v3((await hfRoot(base)).resolve(`${path}/${ms.datasets[level].path}`), {kind: "array"}));
     if (data.constructor.name === "Float16Array") data = Float32Array.from(data);
@@ -127,38 +135,45 @@ async function readStore(base, path, channels = [], stage = STAGES.length - 1) {
     // the turn is about level 0's first voxel, the image's origin
     const origin0 = xyz(steps(ms.datasets[0]).translation), shift = xyz(here.translation).map((t, i) => t - origin0[i]);
     const origin = origin0.map((o, r) => o + shift.reduce((sum, t, c) => sum + direction[r * n + c] * t, 0));
-    let rgb = false, count = dims.reduce((a, b) => a * b, 1);
+    let rgb = false, components = 1, count = dims.reduce((a, b) => a * b, 1);
     const c = axes.indexOf("c");
-    if (c >= 0) {  // a photograph keeps its colour; MR sequences show one of them
+    if (c >= 0) {  // a photograph keeps its color; MR sequences show one of them
       const parts = shape[c];
-      if (n === 2 && parts >= 3) {
+      // a photograph as stored (three bytes a pixel) is one already: a run takes it as RGB, as the viewer shows it
+      if (n === 2 && parts >= 3 && (channels || parts === 3 && data instanceof Uint8Array)) {
         let top = 1;
         for (let i = 0; i < 3 * count; i++) top = Math.max(top, Math.abs(data[i]));  // not a spread: a photograph is millions of values
         const out = new Uint8Array(3 * count);
         for (let i = 0; i < count; i++) for (let k = 0; k < 3; k++) out[3 * i + k] = top > 255 ? data[k * count + i] * 255 / top : data[k * count + i];
         data = out; rgb = true;
-      } else {
+      } else if (!channels) components = parts;
+      else {
         const pick = Math.max(0, channels.indexOf(sequence(channels)));
         data = data.slice(pick * count, (pick + 1) * count);
       }
     }
-    return {data, dims, spacing: xyz(here.scale), origin, direction, rgb, row: group.attrs.fidopt, level, refinable: level !== p.levels.at(-1)};
+    return {data, dims, spacing: xyz(here.scale), origin, direction, rgb, components, row: group.attrs.fidopt, level, refinable: level !== p.levels.at(-1)};
   });
 }
 
-// world (LPS) point -> continuous index of an image, and back
-function toIndex(image, point) {
-  const n = image.dims.length, m = Array.from({length: n * n}, (_, i) => image.direction[i] * image.spacing[i % n]);
-  const d = point.map((p, r) => p - image.origin[r]);
+// world (LPS) point -> continuous index of an image, written over `to`: the matrix is inverted once, for millions of points
+function indexer(image) {
+  const n = image.dims.length, m = Array.from({length: n * n}, (_, i) => image.direction[i] * image.spacing[i % n]), [x, y, z] = image.origin;
   if (n === 2) {
-    const det = m[0] * m[3] - m[1] * m[2];
-    return [(m[3] * d[0] - m[1] * d[1]) / det, (-m[2] * d[0] + m[0] * d[1]) / det];
+    const [a, b, c, e] = m, det = a * e - b * c;
+    return (point, to) => { const d0 = point[0] - x, d1 = point[1] - y; to[0] = (e * d0 - b * d1) / det; to[1] = (-c * d0 + a * d1) / det; return to; };
   }
   const [a, b, c, e, f, g, h, i, j] = m, det = a * (f * j - g * i) - b * (e * j - g * h) + c * (e * i - f * h);
-  return [((f * j - g * i) * d[0] - (b * j - c * i) * d[1] + (b * g - c * f) * d[2]) / det,
-          (-(e * j - g * h) * d[0] + (a * j - c * h) * d[1] - (a * g - c * e) * d[2]) / det,
-          ((e * i - f * h) * d[0] - (a * i - b * h) * d[1] + (a * f - b * e) * d[2]) / det];
+  const m0 = f * j - g * i, m1 = b * j - c * i, m2 = b * g - c * f, m3 = -(e * j - g * h), m4 = a * j - c * h, m5 = a * g - c * e, m6 = e * i - f * h, m7 = a * i - b * h, m8 = a * f - b * e;
+  return (point, to) => {
+    const d0 = point[0] - x, d1 = point[1] - y, d2 = point[2] - z;
+    to[0] = (m0 * d0 - m1 * d1 + m2 * d2) / det;
+    to[1] = (m3 * d0 + m4 * d1 - m5 * d2) / det;
+    to[2] = (m6 * d0 - m7 * d1 + m8 * d2) / det;
+    return to;
+  };
 }
+const toIndex = (image, point) => indexer(image)(point, []);
 
 // The landmarks of a CSV (world coordinates, x,y[,z]) as small balls on an image's grid.
 function balls(text, image) {
@@ -177,8 +192,9 @@ function balls(text, image) {
 }
 
 // An image as a NIfTI-1 file in memory, its header in RAS as NIfTI wants it; as a blob URL, NiiVue reads it by its name.
+// Its channels, the slowest axis of the data, are a vector's components (dim 5, intent 1007), as SimpleITK writes them.
 function nifti(image) {
-  const {dims, spacing, origin, direction, rgb} = image;
+  const {dims, spacing, origin, direction, rgb, components = 1} = image;
   let data = image.data;
   const n = dims.length, codes = {Uint8Array: [2, 8], Int16Array: [4, 16], Int32Array: [8, 32], Float32Array: [16, 32],
     Float64Array: [64, 64], Int8Array: [256, 8], Uint16Array: [512, 16], Uint32Array: [768, 32]};
@@ -186,7 +202,8 @@ function nifti(image) {
   const [code, bits] = rgb ? [128, 24] : codes[data.constructor.name];
   const header = new ArrayBuffer(352), view = new DataView(header);
   view.setInt32(0, 348, true);
-  [n, dims[0], dims[1], dims[2] ?? 1, 1, 1, 1, 1].forEach((v, i) => view.setInt16(40 + 2 * i, v, true));
+  [components > 1 ? 5 : n, dims[0], dims[1], dims[2] ?? 1, 1, components, 1, 1].forEach((v, i) => view.setInt16(40 + 2 * i, v, true));
+  if (components > 1) view.setInt16(68, 1007, true);
   view.setInt16(70, code, true);
   view.setInt16(72, bits, true);
   [1, spacing[0], spacing[1], spacing[2] ?? 1, 0, 0, 0, 0].forEach((v, i) => view.setFloat32(76 + 4 * i, v, true));
@@ -206,7 +223,7 @@ function nifti(image) {
 }
 const niftiUrl = (image, name) => ({url: URL.createObjectURL(nifti(image)), name});
 
-// An image's value at a continuous index: linear, or the nearest voxel; outside, its lowest value (air, not grey).
+// An image's value at a continuous index: linear, or the nearest voxel; outside, its lowest value (air, not gray).
 function sample(image, index, nearest) {
   const [nx, ny, nz = 1] = image.dims, [x, y, zz = 0] = index;
   if (x < -0.5 || y < -0.5 || zz < -0.5 || x > nx - 0.5 || y > ny - 0.5 || zz > nz - 0.5) return nearest ? 0 : (image.low ??= image.data.reduce((a, b) => b < a ? b : a, Infinity));
@@ -235,12 +252,17 @@ function readField(base, path, row) {
   });
 }
 
-// A field as the displacement at a world point: trilinear, the nearest sample past the grid; u is stored z, y, x.
+// A field as the displacement at a world point: trilinear, the nearest sample past the grid; u is stored z, y, x. Each
+// call writes over the former's answer.
 function fieldSampler({u, size, step, low}) {
-  const n = size.length, strides = [n, n * size[0], n * size[0] * (size[1] ?? 1)];
+  const n = size.length, strides = [n, n * size[0], n * size[0] * (size[1] ?? 1)], i0 = new Int32Array(n), w = new Float64Array(n), out = new Float64Array(n);
   return point => {
-    const f = point.map((p, a) => Math.min(Math.max((p - low[a]) / step[a], 0), size[a] - 1));
-    const i0 = f.map(Math.floor), w = f.map((v, a) => v - i0[a]), out = new Array(n).fill(0);
+    for (let a = 0; a < n; a++) {
+      const f = Math.min(Math.max((point[a] - low[a]) / step[a], 0), size[a] - 1);
+      i0[a] = f;  // its whole part, f being no less than 0
+      w[a] = f - i0[a];
+      out[a] = 0;
+    }
     for (let corner = 0; corner < 1 << n; corner++) {
       let weight = 1, offset = 0;
       for (let a = 0; a < n; a++) {
@@ -257,20 +279,20 @@ function fieldSampler({u, size, step, low}) {
 // An image brought onto another's grid through world coordinates, moved by a displacement (a function of the world
 // point) when one is given: what the viewer compares voxel by voxel.
 function resample(grid, image, nearest, displacement = null) {
-  if (image.rgb) {  // a photograph is resampled in grey, the mean of its colours
-    const grey = new Float32Array(image.data.length / 3);
-    for (let i = 0; i < grey.length; i++) grey[i] = (image.data[3 * i] + image.data[3 * i + 1] + image.data[3 * i + 2]) / 3;
-    image = {...image, data: grey, rgb: false};
+  if (image.rgb) {  // a photograph is resampled in gray, the mean of its colors
+    const gray = new Float32Array(image.data.length / 3);
+    for (let i = 0; i < gray.length; i++) gray[i] = (image.data[3 * i] + image.data[3 * i + 1] + image.data[3 * i + 2]) / 3;
+    image = {...image, data: gray, rgb: false};
   }
-  const n = grid.dims.length, [nx, ny, nz = 1] = grid.dims;
+  const n = grid.dims.length, [nx, ny, nz = 1] = grid.dims, m = grid.direction.map((v, i) => v * grid.spacing[i % n]);
   const out = nearest ? new image.data.constructor(nx * ny * nz) : new Float32Array(nx * ny * nz);
+  const at = indexer(image), point = new Float64Array(n), index = new Float64Array(n);  // written over at each voxel
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-    const index = n === 3 ? [i, j, k] : [i, j];
-    const point = grid.origin.map((o, r) => o + index.reduce((sum, v, c) => sum + grid.direction[r * n + c] * grid.spacing[c] * v, 0));
-    const shift = displacement ? displacement(point) : null;
-    out[i + nx * (j + ny * k)] = sample(image, toIndex(image, shift ? point.map((p, a) => p + shift[a]) : point), nearest);
+    for (let r = 0; r < n; r++) point[r] = grid.origin[r] + (n === 3 ? m[r * n] * i + m[r * n + 1] * j + m[r * n + 2] * k : m[r * n] * i + m[r * n + 1] * j);
+    if (displacement) { const shift = displacement(point); for (let r = 0; r < n; r++) point[r] += shift[r]; }
+    out[i + nx * (j + ny * k)] = sample(image, at(point, index), nearest);
   }
-  return {...grid, data: out, rgb: false};
+  return {...grid, data: out, rgb: false, components: 1};
 }
 
 // The voxel loops run in a worker, so that the page stays live while a fine level is resampled (millions of voxels):
@@ -283,14 +305,14 @@ function inWorker(kind, args) {
         const [grid, image, third, field] = args, moved = kind === "warp" ? fieldSampler(field) : null;
         const out = kind === "warp" ? {image: resample(grid, image, false, moved), labels: third ? resample(grid, third, true, moved) : null}
                                     : resample(grid, image, third);
-        postMessage([id, out, null]);
+        postMessage([id, out, null], [out, out.image, out.labels].flatMap(made => made?.data ? [made.data.buffer] : []));
       } catch (error) { postMessage([id, null, String(error)]); }
     };`;
-    const worker = new Worker(URL.createObjectURL(new Blob([[toIndex, sample, resample, fieldSampler].join("\n"), body], {type: "text/javascript"})));
+    const worker = new Worker(URL.createObjectURL(new Blob([[indexer, sample, resample, fieldSampler].join("\n"), body], {type: "text/javascript"})));
     worker.onmessage = ({data: [id, out, error]}) => { const [resolve, reject] = ON_GRID.jobs.get(id); ON_GRID.jobs.delete(id); error ? reject(new Error(error)) : resolve(out); };
     return worker;
   })();
-  return new Promise((resolve, reject) => { const id = ++ON_GRID.next; ON_GRID.jobs.set(id, [resolve, reject]); ON_GRID.worker.postMessage([id, kind, args]); });
+  return new Promise((resolve, reject) => { const id = ++ON_GRID.next; ON_GRID.jobs.set(id, [resolve, reject]); ON_GRID.worker.postMessage([id, kind, [{...args[0], data: null}, ...args.slice(1)]]); });  // the grid's voxels are not read
 }
 
 // An image on a grid: as it is when it is already on that grid (a label map stored on its image's), else resampled.
@@ -330,7 +352,7 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
   const levels = [base, moving, fixedLabels, movingLabels, result].map(image => image?.level ?? "").join();
   if (levels === drawn) return {same: true, levels};
   const out = {base: niftiUrl(base, "base.nii"), over: null, labels: [], points: [], result: !before, levels,
-               moved: movingLabels && new Set(movingLabels.data), refine: [base, moving, fixedLabels, movingLabels, result].some(image => image?.refinable)};
+               moved: movingLabels && distinct(movingLabels.data), refine: [base, moving, fixedLabels, movingLabels, result].some(image => image?.refinable)};
   // beside a result, both maps as they are scored: without the region the dataset leaves out (evaluation.stage_segmentation)
   const region = ignored && (await onGrid(base, ignored, true)).data;
   const scored = image => region ? {...image, data: image.data.map((v, i) => region[i] ? 0 : v)} : image;
@@ -357,6 +379,14 @@ async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "")
   out.region = !!region;
   out.has = {labels: !!(files.labels_fixed && (fixedLabels || !on)), points: !!files.points_fixed};
   return out;
+}
+
+// The values a label map holds: a run of one value is looked at once, for the millions of voxels of a map.
+function distinct(values) {
+  const found = new Set();
+  let last;
+  for (let i = 0; i < values.length; i++) if (values[i] !== last) found.add(last = values[i]);
+  return found;
 }
 
 // Nothing to show, or not yet: no image of a former case or method left behind, no legend, no slider.
@@ -452,8 +482,8 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
   await nv.loadVolumes([
     volumes.base,
     ...(volumes.over ? [{...volumes.over, opacity: Number(pick("look-blend").value)}] : []),
-    ...labels.map(([side, v]) => ({...v, colormap: COLOURS[side][0], cal_min: 0.5, cal_max: 1, opacity: 0.45})),
-    ...points.map(([side, v]) => ({...v, colormap: COLOURS[side][0], cal_min: 0.5, cal_max: 1, opacity: 1})),
+    ...labels.map(([side, v]) => ({...v, colormap: COLORS[side][0], cal_min: 0.5, cal_max: 1, opacity: 0.45})),
+    ...points.map(([side, v]) => ({...v, colormap: COLORS[side][0], cal_min: 0.5, cal_max: 1, opacity: 1})),
   ]);
   [volumes.base, volumes.over, ...labels.map(([, v]) => v), ...points.map(([, v]) => v)]  // NiiVue holds its own copy now
     .forEach(v => v?.url.startsWith("blob:") && URL.revokeObjectURL(v.url));
@@ -467,17 +497,17 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
   look.labels = nv.volumes.slice(first, first + labels.length);
   look.labels.forEach(volume => { volume.values = volume.img.slice(); });
   look.words = labels.length > 1 ? [words.truth, before ? words.other : words.carried(method)] : [words.truth];
-  const [ours, theirs] = look.labels.map(volume => new Set(volume.values));
+  const held = look.labels.map(volume => distinct(volume.values)), [ours, theirs] = held;
   look.uncounted = theirs ? uncounted(set, ours, volumes.moved ?? theirs, !before && lineIn(look.dataset, method)?.structures) : new Set();
   look.region = volumes.region;
-  const present = [...new Set(look.labels.flatMap(volume => [...new Set(volume.values)]))].filter(Boolean).sort((a, b) => a - b);
+  const present = [...new Set(held.flatMap(values => [...values]))].filter(Boolean).sort((a, b) => a - b);
   const names = typeof set.truth.labels === "object" ? set.truth.labels : {};
   const choice = pick("look-structure"), keep = choice.value;
   choice.innerHTML = `<option value="all">all</option>` + (labels.length > 1 ? `<option value="differences">differences</option>` : "") + present.map(k => `<option value="${k}">${k}${names[k] ? " " + esc(names[k]) : ""}</option>`).join("");
   choice.value = [...choice.options].some(option => option.value === keep) ? keep : "all";
   pick("look-pick").hidden = choice.options.length < 3;
-  pick("look-key").innerHTML = (points.length ? points  // the landmarks' colours; the label maps' are said by the view (structure)
-      .map(([side]) => `<span><i style="background:${COLOURS[side][1]}"></i>landmarks of ${esc(side === "fixed" ? words.truth : before ? words.other : words.carried(method))}</span>`).join("") : "")
+  pick("look-key").innerHTML = (points.length ? points  // the landmarks' colors; the label maps' are said by the view (structure)
+      .map(([side]) => `<span><i style="background:${COLORS[side][1]}"></i>landmarks of ${esc(side === "fixed" ? words.truth : before ? words.other : words.carried(method))}</span>`).join("") : "")
     + (annotated ? "" : `<span>No annotation to draw for this dataset.</span>`)
     + (labels.length ? `<span id="look-mode"></span>` : "");
   structure();
@@ -495,30 +525,30 @@ function windowed() {
   look.nv.updateGLVolume();
 }
 
-const scattered = v => 1 + (v * 97) % 255;  // a label's place in the colours, far from its neighbours'
-// A label map's structures, each in its own colour, and the names of those colours: [value, name] of each.
+const scattered = v => 1 + (v * 97) % 255;  // a label's place in the colors, far from its neighbors'
+// A label map's structures, each in its own color, and the names of those colors: [value, name] of each.
 const paint = (volume, value, colormap, top, opacity) => {
   for (let i = 0; i < volume.values.length; i++) volume.img[i] = value(i);
   Object.assign(volume, {colormap, cal_min: 0.5, cal_max: top, opacity});
 };
 const painted = (volume, opacity) => paint(volume, i => volume.values[i] ? scattered(volume.values[i]) : 0, "nih", 256, opacity);
-const colours = (nv, named) => { const lut = nv.colormap("nih"), at = v => 4 * Math.round((scattered(v) - 0.5) / 255.5 * 255);
+const colors = (nv, named) => { const lut = nv.colormap("nih"), at = v => 4 * Math.round((scattered(v) - 0.5) / 255.5 * 255);
   return named.map(([v, name]) => `<span><i style="background:rgb(${lut.slice(at(v), at(v) + 3).join(" ")})"></i>${esc(name)}</span>`).join(" "); };
 // The label maps on screen. One structure: the first map's alone in green, the second's alone in magenta, white where they agree.
-// All of them: each structure in its own colour, the second map's when there are two (a method's, not the ground truth's).
+// All of them: each structure in its own color, the second map's when there are two (a method's, not the ground truth's).
 // The differences: the voxels where the two maps disagree, of the structures Dice counts.
 function structure() {
   const choice = pick("look-structure"), k = choice.value, [a, b] = look.labels || [], [first, second] = look.words || [];
   if (!a) return;
   if (k === "differences") {
     const counted = v => look.uncounted.has(v) ? 0 : v;
-    paint(a, i => counted(a.values[i]) !== counted(b.values[i]) ? 1 : 0, COLOURS.moving[0], 1, 0.6);
-    paint(b, () => 0, COLOURS.moving[0], 1, 0);
+    paint(a, i => counted(a.values[i]) !== counted(b.values[i]) ? 1 : 0, COLORS.moving[0], 1, 0.6);
+    paint(b, () => 0, COLORS.moving[0], 1, 0);
   } else if (k !== "all") {
     paint(a, i => (a.values[i] === Number(k)) + 2 * (b?.values[i] === Number(k)), "compared", 3, 0.5);
-    if (b) paint(b, () => 0, COLOURS.moving[0], 1, 0);
+    if (b) paint(b, () => 0, COLORS.moving[0], 1, 0);
   } else {
-    if (b) paint(a, () => 0, COLOURS.fixed[0], 1, 0);
+    if (b) paint(a, () => 0, COLORS.fixed[0], 1, 0);
     painted(b ?? a, 0.4);
   }
   look.nv.updateGLVolume();
@@ -527,7 +557,7 @@ function structure() {
   pick("look-mode").innerHTML = (look.region ? "The region this dataset does not score is left out. " : "")
     + (k === "differences" ? "In magenta, the voxels where the two label maps disagree." + (left.length ? ` Not counted, one side having none: ${series(left)}.` : "")
     : k !== "all" ? `Structure ${esc(choice.selectedOptions[0].text)}: ${b ? `white where both have it, green only ${first}, magenta only ${esc(second)}` : `in green, from ${first}`}.${pick("look-row").textContent ? " The scores are the means over every structure." : ""}`
-    : `Each structure in its own colour, from ${esc(second ?? first)}${named.length > 24 ? "." : `: ${colours(look.nv, named)}`}`);
+    : `Each structure in its own color, from ${esc(second ?? first)}${named.length > 24 ? "." : `: ${colors(look.nv, named)}`}`);
 }
 
 function openViewer(dataset, pair, method = "identity") {
@@ -537,7 +567,7 @@ function openViewer(dataset, pair, method = "identity") {
   if (!pick("look-dataset").options.length)
     pick("look-dataset").innerHTML = ORDER.map(d => `<option value="${esc(d)}">${esc(SETS[d].title)}</option>`).join("");
   pick("look-dataset").value = dataset;
-  const about = `${set.anatomy} ${set.title}`.toLowerCase();  // the CT window a dataset opens in, that of its picture (thumbs.py)
+  const about = `${set.anatomy.join(" ")} ${set.title}`.toLowerCase();  // the CT window a dataset opens in, that of its picture (thumbs.py)
   if (changed) pick("look-blend").value = set.task === "synthesis" ? 1 : 0.5;  // a synthetic image alone; two images to align, half and half
   if (changed) pick("look-window").value = /\b(ears?|labyrinth|temporal bone|tooth|teeth|dental|implants?)\b/.test(about) ? "-400,1600" : /\b(lungs?|thorax|chest)\b/.test(about) ? "-1000,250" : "-175,275";
   const methods = [...new Set(set.board.map(l => l.method))].filter(m => m !== "identity")
@@ -552,7 +582,7 @@ function openViewer(dataset, pair, method = "identity") {
   show();
 }
 
-// One pair on, into the neighbouring dataset at either end.
+// One pair on, into the neighboring dataset at either end.
 function step(by) {
   const set = SETS[look.dataset], to = look.index + by;
   if (to >= 0 && to < set.cases.length) { look.index = to; return show(); }
@@ -560,118 +590,123 @@ function step(by) {
   if (next) openViewer(next, SETS[next].cases[by > 0 ? 0 : SETS[next].cases.length - 1], pick("look-method").value);
 }
 
-// KonfAI Edge, its elements and its engine, served here (VENDOR), loaded once a run box offers to run in the browser. A
-// box (view.js, inBrowser) holds what it was given and what its run made, its viewer drawing both.
-const EDGE = "/edge/";
-let edgeLoaded = null;
+// KonfAI Edge's block (its npm package, served here: VENDOR), loaded once a run box offers to run in the browser.
+let edgeLoaded = null;  // forgotten when it fails: the next box or the next press tries again
+const loaded = () => edgeLoaded ??= import("/npm/-fideus-labs/konfai-edge-0.1.0/js/konfai-elements.js").then(watched).catch(error => { edgeLoaded = null; throw error; });
 async function edge(box) {
-  box.given = {};
-  // the box speaks from the start: a case can be read while the engine loads
-  const said = box.said = (line, fraction) => {
-    line = /out of memory/i.test(line) ? "These images are too large for a browser: use 3D Slicer or the terminal." : line.replace(/[0-9a-f]{40,}/, "a file of the app");
-    const bar = box.querySelector("[data-edge-bar]");
-    bar.hidden = fraction === null; fraction > 0 && fraction < 1 ? bar.value = fraction : bar.removeAttribute("value");
-    box.querySelector("[data-edge-line]").textContent = line; };
-  box.addEventListener("progress", ({detail: {line, fraction}}) => {
-    const note = box.querySelector(":scope > p");
-    if (/no WebGPU/.test(line)) return note.textContent.includes(line) || (note.textContent += " " + line);  // said for good
-    // a loop's counter (KonfAI's "Name : 80% 52/65 [07:12<01:48, ...]") in words
-    const [, what, done, all, left] = line.match(/^\s*([^:]+?)\s*:.*?\d+%\s+(\d+)\/(\d+)\s+\[[^<]*<([^,\]]+)/) ?? [];
-    said(what ? `${what}: ${done} of ${all}, ${left} left` : line, fraction);
+  if (!box.querySelector("konfai-app")) return;  // a browser that cannot run it
+  weigh(box).catch(() => {});  // a word less
+  // a case given is run; the block says itself what stopped a run
+  box.querySelector("konfai-app").addEventListener("case", ({target}) => {
+    delete target.dataset.asked;
+    if (target.scoring) {  // a synthesis: scored as edgeCase says, until the reader gives another reference
+      target.evaluation.app = target.scoring;
+      target.evaluation.addEventListener("inputs", () => { target.evaluation.app = undefined; }, {once: true});
+    }
+    target.run().catch(() => {});
   });
-  // the app's description, which fetches it from Hugging Face: the bar says its download from the start
-  said("Fetching the app from Hugging Face...");
-  await (edgeLoaded ??= Promise.all([import(EDGE + "js/konfai-elements.js"), import(EDGE + "pkg/impact-reg.js")]));
-  box.querySelector("#edge-run").describe().then(() => box.busy || said("Ready to run.", null), error => said(failed(error), null));
+  await loaded();
+  if (!box.querySelector("konfai-app[data-formats]")) saveAs(box.querySelector("konfai-app"));
 }
-const IMAGE = /\.(mha|mhd|nii|nii\.gz|nrrd)$/i;
+// The app's images saved in the format the reader picks: KonfAI writes them again in this tab, what the page shows stays
+// as it is. An OME-Zarr store is a folder, which the reader chooses.
+function saveAs(app) {
+  const row = document.createElement("div"), kind = ext => ext === "ome.zarr" ? "omezarr" : ext;
+  const write = async ext => {
+    const {outputs, files} = app.ran.inference, {call} = await import("/npm/-fideus-labs/konfai-edge-0.1.0/js/konfai-elements.js"), folder = ext === "ome.zarr" ? await showDirectoryPicker({mode: "readwrite"}) : null;
+    row.lastChild.textContent = "Writing...";
+    for (const path of Object.values(outputs).flat()) {
+      const at = path.split("/").slice(5).join("/"), [name, stem, had] = /([^/]+?)\.(mha|nii|nii\.gz|nrrd|ome\.zarr)$/.exec(at) ?? [];
+      if (!name) continue;  // a transform has one format
+      const of = Object.values(outputs).some(all => all.length > 1) ? `${at.split("/").at(-2)}_` : "";  // several images: the case in each name
+      let made = Object.fromEntries(Object.entries(files).filter(([file]) => file === at || file.startsWith(`${at}/`)).map(([file, blob]) => [`Dataset/P000/${file.slice(at.length - name.length)}`, blob]));
+      const groups = {[stem]: {groups_dest: {[stem]: {transforms: {Write: {dataset: `./Saved:${kind(ext)}`}}}}}};
+      const config = {Transformer: {Dataset: {dataset_filenames: [`./Dataset:${kind(had)}`], groups_src: groups}}};
+      if (had !== ext) made = (await call("workflow", {files: {...made, "Transform.yml": new Blob([JSON.stringify(config)])}, config: "Transform.yml", models: []})).files;
+      made = Object.fromEntries(Object.entries(made).filter(([file]) => /^(Dataset|Saved)\/P000\//.test(file)).map(([file, blob]) => [of + file.split("/").slice(2).join("/"), blob]));
+      if (folder) await (await import("/npm/-fideus-labs/konfai-edge-0.1.0/js/folder.js")).saved(folder, made);
+      else {
+        const link = Object.assign(document.createElement("a"), {download: `${of}${stem}.${ext}`, href: URL.createObjectURL(made[`${of}${stem}.${ext}`])});
+        link.click();
+        setTimeout(URL.revokeObjectURL, 60000, link.href);
+      }
+    }
+    row.lastChild.textContent = "";
+  };
+  app.dataset.formats = "";
+  [row.className, row.hidden, row.style.alignItems] = ["tabs", true, "center"];
+  row.innerHTML = `<small>Save as</small>${["mha", "nii.gz", ...window.showDirectoryPicker ? ["ome.zarr"] : []].map(ext => `<button type="button" data-ext="${ext}">.${ext}</button>`).join("")}<small role="status"></small>`;
+  row.onclick = async ({target: {dataset: {ext}}}) => {
+    if (!ext) return;
+    row.inert = true;
+    await write(ext).catch(error => { row.lastChild.textContent = error.name === "AbortError" ? "" : error.message; });
+    row.inert = false;
+  };
+  app.saving.after(row);
+  new MutationObserver(() => { row.hidden = !app.ran; }).observe(app.saving, {attributes: true});  // set with each result
+}
+// What the page downloads to run the app, said before an image is given: its graph and its models.
+async function weigh(box) {
+  const [repository, app] = box.querySelector("konfai-app").getAttribute("ref").split(/[:#]/);
+  const files = await (await fetch(`${HUB}/api/models/${repository}/tree/main/${app}`)).json();
+  const bytes = files.reduce((sum, {path, size}) => sum + (/\/model\.onnx(\.data)?$|\.safetensors$/.test(path) ? size : 0), 0);
+  if (bytes > 1e6) box.querySelector("[data-edge-weight]").textContent = ` The app's models, ${bytes < 1e9 ? `${Math.round(bytes / 1e6)} MB` : `${(bytes / 1e9).toFixed(1)} GB`}, are downloaded once, then kept by this browser.`;
+}
+// The runs under way, at the bottom right of every page: Open brings a run's box back.
+async function watched() {
+  await import("/npm/-fideus-labs/konfai-edge-0.1.0/js/konfai-jobs.js");
+  const jobs = document.createElement("konfai-jobs");
+  jobs.addEventListener("open", event => {
+    const {method, config, way} = event.detail.element.closest(".run").dataset;
+    event.preventDefault();
+    inWindow(method, config, way);
+  });
+  document.body.append(jobs);
+}
 // A volume read by the viewer as a NIfTI File, as the engine takes it.
 const asFile = (image, name) => new File([nifti(image)], name);
-// A case of the dataset as the files the run takes, read as the viewer reads it.
+// A case of the dataset given to the block, every channel at the resolution it is stored in (coarser past what a page
+// holds), and its truth for the evaluation: the target image of a synthesis, the labels of a segmentation on the
+// image's grid, each structure the app writes under its value in the app, the others left out, and the region scored.
+const HELD = 2 ** 27;  // a CT of 512 x 512 x 300 fits
 async function edgeCase(button) {
-  const box = button.closest(".edge"), dataset = button.dataset.edgeCase, set = SETS[dataset], pair = set.cases[0];
-  const files = caseFiles(dataset, pair), hf = HF(dataset), read = path => path ? readStore(hf.corpus, path, set.channels || []) : null;
-  box.said(`Reading ${set.title}, case ${pair}, from Hugging Face...`, undefined);
-  const [image, moving] = await Promise.all([read(files.base), read(files.moving)]);
-  const given = set.task === "registration" ? {fixed: asFile(image, "fixed.nii"), moving: asFile(moving, "moving.nii")}
-    : {image: asFile(set.task === "synthesis" ? moving : image, "image.nii")};
-  const level = Math.max(image?.level ?? 0, moving?.level ?? 0);  // a case too large for the page is read coarser (STAGES)
-  await edgeGiven(box, given, `${set.title}, case ${pair}${level ? `, at 1/${2 ** level} of its resolution` : ""}`);
-}
-// The former result, nothing of which is the next image's: its file, the links that save it.
-function edgeForget(box) {
-  const saved = box.querySelector("[data-edge-save]");
-  saved.querySelectorAll("a").forEach(link => URL.revokeObjectURL(link.href));
-  saved.innerHTML = "";
-  box.result = null;
-}
-// What the box was given, by its step's key (image, fixed, moving), shown in its viewer; Run once an image is there.
-async function edgeGiven(box, files, named) {
-  const odd = !named && Object.values(files).find(file => !IMAGE.test(file.name));
-  if (odd) throw new Error(`${odd.name} is not read here. ${NIFTI}`);
-  if (!box.busy) box.said("", null);  // what was said of the image before
-  edgeForget(box);
-  Object.assign(box.given, files);
-  const pair = box.dataset.task === "registration", image = pair ? box.given.fixed : box.given.image, ready = pair ? box.given.fixed && box.given.moving : image;
-  box.querySelector("[data-edge-given]").textContent = named ?? [box.given.fixed, box.given.moving, box.given.image].filter(Boolean).map(f => f.name).join(", ");
-  box.querySelector("[data-edge-run]").disabled = !ready;
-  box.querySelector("[data-edge-hint]").textContent = ready ? "" : pair ? "Choose a fixed and a moving image first" : "Choose an image first";
-  if (files.image || files.fixed) await edgeView(box, [image]);
-}
-// The box's viewer: the image given and, over it, what the run made, the line moving how much of it shows.
-async function edgeView(box, volumes, over) {
-  const view = box.querySelector(".view"), blend = box.querySelector("[data-edge-blend]");
-  view.hidden = false;
-  if (!box.nv) {
-    box.nv = await planes(box.querySelector("[data-edge-canvas]"));
-    blend.oninput = () => box.nv.volumes.length > 1 && box.nv.setOpacity(1, Number(blend.value));
+  const box = button.closest(".edge"), dataset = button.dataset.edgeCase, set = SETS[dataset], pair = set.cases[0], line = box.querySelector("[data-edge-line]");
+  const files = caseFiles(dataset, pair), {corpus} = HF(dataset);
+  line.textContent = `Reading case ${pair} from Hugging Face...`;
+  const large = (await Promise.all([files.base, files.moving].filter(Boolean).map(path => pyramid(corpus, path)))).some(p => p?.voxels > HELD);
+  const read = path => path ? readStore(corpus, path, null, large ? undefined : WHOLE) : null;
+  let [image, moving, labels, ignored, mask] = await Promise.all([read(files.base), read(files.moving), read(set.task === "segmentation" && files.labels_fixed), read(files.ignore), read(files.mask)]);
+  if (!image || files.moving && !moving) throw Error("This case is not on Hugging Face.");
+  let scored = "";
+  if (labels) {
+    const to = set.matched?.[base(box.closest(".run").dataset.config)] ?? {};  // structures.match, at the site's build
+    const known = Object.keys(to).length, all = structuresOf(dataset).length;
+    if (known && known < all) scored = `, scored on the ${known} of its ${all} structures the app knows`;  // the boards count the others as missed
+    labels = {...labels, data: Int32Array.from(labels.data, v => to[v] ?? 0)};  // a copy: the viewer keeps the store it read; an app's values pass 255
   }
-  const segmentation = box.closest(".run") && METHODS[base(box.closest(".run").dataset.config)]?.task === "segmentation";
-  const url = file => ({url: URL.createObjectURL(file), name: file.name});
-  await box.nv.loadVolumes([...volumes.filter(Boolean).map(url), ...(over ? [{...url(over), opacity: Number(blend.value)}] : [])]);
-  const flat = box.nv.volumes[0].hdr.dims[0] === 2;
-  box.nv.setSliceType(flat ? box.nv.sliceTypeAxial : box.nv.sliceTypeMultiplanar);
-  if (flat && over) {  // NiiVue does not turn a 2D .mha as it turns a volume: the result lies on the image's grid
-    const [image, map] = box.nv.volumes;
-    map.hdr.affine = image.hdr.affine;
-    map.calculateRAS();
-    box.nv.updateGLVolume();
+  const inputs = set.task === "registration" ? [asFile(image, "fixed.nii"), asFile(moving, "moving.nii")] : [asFile(set.task === "synthesis" ? moving : image, "image.nii")];
+  const truth = set.task === "synthesis" ? image : labels && await onGrid(image, labels, true), level = Math.max(image.level, moving?.level ?? 0);
+  let region = truth && (ignored ?? mask) && await onGrid(image, ignored ?? mask, true);  // where it is scored, as evaluation's stage_segmentation and stage_synthesis do
+  if (set.task === "synthesis" && !region) scored = ", scored on the whole image";
+  if (ignored && region) region = {...region, data: region.data.map(v => v ? 0 : 1)};
+  // a synthesis is scored slice by slice: a whole body's scores take minutes
+  if (set.task === "synthesis" && truth.dims[2] > 256) scored += ". The result comes first, its scores take several minutes";
+  await loaded();  // the case may be read before the block is
+  const block = box.querySelector("konfai-app");
+  if (set.task === "synthesis") {  // PSNR and SSIM on the dataset's range (evaluation/synthesis.yml): the app's evaluation, given it
+    const [repository, app] = block.getAttribute("ref").split(/[:#]/);
+    const [about, evaluation] = await Promise.all(["app.json", "Evaluation.yml"].map(async name => {
+      const answer = await fetch(`${HUB}/${repository}/resolve/main/${app}/${name}`);
+      if (!answer.ok) throw Error(`Hugging Face does not give ${app}'s ${name}.`);
+      return answer.text();
+    }));
+    const ranged = evaluation.replace(/dynamic_range: .*/g, `dynamic_range: ${set.truth.dynamic_range ?? "None"}`);
+    block.scoring = {name: app, files: {"app.json": new File([about], "app.json"), "Evaluation.yml": new File([ranged], "Evaluation.yml")}};
   }
-  blend.parentElement.hidden = !over;
-  const key = box.querySelector("[data-edge-key]");
-  key.hidden = !(over && segmentation);
-  if (key.hidden) return;
-  const map = box.nv.volumes[1], names = METHODS[base(box.closest(".run").dataset.config)].labels ?? {};  // each structure in its colour, named
-  map.values = map.img.slice();
-  painted(map, Number(blend.value));
-  box.nv.updateGLVolume();
-  const present = [...new Set(map.values)].filter(Boolean).sort((a, b) => a - b);
-  key.innerHTML = `<summary>${present.length} structure${present.length === 1 ? "" : "s"} found, by colour</summary><p class="key">${colours(box.nv, present.map(k => [k, `${k} ${(names[k] ?? "").replaceAll("_", " ")}`]))}</p>`;
+  block.case = {inputs, references: [truth && asFile(truth, "truth.nii"), region && asFile(region, "scored.nii")].filter(Boolean), name: `${set.title}, case ${pair}`};
+  line.textContent = `${set.title}, case ${pair}${level ? `, at 1/${2 ** level} of its resolution` : ""}${scored}`;
 }
-// Run: the app on what was given, its result over the image.
-async function edgeRun(button) {
-  const box = button.closest(".edge"), run = box.querySelector("#edge-run"), start = performance.now();
-  const busy = on => { box.busy = on; box.querySelectorAll("[data-edge-run], [data-edge-case], [data-edge-file]").forEach(x => { x.disabled = on; }); };  // what is given stays what runs
-  busy(true);
-  try {
-    await customElements.whenDefined(run.localName);
-    const pair = box.dataset.task === "registration", keys = Object.keys(run.entries(await run.describe()) ?? {});
-    run.inputs = pair ? {Fixed: box.given.fixed, Moving: box.given.moving} : {[keys[0]]: box.given.image};
-    box.said("Running...", undefined);
-    const {outputs, files} = await run.run(), made = Object.values(outputs ?? {}).flat().map(path => Object.keys(files).find(file => path.endsWith(`/${file}`))).filter(Boolean);
-    const name = made.find(file => IMAGE.test(file));
-    edgeForget(box);
-    box.querySelector("[data-edge-save]").innerHTML = made.map(file => `<a class="btn" download="${esc(file.split("/").pop())}" href="${URL.createObjectURL(files[file])}">Save ${esc(file.split("/").pop())}</a>`).join("");
-    box.result = name && new File([files[name]], name.split("/").pop());
-    const seconds = ((performance.now() - start) / 1000).toFixed(1);
-    if (box.result) await edgeView(box, [pair ? box.given.fixed : box.given.image], box.result);
-    box.said(`Done in ${seconds} s.`, null);
-  } catch (error) {
-    box.said(failed(error), null);
-  } finally {
-    busy(false);
-  }
-}
+
 function wireViewer() {
   pick("look-method").onchange = pick("look-truth").onchange = () => show();
   pick("look-structure").onchange = () => structure();

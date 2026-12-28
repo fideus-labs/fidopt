@@ -6,10 +6,10 @@ and the scripts and templates it uses beside it.
 | Skill | What it does |
 |---|---|
 | `evaluate-method` | evaluates your method: development cases, the test cases, where it stands |
-| `add-method` | adds a published method, from its licences and training data to its rows |
+| `add-method` | adds a published method, from its licenses and training data to its rows |
 | `wrap-method` | makes an app of a tool that cannot be ported |
-| `verify-method` | reviews a method before it joins: licence, convention, pins, settings |
-| `add-dataset` | adds a dataset, from its licence to its independent review |
+| `verify-method` | reviews a method before it joins: license, convention, pins, settings |
+| `add-dataset` | adds a dataset, from its license to its independent review |
 | `correct-reference` | proposes a correction of a reference |
 | `score-and-boards` | changes a metric, the ranking or the site |
 

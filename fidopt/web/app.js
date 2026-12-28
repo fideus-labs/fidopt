@@ -3,15 +3,20 @@
 const HOME = document.title;
 let drawn = "", from = null;  // `from`: the last page drawn that was not a dataset's, the section a dataset's page lights
 async function route() {
-  const [path, board] = decodeURIComponent(location.hash).split("?");
+  let address = location.hash;
+  try { address = decodeURIComponent(address); } catch {}  // a stray % is read as it is: the page of that name is missing
+  const [path, board] = address.split("?");
   if (board === "research" || board === "official") RESEARCH = board === "research";  // otherwise the board stays, and the address says so
   else if (RESEARCH && !path.includes("/view/")) history.replaceState(null, "", `${path || "#/"}?research`);
   const [kind = "", name, part, pair, method] = path.replace(/^#\/?/, "").split("/");
   const page = !kind ? "home" : pages[kind] ? kind : "missing", viewing = part === "view";
   const key = [page, name, viewing ? "" : part, viewing ? "" : pair, RESEARCH].join("/");
   if (key !== drawn) {
+    const asked = location.hash, unread = page === "dataset" && await ROWS;
+    if (location.hash !== asked) return;  // the reader went elsewhere meanwhile
     drawn = key;
     pick("page").innerHTML = pages[page](name, part, pair);
+    if (unread) pick("page").prepend(Object.assign(document.createElement("p"), {className: "note", textContent: unread}));
     document.documentElement.classList.remove("routing");
     // after the page: its links open on the task the page has just entered. A dataset's page is its challenge's
     // leaderboard, opened from the leaderboards or from the datasets: the bar lights the section it was opened from.
@@ -24,7 +29,7 @@ async function route() {
     if (name === "filter") toShown();
     afterDraw(page, name, part, pair);
   }
-  if (viewing && SETS[name]) openViewer(name, pair, method);  // an address can name a result to look at
+  if (viewing && SETS[name]?.cases.some(c => slug(c) === pair)) openViewer(name, pair, method);  // an address can name a result to look at; a case since removed opens none
   else if (pick("look").open) { look.origin = location.hash; pick("look").close(); }  // Back, or another address, while one is looked at
 }
 
@@ -59,7 +64,9 @@ async function afterDraw(page, name, part, pair) {
   if (at) pick(at)?.scrollIntoView();
   sortable();
   if (page === "home") { drawGrid(); turn(); }
-  if (page === "dataset") drawCorrections();
+  const proposed = pick("corrections");  // read from Hugging Face, a request or more each: once they are near the screen
+  if (proposed) new IntersectionObserver((seen, watch) => { if (seen.some(at => at.isIntersecting)) { watch.disconnect(); drawCorrections(); } },
+    {rootMargin: "400px"}).observe(proposed);
   const find = pick("find");  // the datasets page's search: the cards whose words hold every word typed
   if (find) find.oninput = () => {
     const words = typed(find.value);
@@ -199,44 +206,63 @@ document.addEventListener("click", event => {
   for (const d of PICKED) if (SETS[d]?.task === inTask) PICKED.delete(d);
   ticked(inTask);
 });
+// The window over the page, a method's run box in it: the one asked for as it was left, or a new one. A box whose run
+// is asked or goes on, or whose result waits (konfai-jobs, viewer.js), stays behind it; any other leaves.
+const boxOf = html => document.createRange().createContextualFragment(html).firstElementChild;
+const goesOn = app => app && ("asked" in app.dataset || app.running || document.querySelector("konfai-jobs")?.has(app));
+function inWindow(name, config, way, focus) {
+  const over = pick("over"), boxes = [...over.querySelectorAll(".run")], at = {method: name, config, way};
+  const box = boxes.find(box => Object.keys(at).every(key => !at[key] || box.dataset[key] === at[key])) ?? boxOf(runBox(name, config, way, true));
+  for (const other of boxes) {
+    if (other === box) continue;
+    if (goesOn(other.querySelector("konfai-app"))) { other.hidden = true; continue; }
+    if (!box.isConnected && other.dataset.method === name) box.querySelector(".scene")?.replaceWith(other.querySelector(".scene"));  // the picture as the reader left it
+    other.remove();
+  }
+  box.hidden = false;
+  if (!box.isConnected) {
+    over.append(box);
+    if (way === "edge") edge(box.querySelector(".edge")).catch(error => { box.querySelector("[data-edge-line]").textContent = failed(error); });
+  }
+  over.ariaLabel = box.querySelector("h2").textContent;
+  if (!over.open) over.showModal();
+  if (focus) box.querySelector(focus).focus();
+}
 // A method's run box: another preset, another way to run it. Its picture stays as the reader
 // left it. The line over the picture follows the reader's hand.
 document.addEventListener("click", event => {
   const pressed = event.target.closest(".run button:is([data-config], [data-way])");
   if (!pressed) return;
-  const box = pressed.closest(".run"), key = "config" in pressed.dataset ? "config" : "way";
-  const next = document.createRange().createContextualFragment(runBox(box.dataset.method, pressed.dataset.config ?? box.dataset.config, pressed.dataset.way ?? box.dataset.way, !!box.closest("dialog"))).firstElementChild;
+  const box = pressed.closest(".run"), key = "config" in pressed.dataset ? "config" : "way", {method, config, way} = {...box.dataset, ...pressed.dataset};
+  if (box.closest("dialog") || way === "edge") return inWindow(method, config, way, `button.on[data-${key}]`);  // a run outlives the page it is asked from
+  const next = boxOf(runBox(method, config, way));
   next.querySelector(".scene")?.replaceWith(box.querySelector(".scene"));
   box.replaceWith(next);
-  const runs = next.querySelector(".edge");
-  if (runs) edge(runs).catch(error => { runs.querySelector("[data-edge-line]").textContent = failed(error); });
   next.querySelector(`button.on[data-${key}]`).focus();
 });
-// The box that runs a method in the browser (viewer.js, edge): a case of a dataset, the reader's files, Run.
+// The box that runs a method in the browser (viewer.js, edge): KonfAI Edge's block, given a case of a dataset.
 document.addEventListener("click", event => {
-  const button = event.target.closest(".edge button:is([data-edge-case], [data-edge-run])");
+  const button = event.target.closest(".edge button[data-edge-case]");
   if (!button) return;
-  const done = "edgeRun" in button.dataset ? edgeRun(button) : edgeCase(button);
-  done.catch(error => button.closest(".edge").said(failed(error), null));
-});
-document.addEventListener("change", event => {
-  const input = event.target.closest(".edge input[data-edge-file]");
-  if (input?.files.length) edgeGiven(input.closest(".edge"), {[input.dataset.edgeFile]: input.files[0]}).catch(error => input.closest(".edge").said(error.message, null));
+  const app = button.closest(".edge").querySelector("konfai-app");
+  button.disabled = true;  // while it is read: a second press would run it twice
+  app.dataset.asked = "";
+  edgeCase(button).catch(error => { delete app.dataset.asked; button.closest(".edge").querySelector("[data-edge-line]").textContent = failed(error); }).finally(() => { button.disabled = false; });
 });
 document.addEventListener("input", event => { if (event.target.matches(".scene input")) event.target.parentElement.style.setProperty("--x", `${event.target.value}%`); });
-// A card of the methods' catalogue opens its method over the page: its picture and where to run it, its page a link
+// A card of the methods' catalog opens its method over the page: its picture and where to run it, its page a link
 // away. A click that asks for another tab goes to that page. On a card, the line over the
 // picture follows the pointer.
 document.addEventListener("click", event => {
   const name = event.target.closest(".methods .method")?.dataset.method;
-  if (!name || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (!name || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest("footer a")) return;  // its license's text
   event.preventDefault();
-  const over = pick("over");
-  over.innerHTML = `<button class="shut" type="button" aria-label="Close">×</button>${runBox(name, undefined, "terminal", true)}`;
-  over.showModal();
+  inWindow(name);
 });
-document.addEventListener("click", event => { if (event.target.id === "over" || event.target.closest("#over .shut")) pick("over").close(); });  // its ground, or the cross
+document.addEventListener("click", event => { if (event.target.id === "over" || event.target.closest("#over .shut, #over a[href^='#/']")) pick("over").close(); });  // its ground, the cross, or a link to the page under it
 window.addEventListener("hashchange", () => pick("over").close());
+document.addEventListener("click", event => { const link = event.target.closest("a[href^=http]"); if (link && !link.target && !event.defaultPrevented && [...document.querySelectorAll("konfai-app")].some(goesOn)) { event.preventDefault(); open(link.href, "_blank", "noopener"); } });  // a run, or its result, ends with its page
+window.addEventListener("beforeunload", event => { if ([...document.querySelectorAll("konfai-app")].some(app => app.running)) event.preventDefault(); });  // a run ends with its page: the browser asks
 document.addEventListener("pointermove", event => {
   const line = event.pointerType === "mouse" && event.target.closest?.(".method")?.querySelector(".scene span"), r = line?.getBoundingClientRect?.();
   if (r) line.style.setProperty("--x", `${Math.max(0, Math.min(100, 100 * (event.clientX - r.left) / r.width))}%`);
@@ -255,7 +281,7 @@ document.addEventListener("click", async event => {  // a command's Copy button
   const plain = text => text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replaceAll("tumour", "tumor");  // IMPACT-Reg, impact_reg and ImpactReg are one name
   const input = pick("search"), list = pick("search-list"), items = [
     ...KNOWN.map(k => ["Method", title(appAt(k)), k, `#/method/${k}`]),
-    ...Object.entries(SETS).map(([k, x]) => [TASKS[x.task], x.title, k, `#/dataset/${k}`, structuresOf(k), `${x.modalities.map(m => MODALITY[m] ?? m).join(" ")} ${x.anatomy}`]),
+    ...Object.entries(SETS).map(([k, x]) => [TASKS[x.task], x.title, k, `#/dataset/${k}`, structuresOf(k), `${x.modalities.map(m => MODALITY[m] ?? m).join(" ")} ${x.anatomy.join(" ")}`]),
     ...Object.entries(TRACKS).map(([k, t]) => ["Leaderboard", t.title, k, trackLink(k)]),
   ].map(([kind, text, key, href, holds = [], what = ""]) => ({kind, text, href, holds: plain(holds.join(" ")),
     words: ` ${plain(`${key} ${text} ${key.replace(/[_-]|(?<=[a-z])(?=[A-Z])/g, " ")} ${what}`)}`}));  // LungCT is Lung CT too
@@ -279,6 +305,11 @@ pick("menu").onclick = event => event.currentTarget.setAttribute("aria-expanded"
 window.addEventListener("hashchange", route);
 window.addEventListener("resize", drawGrid);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) drawGrid(); });
+// The rows of the results, case by case: only a dataset's page shows them, and waits for them (route). Each line holds the
+// place of its rows in their file. Gives what to say when they could not be read.
+const ROWS = fetch(D.rows).then(reply => reply.json()).then(rows => {
+  for (const set of Object.values(SETS)) for (const line of linesOf(set)) line.rows = rows[line.rows];
+}).catch(() => "The results case by case could not be loaded: the site was just updated, or the connection failed. Reload the page.");
 hfBack().then(route);  // back from a sign-in with Hugging Face, the page the reader left
 if (THEIRS) fetch(THEIRS).then(reply => reply.json()).then(rows => {  // a dataset's page shows them once they are here
   for (const [name, each] of Object.entries(rows)) SETS[name].leaderboards.forEach((board, i) => board.rows = each[i]);

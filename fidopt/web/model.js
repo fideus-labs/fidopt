@@ -7,7 +7,7 @@ const SETS = D.datasets, TRACKS = D.tracks, METHODS = D.methods;
 // Where the rest of the project is: the code, the corpus, the documentation on its own host.
 const LINKS = {code: "https://github.com/fideus-labs/fidopt", data: "https://huggingface.co/datasets/fideus-labs/fidopt", docs: "https://docs.fidopt.io/"};
 
-// The tasks, as the descriptors and the tracks name them. In every list, a dataset whose licence admits it to a
+// The tasks, as the descriptors and the tracks name them. In every list, a dataset whose license admits it to a
 // public leaderboard comes before one shown apart.
 const TASKS = {registration: "Registration", segmentation: "Segmentation", synthesis: "Synthesis"};
 const taskOf = track => TRACKS[track].task ?? "registration";
@@ -93,8 +93,8 @@ const ORDER = [...new Set(BY_TRUTH.flatMap(t => TRACKS[t].datasets))].filter(d =
 const trackOf = dataset => Object.keys(TRACKS).find(t => TRACKS[t].datasets.includes(dataset));
 // A task's leaderboards, those ranked apart last.
 const tracksOf = task => BY_TRUTH.filter(t => taskOf(t) === task);
-// Two boards. The official one ranks the datasets whose licence admits them, as the paid service and any public
-// release of the data do; the research one ranks every dataset of the corpus, each showing its licence. An address
+// Two boards. The official one ranks the datasets whose license admits them, as the paid service and any public
+// release of the data do; the research one ranks every dataset of the corpus, each showing its license. An address
 // ending in "?research" or "?official" chooses; the choice stays while one moves through the site.
 let RESEARCH = false;
 const entered = datasets => datasets.filter(d => SETS[d]?.cases.length && (RESEARCH || SETS[d].admitted));
@@ -106,7 +106,7 @@ const rankedOn = track => trackBoard(track).filter(line => line.rank != null && 
 // checked against a program's output are ranked apart, never mixed in).
 const MODALITY = {us: "US", mr: "MR", pet: "PET", cbct: "CBCT", ct: "CT", microct: "micro-CT", fluorescence: "Fluorescence", spect: "SPECT",
                   fundus: "Fundus", xray: "X-ray", photo: "Photograph", shg: "SHG", brightfield: "Bright field",
-                  chlorophyll: "Chlorophyll fluorescence", optical: "Optical", sar: "SAR", em: "EM", "electron microscopy": "EM",
+                  chlorophyll: "Chlorophyll fluorescence", optical: "Optical", sar: "SAR", em: "EM",
                   histology: "Histology", microscopy: "Microscopy", dermoscopy: "Dermoscopy", endoscopy: "Endoscopy"};
 // the words of an anatomy that place it in each region
 const REGION = {head: /^head|brain|cortex|tongue|eye|orbit/, thorax: /thorax|lung|heart|breast|whole body/, abdomen: /abdomen|liver|colon|whole body/,
@@ -114,14 +114,14 @@ const REGION = {head: /^head|brain|cortex|tongue|eye|orbit/, thorax: /thorax|lun
 // The structures a dataset's labels name, in words: "kidney left".
 const structuresOf = d => typeof SETS[d].truth?.labels === "object" ? Object.values(SETS[d].truth.labels).map(n => n.replaceAll("_", " ")) : [];
 // The words a dataset is found by: its name, its anatomy, its images and its structures.
-const wordsOf = d => { const set = SETS[d]; return `${d} ${set.title} ${set.anatomy} ${set.modalities.join(" ")} ${structuresOf(d).join(" ")}`.toLowerCase(); };
+const wordsOf = d => { const set = SETS[d]; return `${d} ${set.title} ${set.anatomy.join(" ")} ${set.modalities.join(" ")} ${structuresOf(d).join(" ")}`.toLowerCase(); };
 // The grades of what a board ranks: its labels and landmarks, not the other label sets it only shows.
 const rankedGrades = d => ["labels", "landmarks", "target"].map(k => SETS[d].truth.quality?.[k]).filter(Boolean);
 // Do its terms let anyone use it, whatever the use (its corpus repository follows).
-const isOpen = d => (SETS[d]?.use ?? "open") === "open";
-// How a dataset is found on the datasets page: every dataset of the corpus, whatever its licence, by what it is.
-const FAMILY = {xr: "xray", pet: "nuclear", spect: "nuclear", fluorescence: "microscopy", em: "microscopy", shg: "microscopy", brightfield: "microscopy",
-                histology: "microscopy", "electron microscopy": "microscopy", fundus: "photo", optical: "photo", sar: "photo", dermoscopy: "photo", endoscopy: "photo"};
+const isOpen = d => !SETS[d]?.restriction;
+// How a dataset is found on the datasets page: every dataset of the corpus, whatever its license, by what it is.
+const FAMILY = {pet: "nuclear", spect: "nuclear", fluorescence: "microscopy", chlorophyll: "microscopy", em: "microscopy", shg: "microscopy", brightfield: "microscopy",
+                histology: "microscopy", fundus: "photo", optical: "photo", sar: "photo", dermoscopy: "photo", endoscopy: "photo"};
 const family = modality => FAMILY[modality] ?? modality;
 const BROWSE = {
   task: {title: "Task", options: TASKS, of: d => [SETS[d].task]},
@@ -130,12 +130,12 @@ const BROWSE = {
              of: d => [...new Set(SETS[d].modalities.map(family))]},
   region: {title: "Region", options: {head: "Head and neck", thorax: "Thorax", abdomen: "Abdomen", pelvis: "Pelvis", spine: "Spine", limbs: "Limbs",
                                       cell: "Cells", other: "Other"},
-           of: d => (found => found.length ? found : ["other"])(Object.keys(REGION).filter(r => REGION[r].test(SETS[d].anatomy)))},
+           of: d => (found => found.length ? found : ["other"])(Object.keys(REGION).filter(r => SETS[d].anatomy.some(a => REGION[r].test(a))))},
   // the best grade of what ranks it: a synthesis is checked against a real image, that nobody annotated
   truth: {title: "Ground truth", options: {people: "By people", checked: "Checked by people", image: "A real image", released: "As released", program: "By a program"},
           of: d => { const held = rankedGrades(d); return [held.every(grade => MADE.has(grade)) ? "program" : SETS[d].task === "synthesis" ? "image"
             : held.includes("expert") ? "people" : held.includes("semi-automatic") ? "checked" : "released"]; }},
-  licence: {title: "Licence", options: {open: "Open", restricted: "Restricted"}, of: d => [isOpen(d) ? "open" : "restricted"]},
+  license: {title: "License", options: {open: "Open", restricted: "Restricted"}, of: d => [isOpen(d) ? "open" : "restricted"]},
   dimension: {title: "Images", options: {3: "3D", 2: "2D"}, of: d => [String(SETS[d].dimension ?? 3)]},
 };
 const EVERY = Object.fromEntries(Object.keys(BROWSE).map(f => [f, "all"]));
@@ -177,16 +177,21 @@ function leaderboard(datasets) {
 }
 
 // A method's KonfAI app, which its name is (<repository>:<App>[#<preset>], as konfai-apps takes it): its folder on
-// Hugging Face, and what runs it on one case at the benchmark's settings, the command for a terminal and the lines for
-// Python, with the --set its app.json gives every run of the benchmark ("set" in its app.json).
+// Hugging Face, and what runs it on one case at the benchmark's settings ("set" in its app.json): the package to install,
+// the command for a terminal and the lines for Python. A registration app runs through impact-reg-konfai, which refuses
+// one of 2-D images only.
 function appOf(method) {
   const info = factsOf(method), ref = base(method), [repo, folder] = ref.split(":");
   // a setting the benchmark fills per pair ({fixed_modality}, {registration}) is left to the app's default
   const set = (info.set ?? []).filter(x => !x.includes("{")), gpu = info.device === "gpu";
-  const files = (info.task ?? "registration") !== "registration" ? ["image.nii.gz", ...(info.protocols?.length ? ["points.fcsv"] : [])]
-    : ["fixed.nii.gz", "moving.nii.gz", ...(info.masks === "required" ? ["fixed_mask.nii.gz", "moving_mask.nii.gz"] : [])];
-  return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`,
-          command: `konfai-apps infer ${method} ${files.map(f => `-i ${f}`).join(" ")} -o out${gpu ? " --gpu 0" : ""}${set.map(x => ` --set=${x}`).join("")}`,
+  const pair = (info.task ?? "registration") === "registration", masks = info.masks === "required";
+  const register = pair && String(info.dimensions) !== "2";
+  const prompts = info.protocols?.length ? ["points.fcsv"] : [], files = !pair ? ["image.nii.gz", ...prompts]
+    : ["fixed.nii.gz", "moving.nii.gz", ...(masks ? ["fixed_mask.nii.gz", "moving_mask.nii.gz"] : [])];
+  const run = register ? `impact-reg-konfai register ${method} -f fixed.nii.gz -m moving.nii.gz${masks ? " --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz" : ""}`
+    : `konfai-apps infer ${method} ${files.map(f => `-i ${f}`).join(" ")}`;
+  return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`, pip: register ? "impact-reg-konfai" : "konfai-apps",
+          command: `${run} -o out${gpu ? " --gpu 0" : ""}${set.map(x => ` --set=${x}`).join("")}`,
           python: `from pathlib import Path\nfrom konfai_apps import KonfAIApp\n\napp = KonfAIApp(\n    "${method}",\n    download=False,\n    force_update=False,\n)\n`
             + `app.infer(\n    [${files.map(f => `[Path("${f}")]`).join(", ")}],\n    output=Path("out"),${gpu ? " gpu=[0]," : ""}`
             + `${set.length ? `\n    config_overrides=${JSON.stringify(set)},` : ""}\n)`};
@@ -207,7 +212,12 @@ const configurations = card => D.known[card].runs.map(run => [run.split("#")[1] 
 
 // A dataset's lines, its automatic board's and those of each protocol prompted methods ran under
 const linesOf = set => [...set.board, ...Object.values(set.prompted ?? {}).flat()];
-const rankedSets = name => entered(Object.keys(SETS)).filter(d => linesOf(SETS[d]).some(l => known(l.method) === name && l.rank != null)).length;
+// How many datasets each method is ranked on, under the board in force: one reading of the boards for them all.
+const rankedSets = () => {
+  const count = {};
+  for (const d of entered(Object.keys(SETS))) for (const k of new Set(linesOf(SETS[d]).filter(l => l.rank != null).map(l => known(l.method)))) count[k] = (count[k] ?? 0) + 1;
+  return count;
+};
 
 // The methods page's filters: each facet's options with what a method answers, a method without a restriction
 // answering every option. The sort: by name, or by the datasets it is ranked on under the board in force.
@@ -218,7 +228,7 @@ const METHOD_FACETS = {
   modality: {...BROWSE.modality, of: m => m.modalities ? [...new Set(m.modalities.map(family))] : Object.keys(BROWSE.modality.options)},
   region: {title: "Region", options: Object.fromEntries([...new Set(KNOWN.flatMap(k => about(k).anatomy ?? []))].sort().map(x => [x, x[0].toUpperCase() + x.slice(1)])),
            of: m => m.anatomy ?? Object.keys(METHOD_FACETS.region.options)},
-  licence: {title: "Licence", options: {open: "Open", other: "Other"}, of: m => [m.open ? "open" : "other"]},
+  license: {title: "License", options: {open: "Open", other: "Other"}, of: m => [m.restriction ? "other" : "open"]},
 };
 const SORTS = {name: "Name", ranked: "Datasets ranked on"};
 const methodsMatching = choice => KNOWN.filter(k => Object.entries(METHOD_FACETS)
@@ -226,7 +236,7 @@ const methodsMatching = choice => KNOWN.filter(k => Object.entries(METHOD_FACETS
 
 // A method by its name and how it is run, [name, how]. Its app names it (app.json's display_name, whose words after
 // the last comma say how it is run: "…, KonfAI port"), with its preset's name where it is run through one; a method
-// that is no app the catalogue knows keeps the name its rows give it.
+// that is no app the catalog knows keeps the name its rows give it.
 function named(method, dataset) {
   // The reference: the zero field, within one modality the source as given; a segmentation has none, only its ground truth.
   if (method === "identity") return [{synthesis: "Source as given", segmentation: "No method"}[SETS[dataset]?.task] ?? "No registration", ""];

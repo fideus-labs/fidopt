@@ -27,10 +27,11 @@
  {"@type": "WebSite", "@id": "https://fidopt.io/#website", "name": "fidopt", "url": "https://fidopt.io/", "description": "A frictionless research exchange for biomedical image registration, segmentation and synthesis.", "inLanguage": "en", "publisher": {"@id": "https://fideus.io/#organization"}},
  {"@type": "Organization", "@id": "https://fideus.io/#organization", "name": "Fideus Labs", "url": "https://fideus.io/", "email": "info@fideus.io", "telephone": "+1-919-213-1134", "address": {"@type": "PostalAddress", "streetAddress": "800 Park Offices Drive, Suite 3402", "addressLocality": "Durham", "addressRegion": "NC", "postalCode": "27713", "addressCountry": "US"}, "contactPoint": {"@type": "ContactPoint", "contactType": "general inquiries", "email": "info@fideus.io", "telephone": "+1-919-213-1134", "url": "https://fidopt.io/contact/", "availableLanguage": "English"}, "sameAs": ["https://github.com/fideus-labs", "https://huggingface.co/fideus-labs"]},
  {"@type": "SoftwareApplication", "name": "fidopt", "url": "https://fidopt.io/", "applicationCategory": "ScientificApplication", "operatingSystem": "Linux, macOS, Windows", "softwareHelp": {"@type": "CreativeWork", "url": "https://docs.fidopt.io/"}, "downloadUrl": "https://pypi.org/project/fidopt/", "license": "https://spdx.org/licenses/Apache-2.0.html", "description": "Tune your biomedical image registration, segmentation and synthesis method, or find the very best analysis method for your datasets.", "author": {"@id": "https://fideus.io/#organization"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "sameAs": ["https://github.com/fideus-labs/fidopt", "https://pypi.org/project/fidopt/"]},
- {"@type": "WebAPI", "name": "fidopt API", "description": "The leaderboards, datasets and methods of fidopt as JSON, read-only and with no key.", "url": "https://fidopt.io/api/v1/index.json", "documentation": "https://docs.fidopt.io/api", "provider": {"@id": "https://fideus.io/#organization"}}]}</script>
+ {"@type": "WebAPI", "name": "fidopt API", "description": "The leaderboards, datasets and methods of fidopt as JSON, read-only and with no key.", "url": "https://fidopt.io/api/v2/index.json", "documentation": "https://docs.fidopt.io/api", "provider": {"@id": "https://fideus.io/#organization"}}]}</script>
 <!-- the page draws at once: the data and the scripts, named by their content and kept by the browser, come after it -->
 <link rel="preload" href="__DATAFILE__" as="fetch" crossorigin>
 <link rel="preload" href="__APPFILE__" as="script">
+<link rel="preload" href="__ROWSFILE__" as="fetch" crossorigin fetchpriority="low">
 <script>if (location.hash.length > 2) document.documentElement.classList.add("routing");  // another page than home: none until the app draws it</script>
 <style>
 /*STYLE*/
@@ -55,7 +56,7 @@
   <nav aria-label="About"><h2>About</h2><a href="#/about">About</a><a href="https://docs.fidopt.io/protocol.html" rel="noopener">Protocol</a><a href="#/contact">Contact</a><a href="#/privacy">Privacy</a><a href="https://fideus.io/terms" rel="noopener">Terms of Use</a><a href="sitemap.xml">Sitemap</a></nav>
   <nav aria-label="Code"><h2>Code</h2><a href="https://github.com/fideus-labs" rel="noopener">Fideus Labs on GitHub</a><a href="https://github.com/fideus-labs/fidopt" rel="noopener">GitHub</a><a href="https://docs.fidopt.io/api" rel="noopener">API</a><a href="openapi.json">OpenAPI</a><a href="llms.txt">llms.txt</a></nav>
 </div></footer>
-<dialog id="over" aria-labelledby="over-title"></dialog>
+<dialog id="over"><button class="shut" type="button" aria-label="Close">×</button></dialog>
 <dialog id="look" aria-labelledby="look-title">
   <header>
     <div><div class="eyebrow" id="look-set"></div><h2 id="look-title"></h2></div>

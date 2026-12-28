@@ -1,6 +1,6 @@
 name: publish
 
-# A tag v<version> publishes that version of the package to PyPI.
+# A tag v<version> publishes that version of the package to PyPI, once its tests have passed: a version sent is never replaced.
 on:
   push:
     tags: ["v*"]
@@ -9,6 +9,9 @@ permissions:
   contents: read
 
 jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
   build:
     runs-on: ubuntu-24.04
     steps:
@@ -41,7 +44,7 @@ jobs:
           path: dist/*
 
   publish:
-    needs: build
+    needs: [tests, build]
     runs-on: ubuntu-24.04
     # PyPI trusts this workflow in this environment (a trusted publisher): no token is stored
     environment: pypi

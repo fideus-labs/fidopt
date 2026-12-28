@@ -29,8 +29,8 @@ const meanPlace = line => line.rank ?? Object.values(line.ranks || {}).reduce((a
 // lines the test does not tell it from, and over several datasets the mean of those places, low and high (PROTOCOL 5).
 const ci = (l, k) => l.ci?.[k] == null ? "" : `<small class="ci" title="The 95% interval of the mean: a single case can lie further"> ±${num(l.ci[k], digitsOf(k, l[k]))}</small>`;
 const tied = l => l.places && l.places[0] !== l.places[1];
-const TIED = "The test does not tell it from the methods in these places: it could hold any of them";
-// A line's place, coloured when it is sure of it; or the places it could hold ("2–4"), of no colour.
+const TIED = "Tied with the methods in these places: of two, the test does not find the higher better on the main measure. It could hold any of them";
+// A line's place, colored when it is sure of it; or the places it could hold ("2–4"), of no color.
 const heldPlace = (lines, l) => tied(l) ? `<span class="pos" title="${TIED}">${l.places[0]}–${l.places[1]}</span>` : pos(place(lines, l));
 const spread = l => tied(l) ? `<small class="ci" title="${TIED}">${l.places[0]}–${l.places[1]}</small>` : "";
 function range(datasets, line) {
@@ -53,7 +53,7 @@ const FAILS = {registration: "A failed pair counts as not registered.", segmenta
 // Where a ranking's rules are told, under each.
 const RULES = `<a href="${LINKS.docs}read.html#read-a-line" rel="noopener">How to read a line</a>, <a href="${LINKS.docs}protocol.html" rel="noopener">the rules</a>.`;
 // What keeps a line off a ranking, in a few words.
-const cause = (d, l) => l.tier === 2 ? "challenge settings" : l.below_zero ? "no better than no registration" : l.cases < l.of ? `${l.cases} of ${noun(d, l.of)}`
+const cause = (d, l) => l.tuned ? "challenge settings" : l.below_zero ? "no better than no registration" : l.cases < l.of ? `${l.cases} of ${noun(d, l.of)}`
   : l.failed === l.of ? `failed on every ${NOUN[SETS[d].task]}` : lacks(d, l).length ? `does not write ${some(lacks(d, l))}, which the methods ranked do` : "";
 // The structures the ranked lines are scored on and this one does not write.
 const lacks = (d, l) => Object.keys((l.structures && ranked(d).find(o => o.structures)?.structures) ?? {}).filter(s => !(s in l.structures));
@@ -80,7 +80,7 @@ function answer(lines, dataset, over) {
   if (over) return `<p class="answer">${series(first.map(name))} ${one ? "leads, with" : "share"} the best mean rank over the ${over} datasets.</p>`;
   const close = lines.filter(l => !first.includes(l) && l.places?.[0] === 1);
   return `<p class="answer">${series(first.map(name))} ${one ? "leads" : "share first place"}${close.length ? `; ${series(close.map(name))} `
-    + `${close.length > 1 ? "are" : "is"} tied with ${one ? "it" : "them"}: the test cannot tell them apart` : ""}.</p>`;
+    + `${close.length > 1 ? "are" : "is"} tied with ${one ? "it" : "them"}: the test does not find ${one ? "it" : "them"} better on the main measure` : ""}.</p>`;
 }
 
 const howToRead = () => `<a href="${DOCS("read", "read-a-line")}" rel="noopener">How to read a line</a>.`;
@@ -90,7 +90,7 @@ const orderedBy = d => { const keys = orderedOn(d), names = series(keys.map(k =>
     + `${AIM[SETS[d].task]}${keys.includes("sdlogj") ? ", and a smooth deformation" : ""}. ± is the 95% interval of the mean. ${howToRead()}</p>`; };
 // Under a table whose lines can be tied: what the places of a tied line say.
 const tieLine = lines => { const first = lines.find(tied);
-  return first ? `<p class="small">${first.places[0]}–${first.places[1]}: the places a method could hold. The test does not tell it from the methods there.</p>` : ""; };
+  return first ? `<p class="small">${first.places[0]}–${first.places[1]}: the places a method could hold. It is tied with the methods there: of two, the test does not find the higher better on the main measure.</p>` : ""; };
 
 // A dataset's leaderboard, on its page and on that of a problem it is alone in: how it is ordered, who leads, its results.
 const datasetBoard = d => { const lines = ranked(d);
@@ -108,7 +108,7 @@ function placesTable(datasets, lines) {
     + datasets.map(d => `<th class="wrap">${setLink(d)}<br>${esc(label(mainMetric(d), d))} ${arrow(METRIC[mainMetric(d)].better)}${SETS[d].admitted ? "" : `<br>${apart(d)}`}</th>`).join("") + `</tr></thead>`;
   const row = (line, i) => { const r = provisional ? "" : range(datasets, line);
     return `<tr><td class="c">${provisional ? `<span class="pos">${i + 1}</span>` : pos(place(lines, line))}</td>`
-      + `<td class="name">${methodLink(line.method, datasets[0], false)}${unopen(datasets.map(d => lineOf(d, line.method)?.licence).find(Boolean))}</td><td class="n${provisional ? " soft" : ""}">${num(meanPlace(line), 2)}${r ? ` <small class="range">${r}</small>` : ""}</td>`
+      + `<td class="name">${methodLink(line.method, datasets[0], false)}${unopen(datasets.map(d => lineOf(d, line.method)?.restriction).find(Boolean))}</td><td class="n${provisional ? " soft" : ""}">${num(meanPlace(line), 2)}${r ? ` <small class="range">${r}</small>` : ""}</td>`
       + (provisional ? `<td class="n soft">${covered(line)} of ${datasets.length}</td>` : "")
       + datasets.map(d => scoreCell(d, line.method, best[d])).join("") + `</tr>`; };
   const bracketed = shownLines.some(l => datasets.some(d => { const of = lineOf(d, l.method); return of && of.rank == null && of.cases === of.of; }));
@@ -121,7 +121,7 @@ function placesTable(datasets, lines) {
   const example = top.map(l => range(datasets, l)).find(Boolean);
   return `<p class="small">Ordered by the mean rank over the ${datasets.length} datasets: the mean of a method's places on them. ${howToRead()}</p>`
     + answer(top, datasets[0], datasets.length) + table(top)
-    + (example ? `<p class="small">${example} beside a mean rank: the mean of the places the method could hold on each dataset, lowest and highest, where the test does not tell it from others.</p>` : "")
+    + (example ? `<p class="small">${example} beside a mean rank: the mean of the places the method could hold on each dataset, lowest and highest, where it is tied with others.</p>` : "")
     + notRanked(lines.filter(l => l.rank == null && covered(l)).sort((a, b) => covered(b) - covered(a)).map(l => `${methodLink(l.method, datasets[0], false)} `
       + `<span class="small">ranked on ${covered(l)} of the ${datasets.length} datasets</span>`));
 }
@@ -140,8 +140,8 @@ const ranking = (datasets, lines, here) => {
 const boardLink = path => {
   const more = Object.keys(SETS).filter(d => SETS[d].task === inTask && SETS[d].cases.length && !SETS[d].admitted).length, held = `${more} ${TASKS[inTask].toLowerCase()} dataset${more === 1 ? "" : "s"}`;
   return !more && !RESEARCH ? "" : `<p class="small">${RESEARCH
-    ? `This is the research board: it also ranks the ${held} the official one leaves out, for their licence or until they are accepted. <a href="${esc(path)}?official">Back to the official board</a>`
-    : `The official board leaves out ${held}, for their licence or until they are accepted. <a href="${esc(path)}?research">The research board</a> ranks them too.`}</p>`; };
+    ? `This is the research board: it also ranks the ${held} the official one leaves out, for their license or until they are accepted. <a href="${esc(path)}?official">Back to the official board</a>`
+    : `The official board leaves out ${held}, for their license or until they are accepted. <a href="${esc(path)}?research">The research board</a> ranks them too.`}</p>`; };
 const onBoard = () => RESEARCH ? ` <span class="dim">Research board</span>` : "";
 
 // A choice among datasets or methods: one row a facet, each option with the number it would leave; `first`, a row of
@@ -159,11 +159,11 @@ function facetRows(choice, facets, link, count, first = "") {
 
 // The first lines of a dataset's ranking, as a list: each with the place it holds (the places it could hold where the
 // test does not tell it from others), its name (how it runs the model, where two of them run it) and its score
-// on the main measure, the best of the ranked lines marked as in the dataset's table; its licence when it is not open.
+// on the main measure, the best of the ranked lines marked as in the dataset's table; its license when it is not open.
 function podium(d, n) {
   const lines = ranked(d).toSorted((a, b) => a.rank - b.rank), key = mainMetric(d), top = bestOf(lines, [key]), first = lines.slice(0, n).map(l => [l, ...named(l.method, d)]);
   const who = (name, how) => esc(name) + (how && first.filter(x => x[1] === name).length > 1 ? `<small>${esc(how)}</small>` : "");
-  return `<ol class="podium">${first.map(([l, name, how]) => `<li>${heldPlace(lines, l)}<span class="who">${who(name, how)}${l.licence ? `<small>${esc(l.licence)}</small>` : ""}</span><b${isBest(top, key, l) ? ` class="best"` : ""}>${shown(key, l[key])}</b></li>`).join("")}</ol>`;
+  return `<ol class="podium">${first.map(([l, name, how]) => `<li>${heldPlace(lines, l)}<span class="who">${who(name, how)}${l.restriction ? `<small>${esc(l.restriction)}</small>` : ""}</span><b${isBest(top, key, l) ? ` class="best"` : ""}>${shown(key, l[key])}</b></li>`).join("")}</ol>`;
 }
 // The measure a dataset's scores are in, and which way is better.
 const measure = d => `${esc(label(mainMetric(d), d))} ${arrow(METRIC[mainMetric(d)].better)}`;
@@ -203,13 +203,13 @@ const isBest = (top, k, l) => top[k] !== undefined && formatted(k, l[k]) === top
 // A dataset's results: grouped by what the numbers say, no registration under them; apart, the results run with a
 // challenge's settings, and folded, those that are not ranked (pairs still missing). A line that failed everywhere is not on the site (site.py). An older
 // run of a method, once a later one is ranked, is not shown: a board says where a method stands, not where it stood.
-function resultsTable(name) {
-  const set = SETS[name], lines = set.board, main = mainMetric(name), skipped = set.unranked || [], reg = set.task === "registration", word = NOUN[set.task];
+function resultsTable(name, lines = SETS[name].board) {
+  const set = SETS[name], main = mainMetric(name), skipped = set.unranked || [], reg = set.task === "registration", word = NOUN[set.task];
   const others = Object.keys(METRIC).filter(k => k !== main && k !== "sdlogj" && lines.some(l => l[k] != null));
   const starred = ranked(name).length ? others.filter(k => !orderedOn(name).includes(k)) : [];
-  const top = lines.filter(l => l.rank != null), tuned = lines.filter(l => l.tier === 2);
+  const top = lines.filter(l => l.rank != null), tuned = lines.filter(l => l.tuned);
   const placed = new Set(top.map(l => l.method));  // a whole unranked run is left out where the method has a ranked line, a later run's
-  const rest = lines.filter(l => l.rank == null && l.tier !== 2 && l.method !== "identity" && !(l.cases === l.of && placed.has(l.method))), reference = zero(name);
+  const rest = lines.filter(l => l.rank == null && !l.tuned && l.method !== "identity" && !(l.cases === l.of && placed.has(l.method))), reference = zero(name);
   const machines = [...new Set(top.map(l => l.machine))], short = m => (D.machines[m]?.title ?? m).split(", ").slice(0, 2).join(", ");
   const days = top.map(l => l.date).filter(Boolean).sort();
   const smooth = reg ? ["sdlogj", "folds"] : [];  // a registration's regularity; a label map or an image has none
@@ -224,16 +224,16 @@ function resultsTable(name) {
     + `<th data-key="ram_mb" class="n" title="Peak RAM of the method's processes on its largest case">RAM GB</th><th data-key="vram_mb" class="n" title="Peak GPU memory of the method's processes on its largest case">GPU GB</th>${byMachine ? `<th data-key="machine">Machine</th>` : ""}</tr></thead>`;
   const tags = l => [
     l.cases < l.of && tag(`${l.cases}/${noun(name, l.of)}`, "warn"),
-    l.tier === 2 && tag("challenge settings", "", presetOf(l.method)?.summary),
+    l.tuned && tag("challenge settings", "", presetOf(l.method)?.summary),
     l.below_zero && tag("no better than no registration", "warn", `Not ranked: its ${label(main, name)} does not beat ${title("identity", name).toLowerCase()}'s.`),
-    unopen(l.licence),
+    unopen(l.restriction),
     l.coverage && l.coverage[0] < l.coverage[1] && tag(`${l.coverage[0]} of ${l.coverage[1]} structures`, "", "Scored on the structures it writes; the dataset's others are left out of its score, not counted at 0."),
     l.failed && tag(`${l.failed} failed`, "bad", FAILS[set.task]),
     l.notes.length && tag("note", "warn", l.notes.map(n => n.note).join(" ")),
   ].filter(Boolean).join("");
   const row = byMachine => l => {
     const identity = l.method === "identity";
-    return `<tr class="${identity ? "ref" : l.rank == null && l.tier !== 2 ? "off" : ""}">`
+    return `<tr class="${identity ? "ref" : l.rank == null && !l.tuned ? "off" : ""}">`
       + `<td class="c">${pos(place(lines, l))}${spread(l)}</td><td>${imagesLink(name, l)}</td>`
       + `<td class="name">${methodLink(l.method, name, false)}${tags(l)}</td>`
       + `<td class="n${mark(l, main)}">${shown(main, l[main])}${ci(l, main)}</td>${reference ? `<td class="n">${identity ? "" : change(name, main, l[main])}</td>` : ""}`
@@ -248,7 +248,7 @@ function resultsTable(name) {
     + (set.saw.length ? `<p class="small">Not run here, their weights saw its cases: ${series(set.saw.map(m => methodLink(m, name, false)))}.</p>` : "")
     + notRunYet(name)
     + (top.length ? fold("How it is ranked", `<p class="small">By the mean of a method's ranks on `
-      + `${orderedOn(name).map(k => label(k, name)).join(", ")}; tied when a paired test on ${esc(label(main, name))} does not tell two methods apart. ${RULES}${several || machines[0] === "none" ? "" : ` Time and memory measured on <span title="${esc(D.machines[machines[0]]?.title ?? "")}">${esc(short(machines[0] ?? ""))}</span>.`}${days.length ? ` Run from ${esc(days[0])} to ${esc(days.at(-1))}.` : ""}</p>`
+      + `${orderedOn(name).map(k => label(k, name)).join(", ")}; tied when a paired test on ${esc(label(main, name))} does not find the higher of two methods better. ${RULES}${several || machines[0] === "none" ? "" : ` Time and memory measured on <span title="${esc(D.machines[machines[0]]?.title ?? "")}">${esc(short(machines[0] ?? ""))}</span>.`}${days.length ? ` Run from ${esc(days[0])} to ${esc(days.at(-1))}.` : ""}</p>`
       + starred.map(k => `<p class="small">* ${esc(label(k, name))}, shown and not ranked: ${!skipped.includes(k) ? SHOWN.has(k) ? "it reads again what another measure ranks" : "a method ranked here has no value for it yet"
         : set.task === "segmentation" ? "a structure a method misses has no distance, so its HD95 leaves out its worst errors" : "on this dataset it is checked against the output of a program"}.</p>`).join("")
       + set.board.flatMap(l => l.notes.map(n => `<p class="small"><b>${esc(title(l.method))}.</b> ${esc(n.note)}</p>`)).join("")
@@ -270,7 +270,7 @@ function promptedTables(name) {
     const row = l => `<tr class="${l.rank == null ? "off" : ""}"><td class="c">${pos(place(lines, l))}${spread(l)}</td>`
       + `<td class="name">${methodLink(l.method, name, false)}${l.cases < l.of ? tag(`${l.cases}/${noun(name, l.of)}`, "warn") : ""}`
       + `${factsOf(l.method)?.corrections === false ? tag("no corrective click", "", "It takes the first prompt alone: its first mask is scored at every step.") : ""}`
-      + `${unopen(l.licence)}${l.failed ? tag(`${l.failed} failed`, "bad") : ""}</td>`
+      + `${unopen(l.restriction)}${l.failed ? tag(`${l.failed} failed`, "bad") : ""}</td>`
       + columns.map(k => `<td class="n">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
       + ["seconds", "ram_mb", "vram_mb"].map(k => `<td class="n">${cellText(k, l[k])}</td>`).join("") + `</tr>`;
     return `<h3 style="margin-top:8px">${esc(PROMPTS[protocol] ?? protocol)}</h3><p class="small">Each lesion segmented from its own `
@@ -283,13 +283,13 @@ function promptedTables(name) {
 // descriptor: its columns, its rows, a cell's link kept), then our lines scored with its measures (a Learn2Reg task), to
 // read against them, then the tables of its paper, folded: they hold no entry made since.
 function challengeTables(name) {
-  const set = SETS[name], lines = set.board.filter(l => l.official && l.cases === l.of);
-  const keys = set.official ? Object.keys(Object.assign({}, ...lines.map(l => l.official))) : [];
+  const set = SETS[name], lines = set.board.filter(l => l.challenge_measures && l.cases === l.of);
+  const keys = Object.keys(Object.assign({}, ...lines.map(l => l.challenge_measures)));
   const ours = keys.length && lines.length ? `<section><h2>Our results with the challenge's measures</h2>`
-    + `<p class="small">fidopt's methods, scored as ${esc(set.official.board)} scores: mean ± standard deviation over ${set.cases.length} ${NOUN[set.task]}s${set.official.sdlogj_in_mask ? ", SDlogJ inside the images' mask alone" : ""}.</p>`
+    + `<p class="small">fidopt's methods, scored as ${esc(set.challenge_measures.board)} scores: mean ± standard deviation over ${set.cases.length} ${NOUN[set.task]}s${set.challenge_measures.sdlogj_in_mask ? ", SDlogJ inside the images' mask alone" : ""}.</p>`
     + scroll(`<thead><tr><th>Method</th>${keys.map(k => `<th class="n">${esc(k)}</th>`).join("")}</tr></thead>`
-      + `<tbody>${lines.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method)}${unopen(l.licence)}</td>`
-      + keys.map(k => `<td class="n">${l.official[k]?.mean != null ? `${num(l.official[k].mean, 3)} ± ${num(l.official[k].std, 3)}` : ""}</td>`).join("") + `</tr>`).join("")}</tbody>`) + `</section>` : "";
+      + `<tbody>${lines.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method)}${unopen(l.restriction)}</td>`
+      + keys.map(k => `<td class="n">${l.challenge_measures[k]?.mean != null ? `${num(l.challenge_measures[k].mean, 3)} ± ${num(l.challenge_measures[k].std, 3)}` : ""}</td>`).join("") + `</tr>`).join("")}</tbody>`) + `</section>` : "";
   const cell = c => c && typeof c === "object" ? (web(c.url) ? `<a href="${esc(c.url)}" rel="noopener">${esc(c.text)}</a>` : esc(c.text)) : esc(c);
   const rows = b => scroll(`<thead><tr>${b.columns.map(c => `<th>${cell(c)}</th>`).join("")}</tr></thead>`
       + `<tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody>`, "long")
@@ -309,15 +309,15 @@ function pairTable(name, key) {
   const cell = (line, pair) => {
     const result = line.rows[pair];
     if (!result) return `<td class="n"></td>`;
-    const open = viewAttrs(name, pair, line.method);
+    const open = line.method === "identity" || lineOf(name, line.method) === line ? viewAttrs(name, pair, line.method) : "";  // of a method run twice, the viewer shows one line
     if (result.error) return `<td class="n"><a${open} title="${esc(pair)}: ${esc(result.error)}"><span class="tag bad" style="margin:0">failed</span></a></td>`;
     const g = key === "sdlogj" || line.method === "identity" ? 0 : better * diff(line, pair);
     return `<td class="n h" style="--tone:var(--${g >= 0 ? "good" : "bad"});--a:${(55 * Math.abs(g) / top).toFixed(0)}%">`
       + `<a${open} title="${esc(pair)}${open ? ": look at this result" : ""}">${shown(key, result[key])}</a></td>`;
   };
-  const rows = set.board.filter(l => l.rank != null || l.cases < l.of || l.tier === 2 || l.method === "identity");
+  const rows = set.board.filter(l => l.rank != null || l.cases < l.of || l.tuned || l.method === "identity");
   return scroll(`<thead><tr><th>${esc(label(key, name))}</th>${set.cases.map((pair, i) => `<th class="n" title="${esc(pair)}">${i + 1}</th>`).join("")}</tr></thead><tbody>`
-    + rows.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method, name)}${unopen(l.licence)}</td>${set.cases.map(pair => cell(l, pair)).join("")}</tr>`).join("")
+    + rows.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method, name)}${unopen(l.restriction)}</td>${set.cases.map(pair => cell(l, pair)).join("")}</tr>`).join("")
     + `</tbody>`, "heat");
 }
 
@@ -343,13 +343,13 @@ function sortable() {
 }
 function sortBy(th) {
   const name = th.closest("table").dataset.set, key = th.dataset.key, down = th.getAttribute("aria-sort") === "ascending";
-  SETS[name].board.sort((a, b) => {
+  const lines = [...SETS[name].board].sort((a, b) => {  // a copy: the page drawn again is in the board's own order
     const [x, y] = [a[key], b[key]];
     if (x == null || y == null) return (x == null) - (y == null);
     return (typeof x === "string" ? x.localeCompare(y) : x - y) * (down ? -1 : 1);
   });
   const host = document.getElementById("results"), at = [...host.querySelectorAll("th")].indexOf(th);
-  host.innerHTML = resultsTable(name);
+  host.innerHTML = resultsTable(name, lines);
   host.querySelectorAll(`th[data-key="${key}"]`).forEach(cell => cell.setAttribute("aria-sort", down ? "descending" : "ascending"));
   sortable();
   const sorted = host.querySelectorAll("th")[at];

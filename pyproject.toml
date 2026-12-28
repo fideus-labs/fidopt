@@ -16,20 +16,22 @@ dependencies = [
     "scipy",
     "SimpleITK",
     "psutil",
-    # images too large for memory, stored as multiscale OME-Zarr and read a level at a time (fidopt/large.py)
+    # images too large for memory, stored as multiscale OME-Zarr and read a level at a time (fidopt/corpus/large.py)
     "dask[array]",
     "ngff-zarr",
     "zarr>=3",
     # the evaluator: KonfAI with the criteria of fidopt/evaluation/*.yml (HD95, JacobianLogStd and JacobianFolding within a mask),
     # and the networks of the geometry's segmenter, TotalSegmentator's KonfAI port (smp)
-    "konfai[imaging,smp]>=1.9.1",
+    "konfai[imaging,smp]>=1.9.2",
     # the inference stage of a synthesis's geometry (KonfAIInference): konfai-apps, which names its own konfai
-    "konfai-apps>=1.9.1",
+    "konfai-apps>=1.9.2",
     # the corpus, the apps and the scores are read from Hugging Face
     "huggingface_hub",
     "requests",
     # the scores' one copy is read as Parquet from Hugging Face (published.py)
     "pyarrow",
+    # what a descriptor or an app.json says is checked against fidopt/contract.json
+    "jsonschema>=4",
 ]
 
 [project.optional-dependencies]
@@ -47,12 +49,14 @@ Repository = "https://github.com/fideus-labs/fidopt"
 fidopt = "fidopt.cli:main"
 
 [tool.setuptools]
-packages = ["fidopt", "fidopt.evaluation"]
 package-dir = { "" = "." }  # an editable install found from the folder that holds the clone, itself named fidopt
 
+[tool.setuptools.packages.find]
+include = ["fidopt*"]
+namespaces = false  # the folders with an __init__.py: web and runners are fidopt's data
+
 [tool.setuptools.package-data]
-# web/edge (KonfAI Edge, 18 MB) stays out: only fidopt site reads it, from a clone of the repository
-fidopt = ["web/*", "runners/*.py"]
+fidopt = ["contract.json", "web/*", "runners/*.py"]
 "fidopt.evaluation" = ["*.yml"]
 
 [tool.pytest.ini_options]
@@ -86,13 +90,13 @@ torch = { version = "==2.14.1", index = "https://download.pytorch.org/whl/cpu" }
 torchvision = { version = "==0.29.2", index = "https://download.pytorch.org/whl/cpu" }
 zarr = "==3.4.1"
 # KonfAI and its apps package, one version: konfai-apps names the konfai it runs on
-konfai-apps = "==1.9.1"
+konfai-apps = "==1.9.2"
 pyarrow = "==26.0.0"
 segmentation-models-pytorch = "==0.5.0"
 pytest = "==9.1.1"
-# the organisers' code of the CVPR 2025 interactive segmentation challenge, which tests/test_prompted.py holds prompted.py to
+# the organizers' code of the CVPR 2025 interactive segmentation challenge, which tests/test_prompted.py holds prompted.py to
 connected-components-3d = "*"
-# what tests/test_site.py checks the API's answers against its OpenAPI description with
+# fidopt/contract.json, and what tests/test_site.py checks the API's answers against its OpenAPI description with
 jsonschema = "==4.26.0"
 referencing = "==0.37.0"
 # what the add-dataset skill draws a dataset's thumbnail with (skills/add-dataset/scripts/thumbs.py)
@@ -105,7 +109,7 @@ shibuya = "==2026.7.12"
 [tool.pixi.tasks]
 # every test: none needs the corpus or a GPU; the site's tests draw its pages with node
 test = "python -m pytest -q"
-# the boards (fidopt.io), from the published rows on Hugging Face (fidopt/published.py)
+# the boards (fidopt.io), from the published rows on Hugging Face (fidopt/boards/published.py)
 site = "fidopt site _build/site"
 serve = { cmd = "python -m http.server 8090 -b 127.0.0.1 -d _build/site", depends-on = ["site"] }
 # the documentation (docs.fidopt.io); its doctrees beside the pages, not among them

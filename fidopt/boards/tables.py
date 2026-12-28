@@ -11,8 +11,8 @@ the methods that cover all its datasets by their mean rank over them.
 
 notes.json of the scores (published.notes) flags a result or takes a metric out of it (a ground truth that is the method's own output).
 
-For the Learn2Reg validation tasks the board is also computed the organisers' way (``official``), so that a line can be
-read beside theirs, and ``parity`` checks it: the zero field against the per-case values of the organisers' own
+For the Learn2Reg validation tasks the board is also computed the organizers' way (``challenge_measures``), so that a line can be
+read beside theirs, and ``parity`` checks it: the zero field against the per-case values of the organizers' own
 zero-displacement submission.
 """
 import json
@@ -20,8 +20,8 @@ import json
 import numpy as np
 from scipy import stats
 
-from . import published, truth
-from .corpus import admitted, restricted_licence, builds, descriptor, dataset_file, development_cases, folder, results, settings, task, tracks, unslug
+from ..corpus import truth, admitted, restriction, builds, descriptor, dataset_file, development_cases, folder, results, settings, task, tracks, unslug
+from . import published
 
 #: metric: (column title, +1 when higher is better else -1)
 METRICS = {"dice": ("Dice", 1), "sdice": ("Surface Dice", 1),
@@ -78,8 +78,8 @@ def covered(method: str, dataset: str, rows: dict[str, dict] | None = None) -> s
     """The dataset's structures a segmentation method writes, by its app.json's ``structures`` (names matched as in
     scoring, merges included), or, for maps computed elsewhere (fidopt score), those its ``rows`` found in one of them
     at least; None when it does not say."""
-    from .run import described, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
-    from .structures import match
+    from ..corpus.structures import match
+    from ..run import described, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     if not described(method):
         scored = [r for r in (rows or {}).values() if "per_structure" in r]
         return {n for r in scored for n in r["per_structure"] if n not in r["missing"]} if scored else None
@@ -120,12 +120,12 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
     unregistered pair has no row, which leaves the line incomplete. A prompted method's line under its ``protocol``:
     over the cases with lesions to prompt."""
     cases = descriptor(dataset)["cases"] if cases is None else cases
-    kind, zero = task(descriptor(dataset)), reference(dataset, cases)
+    kind = task(descriptor(dataset))
     failed = [c for c in cases if c in rows and "error" in rows[c]]
     if kind == "segmentation":
         zero = {c: {"dice": 0.0, "sdice": 0.0, **({"dice_first": 0.0, "dice_auc": 0.0, "sdice_auc": 0.0} if protocol else {}), "hd95": None} for c in cases}
-    elif kind == "synthesis":  # the source as given is a reference, not what a failed synthesis scores
-        zero = {}
+    else:  # a synthesis's source as given is a reference, not what a failed one scores
+        zero = reference(dataset, cases) if failed and kind == "registration" else {}
     out = {"cases": sum(c in rows for c in cases) - sum(c not in zero for c in failed), "of": len(cases), "failed": len(failed)}
     if kind == "segmentation" and not protocol:
         named = set(descriptor(dataset)["truth"]["labels"].values())
@@ -234,12 +234,12 @@ def separated(better: dict, worse: dict, metric: str | None, alpha: float = 0.05
     return bool(np.any(gain != 0) and stats.wilcoxon(gain, alternative="greater").pvalue < alpha / 2)
 
 
-def official_case(info: dict, row: dict) -> dict:
+def challenge_case(info: dict, row: dict) -> dict:
     """A case's metrics as MDL-UzL/L2R evaluation computes them. DSC and HD95 over the task's labels: a label absent
     from the fixed or the unwarped moving map is left out, one the warp emptied counts 0 and an infinite distance;
-    HD95 in voxels (the official code gives the surface distances a unit spacing). TRE alone is read otherwise: the
+    HD95 in voxels (the organizers' code gives the surface distances a unit spacing). TRE alone is read otherwise: the
     field at a landmark linearly, as ITK reads it, where their code takes a cubic B-spline."""
-    rule = info["official"]
+    rule = info["challenge_measures"]
     out = {"TRE": row.get("tre", np.nan), "SDlogJ": row.get("sdlogj_mask" if rule["sdlogj_in_mask"] else "sdlogj", np.nan)}
     if rule["labels"] and "per_label" in row:
         spacing = row["spacing"]
@@ -251,52 +251,52 @@ def official_case(info: dict, row: dict) -> dict:
     return out
 
 
-def official(dataset: str, method: str, rows: dict[str, dict]) -> dict:
+def challenge_measures(dataset: str, method: str, rows: dict[str, dict]) -> dict:
     """{metric: {mean, std}} the board's way: std with the board's degrees of freedom. A metric a note says is no result of this method is left out, as on its line."""
     info, left_out = descriptor(dataset), {m for n in notes(method, dataset) for m in n.get("exclude", [])}
-    cases = [official_case(info, rows[c]) for c in info["cases"] if c in rows and "error" not in rows[c]]
+    cases = [challenge_case(info, rows[c]) for c in info["cases"] if c in rows and "error" not in rows[c]]
     out = {}
     for metric, ours in (("DSC", "dice"), ("HD95", "hd95"), ("TRE", "tre"), ("SDlogJ", "sdlogj")):
         values = np.array([c[metric] for c in cases if metric in c and ours not in left_out], dtype=float)
         if len(values) and np.isfinite(values).any():
             with np.errstate(invalid="ignore"):  # an emptied label's infinite HD95 makes the std undefined, as theirs
-                out[metric] = {"mean": float(values.mean()), "std": float(values.std(ddof=info["official"]["std_ddof"]))}
+                out[metric] = {"mean": float(values.mean()), "std": float(values.std(ddof=info["challenge_measures"]["std_ddof"]))}
     return out
 
 
 def parity(dataset: str, tolerance: float = 1e-4) -> bool:
-    """The zero field against the organisers' zero-displacement submission (datasets/<name>/official_zero.json), case
+    """The zero field against the organizers' zero-displacement submission (datasets/<name>/challenge_zero.json), case
     by case: the proof that the pairs, the ground truth and the scorer are theirs."""
     info, zero = descriptor(dataset), reference(dataset)
-    theirs = json.loads((folder(dataset) / "official_zero.json").read_text())["cases"]
+    theirs = json.loads((folder(dataset) / "challenge_zero.json").read_text())["cases"]
     passed = len(zero) == len(info["cases"])
     for metric in ("DSC", "TRE", "SDlogJ"):  # the file's metrics computed as theirs (KonfAI's HD95 is not: PROTOCOL.md)
-        pairs = [(official_case(info, zero[c]).get(metric), theirs[c][metric]) for c in info["cases"]
+        pairs = [(challenge_case(info, zero[c]).get(metric), theirs[c][metric]) for c in info["cases"]
                  if c in zero and metric in theirs.get(c, {})]
         if not pairs:
             continue
         gap = max(abs(a - b) if a is not None else float("inf") for a, b in pairs)
         passed &= gap < tolerance
         print(f"{dataset:20s} {metric:7s} {len(pairs):3d} cases  ours {np.mean([a for a, _ in pairs]):.5f}  "
-              f"official {np.mean([b for _, b in pairs]):.5f}  max |difference| {gap:.1e}  {'PASS' if gap < tolerance else 'FAIL'}")
+              f"theirs {np.mean([b for _, b in pairs]):.5f}  max |difference| {gap:.1e}  {'PASS' if gap < tolerance else 'FAIL'}")
     return passed
 
 
 def board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, str], dict]]:
-    """The dataset's lines, ranked. A line whose settings were chosen for the task (tier 2: the method's or the
-    preset's ``tier`` in its app.json) is never compared with lines run on defaults: it follows them, unranked. A method
-    whose licence, or the licence of the data its weights learnt from, is not an open one is ranked with the others,
-    ``licence`` saying which (corpus.restricted_licence). The rows of a dataset a method's app.json no longer applies to (run before its scope
+    """The dataset's lines, ranked. A line whose settings were chosen for the task (``tuned`` in the app.json,
+    the method's or the preset's) is never compared with lines run on defaults: it follows them, unranked. A method
+    whose license, or the license of the data its weights learned from, is not an open one is ranked with the others,
+    ``restriction`` saying which (corpus.restriction). The rows of a dataset a method's app.json no longer applies to (run before its scope
     was narrowed) are kept and left off the boards. A synthesis board without the source as given on every case ranks
     nothing (ranked). The board of a prompted method's ``protocol`` holds the lines of the methods given its prompts, never the others'."""
-    from .run import applies, described, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
+    from ..run import applies, described, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     lines = {key: line(dataset, key[0], rows, protocol=protocol) for key, rows in load(dataset, protocol=protocol).items()}
     lines = {key: value for key, value in lines.items()
              if (key[0] != "identity" and not described(key[0])) or applies(key[0], dataset)}
-    def licensed(key, value):  # every line of a method whose licence is not open says which, ranked or not
-        why = restricted_licence(method_info(key[0])) if described(key[0]) else None
-        return {**value, "licence": why} if why else value
-    tuned = {key: {**licensed(key, value), "tier": 2} for key, value in lines.items() if described(key[0]) and method_info(key[0]).get("tier", 1) > 1}
+    def licensed(key, value):  # every line of a method whose license is not open says which, ranked or not
+        why = restriction(method_info(key[0])) if described(key[0]) else None
+        return {**value, "restriction": why} if why else value
+    tuned = {key: {**licensed(key, value), "tuned": True} for key, value in lines.items() if described(key[0]) and method_info(key[0]).get("tuned")}
     rest = {k: licensed(k, v) for k, v in lines.items() if k not in tuned}
     return (ranked(rest, descriptor(dataset).get("unranked", ()), task(descriptor(dataset)) == "synthesis")
             + [(k, public(v)) for k, v in sorted(tuned.items())])
@@ -313,7 +313,7 @@ def development_board(dataset: str, protocol: str | None = None) -> list[tuple[t
     cases = development_cases(dataset)
     if not cases:  # an empty list would mean the test cases to load() and line()
         return []
-    from .run import configured
+    from ..run import configured
     lines = {}
     for key, rows in load(dataset, cases, protocol).items():
         app = key[0].split(" ")[0]  # the app behind a line of settings (run.settings)
@@ -331,7 +331,7 @@ def redone(dataset: str, cases: list[str]) -> int:
 
 def boards(dataset: str, dev: bool = False) -> dict[str | None, list]:
     """The dataset's board (None), then the board of each protocol prompted methods were run under on it."""
-    from .prompted import PROTOCOLS
+    from ..run.prompted import PROTOCOLS
     return {p: development_board(dataset, p) if dev else board(dataset, p) for p in (None, *PROTOCOLS)}
 
 
@@ -359,7 +359,7 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     cases = development_cases(dataset) if dev else info["cases"]
     print(f"\n{dataset}: {info['title']} ({len(cases)} {'development' if dev else 'test'} cases"
           + (f", {extra} of them added on this machine" if dev and (extra := len(development_cases(dataset)) - len(info.get("development", []))) else "")
-          + ("" if info.get("aligned", True) else "; aligned by the corpus" + (f", {n} from the truth" if (n := redone(dataset, cases)) else ""))
+          + ("" if info.get("alignment", "provider") == "provider" else "; aligned by the corpus" + (f", {n} from the truth" if (n := redone(dataset, cases)) else ""))
           + (f"; from prompts, {protocol}" if protocol else "") + ")")
     w, wm = (max([len(header), *(len(key[i]) for key, _ in lines)]) + 2 for i, header in enumerate(("method", "machine")))
     names = {m: shown[m][0].replace("mm", unit) for m in columns}
@@ -381,12 +381,12 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     if any("rank" in v for _, v in lines):
         print("  rank: the mean of a method's ranks on each measure ranked; the site shows the places it gives")
     if any(v.get("tied") for _, v in lines):
-        print("  =: not told apart from the line above")
+        print("  =: tied with the line above, which the test does not find better on the main measure")
     for (method, _), v in lines:
         if v.get("coverage", [0, 0])[0] < v.get("coverage", [0, 0])[1]:
             print(f"  {method}: scored on the {v['coverage'][0]} of {v['coverage'][1]} structures it writes (--structures: one by one)")
-        if v.get("licence"):
-            print(f"  {method}: its licence, or that of the data it learnt from, is not an open one: {v['licence']}")
+        if v.get("restriction"):
+            print(f"  {method}: its license, or that of the data it learned from, is not an open one: {v['restriction']}")
         if v.get("changed"):
             print(f"  {method}: its app is not the one these rows are of: run it again")
     if any(v.get("below_zero") for _, v in lines):
@@ -409,8 +409,8 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
 
 
 def entered(name: str, research: bool = False) -> list[str]:
-    """The datasets of a track its board ranks on. The official board: those whose licence admits them to a public
-    leaderboard, the others shown with their results; the research board: every one, whatever its licence."""
+    """The datasets of a track its board ranks on. The official board: those whose license admits them to a public
+    leaderboard, the others shown with their results; the research board: every one, whatever its license."""
     return [d for d in tracks()[name]["datasets"] if research or admitted(d)]
 
 
@@ -438,7 +438,7 @@ def show_track(name: str, research: bool = False) -> None:
         print(f"{method:{w}s}" + (f"{v['rank']:6.2f}" if "rank" in v else f"{'':>6s}")
               + "".join(f"{v['ranks'][d]:16.1f}" if d in v["ranks"] else f"{'-':>16s}" for d in datasets))
     if apart := [d for d in info["datasets"] if d not in datasets]:
-        print(f"  shown, ranked on the research board only (licence): {', '.join(apart)}")
+        print(f"  shown, ranked on the research board only (license): {', '.join(apart)}")
     if research and (restricted := [d for d in datasets if not admitted(d)]):
-        print("  under a licence the official board does not admit: "
-              + ", ".join(f"{d} ({descriptor(d).get('licence', descriptor(d).get('spdx', '?'))})" for d in restricted))
+        print("  on the research board only: "
+              + ", ".join(f"{d} ({restriction(descriptor(d)) or 'not accepted yet'})" for d in restricted))

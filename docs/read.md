@@ -15,8 +15,8 @@ Until one has, the order is provisional, and the page says so.
 
 ## Read a line
 
-- **The place.** `1`, and under it `1–4`: the places the method could hold. The test cannot tell these methods apart
-  on these cases, so a method with `1–4` is not known to be better than the fourth. The test compares case by case: a tiny
+- **The place.** `1`, and under it `1–4`: the places the method could hold. Of two methods, the test does not find
+  the higher one better on the main measure on these cases, so a method with `1–4` is not known to be better than the fourth. The test compares case by case: a tiny
   gap seen on every case is sure, a large one that a single case makes is not.
 - **The score, and ±.** The mean over the test cases, and the 95% interval of that mean. Ten cases say less than a
   hundred. *How it is ranked*, under the table, says what each measure is: **Dice**, the first for organs, is how much two
@@ -30,9 +30,9 @@ Until one has, the order is provisional, and the page says so.
 
 *Read before comparing*, at the top of a dataset's page, says where its ground truth falls short.
 
-The **official board** ranks the datasets whose licence is open, commercial use included, once the maintainers have accepted
-them. The **research board** ranks every dataset, and marks the ones that are `non-commercial` or `unofficial` (not
-accepted yet). The two hold the same scores.
+The **official board** ranks the datasets whose license is open, commercial use included, once the maintainers have accepted
+them. The **research board** ranks every dataset, and marks those whose
+license is not open, with that license, and those not accepted yet (`unofficial`). The two hold the same scores.
 
 fidopt is a **preview**: methods and datasets are still being added, so a board can change from one week to the next. To
 quote a result, give the date and the page's address.
@@ -51,7 +51,7 @@ A method is a **KonfAI app**: the authors' model with what runs it, at a fixed v
 it. In each, the model runs on your computer, and your images stay there:
 
 - **Browser**, for the methods that have it (*Runs on: A browser too*, on the methods page): choose your image, press Run, look
-  at the result and save it. A large image needs a graphics card, and may not fit.
+  at the result and save it as `.mha`, `.nii.gz` or OME-Zarr. A large image needs a graphics card, and may not fit.
 - **3D Slicer**: from Slicer's Extensions Manager, install **PyTorch** and **KonfAI**, then load your image, a DICOM series
   too, and choose the app ([how to](https://github.com/vboussot/SlicerKonfAI#-quick-start)).
 - **Terminal** and **Python**: the commands the page gives, in a Python environment of their own (on Windows,
@@ -62,7 +62,7 @@ it. In each, the model runs on your computer, and your images stay there:
   The method's page gives the time a case took on each dataset; the dataset's page, its memory too.
 
 The browser and the terminal read an image as one file, `.nii.gz`, `.nii`, `.mha` or `.nrrd`; the terminal a photograph too
-(`.png`, `.jpg`, `.tif`), 8 bits a colour for a method made for photographs or radiographs. A DICOM series: open it in 3D Slicer,
+(`.png`, `.jpg`, `.tif`), 8 bits a color for a method made for photographs or radiographs. A DICOM series: open it in 3D Slicer,
 then save it as `.nii.gz`. A CT keeps its Hounsfield units: an export made for the screen, 0 to 255, gives wrong outlines.
 
 ### What comes out
@@ -76,17 +76,18 @@ run (`-i a.nii.gz b.nii.gz`, or a folder), and their results are `P000`, `P001`.
 a folder of its own for each, or the last result replaces the others. `--output-format nii.gz` writes NIfTI in place of
 `.mha`.
 
-- **A registration** is a transform: a displacement field (`DisplacementField.mha`) or a `Transform.h5`, that brings the moving
-  image onto the fixed one. In 3D Slicer, load it as a transform, put the moving image under it (module *Transforms*), then
-  harden it. It gives, for a point of the fixed image, where it lies in the moving one: a landmark of the fixed image goes
-  straight through it, one of the moving image through its inverse. In Python:
+- **A registration** through `impact-reg-konfai register` is the moving image brought onto the fixed one (`P000/Moved`) and the
+  transform that does it (`P000/Transform.h5`); through `konfai-apps`, the transform alone, a displacement field
+  (`DisplacementField.mha`) or a `Transform.h5`. To bring another image along, in 3D Slicer, load it as a transform, put the
+  image under it (module *Transforms*), then harden it. The transform gives, for a point of the fixed image, where it lies in
+  the moving one: a landmark of the fixed image goes straight through it, one of the moving image through its inverse. In Python:
 
 ```python
 import SimpleITK as sitk
 
 fixed, moving = sitk.ReadImage("fixed.nii.gz"), sitk.ReadImage("moving.nii.gz")
-transform = sitk.DisplacementFieldTransform(sitk.ReadImage("DisplacementField.mha", sitk.sitkVectorFloat64))
-# or: transform = sitk.ReadTransform("Transform.h5")
+transform = sitk.ReadTransform("Transform.h5")
+# or: transform = sitk.DisplacementFieldTransform(sitk.ReadImage("DisplacementField.mha", sitk.sitkVectorFloat64))
 # -1000: what stands outside the moving image, air in a CT; 0 in an MR, or in a label map (with sitk.sitkNearestNeighbor)
 sitk.WriteImage(sitk.Resample(moving, fixed, transform, sitk.sitkLinear, -1000), "aligned.nii.gz")
 ```
@@ -94,7 +95,7 @@ sitk.WriteImage(sitk.Resample(moving, fixed, transform, sitk.sitkLinear, -1000),
 ### Two images to align must overlap first
 
 The benchmark gives every pair a start: the two images already lie roughly on each other. Two scans of two days may lie many
-centimetres apart in their files, and a method then ends without an error and with a wrong result. Open both in 3D Slicer:
+centimeters apart in their files, and a method then ends without an error and with a wrong result. Open both in 3D Slicer:
 if they do not overlap, move one with *Transforms* and harden it before you run the method.
 
 ### Look before you trust
@@ -102,5 +103,5 @@ if they do not overlap, move one with *Transforms* and harden it before you run 
 Put the result over your image and go through the slices: a method can fail without saying so. For a registration, look at the
 organs, not only at the skin.
 
-Check its **licence** too (some do not allow commercial use), and try it on a few images whose answer you know.
+Check its **license** too (some do not allow commercial use), and try it on a few images whose answer you know.
 These methods are research software, not medical devices: do not use them for a patient's care.

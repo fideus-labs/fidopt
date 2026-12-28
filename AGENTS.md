@@ -6,13 +6,13 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
 
 **The data and the rows measured on it**, on Hugging Face:
 
-- The corpus, one dataset repository a licence: `fideus-labs/fidopt` (`"use": "open"`) and
-  `fideus-labs/fidopt-restrictive` (`"use": "non-commercial"`). What each holds: `docs/add-dataset.md`, "On Hugging Face";
+- The corpus, one dataset repository a license: `fideus-labs/fidopt` (an open license) and
+  `fideus-labs/fidopt-restrictive` (any other). What each holds: `docs/add-dataset.md`, "On Hugging Face";
   nothing about a dataset is outside its folder. A structure `structures.json` lacks is added there first. The built
   corpus under `$FIDOPT_DATA`.
   The corrections readers open on it as pull requests: one that is accepted is merged, and the new reference
   versioned (`fidopt corrections`, `fidopt truth`). Skill: `add-dataset`.
-- The scores, one dataset repository a licence as the corpus: `fideus-labs/fidopt-results` and
+- The scores, one dataset repository a license as the corpus: `fideus-labs/fidopt-results` and
   `fideus-labs/fidopt-results-restrictive`, with KonfAI Scout's reports under `scout/`. The campaign publishes
   each whole line as it ends, never one with a failed case; `notes.json` and each reference machine's
   `<machine>/machine.json` are at the root of `fideus-labs/fidopt-results`.
@@ -24,7 +24,9 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
 - The apps on Hugging Face, `fideus-labs/fidopt-registration`, `fidopt-segmentation`, `fidopt-synthesis`: a method is
   an app, named as konfai-apps names it, and its `app.json` says what the benchmark must know of it. At the root of each, `apps.json` names the apps kept in other repositories, and `methods/screening.json` is the
   screening of published methods.
-- `fidopt/` — the tasks, the contracts, the scorer, the tables, the site; `tests/`.
+- `fidopt/` — `corpus/` (the datasets: reading, building and correcting them), `run/` (running and checking a method),
+  `evaluation/` (the scorer), `boards/` (the published rows and the tables), `site/` and `web/` (fidopt.io). A new module
+  goes into one of them: only `cli.py` stays at the root. `tests/`.
   Skill: `score-and-boards`.
 - `fideus-labs/fidopt-campaign`, a private repository: one command runs what is not published yet and publishes it.
 - `skills/`, `README.md`, `CONTRIBUTING.md`, `PROTOCOL.md`, `docs/`.
@@ -32,8 +34,9 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
   `.fabro/sync.sh` writes from it: neither is edited here, a change goes to fidfab and comes back with
   `git subtree pull`. `docker/`: the sandbox image its runs work in (`CONTRIBUTING.md`).
 
-A change to an interface between the parts — a descriptor field, the run contract, the row keys, the layout of a
-case — is written in `docs/` or `PROTOCOL.md` before anything relies on it.
+A change to an interface between the parts — the run contract, the row keys, the layout of a case — is written in
+`docs/` or `PROTOCOL.md` before anything relies on it; what a descriptor, an `app.json` or another declared file says,
+in `fidopt/contract.json`, which `fidopt lint` checks and the documentation shows.
 
 ## Git
 
@@ -46,10 +49,10 @@ case — is written in `docs/` or `PROTOCOL.md` before anything relies on it.
 - A fidfab run (`.fidfab/run.env` is there) has no signing key: it commits without `-S`, and whoever brings its branch
   to `main` signs its commits first (`git rebase --force-rebase -S origin/main`). Its plans stay in `.fidfab/`.
 - A release: the new `version` of `pyproject.toml` on `main`, then the tag `v<version>` on that commit; `publish.yml`
-  builds it and sends it to PyPI. Tag when Valentin or Matt says so.
+  runs the tests, builds it and sends it to PyPI. Tag when Valentin or Matt says so.
 - Tools' own folders (`.serena/`, `.venv`) stay out of the repository.
 
 ## Writing
 
-Natural English, plain, for people; no verbiage, no "in progress" notes in the public files. Reports, audits and
+Natural American English, plain, for people; no verbiage, no "in progress" notes in the public files. Reports, audits and
 design notes are private: they do not enter this repository.

@@ -1,0 +1,153 @@
+"""What a dataset's folder, a method's app.json and the notes on results must hold, checked on what the hub holds
+(with FIDOPT_DATASETS and FIDOPT_APPS first): run it on a dataset or a method before its pull request.
+
+    fidopt lint [DATASET ...]    the datasets named; by default every dataset, then every method and every note
+    fidopt lint --fix DATASET    writes the dataset's LICENSE.md from its descriptor first
+"""
+import functools
+import json
+import re
+from pathlib import Path
+
+import huggingface_hub
+
+from .. import corpus, run
+from ..boards import published
+from . import datasets, descriptor, flaws
+
+
+OTHER = re.compile(r"""(?:folder|sibling)\(\s*["']([\w.-]+)["']|(?<![.\w])\.\./(?!\.\.?/)([\w.-]+)/""")  # another dataset's folder a prepare.py names
+USE = {"open": "any purpose, under the license's conditions", "restricted": "what the license allows: it is not an open one",
+       "ask": "not redistributed: each user builds the cases from the provider's files, under the provider's terms"}
+TCIA = ("Data from The Cancer Imaging Archive, under its Data Usage Policy "
+        "(https://www.cancerimagingarchive.net/data-usage-policies-and-restrictions/): cite each collection as it asks, "
+        "and do not use the data to identify or contact the participants.")
+
+
+def license(name: str) -> str:
+    """The dataset's LICENSE.md, written from its descriptor: what anyone who takes its files must know, as an
+    attribution license asks it (the creators and their citation, the license's legal code, what was changed)."""
+    info = descriptor(name)
+    parts, known = info["license"].split(" AND "), corpus.licenses()
+    terms = " and ".join(f"[{known[p]['name']}]({known[p]['url']})" if "url" in known[p] else known[p]["name"] for p in parts)
+    lines = [f"# {info['title']}", "", f"License: {terms} (SPDX: {info['license']})", "", f"Use: {USE[corpus.use(info['license'])]}"]
+    if credit := info.get("credit"):
+        lines += ["", f"Credit: {credit}"]
+    if note := info.get("license_note"):
+        lines += ["", note]
+    if "from" in info:
+        made = [f"Its cases are images of {info['from']['dataset']}'s, under its terms."]
+    else:
+        made = ["Changes: the provider's files are converted without loss to OME-Zarr, with a pyramid of reduced levels "
+                "for viewing, and prepare.py's steps are applied to them (crops, pairing, a starting alignment, labels "
+                "added, as it states). The result keeps the provider's terms."]
+        if any("-SA-" in p for p in parts):
+            made.append("What fidopt added (the pyramids, the alignment, the pairing, the labels it made) is shared under "
+                        "the same license.")
+    if any("cancerimagingarchive.net" in u or "10.7937/" in u for u in info.get("origin", [])):  # the archive's pages, or its DOIs
+        made.append(TCIA)
+    return "\n".join([*lines, "", *(x for m in made for x in (m, "")), "Source:", "",
+                      *(f"- {u}" for u in info.get("origin", []))]) + "\n"
+
+
+def dataset(name: str) -> list[str]:
+    """What is wrong with the dataset, one sentence a problem."""
+    # each file it reads, fetched alone from the hub (corpus.dataset_file), not the dataset's whole folder
+    info, found, known, file = descriptor(name), [], set(datasets()), lambda relative: corpus.dataset_file(name, relative)
+    if found := flaws("dataset", info):  # the rest reads what these say
+        return found
+    if not file("LICENSE.md").exists() or file("LICENSE.md").read_text() != license(name):
+        found.append("its LICENSE.md is missing or not the one its descriptor writes (fidopt lint --fix)")
+    held, right = corpus.held_by(name), corpus.corpus_of(info["license"])
+    if held != right and held in corpus.CORPORA.values():  # a local folder of another name is no repository's copy
+        found.append(f"it is in {held}, and its license puts it in {right}")
+    for track, spec in info["tracks"].items():
+        whole = corpus.tracks()[track]
+        if spec != {k: whole.get(k) for k in spec} or whole.keys() - spec.keys() - {"datasets", "task"}:
+            found.append(f"its track {track} is not defined as the track's other datasets define it")
+        if corpus.task(whole) != corpus.task(info):
+            found.append(f"its track {track} is a {corpus.task(whole)} track, and the dataset is of {corpus.task(info)}")
+    shared = info.get("shared_subjects", {})  # a dataset not on the hub (not published) is named, never checked
+    for other in shared.get("datasets", []):
+        if other in known and name not in descriptor(other).get("shared_subjects", {}).get("datasets", []):
+            found.append(f"it shares subjects with {other}, which does not name it back")
+    for case, test in shared.get("cases", {}).items():
+        other, _, test_case = test.partition("/")
+        if other in known and test_case not in descriptor(other)["cases"]:
+            found.append(f"its case {case} shares a subject with {test}, which is no test case")
+    if (theirs := file(corpus.LEADERBOARDS)).exists():
+        found += [f"{corpus.LEADERBOARDS}: {p}" for board in json.loads(theirs.read_text()) for p in flaws("leaderboard", board)]
+    if "from" in info:  # its cases are another dataset's images: no files, no checksums of its own
+        source_name = info["from"]["dataset"]
+        if source_name not in known:
+            return [*found, f"it takes its cases from {source_name}, which is no dataset"]
+        source = descriptor(source_name)
+        if "from" in source:
+            found.append(f"its source {source_name} takes its cases from another")
+        if (corpus.use(info["license"]) == "open") != (corpus.use(source["license"]) == "open"):
+            found.append(f"its license is not {source_name}'s: it goes beside its source, in the repository of its license")
+        for key in ("cases", "development"):  # its own list, when it has one, holds images of the source's pairs of that key
+            pairs = {c.rsplit("/", 1)[0] if "images" in info["from"] else c for c in info.get(key, [])}
+            if not pairs <= set(source.get(key, [])):
+                found.append(f"its {key} are not {source_name}'s")
+        return found
+    sums = file("checksums.json")
+    if not sums.exists() or {key.split("/")[0] for key in json.loads(sums.read_text())} != set(info.get("cases", [])):
+        found.append("checksums.json does not hold its test cases")
+    cases, development = set(info.get("cases", [])), set(info.get("development", []))
+    sums = file("checksums_development.json")
+    if {key.split("/")[0] for key in json.loads(sums.read_text())} != development if sums.exists() else development:
+        found.append("checksums_development.json does not hold its development cases")
+    if both := cases & development:
+        found.append(f"{', '.join(sorted(both)[:5])}: both a test and a development case")
+    if out := (cases | development) & set(info.get("draw", {}).get("held_out", [])):
+        found.append(f"{', '.join(sorted(out)[:5])}: held out of the draw (draw.held_out), and yet a case")
+    if "challenge_measures" in info and (not file("challenge_zero.json").exists()
+                                         or set(json.loads(file("challenge_zero.json").read_text())["cases"]) != set(info.get("cases", []))):
+        found.append("challenge_zero.json does not hold its test cases")
+    script = file("prepare.py")
+    if not script.exists() or not corpus.standard_prepare(script):
+        found.append("it has no prepare.py of its own on the one interface (docs/add-dataset.md, The prepare.py interface)")
+    elif absent := sorted({a or b for a, b in OTHER.findall(script.read_text())} - known - {name}):
+        found.append(f"its prepare.py reads the folder of {', '.join(absent)}, which is no dataset of the corpus")
+    return found
+
+
+WORK = (".onnx", ".pt", ".py", ".safetensors", ".wasm")  # what an app publishes under a license: its weights, its code
+_listed = functools.cache(huggingface_hub.list_repo_files)
+
+
+def method(name: str) -> list[str]:
+    path = run._manifest(name)
+    app, root = path.parent.name, path.parents[1]
+    found = flaws("app", corpus.written(path)) + (["its folder's name holds --, which separates the parts of a method's name in a path"] if "--" in name.rpartition(":")[2] else [])
+    files = ([p.relative_to(root).as_posix() for p in (*root.glob("LICENSE"), *path.parent.rglob("*"))] if run._local(name)
+             else [] if huggingface_hub.constants.HF_HUB_OFFLINE else _listed(run.split(name)[0].rpartition(":")[0], revision=root.name))
+    if any(f.startswith(f"{app}/") and f.endswith(WORK) for f in files) and not {"LICENSE", f"{app}/LICENSE"} & {*files}:
+        found.append("it publishes weights or code, and holds no LICENSE, in its folder or at its repository's root")
+    return found
+
+
+def lint(names: list[str], fix: bool = False) -> int:
+    """Print each problem, ``<what>: <problem>``; 1 when there is one."""
+    if fix and not names:
+        raise SystemExit("name the datasets whose LICENSE.md to write: fidopt lint --fix DATASET")
+    # what a file says comes first, the licenses then the descriptors: the checks after read it
+    found = [(f"license {k}", p) for k, v in corpus.licenses().items() for p in flaws("license", v)]
+    for name in names if fix and not found else []:
+        if not flaws("dataset", descriptor(name)):  # one that says it wrong is told below, its LICENSE.md left as it is
+            (corpus.writable(name) / "LICENSE.md").write_text(license(name))
+    found = found or [(n, p) for n in names or datasets() for p in flaws("dataset", descriptor(n))]
+    found = found or [(n, p) for n in names or datasets() for p in dataset(n)]
+    if not names:
+        methods = run.methods()
+        apps = {m.partition("#")[0] for m in methods}
+        found += [(app, p) for app in sorted(apps) for p in method(app)]  # its presets are in its file
+        found += [(f"note {note.get('method')} on {note.get('dataset')}", p) for note in published.notes() for p in flaws("note", note) or (
+            [] if note["method"].partition("#")[0] in apps and note["dataset"] in datasets() else ["names no method or no dataset"])]
+        found += [(f"machine {m}", p) for m, card in published.machines().items() for p in flaws("machine", card)]
+    for what, problem in found:
+        print(f"{what}: {problem}")
+    if not found:
+        print("nothing to fix")
+    return 1 if found else 0

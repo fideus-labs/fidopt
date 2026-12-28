@@ -26,9 +26,10 @@ const trainedOn = m => [["", m], ...Object.entries(m.presets ?? {}).filter(([, v
   .filter(([title, {trained_on}]) => trained_on || (!title && !Object.values(m.presets ?? {}).some(v => v.trained_on)))
   .map(([title, {trained_on}]) => (title ? `${esc(title)}: ` : "") + (!trained_on ? "not declared" : !trained_on.length ? "no test case of the corpus, as its app declares"
     : `saw ${trained_on.map(d => SETS[d] ? setLink(d) : esc(d)).join(", ")}: never run there`)).join("<br>");
-// The start the benchmark gives a pair not delivered aligned (PROTOCOL.md, "Alignment").
-const START = {"image-centres": "start: the images' centres together", "elastix-translation": "start: a translation, by the benchmark",
-               ...Object.fromEntries(["", "-centred", "-oriented"].map(how => [`elastix-rigid${how}`, "start: a rigid alignment, by the benchmark"]))};
+// How a pair starts: as delivered, or from the start the benchmark gives it (PROTOCOL.md, "Alignment").
+const START = {provider: "delivered aligned", "image-centres": "start: the images' centers together",
+               ...Object.fromEntries(["", "-centred", "-oriented"].flatMap(how => [[`elastix-translation${how}`, "start: a translation, by the benchmark"],
+                                                                                 [`elastix-rigid${how}`, "start: a rigid alignment, by the benchmark"]]))};
 const boardName = d => `fidopt's ${RESEARCH ? "research " : ""}leaderboard · ${SETS[d].title}`;
 
 // A task, for the home page: what it asks, what the corpus holds of it in a sentence, three of its problems by name,
@@ -132,14 +133,14 @@ function gallery(task, datasets, words) {
 function trackPage(name) {
   enter(taskOf(name));
   const track = TRACKS[name], task = taskOf(name), on = entered(track.datasets), kept = track.datasets.filter(d => !on.includes(d)), all = on.length ? on : track.datasets, word = nounOf(all);
-  const waiting = track.datasets.filter(d => !ranked(d).length);
+  const waiting = on.filter(d => !ranked(d).length);
   const notes = [
     track.truth === "automatic" && "Nobody annotated these datasets by hand: their organ contours come from a segmentation program run on each image. A method that itself relies on that program is checked against its own view of the anatomy. These leaderboards are ranked apart for that reason.",
     track.truth === "unverified" && "Nobody says who made these annotations or how they were checked: the datasets' own records do not tell. These leaderboards are ranked apart until they do.",
-    track.truth === "provider" && "These correspondences come from a transform the dataset's authors estimated, partly by hand and partly by an automatic fit, and nobody checked them afterwards. These leaderboards are ranked apart until people do.",
+    track.truth === "provider" && "These correspondences come from a transform the dataset's authors estimated, partly by hand and partly by an automatic fit, and nobody checked them afterward. These leaderboards are ranked apart until people do.",
     track.apart && `Ranked apart: ${track.apart}.`,
-    kept.length && `Not ranked on the official board: ${series(kept.map(d => SETS[d].title))}, whose licence does not allow commercial use, or which the maintainers have not accepted yet. The research board (the link under the ranking) ranks ${kept.length > 1 ? "them" : "it"} too.`,
-    RESEARCH && "The research board: every dataset of this kind is ranked, whatever its licence, each showing it. The official board ranks only those whose licence allows commercial use.",
+    kept.length && `Not ranked on the official board: ${series(kept.map(d => SETS[d].title))}, whose license does not allow commercial use, or which the maintainers have not accepted yet. The research board (the link under the ranking) ranks ${kept.length > 1 ? "them" : "it"} too.`,
+    RESEARCH && "The research board: every dataset of this kind is ranked, whatever its license, each showing it. The official board ranks only those whose license allows commercial use.",
   ].filter(Boolean);
   return banner(`<a href="#/${task}">${TASKS[task]} leaderboards</a>`, esc(track.title), `${all.length} dataset${all.length === 1 ? "" : "s"}, ${casesOf(all)} test ${word}. A method is ranked here when it has a result on every ${word.slice(0, -1)}${all.length === 1 ? "" : " of every one of them"}.`, thumb(track.datasets.find(d => D.thumbs.includes(d))))
     + sections(`${notesBox(notes)}${track.note ? `<p class="small">${esc(track.note)}</p>` : ""}
@@ -148,6 +149,7 @@ function trackPage(name) {
 }
 
 const pages = {
+  __proto__: null,  // an address names a page of this list, never what every object has
   home() {
     const sets = Object.values(SETS), names = Object.keys(SETS);
     // the methods as the Methods page lists them, and those of them with a result; a method runs in one or more configurations
@@ -167,7 +169,7 @@ const pages = {
       <div class="wrap home">
       ${shown || tiles.length ? `<div class="window"><div class="bar"><i></i><i></i><i></i><span id="featured-name">${shown ? esc(boardName(shown)) : "fidopt · the corpus"}</span></div>
         <div class="pane"><div id="featured"${attrs({"data-dataset": shown})}>${shown ? glance(shown) : ""}</div>${tiles.length ? `<div class="mosaic">${tiles.map(d => `<a href="#/dataset/${esc(d)}" title="${esc(SETS[d].title)}">${picture(d)}</a>`).join("")}</div>` : ""}</div></div>` : ""}
-      <ul class="figures"><li><b>${count(sets.length)}</b><span>datasets</span><small>${names.filter(isOpen).length} under an open licence</small></li>
+      <ul class="figures"><li><b>${count(sets.length)}</b><span>datasets</span><small>${names.filter(isOpen).length} under an open license</small></li>
         <li><b>${count(casesOf(names))}</b><span>test cases</span><small>the same for every method</small></li>
         <li><b>${tally("modality").length}</b><span>kinds of image</span><small>from CT and MR to microscopy</small></li>
         <li><b>${count(KNOWN.length)}</b><span>methods</span><small>${KNOWN.filter(m => run.has(m)).length} with results, each a port held to its authors' results</small></li>
@@ -175,9 +177,9 @@ const pages = {
       <section><h2>How it works <span class="dim">The cases, the method, the score.</span></h2><div class="steps">
         <div><b>1 · The cases</b><h3>The same test cases for everyone</h3><p>Each challenge's official test list where there is one, a published random draw elsewhere. A method never reads what it is scored against.</p></div>
         <div><b>2 · The method</b><h3>Ported, and held to its authors' results</h3><p>A <a href="${DOCS("read", "using-a-method")}" rel="noopener">KonfAI app</a> at a fixed version that gives what the authors' own code gives, with their default settings, from the same starting point as every other method.</p></div>
-        <div><b>3 · The score</b><h3>One scoring code, every score by case</h3><p>Scored the organisers' way where a challenge defines a measure. A failure counts against the method. Click a score to look at its case.</p></div></div></section>
+        <div><b>3 · The score</b><h3>One scoring code, every score by case</h3><p>Scored the organizers' way where a challenge defines a measure. A failure counts against the method. Click a score to look at its case.</p></div></div></section>
       <section><div class="head"><h2>The corpus at a glance <span class="dim">Every part of a bar opens the datasets it counts.</span></h2><a href="#/datasets">Open the datasets</a></div>
-        <div class="glance"><div><h3>By who made the annotations</h3>${stack("truth")}</div><div><h3>By licence</h3>${stack("licence")}</div></div>
+        <div class="glance"><div><h3>By who made the annotations</h3>${stack("truth")}</div><div><h3>By license</h3>${stack("license")}</div></div>
         <div class="glance"><div><h3>By kind of image</h3>${bars("modality")}</div><div><h3>By region</h3>${bars("region")}</div></div></section>
       <section><h2>Three tasks <span class="dim">Each has its own datasets, sorted by kind of problem: the same organ, the same kind of image, the same question.</span></h2>
         <div class="tasks">${Object.keys(TASKS).map(taskCard).join("")}</div></section>
@@ -211,16 +213,16 @@ const pages = {
     const track = trackOf(name), reg = set.task === "registration";
     const main = mainMetric(name), measures = Object.keys(METRIC).filter(k => set.board.some(l => l[k] != null)).sort((a, b) => (b === main) - (a === main));  // the main one first
     const head = banner(track ? `<a href="${esc(trackLink(track))}">${esc(TRACKS[track].title)}</a>` : `<a href="#/${set.task}">${TASKS[set.task]}</a>`, esc(set.title), esc(set.description),
-      `<div class="chips"><span><b>${set.cases.length}</b> test ${NOUN[set.task]}s</span><span>${esc(set.anatomy)}</span>${set.setting ? `<span>${esc(set.setting)}</span>` : ""}<span>${modalities(set)}</span>`
+      `<div class="chips"><span><b>${set.cases.length}</b> test ${NOUN[set.task]}s</span><span>${esc(set.anatomy.join(", "))}</span>${set.setting ? `<span>${esc(set.setting)}</span>` : ""}<span>${modalities(set)}</span>`
       + (set.dimension === 2 ? `<span>2D, distances in ${esc(set.unit ?? "mm")}</span>` : "")
-      + (reg ? `<span>${set.registration === "rigid" ? "rigid registration, from the provider's poses" : set.aligned ? "delivered aligned" : START[set.alignment] ?? "aligned once by the benchmark"}${set.redone ? `; ${set.redone} of ${set.cases.length} redone from the ground truth` : ""}</span>` : "") + apart(name) + `</div>`
+      + (reg ? `<span>${set.rigid ? "rigid registration, from the provider's poses" : START[set.alignment]}${set.redone ? `; ${set.redone} of ${set.cases.length} redone from the ground truth` : ""}</span>` : "") + apart(name) + `</div>`
       + `<div class="actions"><a class="btn"${viewAttrs(name)}>Look at the images</a></div>${thumb(name)}`, star(name));
     // its leaderboard, how it is ordered and who leads above every number of its results; then case by case (a click
     // opens the viewer on that result), then what the data is
     const lines = ranked(name);
     const about = () => {
       const dev = set.development?.length ? `<details class="notes"><summary>${noun(name, set.development.length)} for tuning, never tested</summary><p class="small">${esc(set.development.join(", "))}</p></details>` : "";
-      return `<section id="data"><h2>About the data</h2>${facts([[`Test ${NOUN[set.task]}s`, esc(set.split)], ["Source", links(set.origin)], ["Licence", esc(set.licence ?? set.access ?? "")], ["Credit", esc(set.credit)]])}${dev}</section>`;
+      return `<section id="data"><h2>About the data</h2>${facts([[`Test ${NOUN[set.task]}s`, esc(set.split)], ["Source", links(set.origin)], ["License", [licenseOf(set), esc(set.license_note)].filter(Boolean).join("<br>")], ["Credit", esc(set.credit)]])}${dev}</section>`;
     };
     return head + sections(`${notesBox(notesOf(name))}<section><h2>Leaderboard</h2>${checkedAgainst(name)}${datasetBoard(name)}</section>${set.prompted ? `<section><h2>From prompts</h2>${promptedTables(name)}</section>` : ""}<div id="challenge" class="rows" data-set="${esc(name)}">${challengeTables(name)}</div>
         ${measures.length ? `<section id="cases"><div class="head"><h2>${reg ? "Pair by pair" : "Case by case"}</h2><div class="controls"><label>Measure <select id="pair-metric">${measures.map(k => `<option value="${k}">${esc(label(k, name))}</option>`).join("")}</select></label></div></div>
@@ -236,11 +238,12 @@ const pages = {
     const link = next => `#/methods/${keys.map(f => next[f]).join("+")}`;
     enter(choice.task);
     const {task: _, ...facets} = METHOD_FACETS;  // the task is chosen with the tabs, as on every section
-    const found = methodsMatching(choice).sort((a, b) => (choice.sort === "ranked" ? rankedSets(b) - rankedSets(a) : 0) || title(appAt(a)).localeCompare(title(appAt(b))));
-    const card = k => { const m = about(k), n = rankedSets(k), [name] = named(appAt(k));
+    const ranked = rankedSets();
+    const found = methodsMatching(choice).sort((a, b) => (choice.sort === "ranked" ? (ranked[b] ?? 0) - (ranked[a] ?? 0) : 0) || title(appAt(a)).localeCompare(title(appAt(b))));
+    const card = k => { const m = about(k), n = ranked[k], [name] = named(appAt(k));
       return `<article class="method" data-method="${esc(k)}">${scene(k, ` loading="lazy"`) || `<div class="scene none"><i>${esc(name)}</i></div>`}`
         + `<div><div class="tags">${methodTags(k)}</div><h3><a href="#/method/${esc(k)}">${esc(name)}</a></h3><p>${esc(m.summary)}</p>`
-        + `<footer><span>${n ? `Ranked on ${n} dataset${n > 1 ? "s" : ""}` : "Not ranked yet"}</span><span>${esc(m.licence ?? "")}${unopen(m.marked === m.licence && m.marked ? "not an open licence" : m.marked)}</span></footer></div></article>`; };
+        + `<footer><span>${n ? `Ranked on ${n} dataset${n > 1 ? "s" : ""}` : `Not ranked ${RESEARCH ? "" : "on the official board "}yet`}</span><span>${m.restriction ? unopen(m.restriction) : licenseOf(m)}</span></footer></div></article>`; };
     return banner("", "Methods", `Each one is a <a href="${DOCS("read", "using-a-method")}" rel="noopener">KonfAI app</a>, the model with what runs it, at a fixed version and held to its authors' own results. Open one to run it yourself.`,
         taskTabs(choice.task, t => link({...choice, task: t}), t => methodsMatching({...choice, task: t}).length, "All tasks"))
       + `<div class="wrap">${browse("methods", facetRows(choice, facets, link, next => methodsMatching(next).length),
@@ -284,8 +287,8 @@ const pages = {
       ${fromPrompts}
       ${facts([["In detail", m.about && m.about !== m.summary && `<details><summary>Its settings, and what it needs to run</summary>${esc(m.about)}</details>`], ["Beside its authors' own tool", m.original && ["result", "time", "memory"].filter(k => m.original[k]).map(k => esc(m.original[k])).join("<br>")],
         ["Source", links([m.source])], ["Reference", esc(m.paper).replace(/arXiv[:\s]+(\d{4}\.\d{4,5})/g, `<a href="https://arxiv.org/abs/$1" rel="noopener">$&</a>`)],
-        ["Structures", m.labels && `<details><summary>${Object.keys(m.labels).length}, each with its number in the result</summary>${Object.entries(m.labels).map(([k, n]) => `${esc(k)} ${esc(n.replaceAll("_", " "))}`).join(", ")}</details>`], ["Training data", trainedOn(m)],
-        ["Licence", `${esc(m.licence).replace(/(?<![\w.-])(?!LicenseRef)([A-Z][A-Za-z]*(-[A-Za-z]+)*-\d[\w.-]*|MIT\b)/g, `<a href="https://spdx.org/licenses/$&.html" rel="noopener">$&</a>`)}${m.open ? ": commercial use allowed, on its terms" : ` ${tag(m.marked === m.licence ? "not an open licence" : m.marked, "warn")}`}`], ["Use", "Research software: not a medical device, not for care."]])}</div>`;
+        ["Structures", m.labels && `<details><summary>${Object.keys(m.labels).length}, each with its number in the result</summary>${Object.entries(m.labels).map(([k, n]) => `${esc(k)} ${esc(n.replaceAll("_", " "))}`).join(", ")}</details>`], ["Training data", [trainedOn(m), ![undefined, "NONE"].includes(m.training_license) && `Its license: ${licenseOf({license: m.training_license})}`].filter(Boolean).join("<br>")],
+        ["License", `${licenseOf(m)}${m.restriction ? ` ${tag(m.restriction.startsWith("trained on") ? m.restriction : "not an open license", "warn")}` : ": commercial use allowed, on its terms"}${m.license_note ? `<br>${esc(m.license_note)}` : ""}`], ["Use", "Research software: not a medical device, not for care."]])}</div>`;
   },
 
   about() {
@@ -303,7 +306,7 @@ const pages = {
           <p>The rules are public and versioned: <a href="${DOCS("protocol")}" rel="noopener">read them in full</a>, or <a href="#/contribute">bring a method</a>.</p></div></section>
       <section><h2>Who keeps it</h2>
           <p>The benchmark is developed by Valentin Boussot and Matt McCormick at <a href="https://fideus.io" rel="noopener">Fideus Labs</a>. Some of the methods ranked are their own (IMPACT-Reg, ImpactSynth, IMPACT-Seg): run and scored as every other.</p>
-          <p>The code is released under the Apache 2.0 licence; each dataset and each method keeps its own, named on its page. fidopt stands on the work of the teams who released them.</p>
+          <p>The code is released under the Apache 2.0 license; each dataset and each method keeps its own, named on its page. fidopt stands on the work of the teams who released them.</p>
           <p><b>A preview.</b> The datasets and the results are still being consolidated: a number can change until the paper that describes the benchmark. This is fidopt ${esc(D.version)}, generated on ${esc(D.generated)}.</p>
           <p><b>To cite it</b>, until that paper: “fidopt, https://fidopt.io, version ${esc(D.version)}, ${esc(D.generated)}”, with the authors of the dataset and of the methods you name; their pages say who.</p></section></div>`;
   },

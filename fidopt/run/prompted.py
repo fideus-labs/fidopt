@@ -5,7 +5,7 @@ clicks, and is scored after every step, under each protocol its app.json names (
 protocol (``results/<machine>/<method>/<dataset>.<protocol>.json``, PROTOCOL.md):
 
 - ``box``: a 2D box on the lesion's middle slice along the image's third axis, with the lesion's first and last slice;
-- ``click``: one click at the lesion's centre.
+- ``click``: one click at the lesion's center.
 
 Then five corrective clicks follow, each where the method's last mask of that lesion is most wrong. The method never
 reads the truth: the prompts are drawn from it here.
@@ -63,8 +63,8 @@ import psutil
 import SimpleITK as sitk
 from scipy import ndimage
 
-from . import evaluation, fields, store
-from .corpus import Case, descriptor, label_map_flaw, slug
+from .. import evaluation
+from ..corpus import fields, store, Case, descriptor, label_map_flaw, slug
 
 PROTOCOLS = ("box", "click")
 CORRECTIONS = 5  #: the clicks after the first prompt, as the challenge gives
@@ -72,7 +72,7 @@ SMALLEST_ML = 0.1  #: a lesion below this volume is not a target
 MOST = 10  #: the targets a case gives at most: one patient's many lesions do not outweigh the other patients'
 #: the structures that are lesions, by their name in the vocabulary (structures.py)
 LESION = re.compile(r"(^|_)(lesion|tumou?r|nodule|cancer|sarcoma|schwannoma|myoma|lymph_node|metastas[ie]s)(_|$)")
-#: a set whose lesion is split into sub-regions (BraTS): the target a person prompts is the whole tumour, a structure
+#: a set whose lesion is split into sub-regions (BraTS): the target a person prompts is the whole tumor, a structure
 #: no such set names yet
 SPLIT = {"enhancing_tumour", "non_enhancing_tumour", "non_enhancing_tumour_core", "tumour_cyst"}
 #: lesions too many a patient to be prompted one by one
@@ -83,13 +83,13 @@ BALL = np.ones((3, 3, 3), bool)  # 26-connectivity
 def protocols(method: str) -> list[str]:
     """The protocols a prompted method runs under (``"protocols"`` of its app.json); none for a method that takes no
     prompt, or that is not an app (results computed elsewhere)."""
-    from .run import described, method_info
+    from . import described, method_info
     return [p for p in method_info(method).get("protocols", []) if p in PROTOCOLS] if described(method) else []
 
 
 def task(protocol: str):
     """The task a prompted method's run under ``protocol`` is (run.Task): its sessions, then its steps scored."""
-    from .run import Task
+    from . import Task
     return Task("SEG.nii.gz", functools.partial(produce, protocol=protocol), evaluate)
 
 
@@ -109,7 +109,7 @@ def targets(truth: np.ndarray, spacing, structures: dict[int, str], draw: int | 
 
     With ``draw``, the case's seed, a case of more than MOST lesions gives MOST of them, drawn with it, in their order
     and numbered again from 1."""
-    millilitres = float(np.prod(spacing)) / 1000.0
+    milliliters = float(np.prod(spacing)) / 1000.0
     found: list[dict] = []
     out = np.zeros(truth.shape, np.uint16)
     for label, name in sorted(structures.items()):
@@ -117,8 +117,8 @@ def targets(truth: np.ndarray, spacing, structures: dict[int, str], draw: int | 
         sizes = np.bincount(parts.ravel(), minlength=count + 1)
         renumber = np.zeros(count + 1, np.uint16)
         for part in range(1, count + 1):
-            if sizes[part] * millilitres >= SMALLEST_ML:
-                found.append({"id": len(found) + 1, "structure": name, "ml": round(float(sizes[part] * millilitres), 3)})
+            if sizes[part] * milliliters >= SMALLEST_ML:
+                found.append({"id": len(found) + 1, "structure": name, "ml": round(float(sizes[part] * milliliters), 3)})
                 renumber[part] = len(found)
         out = np.maximum(out, renumber[parts])
     if draw is not None and len(found) > MOST:
@@ -173,7 +173,7 @@ def correction(segmented: np.ndarray, target: np.ndarray) -> tuple[list[int], bo
 
 
 def first(protocol_name: str, instances: np.ndarray, lesion: tuple[slice, ...], target: int, seed: int) -> dict:
-    """Target ``target``'s first prompt under a protocol: its box, or one click at its centre. It is drawn on the slices
+    """Target ``target``'s first prompt under a protocol: its box, or one click at its center. It is drawn on the slices
     the target lies on (``lesion``, its box in ``instances``), and is the one the whole image would give."""
     if protocol_name == "box":
         along = lesion[0]
@@ -204,7 +204,7 @@ class Session:
     """
 
     def __init__(self, method: str, gpu: str, log: Path, timeout: float, modality: str):
-        from .run import method_info, started
+        from . import method_info, started
         self.method, self.gpu = method, gpu
         arguments, environment = started(method, gpu)
         environment["FIDOPT_MODALITY"] = modality
@@ -236,7 +236,7 @@ class Session:
         self.lines.put("error the method stopped")
 
     def _sample(self) -> None:
-        from .run import sampled, tree
+        from . import sampled, tree
         while self.process.poll() is None:
             with contextlib.suppress(psutil.Error):
                 # a load or a step run while another process was on its GPU: produce runs the case again (run.exclusive)
@@ -276,7 +276,7 @@ class Session:
 
     def kill(self) -> None:
         """Stop the method's process tree now."""
-        from .run import kill, tree
+        from . import kill, tree
         with contextlib.suppress(psutil.Error):  # gone already
             kill(tree(self.process.pid))
         self.process.wait(timeout=60)
@@ -300,7 +300,7 @@ def _started(method: str, dataset: str, gpu: str, timeout: float) -> Session:
     global _session
     if not _session or not _session.alive or (_session.method, _session.gpu) != (method, gpu):
         close()
-        from .run import exclusive
+        from . import exclusive
         exclusive(gpu)
         logs = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())) / "fidopt-logs"
         _session = Session(method, gpu, logs / f"{slug(method)}__{dataset}.session.log", timeout, descriptor(dataset)["modalities"][0])
@@ -357,7 +357,7 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
     A step that fails counts as an empty mask, as in the challenge, and its error is kept (``step_errors``). The case
     fails (``error``) only when no step produced a mask.
     """
-    from .run import channels, method_info
+    from . import channels, method_info
     info = descriptor(case.dataset)
     truth_image = store.read(case.truth_labels)
     truth = sitk.GetArrayFromImage(truth_image)
@@ -481,8 +481,11 @@ def evaluate(dataset: str, outputs: dict, gpu: str = "cpu") -> tuple[dict[str, d
                   *(("surface", {"tolerance_mm": mm, "labels": sorted(labels[mm])}) for mm in sorted(labels))]
         report, record = evaluation._konfai(evaluation.configuration("prompted", blocks) if labels else {}, {}, gpu, work)
     values = {(*key.split(":")[2:], name): value for key, per_case in report["case"].items() for name, value in per_case.items()}
-    rows = {}
+    rows, lost = {}, evaluation.failed(report)
     for case, held in found.items():
+        if unread := [lost[name] for step in range(CORRECTIONS + 1) if (name := f"{case.slug}__s{step}") in lost]:
+            rows[case.name] = unread[0]
+            continue
         def score(step: int, metric: str, target: dict) -> float:  # not held: 0
             value = values.get((metric, str(target["id"]), f"{case.slug}__s{step}"))
             return 0.0 if value is None or np.isnan(value) else float(value)

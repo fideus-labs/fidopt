@@ -3,7 +3,8 @@ import zipfile
 import pytest
 import requests
 
-from fidopt import corpus, fetch, lint
+from fidopt import corpus
+from fidopt.corpus import fetch, lint
 
 
 class Reply:

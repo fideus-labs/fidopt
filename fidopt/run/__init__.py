@@ -10,7 +10,7 @@ it through konfai-apps, by one contract:
 
 and writes OUTDIR/DVF.nii.gz, the benchmark's field (see fields.py). It is given the pair, its modalities
 (docs/contract.md names them) and the masks the dataset allows, never the ground truth. A 2D pair
-comes as the provider delivers it, a colour photograph one vector a pixel: a method that needs one value a pixel makes
+comes as the provider delivers it, a color photograph one vector a pixel: a method that needs one value a pixel makes
 it itself, and one whose app.json does not name 2D in ``"dimensions"`` is not run on it.
 ``identity`` is the zero field, the "no registration" row.
 On a large dataset (large.py) the app is given the levels of the pair it can hold, and its field may be on a coarser grid
@@ -18,7 +18,7 @@ that covers the fixed image.
 
 Every pair of the corpus is rigidly aligned, by its provider or by the corpus itself (build.py): a method runs its
 deformable stage from there, and no linear stage is put in front of it. A dataset scored as a rigid registration
-(``"registration": "rigid"``: two images of a rigid object, left where their provider put them) is the exception:
+(``"rigid": true``: two images of a rigid object, left where their provider put them) is the exception:
 the runner is given FIDOPT_REGISTRATION=rigid and the app runs its rigid stage alone, and only a method whose app.json
 says ``"rigid": true`` is run on it.
 """
@@ -45,15 +45,17 @@ import numpy as np
 import psutil
 import SimpleITK as sitk
 
-from . import __version__, evaluation, fields, large, previews, prompted, published, store, truth
-from .corpus import RESULTS, Case, builds, dataset_file, descriptor, development_results, label_map_flaw, present, results, settings, slug, task, written
+from .. import __version__, evaluation
+from ..boards import published
+from ..corpus import fields, large, store, truth, RESULTS, Case, builds, dataset_file, descriptor, development_results, label_map_flaw, present, results, settings, slug, task, written
+from . import previews, prompted
 
 #: The Hugging Face repository of each task's apps, an app a folder (<App>/app.json); its apps.json names the apps of
 #: other repositories the task's benchmark runs too
 REPOSITORIES = {task: f"fideus-labs/fidopt-{task}" for task in ("registration", "segmentation", "synthesis")}
 #: The runners of the apps (app.py for the three tasks, serve.py for a prompted app's session), and the environment they
 #: run in (runners/venv, made by fidopt setup)
-RUNNER = Path(__file__).resolve().parent / "runners"
+RUNNER = Path(__file__).resolve().parents[1] / "runners"
 
 
 def python() -> str:
@@ -243,14 +245,14 @@ def described(method: str) -> bool:
 
 
 # what an app.json says for a benchmark, beside what describes the app to konfai-apps (docs/add-method.md)
-FACTS = ("trained_on", "training_licence", "device", "source", "version", "paper", "original", "dimensions", "anatomy", "channels", "monomodal",
-         "rigid", "max_side", "datasets", "set", "tier", "presets_only",
+FACTS = ("trained_on", "license", "license_note", "training_license", "device", "source", "version", "paper", "original", "dimensions", "anatomy", "channels", "monomodal",
+         "rigid", "max_side", "datasets", "set", "tuned", "presets_only",
          "protocols", "corrections", "box")  # a prompted app's (prompted.py)
 
 
 def method_info(method: str) -> dict:
     """What the method is, the device it needs, what it applies to, all read in its app.json: its name, summary, what
-    it says of itself at length, licence and task (``display_name``, ``short_description``, ``description``, ``license``, ``task``), the
+    it says of itself at length, license and task (``display_name``, ``short_description``, ``description``, ``license``, ``task``), the
     modalities it takes, the structures it writes (``terminology``), its test-time copies (``tta``), whether it needs
     masks (a required ``FixedMask`` input), and the keys of FACTS. A preset is described by its own ``description``
     and by what it says differs for it, beside the ``set`` and ``tiles`` konfai-apps runs it by: the datasets it was
@@ -271,20 +273,20 @@ def method_info(method: str) -> dict:
     said, preset = written(path), split(method)[2]
     if preset and preset not in (said.get("presets") or {}):
         raise SystemExit(f"{split(method)[0]} has no preset {preset}: {', '.join(said.get('presets') or {}) or 'it has none'}")
-    own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], **{to: " ".join(re.sub(r"<[^>]+>", " ", said.get(key) or "").split()) for to, key in (("summary", "short_description"), ("about", "description"))},  # a catalogue's HTML
-           "licence": said.get("license"), "task": said.get("task"), "modalities": said.get("modalities"), "tta": said.get("tta"),
+    own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], **{to: " ".join(re.sub(r"<[^>]+>", " ", said.get(key) or "").split()) for to, key in (("summary", "short_description"), ("about", "description"))},  # a catalog's HTML
+           "task": said.get("task"), "modalities": said.get("modalities"), "tta": said.get("tta"),
            "structures": [x["name"] if isinstance(x, dict) else x for x in (said.get("terminology") or {}).values()],
            "labels": {k: x["name"] if isinstance(x, dict) else x for k, x in (said.get("terminology") or {}).items()},  # by the value it writes
            "masks": "required" if ((said.get("inputs") or {}).get("FixedMask") or {}).get("required") else None}
     entry = said["presets"][preset] if preset else {}
     return {**{k: v for k, v in own.items() if v}, **{k: said[k] for k in FACTS if k in said},
-            **({"summary": entry.get("description", ""),  # its other keys as the app's are read: "license" is the licence
-                **{"licence" if k == "license" else k: v for k, v in entry.items() if k not in ("description", "set", "tiles")}} if preset else {})}
+            **({"summary": entry.get("description", ""),
+                **{k: v for k, v in entry.items() if k not in ("description", "set", "tiles")}} if preset else {})}
 
 
 def undeclared(method: str) -> bool:
     """Does the app.json not say which datasets its weights saw (``trained_on``, an empty list when none)? Such a
-    method is not scored on test cases, which it may have learnt from."""
+    method is not scored on test cases, which it may have learned from."""
     return described(method) and "trained_on" not in method_info(method)
 
 
@@ -296,7 +298,7 @@ def _has_masks(dataset: str) -> bool:
 
 def refusal(method: str, dataset: str) -> str | None:
     """Why the method does not apply to the dataset, by what its app.json says; None when it applies."""
-    from .tables import covered  # not at the top: tables reads run's
+    from ..boards.tables import covered  # not at the top: tables reads run's
     info, data = method_info(method), descriptor(dataset)
     if method == "identity" and task(data) == "synthesis":  # the source as given: the floor of every synthesis
         return None
@@ -309,7 +311,7 @@ def refusal(method: str, dataset: str) -> str | None:
         (lambda: "#" in method or not info.get("presets_only"), "it runs only through one of its presets (METHOD#PRESET)"),
         (lambda: fits, f"it takes {(' to ' if task(data) == 'synthesis' else ', ').join(info.get('modalities') or [])} and {dataset} holds {', '.join(data['modalities'])}"),
         (lambda: data.get("dimension", 3) in info.get("dimensions", [3]), f"{dataset}'s images are {data.get('dimension', 3)}D"),
-        (lambda: data["anatomy"] in info.get("anatomy", [data["anatomy"]]), f"it takes {', '.join(info.get('anatomy', []))}, not {data['anatomy']}"),
+        (lambda: set(data["anatomy"]) <= set(info.get("anatomy", data["anatomy"])), f"it takes {', '.join(info.get('anatomy', []))}, not {', '.join(data['anatomy'])}"),
         (lambda: dataset in info.get("datasets", [dataset]), f"it was configured for {', '.join(info.get('datasets', []))} only"),
         (lambda: dataset not in info.get("trained_on", []),  # its weights saw this dataset's cases
          f"its weights were trained on {dataset} (its app.json's trained_on): it is never run there"),
@@ -325,10 +327,10 @@ def refusal(method: str, dataset: str) -> str | None:
         (lambda: bool(info.get("channels")) and set(info["channels"]) <= set(data["channels"]) if data.get("channels")
          else len(info.get("channels", [])) <= 1, f"the channels it reads are not {dataset}'s"),
         # a rigid registration goes to a method that can run its rigid stage alone
-        (lambda: data.get("registration") != "rigid" or info.get("rigid", False), f"{dataset} is a rigid registration, and it has no rigid stage alone"),
+        (lambda: not data.get("rigid") or info.get("rigid", False), f"{dataset} is a rigid registration, and it has no rigid stage alone"),
         # a method that compares intensities takes one intensity space: one contrast, a CBCT being a CT on another
         # scale. Its deformable stage: "rigid": true says its rigid stage takes the dataset's modalities
-        (lambda: not (info.get("monomodal") and data.get("registration") != "rigid" and (len({m.replace("cbct", "ct") for m in data["modalities"]}) > 1
+        (lambda: not (info.get("monomodal") and not data.get("rigid") and (len({m.replace("cbct", "ct") for m in data["modalities"]}) > 1
                                                                                          or len(set(data.get("contrasts", ()))) > 1)),
          f"it compares intensities, and {dataset} pairs two modalities or contrasts"))
     return next((why for test, why in rules if not test()), None)
@@ -584,14 +586,14 @@ def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> t
     """The method's field on the case, with what it cost; the cost and an error when it returns none. On a large case
     the method is given the levels it can hold (large.inputs) and returns a field that covers the fixed
     image; the zero field is on its coarsest level."""
-    fixed = large.grid(case.fixed) if case.large else store.read(case.fixed)
+    fixed = store.geometry(case.fixed)  # its grid alone: the method holds the image, not this process
     if method == "identity":
-        return {}, fields.zero(large.read(case.fixed, -1) if case.large else fixed)
+        return {}, fields.zero(large.grid(case.fixed, -1) if case.large else fixed)
     modalities = descriptor(case.dataset)["modalities"]
     given = work.parent / f"{work.name}_inputs"  # the levels of a large case it can hold; else the stores as they are
     images = large.inputs(case, given, method_info(method)) if case.large else \
         [str(path or "") for path in (case.fixed, case.moving, case.fixed_mask, case.moving_mask)]
-    rigid = {"FIDOPT_REGISTRATION": "rigid"} if descriptor(case.dataset).get("registration") == "rigid" else {}
+    rigid = {"FIDOPT_REGISTRATION": "rigid"} if descriptor(case.dataset).get("rigid") else {}
     masks = images[2:] if any(images[2:]) and takes(method, 4) else ["", ""]
     code, cost, log = _launch(method, [*images[:2], str(work), *modalities, *masks], work, gpu, timeout, rigid)
     if code == 0 and (work / "DVF.nii.gz").exists():
@@ -644,7 +646,7 @@ def segment(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tu
     folder, the modality and the mask, and takes back SEG.nii.gz in the method's own ids, which its app.json names
     (``terminology``); the names are matched with the dataset's (structures.match) and the map rewritten. A structure
     the method does not produce is background, and scores 0. An app that names no terminology is not run."""
-    from . import structures
+    from ..corpus import structures
     if not (terminology := method_info(method).get("labels")):  # its label ids could not be named
         return {"error": f"{method}: its app.json names no terminology, the ids and names of the structures it writes"}, None
     cost, prediction = _on_image(method, case, work, gpu, timeout, descriptor(case.dataset)["modalities"][:1], "segmentation", "SEG.nii.gz")
@@ -672,12 +674,12 @@ def _unfit(result: sitk.Image, case: Case, name: str, labels: bool = False) -> s
     """Why a label map (``labels``) or a synthetic image cannot be scored: off the case image's grid; for a label map,
     a value that is not a label (label_map_flaw), for an image other channels than the target's or a value that float32
     cannot hold."""
-    if error := fields.off_grid(result, store.read(case.image), name):
+    if error := fields.off_grid(result, store.geometry(case.image), name):
         return error
     values = sitk.GetArrayViewFromImage(result)
     if labels:
         return f"{name} is not a label map: {flaw}" if (flaw := label_map_flaw(values)) else None
-    if (channels := result.GetNumberOfComponentsPerPixel()) != (asked := store.read(case.target).GetNumberOfComponentsPerPixel()):
+    if (channels := result.GetNumberOfComponentsPerPixel()) != (asked := store.channels(case.target)):
         return f"{name} has {channels} channels for the target's {asked}"
     return None if np.isfinite(values).all() else f"{name} holds non-finite values"
 
@@ -696,7 +698,7 @@ def submitted(case: Case, folder: Path, voxels: bool) -> tuple[dict, sitk.Image 
             if error := _unfit(result, case, path.name, labels=kind == "segmentation"):
                 raise ValueError(error)
             return {}, sitk.Cast(result, sitk.sitkInt32) if kind == "segmentation" else result
-        fixed = large.grid(case.fixed) if case.large else store.read(case.fixed)
+        fixed = store.geometry(case.fixed)
         if not voxels:
             return {}, fields.read(path, fixed, coarse=case.large)
         if case.large:  # on a grid of its own: in voxels of which grid?
@@ -840,7 +842,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         print(f"scoring {method} on {len(outputs)} case{'s' * (len(outputs) > 1)}", flush=True)
     scored, record = task.evaluate(dataset, outputs, gpu) if outputs else ({}, "")
     truth_version = truth.current(descriptor(dataset))  # the truth these rows are scored against (truth.py)
-    from .tables import covered, on_own  # not at the top: tables reads run's
+    from ..boards.tables import covered, on_own  # not at the top: tables reads run's
     own = covered(method, dataset, scored) if task is TASKS["segmentation"] else None  # not a protocol's
     if source and own is not None and not own:  # scored on no structure, the line would stand beside the others with a Dice of 0
         shutil.rmtree(kept, ignore_errors=True)

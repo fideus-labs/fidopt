@@ -42,6 +42,7 @@ review
 
 protocol
 contract
+files
 commands
 api
 environment
@@ -54,4 +55,5 @@ skills
 :caption: Project
 
 contributing
+changes
 ```

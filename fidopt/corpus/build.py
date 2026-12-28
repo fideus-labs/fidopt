@@ -1,16 +1,16 @@
 """Build a dataset's cases of the corpus from a prepared folder, and record or verify their checksums.
 
 A prepared folder holds one folder per case with the dataset's own file names; ``source.layout`` in the dataset's
-descriptor says which is which. Building normalises them once, so that nothing downstream knows a dataset from another:
+descriptor says which is which. Building normalizes them once, so that nothing downstream knows a dataset from another:
 uniform names, CT in Hounsfield units, each mask binary on its image's grid, landmarks in mm, and every image an
 OME-Zarr store (store.py), written straight from the provider's file and read back before the case is kept.
 
 No intensity is touched beyond the Hounsfield offset, and a pair its provider delivers aligned is not resampled: each
 voxel is kept as delivered, with its type. A 2D image (``"dimension": 2``) stays as delivered too, its
-colours or bands one vector a pixel, its spacing the provider's pixel size or 1 (``"unit"``): a method that needs one
+colors or bands one vector a pixel, its spacing the provider's pixel size or 1 (``"unit"``): a method that needs one
 value a pixel makes it itself.
 
-A pair that is not delivered aligned (``"aligned": false`` in the descriptor) is given one starting alignment here, so
+A pair that is not delivered aligned (``alignment`` in the descriptor, but ``provider``) is given one starting alignment here, so
 that every method starts from the same one: the transform <name>/alignment/<case>.tfm beside the descriptor, applied in the headers
 alone. The moving image, its mask, label maps and ignore region keep their own grid and every voxel, their origin and
 direction moved so that what they showed at T(x) sits at x; the landmarks follow, y to T^-1(y). A header holds a
@@ -22,9 +22,9 @@ rotation and a translation, so the transform is a translation or a rigid one, ne
     "elastix-rigid"        the same, rigid, where a rotation is needed
     "elastix-rigid-oriented"  the same, from each of the 24 axis-aligned turns of the moving image: a specimen
                            scanned turned by 90 or 180 degrees (see _elastix_alignment)
-    "image-centres"        the images' geometric centres together, nothing optimised: an ultrasound centred on its
+    "image-centres"        the images' geometric centers together, nothing optimized: an ultrasound centered on its
                            organ by its acquisition, which mutual information against an MR pulls away
-    "...-centred"          either, from the centres alone: where one image is a part taken out of the other (an
+    "...-centred"          either, from the centers alone: where one image is a part taken out of the other (an
                            extracted brain in a head) or two specimens are cut differently, whose ends and
                            correlation say nothing of where it sits
 
@@ -48,6 +48,7 @@ import hashlib
 import itertools
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -55,13 +56,9 @@ from pathlib import Path
 
 import numpy as np
 import SimpleITK as sitk
+from konfai.utils.ome_zarr import clear_ome_zarr_cache
 
-from . import fields, store
-from .corpus import SPLITS, descriptor, folder, label_map_flaw, root, task, writable
-
-#: The starts a pair not delivered aligned can be given (``"alignment"``, as above)
-ALIGNMENTS = ("image-centres", "elastix-translation", "elastix-translation-centred", "elastix-rigid", "elastix-rigid-centred",
-              "elastix-rigid-oriented")
+from . import fields, store, SPLITS, descriptor, flaws, folder, label_map_flaw, root, task, writable
 
 
 def _write(image: sitk.Image, destination: Path) -> None:
@@ -82,13 +79,13 @@ def _image(source: Path, destination: Path, offset: float = 0.0) -> None:
 
 def _mask(mask: sitk.Image, image_path: Path, destination: Path) -> None:
     """A 0/1 mask on its image's grid: the image's geometry when the two arrays have one size (some masks carry a
-    header a fraction of a millimetre off their image's, which tools that multiply the two refuse), nearest neighbour
+    header a fraction of a millimeter off their image's, which tools that multiply the two refuse), nearest neighbor
     otherwise."""
     reader = store.geometry(image_path)
     if mask.GetSize() == reader.GetSize():
         mask.SetOrigin(reader.GetOrigin()), mask.SetSpacing(reader.GetSpacing()), mask.SetDirection(reader.GetDirection())
     else:
-        mask = sitk.Resample(mask, store.read(image_path), sitk.Transform(), sitk.sitkNearestNeighbor, 0)
+        mask = sitk.Resample(mask, reader.GetSize(), sitk.Transform(), sitk.sitkNearestNeighbor, reader.GetOrigin(), reader.GetSpacing(), reader.GetDirection(), 0)
     _write(sitk.Cast(mask != 0, sitk.sitkUInt8), destination)
 
 
@@ -158,7 +155,7 @@ def _kept(dataset: str, case: Path) -> Path:
     """Where a dataset's starts are written: beside its descriptor for the corpus's test and development cases, beside
     the cases (``case``'s split, .alignment) for one built to train on or for a dataset read from the hub, whose copy is
     the cache's and is never written (corpus.writable)."""
-    from .corpus import _FETCHED
+    from . import _FETCHED
     here = folder(dataset)
     return case.parent / ".alignment" if case.parent.name == "train" or here.parent in _FETCHED else here / "alignment"
 
@@ -179,8 +176,8 @@ def alignment(dataset: str, name: str, folder: Path, how: str) -> sitk.Transform
         path.parent.mkdir(exist_ok=True)
         stores = [folder / f"{side}{store.SUFFIX}" for side in ("fixed", "moving")]
         images = [large.read(p, large.level(p, large.MAX_VOXELS) if info.get("large") else 0) for p in stores]
-        if how == "image-centres":  # the two images' geometric centres together, nothing optimised
-            sitk.WriteTransform(sitk.TranslationTransform(images[0].GetDimension(), (_centre(images[1]) - _centre(images[0])).tolist()), str(path))
+        if how == "image-centres":  # the two images' geometric centers together, nothing optimized
+            sitk.WriteTransform(sitk.TranslationTransform(images[0].GetDimension(), (_center(images[1]) - _center(images[0])).tolist()), str(path))
         else:
             sitk.WriteTransform(_elastix_alignment(*images, how, info["modalities"]), str(path))
     return sitk.ReadTransform(str(path))  # always the file's own digits, also right after computing it
@@ -213,19 +210,19 @@ def _elastix() -> Path:
 def body(image: sitk.Image, modality: str, side: int = 256) -> sitk.Image:
     """The body in an image, from its intensities alone: above -500 HU for a CT or a CBCT, above half of Otsu's
     threshold otherwise (an MR's dark tissue is above its background, not always above Otsu's). Shaped on the mask
-    shrunk to at most ``side`` voxels an axis, whatever the spacing (a micrometre grid as a CT's): closed by 3 voxels,
+    shrunk to at most ``side`` voxels an axis, whatever the spacing (a micrometer grid as a CT's): closed by 3 voxels,
     its holes filled in 3D and slice by slice along each axis (a head's scalp is a shell open at the neck), opened by
     one voxel, its largest connected part; then brought back to the image's grid. The scanner's table and a field of
     view cut differently fall outside it. A largest part under 2% of the image falls back to all the filled body, and
     that to the whole image."""
     from scipy.ndimage import binary_fill_holes
-    grey = fields.grey(image)
+    gray = fields.gray(image)
     if modality in ("ct", "cbct"):
-        mask = grey > -500
+        mask = gray > -500
     else:
         otsu = sitk.OtsuThresholdImageFilter()
-        otsu.Execute(grey)
-        mask = grey > 0.5 * otsu.GetThreshold()
+        otsu.Execute(gray)
+        mask = gray > 0.5 * otsu.GetThreshold()
     n = image.GetDimension()
     coarse = sitk.BinShrink(sitk.Cast(mask, sitk.sitkFloat32), [max(1, int(np.ceil(k / side))) for k in image.GetSize()]) > 0
     coarse = sitk.BinaryMorphologicalClosing(sitk.Cast(coarse, sitk.sitkUInt8), [3] * n)
@@ -239,11 +236,11 @@ def body(image: sitk.Image, modality: str, side: int = 256) -> sitk.Image:
     for candidate in (largest, filled):
         if sitk.GetArrayViewFromImage(candidate).mean() >= 0.02:
             return sitk.Resample(candidate, image, sitk.Transform(), sitk.sitkNearestNeighbor, 0, sitk.sitkUInt8)
-    return sitk.Cast(grey * 0 + 1, sitk.sitkUInt8)
+    return sitk.Cast(gray * 0 + 1, sitk.sitkUInt8)
 
 
 def _extent(mask: sitk.Image) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """A body's centre of mass, and the low and high corners of its bounding box in the world."""
+    """A body's center of mass, and the low and high corners of its bounding box in the world."""
     shape = sitk.LabelShapeStatisticsImageFilter()
     shape.Execute(mask)
     box = shape.GetBoundingBox(1)
@@ -255,11 +252,11 @@ def _extent(mask: sitk.Image) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 def starts(fixed: sitk.Image, moving: sitk.Image, masks: list[sitk.Image], ends: bool = True) -> list[np.ndarray]:
     """The translations elastix starts from, moving point - fixed point, from the intensities alone: the bodies'
-    centres of mass together; the images' centres together; and, unless ``ends`` is false, the peak of their
+    centers of mass together; the images' centers together; and, unless ``ends`` is false, the peak of their
     cross-correlation (``_correlated``) and, along the axis where the two bodies' extents differ most (fields of view
     of different coverage), their low ends together and their high ends together."""
     (cf, lf, hf), (cm, lm, hm) = (_extent(mask) for mask in masks)
-    out = [cm - cf, _centre(moving) - _centre(fixed)] + ([_correlated([fixed, moving], masks)] if ends else [])
+    out = [cm - cf, _center(moving) - _center(fixed)] + ([_correlated([fixed, moving], masks)] if ends else [])
     axis = int(np.argmax(np.abs((hm - lm) - (hf - lf))))
     for end_m, end_f in ((lm, lf), (hm, hf)) if ends else ():
         shifted = cm - cf
@@ -271,8 +268,8 @@ def starts(fixed: sitk.Image, moving: sitk.Image, masks: list[sitk.Image], ends:
 def _correlated(images: list[sitk.Image], masks: list[sitk.Image], voxels: int = 128) -> np.ndarray:
     """The translation, moving point - fixed point, at the peak of the cross-correlation of the two bodies'
     intensities: each image smoothed onto a grid along the fixed image's axes, about ``voxels`` an axis over the larger
-    image, standardised inside its body and zero outside, correlated by FFT. A start found anywhere in the field of view
-    (two crops of a bone a few centimetres apart), whatever the headers say."""
+    image, standardized inside its body and zero outside, correlated by FFT. A start found anywhere in the field of view
+    (two crops of a bone a few centimeters apart), whatever the headers say."""
     n = images[0].GetDimension()
     axes = np.array(images[0].GetDirection()).reshape(n, n)
     side = max(max(k * s for k, s in zip(i.GetSize(), i.GetSpacing())) for i in images) / voxels
@@ -303,18 +300,18 @@ def _elastix_alignment(fixed: sitk.Image, moving: sitk.Image, how: str, modaliti
     """The starting alignment from the intensities alone: elastix, Mattes mutual information inside each image's body
     (``body``), a translation ("elastix-translation") or a rigid transform ("elastix-rigid") over four resolutions,
     run from each of the ``starts``; the run kept has the highest product of its bodies' overlap and the excess over 1
-    of the normalised mutual information over their common part (``agreement``); fixed point -> moving point. For each
+    of the normalized mutual information over their common part (``agreement``); fixed point -> moving point. For each
     start the moving image is shifted by its header, and the shift is added back to elastix's translation. A sample
     the moving body does not hold is left out, down to 5% of the samples (two fields of view of different coverage).
     When elastix loses the moving body from every start, the starts themselves are compared the same way.
     "elastix-rigid-oriented" starts instead from each of the 24 axis-aligned rotations of the moving image about its
-    body's centre, the bodies' centres together (two specimens in holders, turned by 90 or 180 degrees, which mutual
+    body's center, the bodies' centers together (two specimens in holders, turned by 90 or 180 degrees, which mutual
     information alone turns 15 to 20 degrees at most), and keeps the run whose densest parts overlap most (``_dense``):
     when a block of resin fills both fields of view, the bodies' overlap tells no orientation from another.
     ``given`` (moving point - fixed point) is then the only start (check: the truth's translation).
-    A colour image is registered as the mean of its components."""
+    A color image is registered as the mean of its components."""
     home, rigid, oriented = _elastix(), how.startswith("elastix-rigid"), how.endswith("-oriented")
-    images = [sitk.Cast(fields.grey(image), sitk.sitkFloat32) for image in (fixed, moving)]
+    images = [sitk.Cast(fields.gray(image), sitk.sitkFloat32) for image in (fixed, moving)]
     masks = [body(image, modality) for image, modality in zip(images, modalities)]
     n = images[0].GetDimension()
     # an image of over 512 voxels an axis (a whole slide, a long CT) is averaged down to at most that, so that
@@ -335,15 +332,15 @@ def _elastix_alignment(fixed: sitk.Image, moving: sitk.Image, how: str, modaliti
                 "Interpolator": '"LinearInterpolator"', "Resampler": '"DefaultResampler"',
                 "ResampleInterpolator": '"FinalLinearInterpolator"', "HowToCombineTransforms": '"Compose"',
                 "WriteResultImage": '"false"'}
-    if rigid:  # the rotation turns about the fixed body's centre
+    if rigid:  # the rotation turns about the fixed body's center
         settings["CenterOfRotationPoint"] = " ".join(map(str, _extent(masks[0])[0]))
     if oriented and n != 3:
         raise SystemExit("elastix-rigid-oriented turns 3D images only")
-    (centre_f, _, _), (centre_m, _, _) = _extent(masks[0]), _extent(masks[1])
-    turns = [sitk.Euler3DTransform(centre_m.tolist()) for _ in ROTATIONS] if oriented else []
+    (center_f, _, _), (center_m, _, _) = _extent(masks[0]), _extent(masks[1])
+    turns = [sitk.Euler3DTransform(center_m.tolist()) for _ in ROTATIONS] if oriented else []
     for turn, r in zip(turns, ROTATIONS):
-        turn.SetMatrix(r.ravel().tolist())  # x -> c + R (x - c), about the moving body's centre
-    plans = ([(turn, centre_m - centre_f) for turn in turns] if oriented else [(None, given)] if given is not None
+        turn.SetMatrix(r.ravel().tolist())  # x -> c + R (x - c), about the moving body's center
+    plans = ([(turn, center_m - center_f) for turn in turns] if oriented else [(None, given)] if given is not None
              else [(None, start) for start in starts(images[0], images[1], masks, not how.endswith("-centred"))])
     runs = []
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
@@ -382,8 +379,8 @@ def _elastix_alignment(fixed: sitk.Image, moving: sitk.Image, how: str, modaliti
     return max(runs, key=lambda r: r[0] * (r[1] - 1))[3]
 
 
-def _centre(image: sitk.Image) -> np.ndarray:
-    """The image's geometric centre, in world coordinates."""
+def _center(image: sitk.Image) -> np.ndarray:
+    """The image's geometric center, in world coordinates."""
     return np.array(image.TransformContinuousIndexToPhysicalPoint([(k - 1) / 2 for k in image.GetSize()]))
 
 
@@ -432,17 +429,17 @@ def _found(result: dict, start: np.ndarray, rigid: bool, n: int) -> sitk.Transfo
     values = [float(v) for v in result["TransformParameters"]]
     if not rigid:
         return sitk.TranslationTransform(n, (np.array(values) + start).tolist())
-    centre = [float(v) for v in result["CenterOfRotationPoint"]]
+    center = [float(v) for v in result["CenterOfRotationPoint"]]
     angles, shift = (values[:1], values[1:]) if n == 2 else (values[:3], values[3:])
     translation = (np.array(shift) + start).tolist()
-    return sitk.Euler2DTransform(centre, angles[0], translation) if n == 2 else sitk.Euler3DTransform(centre, *angles, translation)
+    return sitk.Euler2DTransform(center, angles[0], translation) if n == 2 else sitk.Euler3DTransform(center, *angles, translation)
 
 
 def agreement(images: list[sitk.Image], masks: list[sitk.Image], transform: sitk.Transform, side: float = 4.0,
               bins: int = 32) -> tuple[float, float]:
     """How well a transform lines the moving image up with the fixed one, measured the same way for every start, on a
-    grid of ``side`` mm over the fixed image (coarser when that would exceed 512 points an axis, an image in micrometres): the overlap of the two bodies (the part of the smaller one inside the
-    other), and the normalised mutual information (H(F) + H(M)) / H(F, M) over the voxels inside both. Over the
+    grid of ``side`` mm over the fixed image (coarser when that would exceed 512 points an axis, an image in micrometers): the overlap of the two bodies (the part of the smaller one inside the
+    other), and the normalized mutual information (H(F) + H(M)) / H(F, M) over the voxels inside both. Over the
     bodies' common part only, a background matched to a background (a skull-stripped brain's zeros) earns nothing."""
     fixed, moving = images
     read = _on_grid(fixed, max(side, max(k * s for k, s in zip(fixed.GetSize(), fixed.GetSpacing())) / 512))  # at most 512 an axis
@@ -641,7 +638,7 @@ def warp_points(dataset: str, name: str, folder: Path, transform: sitk.Transform
             rows.extend(np.loadtxt(points, delimiter=",", ndmin=2).tolist())
     pairs[1] = [_preimage(transform, np.array(y)) for y in pairs[1]]
     if spec.get("points"):
-        body = sitk.GetArrayFromImage(sitk.OtsuThreshold(fields.grey(fixed), 0, 1)) > 0  # numpy order: z, y, x
+        body = sitk.GetArrayFromImage(sitk.OtsuThreshold(fields.gray(fixed), 0, 1)) > 0  # numpy order: z, y, x
         voxels = np.argwhere(body)[:, ::-1]
         rng = _seed(spec.get("seed", 2026), dataset, name, "points")
         grid = grid or fixed
@@ -756,27 +753,15 @@ def record_fingerprints(dataset: str) -> None:
         path.unlink(missing_ok=True)
 
 
-def unbuildable(info: dict) -> list[str]:
-    """What keeps a registration dataset's cases from being built as its descriptor says (fidopt lint, and the build
-    before any case is touched)."""
-    found = []
-    for layout in (info.get(source, {}).get("layout", {}) for source in ("source", "development_source")):
-        how = layout.get("landmarks", {})
-        if not layout.keys() & {"fixed_landmarks", "moving_landmarks"} or how.get("unit") == "mm" or how.get("unit") == "voxel" and "first_index" in how:
-            continue
-        found.append('its layout names landmark files and not how they are written: "landmarks": {"unit": "mm"}, or {"unit": "voxel", "first_index": 0}')
-    if task(info) == "registration" and not info.get("aligned") and "from" not in info and info.get("alignment") not in ALIGNMENTS:
-        found.append(f'its pairs are not aligned, and its "alignment" is not one of {", ".join(ALIGNMENTS)}')
-    return found
-
-
 def doubts(folder: Path, info: dict) -> list[str]:
     """What a person must look at in a case just built: no ground truth at all, landmarks outside their image (left in
     voxels, or on RAS axes), a label map or a target off its image's grid, a map empty or holding what the descriptor does
     not name, a target with a value that is no number (a large store's voxels are not read). Landmarks that are not pairs
     are refused."""
     truth, points = folder / "truth", []
-    found = [] if any(truth.iterdir()) else ["it holds no ground truth: the layout names none, or by a key that is not one of docs/add-dataset.md"]
+    # a known warp writes its points after this
+    found = [] if any(truth.iterdir()) or info.get("warp", {}).get("points") else [
+        "it holds no ground truth: the layout names none, or by a key that is not one of docs/add-dataset.md"]
     names = info.get("truth", {}).get("labels")
     for side in ("image", "fixed", "moving"):
         if not (image := folder / f"{side}{store.SUFFIX}").exists():
@@ -834,8 +819,8 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
         return
     if split not in SPLITS or (record and split == "train"):
         raise SystemExit(f"a case is built into one of {', '.join(SPLITS)}, and only the test and development cases have checksums")
-    if why := unbuildable(info):
-        raise SystemExit(f"{dataset}: {why[0]}")
+    if why := [flaw for flaw in flaws("dataset", info) if re.match(r"(it: ')?(development_source|source|alignment)\b", flaw)]:  # what a build reads, wrong or missing
+        raise SystemExit(f"{dataset}'s descriptor (docs/files.md): {'; '.join(why)}")
     if record:  # the checksums go beside a local copy's descriptor: refused before the build, not after it
         writable(dataset)
     secret = os.environ.get(SECRET) if split == "test" else None
@@ -854,13 +839,13 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
         try:
             build_one(layout or info["source"]["layout"], source / name, here)
             told = doubts(here, info)
-            if task(info) == "registration" and not info["aligned"]:  # a pair alone is aligned here
+            if info.get("alignment", "provider") != "provider":  # a pair alone is aligned here
                 if record and (kept := _known(dataset, here, f"{name}.tfm")).exists():
                     told.append(f"its start is the one kept in {kept}: delete the folder if an image changed")
                 place(here, alignment(dataset, name, here, info["alignment"]))
             if info.get("warp"):
                 warp_one(dataset, name, here, info["warp"], secret)
-            if task(info) == "registration" and not info["aligned"]:  # on the case as kept, as on one built before the check
+            if info.get("alignment", "provider") != "provider":  # on the case as kept, as on one built before the check
                 start = check(dataset, name, here)
                 if "corrected" in start:
                     told.append(f"its start left the truth's points {start['start']} apart, for {start['truth']} at best, and was redone from the "
@@ -870,6 +855,7 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
             raise SystemExit(f"{dataset}/{name} not built, the case left as it was: {type(error).__name__}: {error}") from None
         shutil.rmtree(root() / dataset / split / name, ignore_errors=True)
         here.rename(root() / dataset / split / name)
+        clear_ome_zarr_cache()  # what was read of the former case
         print("\n  look: ".join([f"{dataset}/{name}", *told]), flush=True)
     if record:
         record_checksums(dataset, split == "development")
@@ -907,7 +893,7 @@ def verify(dataset: str, dev: bool = False) -> bool:
         counts = collections.Counter(said.values())
         print(f"{dataset}: of {len(expected)} files, " + ", ".join(f"{n} {kind}" for kind, n in counts.items()), flush=True)
         if missing:
-            from .corpus import _FETCHED
+            from . import _FETCHED
             print(f"{dataset}: " + (f"fidopt build {dataset} --from OUT makes the missing cases" if not dev and folder(dataset).parent not in _FETCHED
                                     else f"fidopt get {dataset}{'' if dev else ' --test'} brings the missing cases"), flush=True)
     return not set(wrong) - close

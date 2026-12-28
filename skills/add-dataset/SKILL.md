@@ -1,12 +1,12 @@
 ---
 name: add-dataset
-description: Add, rebuild, fix or review a dataset of the fidopt corpus (registration, segmentation or synthesis), from its screening row to its pull request on the corpus repository of its licence on Hugging Face. Use for checking a dataset's licence, grading its ground truth, drawing its split, sorting a screening row, or reviewing a dataset before admission.
+description: Add, rebuild, fix or review a dataset of the fidopt corpus (registration, segmentation or synthesis), from its screening row to its pull request on the corpus repository of its license on Hugging Face. Use for checking a dataset's license, grading its ground truth, drawing its split, sorting a screening row, or reviewing a dataset before admission.
 license: Apache-2.0
 ---
 
 # Add a dataset
 
-This skill covers the corpus, the datasets fidopt scores methods on (their licences, ground truth, splits, screening
+This skill covers the corpus, the datasets fidopt scores methods on (their licenses, ground truth, splits, screening
 lists and built cases, on Hugging Face as `docs/add-dataset.md`, "On Hugging Face", lays them out), and its parts of
 the docs: `docs/add-dataset.md`, PROTOCOL's section 1, README's corpus section, the corpus repositories' cards and the
 dataset pages of the site.
@@ -21,18 +21,19 @@ descriptor key.
 
 ## Rules
 
-1. **Licence.** Read every statement of terms on the images and on the labels: the deposit's page and its LICENSE
+1. **License.** Read every statement of terms on the images and on the labels: the deposit's page and its LICENSE
    file, the data paper, the challenge's page, registration and data use agreement, the provider's site, and the same
    for every collection the images were taken from. Of one holder, only its latest statement counts, looser or
    stricter; between holders (the dataset's authors, each collection it was taken from, a challenge run by others),
-   the most restrictive wins. Record it as `licence` (words, naming the statements kept and their dates), `spdx` (as
-   `docs/add-dataset.md` writes it) and `use`: `open` (every statement allows redistribution and commercial use),
-   `non-commercial` (one forbids commercial use, none redistribution), or `ask` (one forbids derivatives or
-   redistribution, requires an account, a registration or a signed agreement, or limits use to research without
-   granting a licence; or none is stated, or the data is GPL). When only some cases come from a narrower source, those
-   cases are dropped, not the dataset. A deposit whose files name patients (file names, headers, logs, text burnt into
-   images) is left out whatever its licence, and nothing of it is kept or sent. Which board ranks the dataset and
-   which repository holds it follow from its `use` (PROTOCOL.md, "Two boards"; `docs/add-dataset.md`, "On Hugging
+   the most restrictive wins. Record it as `license`, an SPDX expression (`docs/add-dataset.md`, "The descriptor"),
+   and in `license_note` the statements kept and their dates where they differ. A license `licenses.json` does not
+   list is added there with the use it leaves: `open` (redistribution and commercial use are allowed), `restricted`
+   (commercial use is not, redistribution is), or `ask` (it forbids derivatives or redistribution, requires an
+   account, a registration or a signed agreement, or limits use to research without granting a license; or none is
+   stated). When only some cases come from a narrower source, those
+   cases are dropped, not the dataset. A deposit whose files name patients (file names, headers, logs, text burned into
+   images) is left out whatever its license, and nothing of it is kept or sent. Which board ranks the dataset and
+   which repository holds it follow from that use (PROTOCOL.md, "Two boards"; `docs/add-dataset.md`, "On Hugging
    Face").
 2. **No account, no form, no click-through.** If the data needs one, mark the row `needs an account` or
    `needs a request`, give the link, and stop.
@@ -55,7 +56,7 @@ descriptor key.
    registration kept in `<Name>/transforms/` and graded `automatic`.
 7. **`prepare.py`.** Turns the provider's files into one folder a case, nothing more, on the one interface every
    dataset has (`docs/add-dataset.md`, "The `prepare.py` interface": its usage lines, `"fetch"`, the `prepare`
-   extra). It fetches through `fidopt.fetch` (`pool`, `wanted`, `open_zip`), reads archives by HTTP ranges,
+   extra). It fetches through `fidopt.corpus.fetch` (`pool`, `wanted`, `open_zip`), reads archives by HTTP ranges,
    pins a version, commit, ETag or checksum for every file, and holds no local path and no secret. What a provider
    only gives by hand is read from `RAW`, the script saying which file to put there.
    Subjects that another dataset tests, or several cases a subject, are declared (`shared_subjects`, on the page).
@@ -70,7 +71,7 @@ descriptor key.
 
 1. **Screen** in the list of its task: `screening.json` (registration), `screening_segmentation.json` or
    `screening_synthesis.json`, at the root of `fideus-labs/fidopt`.
-2. **Before downloading:** licence, access, truth, duplicates (rules 1 to 4). Write down each answer; stop if one fails.
+2. **Before downloading:** license, access, truth, duplicates (rules 1 to 4). Write down each answer; stop if one fails.
 3. **Download only the drawn cases** to a scratch folder (`FIDOPT_WORK`, not `/tmp`). Keep 60 GB free. One or two
    streams to a host at a time; never retry a 403.
 4. **Look**, further than the page asks: one grid for image, mask and truth, plausible spacing, label values against the

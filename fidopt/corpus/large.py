@@ -31,9 +31,11 @@ import dask.array as da
 import numpy as np
 import SimpleITK as sitk
 import zarr
+from konfai.utils.dataset import data_to_image
+from konfai.utils.ome_zarr import clear_ome_zarr_cache, get_ome_zarr_info
+from konfai_apps.app import read_volume
 
-from . import build, store
-from .corpus import Case
+from . import build, store, Case
 
 CHUNKS = {2: (512, 4096), 3: (64, 256)}  # the side of a chunk and of a shard: few files, each shard written once
 MAX_VOXELS = 2**24     # what a method is given at most
@@ -57,39 +59,16 @@ class Grid(NamedTuple):
     def GetDirection(self): return self.direction or tuple(np.eye(len(self.size)).ravel())
 
 
-def _levels(path) -> list:
-    import ngff_zarr
-    return ngff_zarr.from_ngff_zarr(str(path)).images
-
-
-def _spatial(image) -> list[str]:
-    return [d for d in image.dims if d in "zyx"][::-1]  # x, y(, z)
-
-
-def _grid(image) -> Grid:
-    axes = _spatial(image)
-    return Grid(tuple(int(image.data.shape[image.dims.index(d)]) for d in axes), tuple(float(image.scale[d]) for d in axes),
-                tuple(float(image.translation[d]) for d in axes))
-
-
-def _direction(path, n: int) -> np.ndarray:
-    """The direction of a store's ``n`` spatial axes, as ITK's matrix: its intrinsic-to-world transformation's."""
-    found = zarr.open_group(str(path), mode="r").attrs["ome"]["multiscales"][0].get("coordinateTransformations")
-    if not found:
-        return np.eye(n)
-    turn = found[0]["transformations"][0]
-    matrix = np.array(turn[turn["type"]], float)  # a rotation, or an affine for axes that are mirrored or not quite orthogonal
-    return matrix[-n:, matrix.shape[0] - n:matrix.shape[0]][::-1, ::-1]
-
-
 def grid(path, level: int = 0) -> Grid:
-    """A level's geometry. A level's translation runs along the array's axes: its first voxel sits at the image's
-    origin, level 0's translation, moved by the direction applied to how far the level's is from it."""
-    levels = _levels(path)
-    found, first = _grid(levels[level]), _grid(levels[0]).origin
-    direction = _direction(path, len(found.size))
-    origin = np.array(first) + direction @ (np.array(found.origin) - first)
-    return Grid(found.size, found.spacing, tuple(origin.tolist()), tuple(direction.ravel().tolist()))
+    """A level's geometry, in ITK's terms."""
+    info = get_ome_zarr_info(path, level % get_ome_zarr_info(path)["n_levels"])
+    known = info["standard_geometry"]
+    return Grid(tuple(info["canonical_shape"][:0:-1]), *(tuple(np.ravel(known[k]).tolist()) for k in ("Spacing", "Origin", "Direction")))
+
+
+def channels(path) -> int:
+    """How many values a pixel of the image holds."""
+    return int(get_ome_zarr_info(path)["canonical_shape"][0])
 
 
 def described(name: str, channels: int, levels: list[str], spacing, origin, direction=None) -> dict:
@@ -105,15 +84,15 @@ def described(name: str, channels: int, levels: list[str], spacing, origin, dire
         {"type": "affine", "affine": np.column_stack((matrix, np.zeros(channels + n))).tolist()}
     axes = [{"name": "c", "type": "channel"}] * channels + [{"name": d, "type": "space"} for d in "zyx"[3 - n:]]
     # the world's axes are ITK's (LPS): what each one points to, for a volume; a plane has no anatomy to name
-    towards = {"z": "inferior-to-superior", "y": "anterior-to-posterior", "x": "right-to-left"} if n == 3 else {}
-    world = [{**a, "orientation": {"type": "anatomical", "value": towards[a["name"]]}} if a["name"] in towards else a for a in axes]
+    toward = {"z": "inferior-to-superior", "y": "anterior-to-posterior", "x": "right-to-left"} if n == 3 else {}
+    world = [{**a, "orientation": {"type": "anatomical", "value": toward[a["name"]]}} if a["name"] in toward else a for a in axes]
     datasets = []
     for k, level in enumerate(levels):
         factor = 2 ** k
         datasets.append({"path": level, "coordinateTransformations": [{
             "type": "sequence", "input": {"path": level}, "output": {"name": "intrinsic"}, "transformations": [
                 {"type": "scale", "scale": [1.0] * channels + [float(s) * factor for s in spacing[::-1]]},
-                # the centre of a level's first voxel, (factor - 1) / 2 voxels of level 0 in
+                # the center of a level's first voxel, (factor - 1) / 2 voxels of level 0 in
                 {"type": "translation", "translation": [0.0] * channels + [float(o + (factor - 1) * s / 2) for o, s in zip(origin[::-1], spacing[::-1])]}]}]})
     return {"version": "0.6", "multiscales": [{
         "name": name, "datasets": datasets,
@@ -125,20 +104,13 @@ def described(name: str, channels: int, levels: list[str], spacing, origin, dire
 
 def level(path, voxels: float, side: float = np.inf) -> int:
     """The finest level of at most ``voxels`` voxels and ``side`` voxels along any axis, or the coarsest."""
-    sizes = [_grid(image).size for image in _levels(path)]
+    sizes = [grid(path, k).size for k in range(get_ome_zarr_info(path)["n_levels"])]
     return next((k for k, n in enumerate(sizes) if np.prod(n) <= voxels and max(n) <= side), len(sizes) - 1)
 
 
 def read(path, level: int = 0) -> sitk.Image:
     """A level of an OME-Zarr image as an ordinary image, its channels as the components of each voxel."""
-    image = _levels(path)[level]
-    geometry = grid(path, level)
-    array = np.asarray(image.data)
-    out = sitk.GetImageFromArray(np.moveaxis(array, 0, -1) if "c" in image.dims else array, isVector="c" in image.dims)
-    out.SetSpacing(geometry.spacing)
-    out.SetOrigin(geometry.origin)
-    out.SetDirection(geometry.GetDirection())
-    return out
+    return data_to_image(*read_volume(Path(path), level % get_ome_zarr_info(path)["n_levels"]))
 
 
 def _mean(array: da.Array, axes: dict) -> da.Array:
@@ -174,6 +146,7 @@ def write(array: da.Array, path: Path, spacing, origin, labels: bool = False, di
         array = da.pad(array, [(0, 0)] * channels + [(0, s % 2) for s in array.shape[channels:]], mode="edge")
         array = (_mode if labels else _mean)(array, {a: 2 for a in range(channels, array.ndim)})
     root.attrs["ome"] = described(path.name.removesuffix(".ome.zarr"), channels, levels, spacing, origin, direction)
+    clear_ome_zarr_cache()  # of every store: a reader may name this one another way (./a.ome.zarr)
 
 
 def source(path: Path) -> tuple[da.Array, tuple, tuple]:
@@ -279,8 +252,9 @@ def place(path: Path, origin, direction) -> None:
     """A store's geometry restated, its voxels untouched: every level's under this origin and direction, its spacing kept."""
     root = zarr.open_group(str(path), mode="r+")
     known = root.attrs["ome"]["multiscales"][0]
-    root.attrs["ome"] = described(known["name"], _levels(path)[0].dims.count("c"), [d["path"] for d in known["datasets"]],
+    root.attrs["ome"] = described(known["name"], sum(a["type"] == "channel" for a in known["coordinateSystems"][0]["axes"]), [d["path"] for d in known["datasets"]],
                                   grid(path).spacing, origin, direction)
+    clear_ome_zarr_cache(path)
 
 
 def warp(dataset: str, name: str, folder: Path, spec: dict, secret: str | None = None) -> None:
@@ -297,6 +271,7 @@ def warp(dataset: str, name: str, folder: Path, spec: dict, secret: str | None =
         write(_resampled(path, fixed, transform, nearest, outside, build.reach(spec)), warped, fixed.spacing, fixed.origin, labels=nearest)
         shutil.rmtree(path)
         warped.rename(path)
+        clear_ome_zarr_cache()
     image = folder / "fixed.ome.zarr"
     build.warp_points(dataset, name, folder, transform, spec, read(image, level(image, MAX_VOXELS)), fixed)
 

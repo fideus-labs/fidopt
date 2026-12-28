@@ -1,4 +1,4 @@
-"""Rewrite the card of each corpus repository (corpus.CORPORA: one a licence) from the descriptors and what it holds:
+"""Rewrite the card of each corpus repository (corpus.CORPORA: one a license) from the descriptors and what it holds:
 python skills/add-dataset/scripts/hf_card.py. It commits to their main branch, for a maintainer to run after a dataset is
 merged: it reads the corpus as merged (never FIDOPT_DATASETS), and writes its partition manifest (partitions.json, which
 also says what each dataset weighs) in the same commit.
@@ -10,7 +10,7 @@ import os
 
 from huggingface_hub import CommitOperationAdd, HfApi
 from huggingface_hub.hf_api import RepoFolder
-from huggingface_hub.utils import build_hf_headers, http_backoff
+from huggingface_hub.utils import EntryNotFoundError, build_hf_headers, http_backoff
 
 from fidopt import corpus
 
@@ -31,10 +31,10 @@ tags:
 
 The test and development cases of [fidopt](https://fidopt.io), for registration, segmentation and
 synthesis, exactly as `fidopt build` writes them, with their ground truth, so that the benchmark runs without
-rebuilding the corpus. Its [documentation](https://docs.fidopt.io) says how to run, score and add a method. Each dataset keeps its own licence, listed below and in its folder's LICENSE.md.
+rebuilding the corpus. Its [documentation](https://docs.fidopt.io) says how to run, score and add a method. Each dataset keeps its own license, listed below and in its folder's LICENSE.md.
 
 To be evaluated on this benchmark, a method leaves its test and development cases out of training, and the same
-patients from another collection: a condition of the benchmark, not of any licence. The case names of every split are
+patients from another collection: a condition of the benchmark, not of any license. The case names of every split are
 public in the partition manifest, partitions.json.
 
 ## Use
@@ -60,16 +60,16 @@ Every image is an OME-Zarr store (NGFF 0.6, Zarr v3, lossless): level 0 is the i
 it. Its direction, origin and spacing are the store's transformation to the world. CT is in Hounsfield units. `fidopt` hands apps the stores as they are.
 
 A derived dataset (`in <source>` below) has no images of its own: its descriptor's `from` names its source's cases. A dataset whose terms forbid derivatives or redistribution, or ask each user to
-register (`ask`), holds its descriptor, licence, `prepare.py` and checksums alone: each user builds its cases. Test sets
-over 20 GB stay on the reference machine. Each dataset is described by `<dataset>/dataset.json` beside its cases: its licence
-(`licence`, `spdx`, `use`: the most restrictive of its holders' latest statements), where it comes from, its cases and
-its truth. Commercial and non-commercial data never share a repository: `fideus-labs/fidopt` holds the datasets of `use`
-`open`, `fideus-labs/fidopt-restrictive` the others.
+register (`ask`), holds its descriptor, license, `prepare.py` and checksums alone: each user builds its cases. Test sets
+over 20 GB stay on the reference machine. Each dataset is described by `<dataset>/dataset.json` beside its cases: its license
+(`license`, the most restrictive of its holders' latest statements), where it comes from, its cases and
+its truth. Open data and the rest never share a repository: `fideus-labs/fidopt` holds the datasets whose license leaves any
+use, `fideus-labs/fidopt-restrictive` the others.
 
 ## Datasets
 
-`use`: `open` allows commercial use, `non-commercial` excludes it, `ask` means the cases are not redistributed (built
-by each user). `here`: whether the test and development cases are in this copy.
+`use`: `open` allows any use, commercial included, `restricted` what the license allows, `ask` means the cases are not
+redistributed (built by each user). `here`: whether the test and development cases are in this copy.
 """
 
 
@@ -77,7 +77,7 @@ def held(api: HfApi, repo: str, folder: str) -> int | None:
     """How many cases a split folder of the copy holds; None when absent."""
     try:
         entries = list(api.list_repo_tree(repo, repo_type="dataset", path_in_repo=folder))
-    except Exception:  # noqa: BLE001  the folder does not exist
+    except EntryNotFoundError:  # any other error stops the card: it would say "no" of a folder that is there
         return None
     return sum(isinstance(e, RepoFolder) for e in entries) or None
 
@@ -118,7 +118,7 @@ def main() -> None:
     if corpus.UNREAD:  # its card would say it holds nothing
         raise SystemExit(f"{', '.join(sorted(corpus.UNREAD))} could not be read: no card written")
     for repo in corpus.CORPORA.values():
-        card(repo, sorted({n for t in tracks.values() for n in t["datasets"] if corpus.corpus_of(corpus.descriptor(n).get("use", "ask")) == repo}))
+        card(repo, sorted({n for t in tracks.values() for n in t["datasets"] if corpus.corpus_of(corpus.descriptor(n)["license"]) == repo}))
 
 
 def card(repo: str, names: list[str]) -> None:
@@ -144,12 +144,11 @@ def card(repo: str, names: list[str]) -> None:
         else:
             here = " / ".join("–" if n == 0 else "yes" if g == n else "no" if g is None else f"{g} of {n}"
                               for g, n in zip(got, (test, dev)))
-        licence = str(info.get("licence", "see the source")).replace("|", "/")
-        rows[task].append(f"| `{name}` | {info['title']} | {test} | {dev} | {here} | {licence} | {info.get('use', 'ask')} |")
+        rows[task].append(f"| `{name}` | {info['title']} | {test} | {dev} | {here} | {corpus.license_name(info['license'])} | {corpus.use(info['license'])} |")
     body = []
     for task, unit in UNIT.items():
         body += [f"\n### {task.capitalize()}: {len(rows[task])} datasets, {total[task][0]} test and {total[task][1]} "
-                 f"development {unit}\n\n| dataset | title | test | development | here | licence | use |\n"
+                 f"development {unit}\n\n| dataset | title | test | development | here | license | use |\n"
                  "|---|---|---|---|---|---|---|\n" + "\n".join(rows[task]) + "\n"]
     head = HEAD.replace("{dataset}", next((n for n in names if n in present), "<dataset>"))  # its example: a dataset it holds
     api.create_commit(repo, repo_type="dataset", commit_message="Card: " + ", ".join(f"{len(rows[t])} {t}" for t in UNIT),

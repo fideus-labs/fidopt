@@ -13,10 +13,10 @@ a mask of ones when none is given, which `ExternalNet` hands on as `None`). Outp
   declares inputs for them, the dataset's masks; their modalities (`ct`, `cbct`, `fluorescence`, `fundus`, `microct`, `mr`, `pet`, `spect`, `us`, `xray`,
   `photo`, `dermoscopy`, `endoscopy`, `microscopy`, `histology`, `brightfield`, `shg`, `em`, `chlorophyll`, `optical`, `sar`), if the tool needs them, are read off the
   intensities or given as settings. The pair is already aligned ([the protocol](protocol.md#alignment)), so run only
-  your deformable stage. Two exceptions: a network keeps the affine stage its authors run by default; and a dataset scored as a rigid registration (`"registration": "rigid"` in its
+  your deformable stage. Two exceptions: a network keeps the affine stage its authors run by default; and a dataset scored as a rigid registration (`"rigid": true` in its
   descriptor) has its images left where their provider put them, and it is run only by a method whose `app.json` says `"rigid": true`, a preset that runs its rigid stage alone and writes that
   transform as the field. A method never sees the ground truth. On a 2D dataset the images are 2D, as the provider
-  delivers them, a colour or multiband image one vector a pixel: the app converts it or passes the components on as
+  delivers them, a color or multiband image one vector a pixel: the app converts it or passes the components on as
   [the protocol](protocol.md) says ("Same inputs").
 - **Output.** The field in the convention of [the protocol](protocol.md#2-the-field-and-its-convention), which
   `sitk.DisplacementFieldTransform` and ANTs read. The engine returns it as a float32 array `[D, k, j, i]`
@@ -60,7 +60,7 @@ the prompts itself is a `konfai.network.prompted.PromptedNet`, whose docstring s
   (`KonfAIApp.session`): its model loaded once, the case's image held once, each target a case of its own from one
   step to the next, and each output written where a click changed it. What the network makes of the image alone, it
   keeps with `konfai.network.prompted.of_image`.
-- **The prompts** are points in mm on the LPS axes, as ITK reads an image, each labelled with its kind: `box` for each of the box's two opposite corners,
+- **The prompts** are points in mm on the LPS axes, as ITK reads an image, each labeled with its kind: `box` for each of the box's two opposite corners,
   then `positive` or `negative` for each click, in their order. Which box the app is given, and whether it is given
   corrective clicks, its `app.json` says (`"box"`, `"corrections"`: [Add a method](add-method.md)).
 - **Settings** may take the case's `{modality}` (`CT`, `MR`, `PET`).

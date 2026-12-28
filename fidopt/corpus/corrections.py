@@ -1,4 +1,4 @@
-"""The corrections readers propose to a reference: pull requests on the corpus repository of the dataset's licence on
+"""The corrections readers propose to a reference: pull requests on the corpus repository of the dataset's license on
 Hugging Face (corpus.CORPORA), each opened on the site under its reader's own account (web/contribute.js), read here with
 yours.
 
@@ -22,7 +22,7 @@ import huggingface_hub
 import numpy as np
 import SimpleITK as sitk
 
-from .corpus import CORPORA, descriptor, present
+from . import CORPORA, descriptor, present
 
 ADDED = re.compile(r"^\+\+\+ b/(corrections/\S+/correction\.json)$", re.M)  # a correction a diff adds
 

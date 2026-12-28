@@ -3,17 +3,17 @@
 //   #/dataset/NAME/truth[/CASE]      the ground truth's versions, and a correction of a case as a pull request on the
 //                                    corpus on Hugging Face
 const DOCS = (page, part = "") => `${LINKS.docs}${page}.html${part && `#${part}`}`;
-const WAYS = [["Bring a method", "Its port to a KonfAI app at a fixed version, giving what its authors' code gives: a pull request on the apps repository of its task on Hugging Face, with its licence and its paper. See first how it does on the development cases, on your machine: nothing is sent.",
+const WAYS = [["Bring a method", "Its port to a KonfAI app at a fixed version, giving what its authors' code gives: a pull request on the apps repository of its task on Hugging Face, with its license and its paper. See first how it does on the development cases, on your machine: nothing is sent.",
     `<div class="actions"><a class="btn primary" href="${DOCS("add-method")}" rel="noopener">How to bring a method</a><a class="btn" href="${DOCS("evaluate")}" rel="noopener">Evaluate it first</a></div>`],
-  ["Bring a dataset", "Images anyone can get, with what checks a result and a licence that lets others use it: a pull request on the corpus on Hugging Face.",
+  ["Bring a dataset", "Images anyone can get, with what checks a result and a license that lets others use it: a pull request on the corpus on Hugging Face.",
     `<a class="btn primary" href="${DOCS("add-dataset")}" rel="noopener">How to bring a dataset</a>`]];
 pages.contribute = () => banner("", "Contribute", "Bring a method or a dataset, or audit the ground truth that results are checked against: under the same rules for everyone.")
   + `<div class="wrap contribute"><section><div class="tasks">${WAYS.map(([title, what, go]) =>
       `<article><h3>${title}</h3><p>${what}</p>${go}</article>`).join("")}</div></section>
     <section><h2>From a pull request to the leaderboards <span class="dim">Everything is decided on Hugging Face, by who maintains the repository.</span></h2><div class="steps">
-        <div><b>1 · Brought</b><h3>The pull request is open</h3><p>Nothing runs yet. The maintainers read what was brought: the licence of the code and the weights, what it was trained on, the annotations of a dataset.</p></div>
+        <div><b>1 · Brought</b><h3>The pull request is open</h3><p>Nothing runs yet. The maintainers read what was brought: the license of the code and the weights, what it was trained on, the annotations of a dataset.</p></div>
         <div><b>2 · Checked</b><h3>Read, then run</h3><p>A method is checked to run as every method is, without network and without the annotations. A dataset is built and shown tagged unofficial, on the research board only.</p></div>
-        <div><b>3 · Accepted</b><h3>Ranked as every other</h3><p>The method is ranked; the dataset joins the official board when its licence admits it. A pull request closed unmerged says why.</p></div></div></section>
+        <div><b>3 · Accepted</b><h3>Ranked as every other</h3><p>The method is ranked; the dataset joins the official board when its license admits it. A pull request closed unmerged says why.</p></div></div></section>
     <p class="small">A ground truth to audit? Every dataset's page ends with its own. An accepted correction makes a new version of it.</p>
     <p class="small">In the documentation: <a href="${DOCS("review")}" rel="noopener">what a correction holds</a>, <a href="${DOCS("protocol")}" rel="noopener">the protocol</a> and <a href="${DOCS("results-format")}" rel="noopener">the results' format</a>.</p></div>`;
 const slug = name => name.replaceAll("/", "__");  // a case's name in an address
@@ -29,7 +29,7 @@ function truthSection(name, part) {
 // changed and the corrections it took; the leaderboard ranks the newest some method has been scored on.
 function versionsOf(name) {
   const {versions = [], ranked} = SETS[name].truth, current = versions.at(-1)?.id;
-  if (!versions.length) return `<p class="small">One version so far: the ground truth as its provider released it.</p>`;
+  if (!versions.length) return `<p class="small">One version so far: no correction has been taken yet.</p>`;
   const pr = url => /^https:\/\/huggingface\.co\//.test(url) ? `<a href="${esc(url)}" rel="noopener">#${esc(url.split("/").pop())}</a>` : esc(url);
   return scroll(`<thead><tr><th>Version</th><th>Date</th><th>What changed</th><th>Corrections</th><th></th></tr></thead><tbody>${versions.toReversed().map(v =>
       `<tr><td><code>${esc(v.id)}</code></td><td class="small">${esc(v.date ?? "")}</td><td class="small wide">${esc(v.what ?? "")}</td><td>${(v.corrections ?? []).map(pr).join(" ")}</td>`
@@ -60,8 +60,8 @@ const hasFile = (dataset, name) => { const {task, truth} = SETS[dataset], part =
 // one commit that adds corrections/<dataset>/<case>/<id>/, the correction and its correction.json (corrections.py reads
 // them). The maintainers review it there; merged, it is accepted and the corpus versions the new reference.
 const HUB = "https://huggingface.co", CORPORA = ["fideus-labs/fidopt", "fideus-labs/fidopt-restrictive"];
-// A dataset's corpus repository, that of its licence: a correction of a dataset under non-commercial terms never goes to the open one
-const corpusOf = dataset => CORPORA[isOpen(dataset) ? 0 : 1];  // ask: with the non-commercial
+// A dataset's corpus repository, that of its license: a correction of a dataset whose license is not open never goes to the open one
+const corpusOf = dataset => CORPORA[isOpen(dataset) ? 0 : 1];
 // @huggingface/hub, its browser build at a fixed version: the sign-in (OAuth with PKCE) and the commit. A test hands
 // its own in its place.
 let loadHub = () => import("/npm/-huggingface/hub-2.17.10/esm.js");
@@ -256,7 +256,7 @@ function download(blob, name) {
 const BROWSER_MOST = 2 ** 29;  // voxels: past it, a tab has not the memory
 async function readWhole(dataset, pair, file) {
   const {corpus} = HF(dataset), path = caseFiles(dataset, pair)[CASE_FILES[SETS[dataset].task][file]], found = await pyramid(corpus, path);
-  if (found?.voxels > BROWSER_MOST) throw new Error("the image is too large for a browser: fidopt.store.read reads it in Python (docs.fidopt.io/review)");
+  if (found?.voxels > BROWSER_MOST) throw new Error("the image is too large for a browser: fidopt.corpus.store.read reads it in Python (docs.fidopt.io/review)");
   return readStore(corpus, path, /labels/.test(file) ? [] : SETS[dataset].channels, WHOLE);
 }
 async function saveCaseFile(button) {
@@ -319,7 +319,7 @@ async function checked(dataset, pair, kind, files) {
   if (!/labels/.test(kind)) return {said: ""};
   const names = typeof set.truth.labels === "object" ? set.truth.labels : {}, data = inOrder(now, made), known = new Set([0, ...Object.keys(names).map(Number)]);
   const between = data.find(v => !Number.isInteger(v));
-  if (between !== undefined) return {wrong: `it holds ${between}, between two labels: it was interpolated. Resample a label map with the nearest neighbour`};
+  if (between !== undefined) return {wrong: `it holds ${between}, between two labels: it was interpolated. Resample a label map with the nearest neighbor`};
   const changes = new Map();  // by structure, its voxels before and after
   let differ = 0;
   for (const v of now.data) known.add(v);

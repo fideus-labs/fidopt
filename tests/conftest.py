@@ -11,12 +11,15 @@ import pytest
 
 from fidopt import corpus
 
-# the licences the test hub admits, for datasets (licences.json) and for methods (methods/screening.json): set before
-# the modules below take them by name
-corpus.dataset_licences = lambda: {"CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0", "BSD-3-Clause"}
-corpus.method_licences = lambda task: {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "CC0-1.0", "Unlicense"}
+# the licenses the test hub lists (licenses.json): set before the modules below take them by name
+LICENSES = {k: {"name": k.replace("-", " ").replace("CC BY NC", "CC BY-NC"), "url": f"https://example.org/{k}", "use": use} for use, ids in {
+    "open": ("CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0", "BSD-3-Clause"), "restricted": ("CC-BY-NC-4.0", "GPL-3.0"),
+    "ask": ("LicenseRef-no-redistribution",)}.items() for k in ids}
+corpus.licenses = lambda: LICENSES
 
-from fidopt import published, run, structures, tables  # noqa: E402
+from fidopt import run  # noqa: E402
+from fidopt.boards import published, tables  # noqa: E402
+from fidopt.corpus import structures  # noqa: E402
 
 # a vocabulary of structures laid out as the hub's structures.json
 VOCABULARY = {
@@ -54,18 +57,23 @@ def methods_in(monkeypatch, folder):
 
 
 def manifest(info: dict) -> dict:
-    """The app.json that says ``info`` of a method, as run.method_info reads it back: its title, summary, licence and
+    """The app.json that says ``info`` of a method, as run.method_info reads it back: its title, summary, license and
     task in the app's own words, the rest under its own name; ``presets``, {name: what the preset says}, as it is."""
     info = {"device": "cpu", **info}  # what makes an app a method; "device": None writes an app that is not one
     if info["device"] is None:
         del info["device"]
     presets = info.pop("presets", {})
-    own = {new: info.pop(old) for old, new in (("title", "display_name"), ("summary", "short_description"), ("about", "description"), ("licence", "license"), ("task", "task")) if old in info}
+    own = {new: info.pop(old) for old, new in (("title", "display_name"), ("summary", "short_description"), ("about", "description"), ("task", "task")) if old in info}
     if info.pop("masks", None) == "required":  # as an app says it: its fixed mask is a required input
         own["inputs"] = {"FixedMask": {"required": True}}
     if "structures" in info:  # the names of the labels it writes
         own["terminology"] = {str(i): name for i, name in enumerate(info.pop("structures"), 1)}
     return {**own, **info, **({"presets": presets} if presets else {})}
+
+
+#: What run.method_info says of a method whose app.json says all it must (contract.json)
+APP = {"title": "A method", "summary": "Made up.", "about": "Made up.", "task": "registration", "license": "MIT", "training_license": "NONE", "trained_on": [], "device": "cpu",
+       "version": "1", "dimensions": [3], "tta": 0, "mc_dropout": 0, "models": [], "inputs": {}, "outputs": {}}
 
 
 def hub(monkeypatch, root, datasets=None, methods=None):
@@ -96,9 +104,10 @@ def scripted(monkeypatch, scripts: dict):
 
 def described(title, **info):
     """A descriptor with every field a page reads, of an open dataset of two test cases and one development case."""
-    return {"title": title, "description": f"{title}, made up for a test.", "anatomy": "abdomen", "aligned": True,
-            "split": "2 test cases.", "origin": ["https://example.org"], "licence": "CC BY 4.0",
-            "spdx": "CC-BY-4.0", "use": "open", "notes": [], "cases": ["c1", "c2"], "development": ["d1"],
+    return {"title": title, "description": f"{title}, made up for a test.", "anatomy": ["abdomen"],
+            **({"alignment": "provider"} if info.get("task", "registration") == "registration" else {}),  # a pair's start, a registration's alone
+            "split": "2 test cases.", "origin": ["https://example.org"], "dimension": 3, "unit": "mm",
+            "license": "CC-BY-4.0", "notes": [], "cases": ["c1", "c2"], "development": ["d1"],
             "source": {"layout": {}}, **info}
 
 
@@ -109,23 +118,23 @@ SAMPLE = {
         "RegOpen": described("Abdomen CT pairs", setting="same patient", modalities=["ct", "ct"],
                              truth={"labels": {"1": "liver"}, "landmarks": "placed by people", "quality": {"labels": "expert", "landmarks": "expert"}},
                              tracks={"abdomen": {"title": "Abdomen CT, same patient"}}),
-        "RegClosed": described("Abdomen CT pairs, closed", setting="same patient", modalities=["ct", "ct"], spdx="CC-BY-NC-4.0",
-                               use="non-commercial", truth={"labels": {"1": "liver"}, "quality": {"labels": "expert"}},
+        "RegClosed": described("Abdomen CT pairs, closed", setting="same patient", modalities=["ct", "ct"], license="CC-BY-NC-4.0",
+                               truth={"labels": {"1": "liver"}, "quality": {"labels": "expert"}},
                                tracks={"abdomen": {"title": "Abdomen CT, same patient"}}),
         "Seg": described("Liver CT", task="segmentation", modalities=["ct"],
                          truth={"labels": {"1": "liver", "2": "spleen"}, "quality": {"labels": "expert"}},
                          tracks={"seg-ct": {"title": "CT, segmentation", "task": "segmentation"}}),
-        "Syn": described("MR to CT", task="synthesis", anatomy="pelvis", modalities=["mr", "ct"],
+        "Syn": described("MR to CT", task="synthesis", anatomy=["pelvis"], modalities=["mr", "ct"],
                          truth={"target": "the CT", "quality": {"target": "provider"}},
                          tracks={"syn-mr-ct": {"title": "MR to CT, synthesis", "task": "synthesis"}}),
     },
     "methods": {
         "me/Apps:Reg": {"title": "A registration", "device": "cpu", "summary": "Made up.", "source": "https://example.org", "version": "1.0", "paper": "",
-                        "licence": "MIT", "trained_on": ["Seg"]},
+                        "license": "MIT", "trained_on": ["Seg"]},
         "me/Apps:Seg": {"title": "A segmentation", "task": "segmentation", "device": "gpu", "summary": "Made up.", "source": "https://example.org", "version": "1.0",
-                        "paper": "", "licence": "MIT", "structures": ["liver", "spleen"]},
+                        "paper": "", "license": "MIT", "structures": ["liver", "spleen"]},
         "me/Apps:Syn": {"title": "A synthesis", "task": "synthesis", "device": "gpu", "summary": "Made up.", "source": "https://example.org", "version": "1.0",
-                        "paper": "", "licence": "MIT", "modalities": ["mr", "ct"]},
+                        "paper": "", "license": "MIT", "modalities": ["mr", "ct"]},
     },
 }
 

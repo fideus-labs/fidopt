@@ -22,13 +22,16 @@ const links = urls => (urls || []).map(url => web(url)
 const facts = pairs => `<dl class="facts">${pairs.filter(([, value]) => value)
   .map(([key, value]) => `<div><dt>${esc(key)}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
 const tag = (text, tone = "", tip) => `<span class="tag ${tone}"${attrs({title: tip})}>${esc(text)}</span>`;
-// What is marked beside a method: its licence, or that of the data it learnt from, when it is not an open one.
-const unopen = why => why ? tag(why, "warn", "Its licence, or the licence of the data it learnt from, is not among the open ones.") : "";
-// A place, in its colour.
+// What is marked beside a method: its license, or that of the data it learned from, when it is not an open one.
+const unopen = why => why ? tag(why, "warn", "Its license, or the license of the data it learned from, is not among the open ones.") : "";
+// A place, in its color.
 const pos = p => p == null ? "" : `<span class="pos p${Math.min(p, 4)}">${p}</span>`;
-// What keeps a dataset off the official board, the research one ranking it: its licence, or the maintainers' word to come.
+// A license in words, each part linked to its text, and what its holders say where that does not tell it.
+const licenseOf = info => info.license.split(" AND ").map(part => D.licenses[part] ?? {name: part})
+  .map(l => web(l.url) ? `<a href="${esc(l.url)}" rel="noopener">${esc(l.name)}</a>` : esc(l.name)).join(" and ");
+// What keeps a dataset off the official board, the research one ranking it: its license, or the maintainers' word to come.
 const apart = dataset => SETS[dataset].admitted ? "" : isOpen(dataset) ? tag("unofficial", "warn", "Brought to the benchmark, not accepted yet: ranked on the research board only.")
-  : tag(SETS[dataset].use, "warn", `${SETS[dataset].licence ?? "Its licence"}: ranked on the research board only.`);
+  : tag(SETS[dataset].restriction, "warn", "Not an open license: ranked on the research board only.");
 const copyable = (text, shown = esc(text)) => `<div class="copyable"><pre>${shown}</pre><button class="chip copy" type="button" data-script>Copy</button></div>`;
 const scroll = (table, cls = "") => `<div class="scroll"><table${attrs({class: cls || null})}>${table}</table></div>`;
 // Names in a sentence: "A", "A and B", "A, B and C".
@@ -109,7 +112,7 @@ const thumb = (d, lazy = false) => { const task = SETS[d]?.task;
 const methodTags = name => { const m = about(name), [, how] = named(appAt(name));
   return tag(TASKS[m.task ?? "registration"]) + tag(m.device.toUpperCase()) + (how ? tag(how) : ""); };
 // A method's picture under a line the reader moves: a result as its app shows it on one side, what it was made from on
-// the other (preview_input.webp; the same result in grey for an app that carries one picture).
+// the other (preview_input.webp; the same result in gray for an app that carries one picture).
 const ACROSS = {registration: ["Aligned", "Before"], synthesis: ["Result", "Input"]};
 const scene = (name, lazy = "") => { const ref = D.known[name].app;
   if (!(ref in D.previews)) return "";
@@ -118,52 +121,54 @@ const scene = (name, lazy = "") => { const ref = D.known[name].app;
     + `${sides ? sides.map(side => `<b>${side}</b>`).join("") : ""}<input type="range" value="56" aria-label="Move the line across the picture"></span></div>`; };
 // How a method is run: its app as it is or one of its presets and, for the one chosen, where to run it: in the browser with
 // KonfAI Edge, in a terminal, in Python, or in 3D Slicer with the SlicerKonfAI extension. Beside it, its picture. The
-// box stands first on the method's page; `over`, it is the window a card of the catalogue opens, under the method's
+// box stands first on the method's page; `over`, it is the window a card of the catalog opens, under the method's
 // name and with a link to its page.
 const WHERE = {edge: "Browser", slicer: "3D Slicer", terminal: "Terminal", python: "Python"};
-// In the browser, for an app KonfAI Edge runs from Hugging Face (D.edge), in two steps: an image (the reader's, or the
-// first case of a dataset the method is ranked on), then the run; what was given and what the run made in a viewer of the
-// box, to save (viewer.js, edge). KonfAI Edge's elements run it, unseen: the app, or a registration run with no graph by <impact-reg>.
-const NIFTI = "One file: .nii.gz, .nii, .mha or .nrrd. A DICOM series: open it in 3D Slicer and save it as .nii.gz first.";
-const inBrowser = (method, task, repo) => { const named = Object.values(METHODS[base(method)].labels ?? {}), ranked = ORDER.filter(d => SETS[d].board.some(l => l.method === method));
-  const dataset = ranked.find(d => Object.values(SETS[d].truth?.labels ?? {}).some(n => named.includes(n))) ?? ranked[0], pair = task === "registration";
-  const file = (key, text) => `<label class="chip">${text}<input type="file" data-edge-file="${key}" accept=".nii,.gz,.mha,.nrrd"></label>`;
-  return `<div class="edge" data-task="${esc(task)}"><p class="small">KonfAI Edge runs the model in this browser: your images stay on this machine. The first run downloads the model, often hundreds of megabytes, and this browser keeps it.</p><ol class="flow">`
-    + `<li><b>Image</b><div class="picks">${dataset ? `<button class="chip" type="button" data-edge-case="${esc(dataset)}" data-script>First case of ${esc(SETS[dataset].title)}</button>` : ""}`
-    + (pair ? file("fixed", "Your fixed image") + file("moving", "Your moving image") : file("image", "Your image")) + `</div><small data-edge-given>${NIFTI}</small></li>`
-    + `<li><b>Run</b><div class="picks"><button class="btn primary" type="button" data-edge-run disabled data-script>Run</button></div><small data-edge-hint>Choose an image first</small></li>`
-    + `</ol><div class="progress"><progress data-edge-bar hidden></progress><small data-edge-line></small></div>`
-    + `<div class="view" hidden><div class="viewer"><canvas data-edge-canvas></canvas></div><label hidden><span>Result</span><input type="range" min="0" max="1" step="0.02" value="0.5" data-edge-blend aria-label="How much of the result shows"></label><details class="small" data-edge-key hidden></details><p class="picks" data-edge-save></p></div>`
-    + (pair ? `<impact-reg id="edge-run" repo="${esc(repo)}" preset="${esc(method.slice(repo.length + 1))}" hidden></impact-reg>`
-      : `<konfai-inference id="edge-run" ref="${esc(method)}" hidden></konfai-inference>`)
-    + `</div>`; };
+// In the browser, for an app KonfAI Edge runs from Hugging Face (D.edge): KonfAI Edge's block (<konfai-app>), its fields
+// and Run on the left, its result on the right in the place of the method's picture. One button gives it the first case
+// of a dataset the method is ranked on, with its truth, and runs it (viewer.js, edgeCase); neither a registration nor a
+// prompted app is scored here. Its other tasks are on
+// KonfAI's page of the app.
+const APPS = "https://fideus-labs.github.io/KonfAI/apps.html?app=";
+// The marks a prompted app takes on the image: one that takes no correction reads its first prompt alone.
+const marksOf = ({protocols, corrections}) => !protocols?.length ? "" : ` prompts="${protocols.map(p => p !== "click" ? p : corrections === false ? "positive" : "positive negative").join(" ")}"`;
+const inBrowser = (name, method) => { const line = d => SETS[d].board.find(l => l.method === method), known = d => Object.keys(SETS[d].matched?.[base(method)] ?? {}).length;
+  const worth = d => line(d).ssim ?? (line(d).dice ?? 0) * Math.log2(1 + known(d));  // where it does best, over several structures: a liver alone shows little of an app that finds 117
+  const able = ORDER.filter(d => line(d) && (SETS[d].task !== "segmentation" || known(d)) && !SETS[d].license.split(" AND ").some(part => D.licenses[part]?.use === "ask"));  // its cases are not on Hugging Face
+  const light = Math.max(60, 4 * Math.min(...able.map(d => line(d).seconds ?? 0)));  // a first try is short: over a minute and four times its quickest dataset is too long, unless no score tells them apart
+  const [dataset] = able.filter(d => !worth(d) || !(line(d).seconds > light)).sort((a, b) => worth(b) - worth(a));
+  if (!("Suspending" in WebAssembly)) return `<div class="edge"><p>It runs in this page with Chrome or Edge 137 or later, on a computer. Elsewhere: 3D Slicer, a terminal or Python, above.</p>${scene(name)}</div>`;  // JSPI, by which the engine waits on the graphics card
+  return `<div class="edge"><p class="try">${dataset ? `<button class="btn" type="button" data-edge-case="${esc(dataset)}" data-script>Try it on ${esc(SETS[dataset].title)}</button>` : ""}<small data-edge-line role="status"></small></p>`
+    + `<konfai-app ref="${esc(method)}" data-title="${esc(named(appAt(name))[0])}" chain="inference${about(name).task === "registration" || factsOf(method).protocols?.length ? "" : " evaluation"}"${marksOf(factsOf(method))}></konfai-app>${scene(name)}`
+    + `<p class="small">Your images stay on this machine.<span data-edge-weight></span></p>`
+    + `<p class="small"><a href="${APPS}${esc(method.split("#")[0])}" rel="noopener">Score a result you have, uncertainty, training: on KonfAI Apps</a></p></div>`; };
 // An environment of its own: a system's Python refuses pip.
-const VENV = "python3 -m venv env && . env/bin/activate\npip install konfai-apps";
+const venv = pip => `python3 -m venv env && . env/bin/activate\npip install ${pip}`;
 const runBox = (name, config, way = "terminal", over = false) => {
   const configs = configurations(name), [, method] = configs.find(([, m]) => m === config) ?? configs[0];
-  const info = about(name), app = appOf(method), asked = factsOf(method).protocols ?? [], [repo, folder] = app.ref.split(":"), n = rankedSets(name);
+  const info = about(name), app = appOf(method), asked = factsOf(method).protocols ?? [], [repo, folder] = app.ref.split(":"), n = rankedSets()[name];
   const press = (key, value, text) => { const on = value === {way, config: method}[key];
     return `<button class="chip${on ? " on" : ""}" type="button" data-${key}="${esc(value)}" aria-pressed="${on}" data-script>${esc(text)}</button>`; };
   const door = (text, href, go) => `<div class="to"><p>${text}</p><a class="btn primary" href="${esc(href)}" rel="noopener">${go}</a></div>`;
-  return `<section class="run" id="run" data-method="${esc(name)}" data-config="${esc(method)}" data-way="${esc(way)}">${scene(name)}<div class="how">`
-    + (over ? `<div class="tags">${methodTags(name)}</div><h2 id="over-title" tabindex="-1" autofocus>${esc(named(appAt(name))[0])}</h2><p>${esc(info.summary)}</p>`
+  return `<section class="run"${over ? "" : ` id="run"`} data-method="${esc(name)}" data-config="${esc(method)}" data-way="${esc(way)}">${way === "edge" ? "" : scene(name)}<div class="how">`
+    + (over ? `<div class="tags">${methodTags(name)}</div><h2 tabindex="-1" autofocus>${esc(named(appAt(name))[0])}</h2><p>${esc(info.summary)}</p>`
       : `<h2>Run it <span class="dim">With its KonfAI app, at the benchmark's settings.</span></h2>`)
     // the presets its app.json offers: ways to run the app, each a list of settings it applies
     + (configs.length > 1 ? `<div class="picks" role="group" aria-label="Preset">${configs.map(([text, m]) => press("config", m, text)).join("")}</div>`
       + (method.includes("#") ? `<p class="small">${esc(presetOf(method).summary)}</p>` : "") : "")
     + (over ? `<h3>Where do you want to run it?</h3>` : "")
     + `<div class="picks where" role="group" aria-label="Where to run it">${Object.entries(WHERE).filter(([k]) => k !== "edge" || D.edge.includes(app.ref)).map(([k, text]) => press("way", k, text)).join("")}</div>`
-    + (way === "edge" ? inBrowser(method, info.task, repo)
+    + (way === "edge" ? inBrowser(name, method)
       : way === "slicer" ? door(`The KonfAI extension runs it in 3D Slicer, beside your images: install <b>PyTorch</b> and <b>KonfAI</b> from Slicer's Extensions Manager; in its panel, <b>+</b>, then <b>Add from Hugging Face…</b>, <code>${esc(repo)}</code> and <code>${esc(folder)}</code>.`,
         "https://github.com/vboussot/SlicerKonfAI#-quick-start", "How to install it")
       : way === "python" ? copyable(`# pip install konfai-apps\n${app.python}`)
-      : copyable(`${VENV}\n${app.command}`, esc(VENV) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")))
+      : copyable(`${venv(app.pip)}\n${app.command}`, esc(venv(app.pip)) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")))
     + `<p class="small">${app.command.includes("--gpu") && ["terminal", "python"].includes(way) ? `Without an NVIDIA GPU, leave out <code>${way === "python" ? "gpu=[0]," : "--gpu 0"}</code>. ` : ""}${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}${asked.length ? `<b>points.fcsv</b> says where the structure is: points of 3D Slicer, each named ${[asked.includes("click") && "<code>positive</code> (on it) or <code>negative</code> (off it)", asked.includes("box") && "<code>box</code> (two opposite corners around it)"].filter(Boolean).join(", or ")}. ` : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p>`
     + (over ? `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Its results on ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>` : "")
     + `</div></section>`;
 };
 // What a dataset is, in a line: its cases, its modalities, its region.
-const kind = d => `${noun(d, SETS[d].cases.length)} · ${esc(SETS[d].modalities.map(m => MODALITY[m] ?? m).join(" – "))} · ${esc(SETS[d].anatomy)}`;
+const kind = d => `${noun(d, SETS[d].cases.length)} · ${esc(SETS[d].modalities.map(m => MODALITY[m] ?? m).join(" – "))} · ${esc(SETS[d].anatomy.join(", "))}`;
 const setCard = dataset => { const set = SETS[dataset]; return `<a class="shot" href="#/dataset/${esc(dataset)}" data-find="${esc(wordsOf(dataset))}">`
   + picture(dataset) + `<div><b>${esc(set.title)}</b><span>${kind(dataset)}</span>`
   + `<span class="tags">${tag(TASKS[set.task])}${apart(dataset)}</span><span>${grades(dataset)}</span></div></a>`; };

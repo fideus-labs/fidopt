@@ -58,7 +58,7 @@ keeps it the same for everyone.
   method. You fetch cases; you do not prepare data.
 - **Ground truth made by people.** Every main track (a group of datasets ranked together) is scored on labels or landmarks that experts drew, placed or
   checked. Labels produced by a network, and deformations we made ourselves, are ranked apart and say so.
-- **One evaluation.** The same scorer for every method, computing the Learn2Reg metrics like the organisers' code
+- **One evaluation.** The same scorer for every method, computing the Learn2Reg metrics like the organizers' code
   (PROTOCOL.md says where it differs) and checked against their zero-displacement submission (the zero field: no
   registration, the reference every line must beat). You never reimplement a
   metric.
@@ -73,7 +73,7 @@ keeps it the same for everyone.
 - **Tuning in plain sight.** Defaults compete with defaults; settings chosen for a task are a separate line, shown
   next to the board and never ranked with it. Across the datasets, how much a method owes to one dataset shows.
 
-Not all the friction is gone: each dataset keeps its provider's licence and access terms.
+Not all the friction is gone: each dataset keeps its provider's license and access terms.
 
 ## Three tasks, one set of contracts
 
@@ -95,13 +95,13 @@ Parquet tables read with pandas or DuckDB.
 Every dataset is rebuilt from its provider's files and checked file by file (`fidopt verify`). Its test and
 development case names are public in the partition manifests, of the
 [open datasets](https://huggingface.co/datasets/fideus-labs/fidopt/blob/main/partitions.json) and of the
-[non-commercial ones](https://huggingface.co/datasets/fideus-labs/fidopt-restrictive/blob/main/partitions.json): leave
+[others](https://huggingface.co/datasets/fideus-labs/fidopt-restrictive/blob/main/partitions.json): leave
 them out of training, along with the same subjects' other scans and their copies in other collections. Development cases are for tuning,
 test cases for the final evaluation ([how they are drawn](https://docs.fidopt.io/protocol.html)). Images stay on their
 native grids: nothing is resampled.
 
-The corpus lives on Hugging Face, one repository a licence: the datasets open to commercial use in
-[fideus-labs/fidopt](https://huggingface.co/datasets/fideus-labs/fidopt), those for non-commercial research in
+The corpus lives on Hugging Face, one repository a license: the datasets open to commercial use in
+[fideus-labs/fidopt](https://huggingface.co/datasets/fideus-labs/fidopt), the others in
 `fideus-labs/fidopt-restrictive`. Each dataset is a folder there, its built cases and their ground truth included, to
 download or to build again from the provider's files ([what the folder holds](https://docs.fidopt.io/add-dataset.html#on-hugging-face)).
 The datasets, track by track,
@@ -115,11 +115,11 @@ SlicerKonfAI or in the browser on WebGPU through KonfAI's Rust engine. The netwo
 hash; why a port, and how close to its authors' results it must come, is in
 [the protocol](https://docs.fidopt.io/protocol.html) ("How methods run"). An app's settings are in its
 `Prediction.yml`, what runs and how to cite it in its `app.json`. A method brought to the official board is published
-next to its line, where its licence and its authors allow: the exchange is also where methods are found and used.
+next to its line, where its license and its authors allow: the exchange is also where methods are found and used.
 
 The apps are in one repository a task, for [segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation), whose
 labels are matched with each dataset's structures by name, and
-[synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis) too. Every baseline, with its licence and its line on
+[synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis) too. Every baseline, with its license and its line on
 the boards, is listed on [fidopt.io](https://fidopt.io/#/methods).
 
 A method is named as `konfai-apps` names its app, on the boards and in every command. Each method's page there gives the
@@ -161,14 +161,14 @@ Bring a method, a dataset, a correction or a change to the code:
 run it in its app's `app.json` and `model.py` on Hugging Face, and tell us if you would run it otherwise: we want every
 baseline at its best.
 
-## Acknowledgements
+## Acknowledgments
 
 This benchmark stands on the work of the teams who released the datasets and the methods it uses, credited in each
-dataset's `dataset.json` and each method's `app.json` on Hugging Face, and on the Learn2Reg organisers' evaluation
+dataset's `dataset.json` and each method's `app.json` on Hugging Face, and on the Learn2Reg organizers' evaluation
 code.
 
-## Status and licence
+## Status and license
 
 The code is released under the
-[Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) licence; each dataset keeps its own. fidopt is developed by
+[Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) license; each dataset keeps its own. fidopt is developed by
 [Fideus Labs](https://fideus.io), whose own methods compete under the same rules.

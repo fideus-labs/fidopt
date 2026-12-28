@@ -1,4 +1,4 @@
-"""The benchmark's scores. Their one copy is on Hugging Face, one repository a licence as the corpus (REPOS): one
+"""The benchmark's scores. Their one copy is on Hugging Face, one repository a license as the corpus (REPOS): one
 Parquet table per task under ``scores/``, one line per case; a dataset's rows are in the repository of its ``use``.
 The boards read their latest revision. Beside the tables, ``notes.json`` (the notes on results, tables.notes) and
 ``<machine>/machine.json`` (each reference machine's card) are in the first.
@@ -22,14 +22,16 @@ from pathlib import Path
 
 import huggingface_hub
 
-from .corpus import builds, descriptor, results, task, unslug
+from ..corpus import builds, descriptor, results, slug, task, unslug, use
 
 #: The scores of the datasets of each ``use``, as the corpus splits them (corpus.CORPORA)
-REPOS = {"open": "fideus-labs/fidopt-results", "non-commercial": "fideus-labs/fidopt-results-restrictive"}
+REPOS = {"open": "fideus-labs/fidopt-results", "restricted": "fideus-labs/fidopt-results-restrictive"}
 #: The tables that could not be read: the boards then hold this machine's rows alone, and fidopt table exits 1
 UNREAD: set[str] = set()
 TASKS = ("registration", "segmentation", "synthesis")
 EVALUATIONS = "evaluations"
+#: The most paths the hub answers for in one request: it refuses 1000 parameters
+ASKED = 900
 #: The row's values kept as columns of a line, beside the row itself: its measures and costs, then what dates it.
 NUMBERS = ("dice", "sdice", "dice_first", "dice_auc", "sdice_auc", "hd95", "tre", "sdlogj", "mae", "psnr", "ssim", "rtre", "seg_dice", "seg_hd95", "folds",
            "seconds", "ram_mb", "vram_mb")
@@ -52,7 +54,7 @@ def board(name: str) -> tuple[str, str | None]:
 
 def repo(dataset: str) -> str:
     """The repository of the dataset's scores and result images (``dataset`` may name a protocol's board)."""
-    return REPOS["open" if descriptor(board(dataset)[0]).get("use", "open") == "open" else "non-commercial"]  # ask: with the restrictive
+    return REPOS["open" if use(descriptor(board(dataset)[0]).get("license")) == "open" else "restricted"]  # ask: with the restrictive
 
 
 def kept_apart() -> bool:
@@ -105,14 +107,22 @@ def machines() -> dict[str, dict]:
 
 
 def images() -> set[str]:
-    """The result images kept beside the scores, each by its folder, <machine>/<method>/<dataset>/<case>; none when they
-    cannot be listed."""
+    """The published rows' result images, each by its folder, <machine>/<method>/<dataset>/<case>; none when they cannot
+    be read. They are asked for by path: the hub lists no repository of this many files (an empty list, and no error)."""
+    paths = [f"{machine}/{slug(method)}/{name}/{case.replace('/', '__')}" for table in TASKS for name, lines in _table(table).items()
+             for (method, machine), rows in lines.items() for case in rows]
+    kept: set[str] = set()
     try:
-        files = [f.rfilename for repository in REPOS.values() for f in huggingface_hub.HfApi().dataset_info(repository).siblings]
+        for repository in REPOS.values():
+            here = {found.path for at in range(0, len(paths), ASKED)
+                    for found in huggingface_hub.HfApi().get_paths_info(repository, paths[at:at + ASKED], repo_type="dataset")}
+            if not here:  # each repository holds some
+                raise LookupError(repository)
+            kept |= here
     except Exception as error:  # the network, a missing token
-        print(f"fidopt: the results' images could not be listed ({type(error).__name__})", file=sys.stderr)
+        print(f"fidopt: the results' images could not be read ({type(error).__name__}: {error})", file=sys.stderr)
         return set()
-    return {f.rsplit("/", 2)[0] for f in files if f.endswith(".ome.zarr/zarr.json")}
+    return kept
 
 
 def _read(path: Path | None, *columns: str) -> list[dict]:
@@ -234,7 +244,7 @@ def _refuse_stale(found: Rows) -> None:
 def _refuse_unpublished(found: Rows) -> None:
     """Stop at a row of a method that is not published or does not say what its weights saw; the zero field's and the
     rows scored from files (``fidopt score``, never among them: ``_local``) are not an app's."""
-    from .run import described, undeclared
+    from ..run import described, undeclared
     if tuned := sorted({key[1] for key, row in found.items() if "set" in row or "apps" in row}):
         raise SystemExit(f"{', '.join(tuned)}: rows of settings of your own (--set) or of an app from a folder (FIDOPT_APPS), "
                          "never published: the boards run the published app as its app.json says")
@@ -245,12 +255,17 @@ def _refuse_unpublished(found: Rows) -> None:
 
 
 def _refuse_partial(found: Rows, held: Rows) -> None:
-    """Stop at a line that is not whole, with the rows the hub holds of it, or that has a failed case."""
+    """Stop at a line that is not whole, with the rows the hub holds of it, or that has a failed case, or whose cases
+    did not run the same app with the same KonfAI: a mean over them would be no version's."""
     for line in sorted({key[:3] for key in found}):
         cases = descriptor(board(line[2])[0])["cases"]
-        if left := [c for c in cases if "error" in found.get((*line, c), held.get((*line, c), {"error": ""}))]:
+        rows = {c: found.get((*line, c), held.get((*line, c), {"error": ""})) for c in cases}
+        if left := [c for c, row in rows.items() if "error" in row]:
             raise SystemExit(f"{'/'.join(line)}: {len(left)} of its {len(cases)} cases missing or failed, {left[0]} the first: only a "
                              "whole line is published, nothing sent; run it again (fidopt run)")
+        if len({tuple(row.get(k) for k in ("app", "version", "app_revision", "konfai")) for row in rows.values()}) > 1:
+            raise SystemExit(f"{'/'.join(line)}: its cases ran different versions of the app or of KonfAI, nothing sent; run it again "
+                             "without --case: the cases of an older version run again (fidopt run)")
 
 
 def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:

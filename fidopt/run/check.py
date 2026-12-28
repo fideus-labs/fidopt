@@ -1,4 +1,4 @@
-"""Does a method carry an admitted licence, and does its field follow the benchmark's convention? A synthetic pair
+"""Does a method carry an admitted license, and does its field follow the benchmark's convention? A synthetic pair
 with a known answer.
 
 A smooth random volume gets an oblique, axis-permuted direction, anisotropic spacing and an arbitrary origin; the moving
@@ -6,7 +6,7 @@ image is that volume shifted by a known world translation t, so the fixed point 
 the method must return u = t: (a) with the moving image on the fixed grid, (b) with it on an axis-aligned 1 mm grid.
 The same field read with a wrong convention (sign, component order, RAS axes, direction, spacing) must miss t.
 A mask of ones is given for each image to a method that takes masks. A method whose app.json names 2D in
-``"dimensions"`` is checked on a 2D pair too: a colour image, three 8-bit components a pixel as photographs come, so
+``"dimensions"`` is checked on a 2D pair too: a color image, three 8-bit components a pixel as photographs come, so
 that its app's conversion to one value a pixel runs as well.
 
 A network trained on anatomy has no reason to register that volume: its proof is ``check_on``, the real scorer on a case
@@ -23,44 +23,35 @@ import SimpleITK as sitk
 from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
-from . import evaluation, fields, prompted, store
-from .corpus import RESULTS, Case, datasets, descriptor, method_licences, present, restricted_licence, slug, task
-from .run import _failed, _launch, method_info, of, refusal, takes, undeclared
+from .. import evaluation
+from ..corpus import fields, store, RESULTS, Case, datasets, descriptor, license_name, present, restriction, slug, task
+from ..corpus.lint import method as flaws
+from . import prompted, _failed, _launch, method_info, of, refusal, takes
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
-#: OK: the field as written finds t within ACCURATE mm and every wrong reading of it misses t by more than APART mm.
-#: FAILED: a wrong reading finds t within ACCURATE mm, closer than the field as written by more than MARGIN mm. Anything
-#: else: undecided.
-ACCURATE, APART, MARGIN = 1.0, 2.5, 0.5
 #: On a real case (check_on), the lead the field as written must hold over every other reading: Dice, or mm of TRE
 LEAD = {"dice": 0.01, "tre": 0.5}
 #: The mistakes that change nothing on a grid of 1 mm along the axes: there, no field is told from them
 OF_THE_GRID = ("in voxels", "direction forgotten", "spacing forgotten", "spacing reversed")
 
 
-def licence(method: str) -> bool:
-    """Is the licence the method's app.json declares (``license``, an SPDX identifier) one the benchmark admits, and
-    the licence of the data its weights learnt from (``training_licence``) one a dataset of the official board may carry?"""
-    declared_licence = str(method_info(method).get("licence", "")).strip()
-    why = restricted_licence({**method_info(method), "licence": declared_licence})
-    print(f"{method}, licence: {declared_licence or 'none declared'}; " + ("open" if why is None else
-          f"{why}, not among the open ones ({', '.join(sorted(method_licences(task(method_info(method)))))}): ranked, its licence marked beside its results"
-          if why == declared_licence else f"{why}: ranked, that licence marked beside its results"))
+def license(method: str) -> bool:
+    """Is the method open: its license, and that of the data its weights learned from (``license`` and
+    ``training_license`` in its app.json)?"""
+    info = method_info(method)
+    why = restriction(info)
+    print(f"{method}, license: {license_name(info.get('license'))}; " + ("open" if why is None else f"marked beside its results: {why}"))
     return why is None
 
 
 def declared(method: str) -> bool:
-    """Does the app.json hold what docs/add-method.md requires: a licence, the device, and the datasets its weights
-    saw, where it is never run? A name the corpus does not hold is told: misspelt, it would stop no run."""
-    info = method_info(method)
-    seen, asked = info.get("trained_on", []), info.get("protocols", [])
-    lacks = [key for key, said in (("license", info.get("licence")), ("device", info.get("device") in ("cpu", "gpu")),
-                                   ("trained_on, an empty list when none", not undeclared(method) and isinstance(seen, list)),
-                                   (f"protocols among {', '.join(prompted.PROTOCOLS)}", isinstance(asked, list) and all(p in prompted.PROTOCOLS for p in asked)),
-                                   ("box, volume or slice", info.get("box") in (None, "volume", "slice"))) if not said]
-    if lacks:
-        print(f"{method}: FAILED, its app.json does not say its {'; its '.join(lacks)} (docs/add-method.md)")
+    """Does the app.json say what it must (docs/files.md): its license, its device, the datasets its weights saw, where
+    it is never run? A name the corpus does not hold is told: misspelled, it would stop no run."""
+    info = method_info(method)  # a name that is no method's is refused here, before its app.json is read
+    if wrong := flaws(method) or ([] if "device" in info else ["it says no device: it is not a method of the benchmark"]):
+        print(f"{method}: FAILED, its app.json (docs/files.md): {'; '.join(wrong)}")
         return False
+    seen = info["trained_on"]
     unknown = sorted(set(seen) - set(datasets()))
     print(f"{method}, trained on: " + (", ".join(seen) + " (never run there)" if seen else "no test case of the corpus")
           + (f"; not a dataset of the corpus, check the spelling: {', '.join(unknown)}" if unknown else ""))
@@ -69,15 +60,15 @@ def declared(method: str) -> bool:
 
 def pair(dimension: int = 3) -> tuple[sitk.Image, dict[str, sitk.Image], np.ndarray]:
     volume = gaussian_filter(np.random.default_rng(0).standard_normal((64, 72, 80) if dimension == 3 else (112, 128)), 2)
-    # non-negative, 0 outside: a centre-of-mass initialisation means nothing on a zero-mean volume
+    # non-negative, 0 outside: a center-of-mass initialization means nothing on a zero-mean volume
     volume = volume - volume.min()
     if dimension == 3:
         fixed = sitk.GetImageFromArray((volume * 1000).astype(np.float32))
         fixed.SetSpacing((0.7, 1.1, 2.5))
         direction = Rotation.from_rotvec(np.deg2rad(30) * np.array([1, 2, 3]) / np.sqrt(14)).as_matrix() @ np.eye(3)[[1, 2, 0]]
-    else:  # a colour image, on the 3D grid's finest and coarsest spacings, its index axes turned past a half turn
-        grey = volume / volume.max() * 255
-        fixed = sitk.GetImageFromArray(np.stack([grey, 0.8 * grey, 0.5 * grey], -1).astype(np.uint8), isVector=True)
+    else:  # a color image, on the 3D grid's finest and coarsest spacings, its index axes turned past a half turn
+        gray = volume / volume.max() * 255
+        fixed = sitk.GetImageFromArray(np.stack([gray, 0.8 * gray, 0.5 * gray], -1).astype(np.uint8), isVector=True)
         fixed.SetSpacing((0.7, 2.5))
         direction = Rotation.from_rotvec([0, 0, np.deg2rad(215)]).as_matrix()[:2, :2]
     fixed.SetDirection(direction.ravel().tolist())
@@ -91,29 +82,28 @@ def pair(dimension: int = 3) -> tuple[sitk.Image, dict[str, sitk.Image], np.ndar
 
 
 def check(method: str, gpu: str = "cpu") -> bool:
-    """The licence, then the convention in every dimension the method takes: OK, FAILED, or UNDECIDED when the field
-    did not find the translation, which tells nothing of its convention. Only OK passes."""
-    licence(method)  # a method shown apart for its licence is checked all the same: it runs
+    """The license, then the convention in every dimension the method takes: OK, FAILED, or UNDECIDED when the field
+    does not tell its convention. Only FAILED stops a method."""
+    license(method)  # a method shown apart for its license is checked all the same: it runs
     if task(method_info(method)) != "registration":  # no synthetic pair: a real case
-        raise SystemExit(f"its licence is read; a {method_info(method)['task']} method's result is checked on a case: "
+        raise SystemExit(f"its license is read; a {method_info(method)['task']} method's result is checked on a case: "
                          f"fidopt check {method} --on <dataset> <case>")
     verdicts = [convention(method, gpu, d) for d in method_info(method).get("dimensions", [3])]
     verdict = min(verdicts, key=("FAILED", "UNDECIDED", "OK").index, default="UNDECIDED")
     print(verdict if verdict != "UNDECIDED" else f"UNDECIDED: the field did not tell its convention; fidopt check {method} "
           "--on <dataset> <case> scores it on a real case")
-    return verdict == "OK"
+    return verdict != "FAILED"
 
 
 def told(errors: dict[str, float]) -> tuple[str, str]:
-    """The verdict of one synthetic pair from how far each reading of the field lands from t, in mm, and why."""
+    """The verdict of one synthetic pair from how far each reading of the field lands from t, and why: the reading that
+    lands twice as close as the other is the right one, however closely the method registers."""
     written, best = errors["as written"], min((k for k in errors if k != "as written"), key=errors.get)
-    if written < ACCURATE and errors[best] > APART:
+    if 2 * written <= errors[best]:
         return "OK", ""
-    if errors[best] < ACCURATE and errors[best] + MARGIN < written:
-        return "FAILED", f"read {best}, the field comes closer to t than as written: a wrong convention"
-    return "UNDECIDED", (f"read {best}, the field lands within {APART} mm of t too: the convention is not told apart" if written < ACCURATE
-                         else f"the field misses t by {written:.2f} mm, and no usual mistake explains it: the method did not "
-                              "register this pair closely enough to tell its convention")
+    if 2 * errors[best] <= written:
+        return "FAILED", f"read {best}, the field lands twice as close to t as it does as written: a wrong convention"
+    return "UNDECIDED", f"the field lands about as close to t read {best} as it does as written: the method hardly registered this pair"
 
 
 def readings(u: np.ndarray, spacing: np.ndarray, direction: np.ndarray) -> dict[str, np.ndarray]:
@@ -222,8 +212,8 @@ def check_synthesis_on(method: str, case: Case, gpu: str = "cpu") -> bool:
         if (synthetic := produced(method, case, tmp, gpu)) is None:
             return False
         target = store.read(case.target)
-        inside = store.read(case.mask) if case.mask else sitk.OtsuThreshold(fields.grey(target), 0, 1)
-        real = sitk.GetArrayFromImage(target).astype(np.float32)  # a colour image's channels last: a median each
+        inside = store.read(case.mask) if case.mask else sitk.OtsuThreshold(fields.gray(target), 0, 1)
+        real = sitk.GetArrayFromImage(target).astype(np.float32)  # a color image's channels last: a median each
         constant = sitk.GetImageFromArray(np.broadcast_to(np.median(real[sitk.GetArrayViewFromImage(inside) > 0], axis=0), real.shape).copy(),
                                           isVector=target.GetNumberOfComponentsPerPixel() > 1)
         constant.CopyInformation(target)
@@ -263,7 +253,7 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "cpu") -> bool:
     """The method's field on a case of the corpus, scored as written and under wrong readings of it, by the benchmark's
     own evaluation, the readings as so many cases of one run (label Dice, or the landmark error without labels). OK: the
     field as written leads every other reading and the zero field by LEAD; FAILED: a wrong reading leads it by as much;
-    UNDECIDED otherwise, the field having moved too little on this case to tell. Only OK passes."""
+    UNDECIDED otherwise, the field having moved too little on this case to tell. Only FAILED stops a method."""
     if why := refusal(method, dataset):  # as a run would refuse it
         print(f"{method} is not checked on {dataset}: {why}")
         return False
@@ -272,7 +262,7 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "cpu") -> bool:
         print(f"{dataset}/{name} is a test case: read the verdict, never choose anything by its score "
               f"(its development cases: {', '.join(descriptor(dataset).get('development', [])[:3]) or 'none'})")
     kind = task(method_info(method))
-    licence(method)  # the licence first, as on a synthetic pair; a method shown apart is checked all the same
+    license(method)  # the license first, as on a synthetic pair; a method shown apart is checked all the same
     if prompted.protocols(method):
         return check_prompted_on(method, case, gpu)
     if kind == "segmentation":
@@ -298,4 +288,4 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "cpu") -> bool:
     print(f"{method} on {dataset}/{name}, {'Dice' if case.labels else 'minus the landmark error in mm'}: "
           + ", ".join(f"{k} {v:.3f}" for k, v in scores.items()))
     print(verdict := led(scores, LEAD[key]))
-    return verdict == "OK"
+    return not verdict.startswith("FAILED")

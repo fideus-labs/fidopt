@@ -12,8 +12,8 @@ from pathlib import Path
 
 from . import __version__, corpus
 
-# a shell that hid every GPU (CUDA_VISIBLE_DEVICES set and empty) keeps them hidden: --gpu then defaults to the CPU
-GPU = "cpu" if os.environ.get("CUDA_VISIBLE_DEVICES") == "" else "0"
+# --gpu defaults to the CPU on a machine without an NVIDIA GPU, and in a shell that hid them (CUDA_VISIBLE_DEVICES set and empty)
+GPU = "0" if shutil.which("nvidia-smi") and os.environ.get("CUDA_VISIBLE_DEVICES") != "" else "cpu"
 
 
 def gpu_name(text: str) -> str:
@@ -80,7 +80,7 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
     import subprocess  # nosec B404
     import tempfile
 
-    from .build import build
+    from .corpus.build import build
     info, local = corpus.descriptor(dataset), corpus.folder(dataset).parent not in corpus._FETCHED  # a local copy (FIDOPT_DATASETS)
     if "from" in info:  # its cases are another dataset's
         return get(info["from"]["dataset"], count, train, avoid, skip_shared, test)
@@ -91,25 +91,26 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
         held = corpus.download(dataset, split)
         if set(wanted) <= set(held):
             print(f"{dataset}: {len(wanted)} {split} cases in {corpus.root() / dataset / split}, {'built here' if local else 'as the corpus repository keeps them'}, under "
-                  f"{info.get('licence', info.get('spdx'))}")
+                  f"{corpus.license_name(info['license'])}")
             return
-        if test and (info.get("use") == "ask" or local):  # cases no repository sends
-            raise SystemExit(f"{dataset}: " + ("its terms keep its cases off the corpus repository" if info.get("use") == "ask"
+        closed = corpus.use(info["license"]) == "ask"
+        if test and (closed or local):  # cases no repository sends
+            raise SystemExit(f"{dataset}: " + ("its terms keep its cases off the corpus repository" if closed
                              else f"a local copy ({corpus.folder(dataset).parent})") + f": its test cases are built here, "
                              f"fidopt build {dataset} --from OUT, OUT the folder its prepare.py writes")
         if test:
             raise SystemExit(f"{dataset}: the corpus repository holds {len(set(wanted) & set(held))} of its {len(wanted)} test cases "
                              "built; the others come with its next version")
     script = corpus.folder(dataset) / "prepare.py"
-    if not info["source"].get("fetch") or info.get("access", "open") != "open":
+    if not info["source"].get("fetch"):
         raise SystemExit(f"{dataset} is not fetched by a command yet. Its data: {', '.join(info.get('origin', [])[:2])} "
-                         f"(access: {info.get('access', 'open')}). {script} says how to prepare it; then fidopt build "
+                         f". {script} says how to prepare it; then fidopt build "
                          f"{dataset} --from OUT {'--train' if train else '--dev'}" + f" --count {count}" * bool(count)
                          + f" --avoid {avoid}" * bool(avoid) + " --skip-shared" * skip_shared + ".")
     if not script.exists():  # its folder fetched without it: offline, the hub's copy unread
         raise SystemExit(f"{dataset}: its {script.name} is not on this machine and the corpus repository could not be read "
                          f"(offline?): fidopt get {dataset} brings it once online")
-    print(f"{dataset}: {info.get('licence', info.get('spdx'))}. You download it from its provider, under that licence.", flush=True)
+    print(f"{dataset}: {corpus.license_name(info['license'])}. You download it from its provider, under that license.", flush=True)
     # absolute: prepare.py runs in its own folder, and reads OUT and RAW from there
     work = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())).resolve() / "fidopt-prepared" / dataset
     out, raw, pool, here = work / "out", work / "raw", work / "pool", work / "script" / dataset
@@ -163,6 +164,22 @@ def dataset_name(name: str) -> str:
                                                                  "fidopt datasets lists them; one of your own is read where FIDOPT_DATASETS says"))
 
 
+def listing(task: str | None = None, structure: str | None = None) -> list[dict]:
+    """The datasets, of one task and whose labels hold one structure when these are named, each by what its descriptor
+    says to choose it."""
+    from .corpus.structures import match
+    held = corpus.sizes()
+    labels = lambda info: found if isinstance(found := info.get("truth", {}).get("labels"), dict) else {}
+    sided = {i: f"{structure} {side}" for i, side in enumerate(("", "left", "right"))}  # hippocampus finds the left one too
+    return [{"name": name, "task": corpus.task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),
+             "modalities": info.get("modalities"), "dimension": info.get("dimension", 3),
+             "cases": len(info.get("cases", [])), "development": len(info.get("development", [])), "bytes": held.get(name),
+             "license": info.get("license"), "tracks": info.get("tracks", []),
+             "structures": list(labels(info).values())}
+            for name in corpus.datasets() if task in (None, corpus.task(info := corpus.descriptor(name)))
+            and (not structure or any(match(labels(info), sided).values()))]
+
+
 def arguments() -> argparse.ArgumentParser:
     """Every command and its options: what ``--help`` prints, and what the documentation's commands page is written from."""
     parser = argparse.ArgumentParser(prog="fidopt", description=__doc__)
@@ -174,13 +191,20 @@ def arguments() -> argparse.ArgumentParser:
         return commands.add_parser(name, help=help, description=help, **given)
 
     DATASET = {"type": dataset_name, "metavar": "DATASET", "help": "a dataset, by its name (fidopt datasets lists them)"}
-    ON_GPU = {"default": GPU, "type": gpu_name, "help": "the GPU the method may use, or cpu (default: 0, or cpu when "
-              "CUDA_VISIBLE_DEVICES is empty); an app whose app.json says \"device\": \"cpu\" runs on the CPU"}
+    ON_GPU = {"default": GPU, "type": gpu_name, "help": "the GPU the method may use, or cpu (default: 0, or cpu without "
+              "an NVIDIA GPU or when CUDA_VISIBLE_DEVICES is empty); an app whose app.json says \"device\": \"cpu\" runs on the CPU"}
 
-    p = add("datasets", help="List the datasets: task, region and modalities, test and development cases, size of both, licence, title.")
+    p = add("datasets", help="List the datasets: task, region and modalities, test and development cases, size of both, license, title.")
     p.add_argument("--task", choices=("registration", "segmentation", "synthesis"), help="only the datasets of this task")
     p.add_argument("--structure", metavar="NAME", help="only the datasets whose labels hold this structure: spleen, left kidney")
     p.add_argument("--json", action="store_true", help="every field of the list as JSON, for an agent to read")
+
+    p = add("catalog", help="Print what there is to choose from as JSON, for an agent to read: the datasets as fidopt datasets --json "
+                            "lists them, the methods (name, task, title, summary, license, version, device, modalities) and the "
+                            "datasets that have a case under $FIDOPT_DATA.")
+    p.add_argument("dataset", nargs="?", type=dataset_name, metavar="DATASET",
+                   help="this dataset's whole descriptor, and the names of its task's methods, in place of the lists")
+    p.add_argument("--task", choices=("registration", "segmentation", "synthesis"), help="only the datasets and the methods of this task")
 
     sampling = argparse.ArgumentParser(add_help=False)  # more development cases, or the cases to train on: get and build
     sampling.add_argument("--count", type=int, metavar="N",
@@ -218,7 +242,7 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("dataset", **DATASET)
     p.add_argument("--what", required=True, help="what changed: the provider's release, a seed, the corrections it takes")
     p.add_argument("--correction", action="append", default=[], metavar="URL", help="a correction pull request it takes (repeatable)")
-    p = add("lint", help="Check what a dataset's folder, the methods and the notes on results must hold.")
+    p = add("lint", help="Check what each dataset's folder must hold and, with no name, the methods, the notes, the machines and the licenses too.")
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset, then every method and note")
     p.add_argument("--fix", action="store_true", help="write the named datasets' LICENSE.md from their descriptors first")
 
@@ -257,7 +281,7 @@ def arguments() -> argparse.ArgumentParser:
              "Run it again after upgrading fidopt.")
     add("setup", help=setup)
 
-    p = add("check", help="Check a method: its licence, the training data it declares, its field convention on a synthetic pair, or its result on a case.")
+    p = add("check", help="Check a method: its license, the training data it declares, its field convention on a synthetic pair, or its result on a case.")
     p.add_argument("method", help="a KonfAI app, <repository>[@<revision>]:<App>[#<preset>]")
     p.add_argument("--on", nargs=2, metavar=("DATASET", "CASE"),
                    help="on this case of the corpus: the real scorer under wrong readings of the field; a segmentation or "
@@ -268,9 +292,9 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("dataset", nargs="*", type=dataset_name, metavar="DATASET", help="default: every dataset that has results")
     p.add_argument("--track", nargs="?", const="", help="the board of this track instead; with no name, the tracks")
     p.add_argument("--research", action="store_true",
-                   help="with --track: the research board, every dataset whatever its licence (default: the official one)")
+                   help="with --track: the research board, every dataset whatever its license (default: the official one)")
     p.add_argument("--parity", action="store_true",
-                   help="Learn2Reg tasks: check the zero field against the organisers' zero-displacement submission")
+                   help="Learn2Reg tasks: check the zero field against the organizers' zero-displacement submission")
     p.add_argument("--json", action="store_true", help="the boards as JSON, for an agent to read")
     p.add_argument("--dev", action="store_true", help="the boards of the development cases (fidopt run --dev) instead")
     p.add_argument("--structures", action="store_true", help="a segmentation's Dice on each structure too, under its board")
@@ -283,7 +307,7 @@ def arguments() -> argparse.ArgumentParser:
     p = add("site", help=site)
     p.add_argument("out", type=Path, help="the folder to write index.html into")
 
-    p = add("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus repository of each licence.")
+    p = add("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus repository of each license.")
     p.add_argument("pull_request", nargs="?", help="the address of one: what its label maps change of the reference, structure by structure")
 
     parser.commands = commands
@@ -326,32 +350,33 @@ def main() -> None:
     if os.environ.get("FIDOPT_WORK"):  # the folder every command's scratch goes under
         Path(os.environ["FIDOPT_WORK"]).mkdir(parents=True, exist_ok=True)
     if a.command == "datasets":
-        from .structures import match
-        held = corpus.sizes()
-        labels = lambda info: found if isinstance(found := info.get("truth", {}).get("labels"), dict) else {}
-        sided = {i: f"{a.structure} {side}" for i, side in enumerate(("", "left", "right"))}  # hippocampus finds the left one too
-        listed = [{"name": name, "task": corpus.task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),
-                   "modalities": info.get("modalities"), "dimension": info.get("dimension", 3),
-                   "cases": len(info.get("cases", [])), "development": len(info.get("development", [])), "bytes": held.get(name),
-                   "spdx": info.get("spdx"), "use": info.get("use"), "tracks": info.get("tracks", []),
-                   "structures": list(labels(info).values())}
-                  for name in corpus.datasets() if a.task in (None, corpus.task(info := corpus.descriptor(name)))
-                  and (not a.structure or any(match(labels(info), sided).values()))]
+        listed = listing(a.task, a.structure)
         if a.json:
             print(json.dumps(listed))
         if not listed:
             sys.exit(f"no dataset holds {a.structure}" if a.structure else 1)  # which repository could not be read is said above
-        kind = lambda d: f"{d['anatomy'] or ''}, {' + '.join(dict.fromkeys(d['modalities'] or ()))}"
-        w, wk, ws = (max([0, *(len(said(d) or "") for d in listed)]) + 2 for said in (lambda d: d["name"], kind, lambda d: d["spdx"]))
+        kind = lambda d: f"{', '.join(d['anatomy'] or ())}, {' + '.join(dict.fromkeys(d['modalities'] or ()))}"
+        w, wk, ws = (max([0, *(len(said(d) or "") for d in listed)]) + 2 for said in (lambda d: d["name"], kind, lambda d: d["license"]))
         for d in [] if a.json else listed:
             print(f"{d['name']:{w}s}{d['task']:14s}{kind(d):{wk}s}{d['cases']:>5d} test{d['development']:>4d} dev  "
-                  f"{corpus.weight(d['bytes']) if d['bytes'] else '':>8s}  {d['spdx'] or '':{ws}s}{d['title'] or ''}")
+                  f"{corpus.weight(d['bytes']) if d['bytes'] else '':>8s}  {d['license'] or '':{ws}s}{d['title'] or ''}")
+    elif a.command == "catalog":
+        from .run import method_info, methods
+        one = corpus.descriptor(a.dataset) if a.dataset else None
+        task = corpus.task(one) if one else a.task
+        found = [{"name": method, "task": corpus.task(info), **{k: info.get(k) for k in ("title", "summary", "license", "version", "device", "modalities")}}
+                 for method in methods() if task in (None, corpus.task(info := method_info(method)))]
+        data = os.environ.get("FIDOPT_DATA")  # not corpus.root(): the descriptors and the apps are read without the corpus
+        here = [d for d in corpus.datasets() if data and any(p.is_dir() for s in corpus.SPLITS for p in (Path(data) / d / s).glob("*"))]
+        print(json.dumps({**({"dataset": {**one, "task": task}, "methods": [m["name"] for m in found]} if one
+                             else {"datasets": listing(a.task), "methods": found}),
+                          "corpus": {"path": data, "datasets_present": here}}))
     elif a.command == "get":
         if a.test and (a.count or a.train):
             raise SystemExit("--test downloads the test cases as they are: it goes alone")
         get(a.dataset, a.count, a.train, a.avoid, a.skip_shared, a.test)
     elif a.command == "build":
-        from .build import build
+        from .corpus.build import build
         info = corpus.descriptor(a.dataset)
         layout = info.get("development_source", {}).get("layout") if a.dev else None
         names = a.case or (info["development"] if a.dev else None)
@@ -388,13 +413,13 @@ def main() -> None:
         (corpus.writable(a.dataset) / "dataset.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
         print(*info[key], sep="\n")
     elif a.command == "truth":
-        from .truth import add
+        from .corpus.truth import add
         print(json.dumps(add(a.dataset, a.what, a.correction)))
     elif a.command == "lint":
-        from .lint import lint
+        from .corpus.lint import lint
         sys.exit(lint(a.dataset, a.fix))
     elif a.command == "verify":
-        from .build import verify
+        from .corpus.build import verify
         split = "development" if a.dev else "test"
         if not (named := a.dataset or [d for d in corpus.datasets() if (corpus.root() / d / split).is_dir()]):
             raise SystemExit(f"no {split} case under {corpus.root()}")
@@ -418,8 +443,8 @@ def main() -> None:
         cases = on_development(a.dataset, a.case, a.gpu) if a.dev else a.case
         if not a.dev:
             corpus.warn_exposed(a.dataset)
-        from .prompted import protocols
         from .run import NothingRecorded
+        from .run.prompted import protocols
         stops, rows = [], None
         for protocol in protocols(a.method) or [None]:  # a prompted method's, one after the other (prompted.py)
             under = f"{protocol}: " if protocol else ""
@@ -433,7 +458,7 @@ def main() -> None:
             except NothingRecorded as stop:  # one that failed everywhere does not keep the next protocol from running
                 stops.append(f"{under}{stop}")
         if a.dev and rows:
-            from . import tables
+            from .boards import tables
             tables.show(a.dataset, dev=True)
         if stops:  # the rows are written and shown: a script still has to know that a case has no result
             raise SystemExit("\n".join(stops))
@@ -450,14 +475,14 @@ def main() -> None:
         cases = on_development(a.dataset) if a.dev else None
         rows, lost = run(a.name, a.dataset, cases, "cpu", "submitted", 0, a.fields, a.voxels, again=True)  # the files may have changed
         if a.dev:
-            from . import tables
+            from .boards import tables
             tables.show(a.dataset, dev=True)
         else:
             print(f"its rows: {rows.resolve()}; fidopt table {a.dataset}, from this folder, shows them")
         if lost:
             raise SystemExit(lost)
     elif a.command == "table":
-        from . import tables
+        from .boards import tables
         listed = lambda names: {name: [{"method": method, "machine": machine, **({"protocol": p} if p else {}), **line}
                                        for p, lines in tables.boards(name, a.dev).items() for (method, machine), line in lines] for name in names}
         if a.dev:
@@ -471,7 +496,7 @@ def main() -> None:
             for name in [] if a.json else names:
                 tables.show(name, dev=True, structures=a.structures)
             return
-        from .published import kept_apart
+        from .boards.published import kept_apart
         if kept_apart():  # said, or a board without its published lines passes for the benchmark's
             print(f"FIDOPT_RESULTS is set: only the rows under {corpus.results()} are read, not the published ones", file=sys.stderr)
         if a.track == "":  # each with its task, its datasets and its title: enough to choose one
@@ -484,9 +509,9 @@ def main() -> None:
             parser.error("--research goes with --track")
         names = a.dataset or [d for d in corpus.datasets() if tables.scored(d)]
         if a.parity:
-            if not (official := [d for d in names if "official" in corpus.descriptor(d)]):
-                parser.error("--parity checks a Learn2Reg task's zero field against the organisers': none among these datasets")
-            sys.exit(0 if all([tables.parity(d) for d in official]) else 1)
+            if not (measured := [d for d in names if "challenge_measures" in corpus.descriptor(d)]):
+                parser.error("--parity checks a Learn2Reg task's zero field against the organizers': none among these datasets")
+            sys.exit(0 if all([tables.parity(d) for d in measured]) else 1)
         if a.track and a.track not in corpus.tracks():
             close = difflib.get_close_matches(a.track, corpus.tracks(), n=3)
             parser.error(f"no track {a.track}: " + (f"did you mean {', '.join(close)}?" if close else "fidopt table --track lists them"))
@@ -498,10 +523,10 @@ def main() -> None:
             tables.show_track(a.track, a.research)
         for name in [] if a.track or a.json else names:
             tables.show(name, structures=a.structures)
-        from .published import UNREAD
+        from .boards.published import UNREAD
         sys.exit(1 if UNREAD else 0)  # a board without its published lines must not pass for whole
     elif a.command == "publish":
-        from .published import publish
+        from .boards.published import publish
         sent = publish(drop=a.drop)
         for repository, at in sent.items():
             print(repository, at, flush=True)
@@ -509,7 +534,7 @@ def main() -> None:
         from .site import build
         print(build(a.out), flush=True)
     elif a.command == "corrections":
-        from . import corrections
+        from .corpus import corrections
         if a.pull_request:
             return print("\n".join(corrections.compare(a.pull_request)))
         found = corrections.listed()
@@ -523,7 +548,7 @@ def main() -> None:
         from .run import setup
         setup()
     elif a.command == "check":
-        from .check import check, check_on, declared
+        from .run.check import check, check_on, declared
         if a.on:
             try:
                 dataset_name(a.on[0])

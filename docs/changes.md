@@ -1,0 +1,52 @@
+# Changes
+
+## 0.1.1
+
+**Upgrade: `pip install -U fidopt`**, which brings KonfAI 1.9.2. The corpus changed with this release, and 0.1.0 can no longer read it: its official
+boards come out empty, without an error.
+
+One contract now says what every file holds ([What each file says](files.md)), and 0.1.1 reads nothing else: update
+the package, then rename what you wrote. `fidopt lint DATASET` names each key of a descriptor to change.
+
+**A dataset's descriptor**
+
+| Before | 0.1.1 |
+|---|---|
+| `spdx` | `license`, SPDX identifiers joined by `AND` |
+| `licence`, `licence_note` | `license_note` |
+| `use` | gone: `licenses.json` says what each license leaves |
+| `anatomy` as a string | a list |
+| `aligned: true` | `alignment: "provider"` |
+| `registration: "rigid"` | `rigid: true` |
+| a second set of labels beside `truth.labels` | under `truth.other_labels` |
+| `access`, `stains` | gone |
+
+`dimension`, `unit` and `credit` are now said by every dataset that is not derived from another, and its `LICENSE.md` is
+written from the descriptor (`fidopt lint --fix DATASET`).
+
+**An app.json**
+
+| Before | 0.1.1 |
+|---|---|
+| `training_licence` | `training_license` |
+| `tier: 2` in a preset | `tuned: true` |
+| `xr` in `modalities` | `xray` |
+
+`license` is one SPDX expression for the code and the weights, and a method says `dimensions`.
+
+**Where the cases are.** `FIDOPT_DEV` and `FIDOPT_TRAIN` are gone: a dataset's cases are under
+`$FIDOPT_DATA/<dataset>/`, in `test/`, `development/` and `train/`, where `fidopt get` builds them.
+
+**Commands.** `fidopt tune` is gone; `fidopt setup` makes the environment the methods run in. The settings `FIDOPT_ANTS`,
+`FIDOPT_MEMORY`, `FIDOPT_INSPECT`, `FIDOPT_APPS_DIGEST` and `FIDOPT_APP_RUNNER_ARGS` are no longer read
+([Environment](environment.md)).
+
+**From Python.** The modules are in folders: `fidopt.store` is `fidopt.corpus.store`, and `fidopt.fetch`, which a
+`prepare.py` imports, `fidopt.corpus.fetch`.
+
+**Scores.** A case KonfAI could not score is a failed row that says why, no longer a row without its measure. A label map
+with a negative value is refused: use 0 for the background. `fidopt publish` refuses a line whose cases ran different
+versions of the app or of KonfAI: run the method again without `--case`.
+
+**The API.** Its paths say `v2` ([API](api.md)): `license`, `restriction` and `admitted` say what a dataset or a
+method allows, `region` is a list.
