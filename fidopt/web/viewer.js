@@ -606,6 +606,44 @@ async function edge(box) {
     target.run().catch(() => {});
   });
   await loaded();
+  if (!box.querySelector("konfai-app[data-formats]")) saveAs(box.querySelector("konfai-app"));
+}
+// The app's images saved in the format the reader picks: KonfAI writes them again in this tab, what the page shows stays
+// as it is. An OME-Zarr store is a folder, which the reader chooses.
+function saveAs(app) {
+  const row = document.createElement("div"), kind = ext => ext === "ome.zarr" ? "omezarr" : ext;
+  const write = async ext => {
+    const {outputs, files} = app.ran.inference, {call} = await import("/npm/-fideus-labs/konfai-edge-0.1.0/js/konfai-elements.js"), folder = ext === "ome.zarr" ? await showDirectoryPicker({mode: "readwrite"}) : null;
+    row.lastChild.textContent = "Writing...";
+    for (const path of Object.values(outputs).flat()) {
+      const at = path.split("/").slice(5).join("/"), [name, stem, had] = /([^/]+?)\.(mha|nii|nii\.gz|nrrd|ome\.zarr)$/.exec(at) ?? [];
+      if (!name) continue;  // a transform has one format
+      const of = Object.values(outputs).some(all => all.length > 1) ? `${at.split("/").at(-2)}_` : "";  // several images: the case in each name
+      let made = Object.fromEntries(Object.entries(files).filter(([file]) => file === at || file.startsWith(`${at}/`)).map(([file, blob]) => [`Dataset/P000/${file.slice(at.length - name.length)}`, blob]));
+      const groups = {[stem]: {groups_dest: {[stem]: {transforms: {Write: {dataset: `./Saved:${kind(ext)}`}}}}}};
+      const config = {Transformer: {Dataset: {dataset_filenames: [`./Dataset:${kind(had)}`], groups_src: groups}}};
+      if (had !== ext) made = (await call("workflow", {files: {...made, "Transform.yml": new Blob([JSON.stringify(config)])}, config: "Transform.yml", models: []})).files;
+      made = Object.fromEntries(Object.entries(made).filter(([file]) => /^(Dataset|Saved)\/P000\//.test(file)).map(([file, blob]) => [of + file.split("/").slice(2).join("/"), blob]));
+      if (folder) await (await import("/npm/-fideus-labs/konfai-edge-0.1.0/js/folder.js")).saved(folder, made);
+      else {
+        const link = Object.assign(document.createElement("a"), {download: `${of}${stem}.${ext}`, href: URL.createObjectURL(made[`${of}${stem}.${ext}`])});
+        link.click();
+        setTimeout(URL.revokeObjectURL, 60000, link.href);
+      }
+    }
+    row.lastChild.textContent = "";
+  };
+  app.dataset.formats = "";
+  [row.className, row.hidden, row.style.alignItems] = ["tabs", true, "center"];
+  row.innerHTML = `<small>Save as</small>${["mha", "nii.gz", ...window.showDirectoryPicker ? ["ome.zarr"] : []].map(ext => `<button type="button" data-ext="${ext}">.${ext}</button>`).join("")}<small role="status"></small>`;
+  row.onclick = async ({target: {dataset: {ext}}}) => {
+    if (!ext) return;
+    row.inert = true;
+    await write(ext).catch(error => { row.lastChild.textContent = error.name === "AbortError" ? "" : error.message; });
+    row.inert = false;
+  };
+  app.saving.after(row);
+  new MutationObserver(() => { row.hidden = !app.ran; }).observe(app.saving, {attributes: true});  // set with each result
 }
 // What the page downloads to run the app, said before an image is given: its graph and its models.
 async function weigh(box) {

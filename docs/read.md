@@ -51,7 +51,7 @@ A method is a **KonfAI app**: the authors' model with what runs it, at a fixed v
 it. In each, the model runs on your computer, and your images stay there:
 
 - **Browser**, for the methods that have it (*Runs on: A browser too*, on the methods page): choose your image, press Run, look
-  at the result and save it. A large image needs a graphics card, and may not fit.
+  at the result and save it as `.mha`, `.nii.gz` or OME-Zarr. A large image needs a graphics card, and may not fit.
 - **3D Slicer**: from Slicer's Extensions Manager, install **PyTorch** and **KonfAI**, then load your image, a DICOM series
   too, and choose the app ([how to](https://github.com/vboussot/SlicerKonfAI#-quick-start)).
 - **Terminal** and **Python**: the commands the page gives, in a Python environment of their own (on Windows,
