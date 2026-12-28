@@ -11,7 +11,7 @@ and its own RAM are left out of a run's `seconds`, `load_seconds` and `ram_mb`. 
 **A machine with a screen.** A benchmark run no longer waits for the programs that draw on its GPU, a desktop's or a
 browser's; it still waits for those that only compute.
 
-A run without a launcher is measured as in 0.1.1.
+A run without a launcher is measured as in 0.1.1, but one on a GPU may now be timed beside a desktop: keep it idle.
 
 ## 0.1.1
 
