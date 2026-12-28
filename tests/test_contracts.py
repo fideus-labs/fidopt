@@ -1543,15 +1543,15 @@ def test_a_desktop_on_the_gpu_is_not_another_run(monkeypatch):
     monkeypatch.delenv("FIDOPT_RESULTS", raising=False)
     monkeypatch.setattr(run, "WAIT", 0)
     monkeypatch.setattr(run.time, "sleep", lambda seconds: None)
-    draws = {"type": "C+G"}
-    monkeypatch.setattr(run, "_nvidia_smi", lambda *a: ["# gpu pid type fb ccpm command", f"    0          1   {draws['type']}     56      0    launcher"]
+    types = {"0": "C+G", "1": "C"}  # it draws on the first GPU, and only computes on the second
+    monkeypatch.setattr(run, "_nvidia_smi", lambda *a: ["# gpu pid type fb ccpm command", *(
+        f"    {gpu}          1   {kind}     56      0    launcher" for gpu, kind in types.items() if "-i" not in a or gpu == a[a.index("-i") + 1])]
                         if "pmon" in a else ["1, 56"])
     run.exclusive("0")
-    assert run.foreign(run._gpu_apps("0"), [os.getpid()]) == []
-    draws["type"] = "C"
+    assert not run.sampled([psutil.Process()], "0", {"ram_mb": 0.0, "vram_mb": 0.0})
     with pytest.raises(SystemExit, match="process 1:"):
-        run.exclusive("0")
-    assert run.foreign(run._gpu_apps("0"), [os.getpid()]) == [1]
+        run.exclusive("1")
+    assert run.sampled([psutil.Process()], "1", {"ram_mb": 0.0, "vram_mb": 0.0})
 
 
 def test_a_method_writing_part_of_the_structures_is_scored_on_those_its_coverage_shown(monkeypatch, tmp_path):

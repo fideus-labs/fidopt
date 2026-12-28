@@ -428,16 +428,16 @@ def _nvidia_smi(*arguments: str) -> list[str]:
         return []
 
 
-def drawing() -> set[int]:
-    """The processes that draw on a GPU (type G or C+G): a desktop's, a browser's. Many open a compute context too, and
+def drawing(gpu: str = "") -> set[int]:
+    """The processes that draw on the GPU ``gpu`` (type G or C+G; every GPU when none): a desktop's, a browser's. Many open a compute context too, and
     keep it idle: it is no sign of another run. None where the driver does not say."""
     # shortcut: a program that draws and computes (3D Slicer, Blender) is not seen, look at its use (pmon -s u) if one disturbs runs
-    rows = [line.split() for line in _nvidia_smi("pmon", "-c", "1", "-s", "m")]
+    rows = [line.split() for line in _nvidia_smi("pmon", *(["-i", gpu] if gpu else []), "-c", "1", "-s", "m")]
     return {int(r[1]) for r in rows if len(r) > 2 and r[1].isdigit() and "G" in r[2]}
 
 
-def foreign(apps: dict[int, float], roots: list[int]) -> list[int]:
-    """The processes of ``apps`` that descend from none of ``roots``: another's, not a run's own (a child it started
+def foreign(apps: dict[int, float], roots: list[int], gpu: str = "") -> list[int]:
+    """The processes of ``apps``, on the GPU ``gpu``, that descend from none of ``roots``: another's, not a run's own (a child it started
     a moment ago included) nor draws; none that matters to a run that ``shares`` its GPU."""
     if shares():
         return []
@@ -449,7 +449,7 @@ def foreign(apps: dict[int, float], roots: list[int]) -> list[int]:
             continue  # gone since nvidia-smi listed it
         if not lineage & set(roots):
             found.append(pid)
-    return sorted({*found} - drawing()) if found else []
+    return sorted({*found} - drawing(gpu)) if found else []
 
 
 def tree(pid: int) -> list[psutil.Process]:
@@ -480,7 +480,7 @@ def sampled(members: list[psutil.Process], gpu: str, peaks: dict, app: psutil.Pr
     apps = _gpu_apps(gpu) if gpu != "cpu" else {}
     peaks["ram_mb"] = max(peaks["ram_mb"], ram)
     peaks["vram_mb"] = max(peaks["vram_mb"], sum(mb for pid, mb in apps.items() if pid in own))
-    return bool(foreign(apps, own))
+    return bool(foreign(apps, own, gpu))
 
 
 def kill(members: list[psutil.Process]) -> None:
@@ -510,7 +510,7 @@ def exclusive(gpu: str) -> None:
     if gpu == "cpu" or shares():
         return
     end, said = time.monotonic() + WAIT, False
-    while others := _gpu_apps(gpu).keys() - drawing():
+    while others := _gpu_apps(gpu).keys() - drawing(gpu):
         if time.monotonic() > end:
             raise SystemExit(f"GPU {gpu} is used by process {', '.join(map(str, others))}: a run needs the GPU to itself")
         if not said:
