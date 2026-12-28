@@ -1777,6 +1777,9 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
         assert any("is a registration track" in p for p in lint.dataset("Twice"))  # a track without a task is a registration's
     assert any("beside its source" in p for p in lint.dataset("Elsewhere"))
     assert any("track lung" in p for p in lint.dataset("Twice"))
+    with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "tracks": {"lung": 1}, "source": {**good["source"], "fetch": "RAW OTU"}}):
+        said = " ".join(lint.dataset("Good"))
+        assert "tracks.lung: 1 is not of type 'object'" in said and "source.fetch: 'RAW OUT' was expected" in said
     assert len([p for p in lint.dataset("OneWay") if "Good" in p]) == 2  # not named back, and c9 is no test case
     assert not [p for p in lint.dataset("OneWay") if "Unpublished" in p]  # a dataset not on the hub is named, never checked
     for reader, found in (("Good", False), ("Missing", True)):  # another dataset's prepare.py: only one on the hub runs
@@ -1797,6 +1800,9 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     monkeypatch.setattr(published, "notes", lambda: [{"method": "whole", "dataset": "Nowhere", "note": "n"}])
     with contextlib.redirect_stdout(io.StringIO()) as out:
         assert lint.lint([]) == 1 and lint.lint(["Good"]) == 0
+    with mock.patch.object(corpus, "licenses", lambda: {"CC-BY-4.0": {"name": "CC BY 4.0", "use": "opne"}}), contextlib.redirect_stdout(io.StringIO()) as bad:
+        assert lint.lint(["Good"], fix=True) == 1  # a license whose use is none of the three is told before a check reads it
+    assert "license CC-BY-4.0: use: 'opne' is not one of" in bad.getvalue()
     assert "note whole on Nowhere" in out.getvalue() and "deviceless" in out.getvalue()
     assert "through: CC-BY-9.0 is not in" in out.getvalue()  # an app run only through its presets is read, its presets' licenses too
 
@@ -1932,6 +1938,10 @@ def test_a_large_image_is_stored_as_levels_that_cover_it(monkeypatch, tmp_path):
         rgb[1, 500, 400] += 1
         large.write(da.from_array(rgb, chunks=(3, 300, 300)), path, (0.5, 0.25), (-3.0, 10.0))
         assert build.digest(path) != once
+        monkeypatch.chdir(folder)  # a store of the working folder: read again, it is the one written last
+        for value in (1, 2):
+            large.write(da.full((8, 8), value, np.uint8), Path("here.ome.zarr"), (1.0, 1.0), (0.0, 0.0))
+            assert sitk.GetArrayFromImage(large.read(Path("here.ome.zarr"))).max() == value
         path = Path(folder) / "labels.ome.zarr"
         large.write(da.from_array(labels, chunks=16), path, (1.0, 1.1, 1.2), (0.0, 0.0, 0.0), labels=True)
         assert all(set(np.unique(sitk.GetArrayFromImage(large.read(path, k)))) == {0, 3, 7} for k in range(3))
@@ -2563,10 +2573,10 @@ def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(mo
 
     hub(monkeypatch, tmp_path, datasets={"Any": {}}, methods={"silent": {k: v for k, v in APP.items() if k != "trained_on"}, "clean": APP, "learned": {**APP, "trained_on": ["Any", "Typo"]},
                                         "unlicensed": {k: v for k, v in APP.items() if k != "license"}, "word": {**APP, "trained_on": "Any"},
-                                        "prompt": {**APP, "protocols": ["clicks", "box"]},
+                                        "prompt": {**APP, "protocols": ["clicks", "box"]}, "app": {k: v for k, v in APP.items() if k not in ("device", "trained_on")},
                                         "presets": {"presets": {"said": {"trained_on": []}, "not": {}}}})
     assert [m for m in ("identity", "silent", "clean", "learned", "presets#said", "presets#not", "elsewhere") if run.undeclared(m)] == ["silent", "presets#not"]
-    assert [m for m in ("silent", "clean", "learned", "unlicensed", "word", "prompt") if check.declared(m)] == ["clean", "learned"]
+    assert [m for m in ("silent", "clean", "learned", "unlicensed", "word", "prompt", "app") if check.declared(m)] == ["clean", "learned"]
     said = capsys.readouterr().out
     assert "prompt: FAILED, its app.json (docs/files.md): protocols.0: 'clicks' is not one of ['box', 'click']" in said
     assert "Any, Typo (never run there); not a dataset of the corpus, check the spelling: Typo" in said and "'license' is a required property" in said

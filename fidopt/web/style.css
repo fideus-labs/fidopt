@@ -625,6 +625,7 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 .method p { color: var(--muted); font-size: 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .method footer { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .method footer span + span { text-align: right; overflow-wrap: anywhere; }
+.method footer a { position: relative; z-index: 1; }
 /* a method's run box, first on its page: the picture its app carries, under a line the reader moves, and beside it the
    configuration and the way to run it, chosen with chips */
 .run { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--lift); overflow: hidden; }

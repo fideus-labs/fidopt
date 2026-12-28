@@ -233,7 +233,7 @@
      "description": "What its provider's files are. Required without `from`.",
      "properties": {
       "layout": {"$ref": "#/$defs/layout", "description": "Which file of a case folder is which image."},
-      "fetch": {"type": "string", "minLength": 1, "description": "How prepare.py is run."}
+      "fetch": {"const": "RAW OUT", "description": "How prepare.py is run, when it fetches what it prepares."}
      },
      "additionalProperties": false,
      "required": ["layout"]
@@ -307,7 +307,7 @@
      "description": "Short facts a reader needs: where the ground truth falls short, how aligned the pairs start.",
      "items": {"type": "string", "minLength": 1}
     },
-    "tracks": {"type": "object", "description": "The leaderboards it is in."},
+    "tracks": {"type": "object", "description": "The leaderboards it is in.", "additionalProperties": {"type": "object"}},
     "family": {"type": "string", "minLength": 1, "description": "The datasets it is grouped with."},
     "showcase": {"type": "integer", "description": "Its place among the home page's pictures."},
     "unofficial": {

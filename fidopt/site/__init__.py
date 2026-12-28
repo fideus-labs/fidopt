@@ -136,7 +136,7 @@ def data() -> dict:
         sets[name] = {**kept(info, "descriptor"), "task": task(info), "admitted": admitted(name), "restriction": restriction(info),
                       "board": board, "applicable": [m for m in shown if applies(m, name) and not protocols(m)],
                       "saw": [m for m in shown if "trained_on" in (refusal(m, name) or "")],  # kept off it: their weights saw its cases
-                      "ignore": "ignore" in info.get("source", {}).get("layout", {})}  # a region neither map is scored in
+                      "ignore": any(k.endswith("ignore") for k in (descriptor(info["from"]["dataset"]) if "from" in info else info)["source"]["layout"])}  # a region neither map is scored in
         if info.get("alignment", "provider") != "provider" and (n := tables.redone(name, info["cases"])):
             sets[name]["redone"] = n
         if task(info) == "segmentation" and (labels := info.get("truth", {}).get("labels")):

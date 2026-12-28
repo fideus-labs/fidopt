@@ -47,11 +47,11 @@ def license(method: str) -> bool:
 def declared(method: str) -> bool:
     """Does the app.json say what it must (docs/files.md): its license, its device, the datasets its weights saw, where
     it is never run? A name the corpus does not hold is told: misspelled, it would stop no run."""
-    method_info(method)  # a name that is no method's is refused here, before its app.json is read
-    if wrong := flaws(method):
+    info = method_info(method)  # a name that is no method's is refused here, before its app.json is read
+    if wrong := flaws(method) or ([] if "device" in info else ["it says no device: it is not a method of the benchmark"]):
         print(f"{method}: FAILED, its app.json (docs/files.md): {'; '.join(wrong)}")
         return False
-    seen = method_info(method)["trained_on"]
+    seen = info["trained_on"]
     unknown = sorted(set(seen) - set(datasets()))
     print(f"{method}, trained on: " + (", ".join(seen) + " (never run there)" if seen else "no test case of the corpus")
           + (f"; not a dataset of the corpus, check the spelling: {', '.join(unknown)}" if unknown else ""))

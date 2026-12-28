@@ -132,10 +132,13 @@ def lint(names: list[str], fix: bool = False) -> int:
     """Print each problem, ``<what>: <problem>``; 1 when there is one."""
     if fix and not names:
         raise SystemExit("name the datasets whose LICENSE.md to write: fidopt lint --fix DATASET")
-    for name in names if fix else []:
+    # what a file says comes first, the licenses then the descriptors: the checks after read it
+    found = [(f"license {k}", p) for k, v in corpus.licenses().items() for p in flaws("license", v)]
+    for name in names if fix and not found else []:
         if not flaws("dataset", descriptor(name)):  # one that says it wrong is told below, its LICENSE.md left as it is
             (corpus.writable(name) / "LICENSE.md").write_text(license(name))
-    found = [(n, p) for n in names or datasets() for p in dataset(n)]
+    found = found or [(n, p) for n in names or datasets() for p in flaws("dataset", descriptor(n))]
+    found = found or [(n, p) for n in names or datasets() for p in dataset(n)]
     if not names:
         methods = run.methods()
         apps = {m.partition("#")[0] for m in methods}
@@ -143,7 +146,6 @@ def lint(names: list[str], fix: bool = False) -> int:
         found += [(f"note {note.get('method')} on {note.get('dataset')}", p) for note in published.notes() for p in flaws("note", note) or (
             [] if note["method"].partition("#")[0] in apps and note["dataset"] in datasets() else ["names no method or no dataset"])]
         found += [(f"machine {m}", p) for m, card in published.machines().items() for p in flaws("machine", card)]
-        found += [(f"license {k}", p) for k, v in corpus.licenses().items() for p in flaws("license", v)]
     for what, problem in found:
         print(f"{what}: {problem}")
     if not found:

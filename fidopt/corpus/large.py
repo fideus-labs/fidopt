@@ -146,7 +146,7 @@ def write(array: da.Array, path: Path, spacing, origin, labels: bool = False, di
         array = da.pad(array, [(0, 0)] * channels + [(0, s % 2) for s in array.shape[channels:]], mode="edge")
         array = (_mode if labels else _mean)(array, {a: 2 for a in range(channels, array.ndim)})
     root.attrs["ome"] = described(path.name.removesuffix(".ome.zarr"), channels, levels, spacing, origin, direction)
-    clear_ome_zarr_cache(path)
+    clear_ome_zarr_cache()  # of every store: a reader may name this one another way (./a.ome.zarr)
 
 
 def source(path: Path) -> tuple[da.Array, tuple, tuple]:

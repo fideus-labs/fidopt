@@ -1300,7 +1300,7 @@ packages:
   - huggingface-hub
   - requests
   - pyarrow
-  - jsonschema
+  - jsonschema>=4
   - nibabel ; extra == 'prepare'
   - openpyxl ; extra == 'prepare'
   - py7zr<1 ; extra == 'prepare'

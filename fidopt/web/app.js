@@ -255,7 +255,7 @@ document.addEventListener("input", event => { if (event.target.matches(".scene i
 // picture follows the pointer.
 document.addEventListener("click", event => {
   const name = event.target.closest(".methods .method")?.dataset.method;
-  if (!name || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (!name || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest("footer a")) return;  // its license's text
   event.preventDefault();
   inWindow(name);
 });

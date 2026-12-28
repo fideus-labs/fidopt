@@ -56,6 +56,7 @@ from pathlib import Path
 
 import numpy as np
 import SimpleITK as sitk
+from konfai.utils.ome_zarr import clear_ome_zarr_cache
 
 from . import fields, store, SPLITS, descriptor, flaws, folder, label_map_flaw, root, task, writable
 
@@ -854,6 +855,7 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
             raise SystemExit(f"{dataset}/{name} not built, the case left as it was: {type(error).__name__}: {error}") from None
         shutil.rmtree(root() / dataset / split / name, ignore_errors=True)
         here.rename(root() / dataset / split / name)
+        clear_ome_zarr_cache()  # what was read of the former case
         print("\n  look: ".join([f"{dataset}/{name}", *told]), flush=True)
     if record:
         record_checksums(dataset, split == "development")
