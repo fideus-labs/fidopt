@@ -1189,11 +1189,12 @@ def test_a_command_stopped_leaves_no_process_of_its_app(tmp_path):
 
 
 def test_what_a_launcher_of_the_app_takes_is_not_the_apps(tmp_path):
-    """FIDOPT_APP_PYTHON may name a sandbox, which starts the app's Python after a while, stays beside it and ends after it."""
+    """FIDOPT_APP_PYTHON may name a sandbox, which starts the app's Python after a while, stays beside it and ends after it,
+    with memory of its own before the app and during it."""
     launcher, app = tmp_path / "python", ["-c", "import time; time.sleep(1.5)", "a b", ""]
     launcher.write_text(f"""#!/bin/sh
 {sys.executable} -c 'import time; time.sleep(2.2); held = b"x" * 300_000_000; time.sleep(5)' &
-sleep 2
+{sys.executable} -c 'import time; held = b"x" * 300_000_000; time.sleep(2)'
 {sys.executable} "$@"
 sleep 0.7
 kill $!

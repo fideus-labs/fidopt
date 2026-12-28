@@ -532,8 +532,8 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
                         inside[0] = int(found) if found.isdigit() else 0
                     roots = [process.pid, *([inside[0]] if inside[0] else [])]
                     members = [member for root in roots for member in tree(root)]
-                    app = app or (None if box else launched(members, arguments))
-                    late[0] = app.create_time() - members[0].create_time() if app else 0.0
+                    if not app and not box and (app := launched(members, arguments)):
+                        late[0], peaks["ram_mb"] = app.create_time() - members[0].create_time(), 0.0  # its launcher's alone until now
                     # another process on its GPU: the run's time and memory are not its own (a container's are, once it is found)
                     if sampled(members, "cpu" if box and not inside[0] else gpu, peaks, app):
                         shared[0] = True
