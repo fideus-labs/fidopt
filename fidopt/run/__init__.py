@@ -448,11 +448,22 @@ def tree(pid: int) -> list[psutil.Process]:
     return [root, *root.children(recursive=True)]
 
 
-def sampled(members: list[psutil.Process], gpu: str, peaks: dict) -> bool:
+def launched(members: list[psutil.Process], arguments: list[str]) -> psutil.Process:
+    """The process of the app among ``members``: the first with these arguments and no other. It is theirs all, but where
+    FIDOPT_APP_PYTHON names a launcher (a sandbox, say), whose start and memory are not the app's."""
+    for member in sorted(members, key=lambda p: p.create_time()):
+        with contextlib.suppress(psutil.Error):
+            if member.cmdline()[1:] == arguments[1:]:
+                return member
+    return members[0]
+
+
+def sampled(members: list[psutil.Process], gpu: str, peaks: dict, app: psutil.Process | None = None) -> bool:
     """Raise ``peaks`` to the RAM and the memory of ``gpu`` these processes hold now, in MB, one gone since it was listed
-    counting for nothing. Returns whether another process is on that GPU."""
+    counting for nothing; the RAM of ``app`` and what it started alone, when given. Returns whether another process is
+    on that GPU."""
     ram, own = 0.0, [p.pid for p in members]
-    for member in members:
+    for member in [app, *app.children(recursive=True)] if app else members:
         with contextlib.suppress(psutil.Error):
             ram += member.memory_info().rss / 1e6
     apps = _gpu_apps(gpu) if gpu != "cpu" else {}
@@ -502,10 +513,11 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
             gpu: str = "cpu") -> tuple[int, dict]:
     """Run the command; its wall time and the peaks of RAM and GPU memory of its whole process tree, sampled twice a
     second: a peak does not outlive its process, and the peak is what says whether a case fits a machine. The run has
-    its GPU to itself: another process on it stops the run, whose code is then ``SHARED``. A run in the container
+    its GPU to itself: another process on it stops the run, whose code is then ``SHARED``. What a launcher takes before the
+    app starts, and its memory, are left out (launched). A run in the container
     ``box`` is measured on the container's processes, and the container is stopped however the wait ends: it outlives
     its client."""
-    peaks, stop, shared, inside = {"ram_mb": 0.0, "vram_mb": 0.0}, threading.Event(), [False], [0]
+    peaks, stop, shared, inside, late = {"ram_mb": 0.0, "vram_mb": 0.0}, threading.Event(), [False], [0], [0.0]
     start = time.time()
     with open(log, "w") as stream:
         process = subprocess.Popen(arguments, env=environment, stdout=stream, stderr=subprocess.STDOUT)
@@ -518,8 +530,10 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
                         inside[0] = int(found) if found.isdigit() else 0
                     roots = [process.pid, *([inside[0]] if inside[0] else [])]
                     members = [member for root in roots for member in tree(root)]
+                    app = None if box else launched(members, arguments)
+                    late[0] = app.create_time() - members[0].create_time() if app else 0.0
                     # another process on its GPU: the run's time and memory are not its own (a container's are, once it is found)
-                    if sampled(members, "cpu" if box and not inside[0] else gpu, peaks):
+                    if sampled(members, "cpu" if box and not inside[0] else gpu, peaks, app):
                         shared[0] = True
                         kill(members)
                         return
@@ -540,7 +554,7 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
                 subprocess.run(["docker", "kill", box], capture_output=True)
             stop.set()
             sampler.join(timeout=2)
-    return (SHARED if shared[0] else code), {"seconds": round(time.time() - start, 2), **{k: round(v) for k, v in peaks.items()}}
+    return (SHARED if shared[0] else code), {"seconds": round(time.time() - start - late[0], 2), **{k: round(v) for k, v in peaks.items()}}
 
 
 def _launch(method: str, inputs: list[str], work: Path, gpu: str, timeout: float, more: dict | None = None) -> tuple[int, dict, Path]:
