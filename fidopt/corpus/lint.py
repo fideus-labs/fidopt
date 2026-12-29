@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 import huggingface_hub
-from konfai.utils.hub import MODELS_REPO, split_model_ref
+from konfai.utils.hub import MODELS_REPO, MODELS_REVISION, split_model_ref
 
 from .. import corpus, run
 from ..boards import published
@@ -146,10 +146,11 @@ def method(name: str) -> list[str]:
         manifest, read = corpus.written(file), {*_files(file, held.partition("@")[0])}
         for model in manifest.get("model_files", []):  # what it downloads of other repositories
             repo, commit, path = split_model_ref(f"{model.get('repo_id')}:{model.get('filename')}")
-            if repo == MODELS_REPO:  # the networks of IMPACT, TorchScript at the commit KonfAI names
+            commit = str(model.get("revision") or commit)
+            if (repo, commit) == (MODELS_REPO, MODELS_REVISION):  # the networks of IMPACT, TorchScript, where KonfAI reads them
                 continue
             read.add(path)
-            if not re.fullmatch("[0-9a-f]{40}", str(model.get("revision") or commit)):
+            if not re.fullmatch("[0-9a-f]{40}", commit):
                 found.append(f"model_files: {repo}:{path}, without its commit (its 'revision')")
         if pickled := sorted(f for f in read if PICKLED.search(f)):
             found.append(f"{', '.join(pickled)}: a format that can run code when it is read; weights are .safetensors")

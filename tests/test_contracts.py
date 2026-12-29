@@ -2655,7 +2655,11 @@ def test_an_app_holds_nothing_that_can_run_unread(monkeypatch, tmp_path):
     assert "you/Apps:C, without its commit" in " ".join(lint.method("Ported"))
     elsewhere = [{"repo_id": "VBoussot/impact-torchscript-models", "filename": "MIND/R1D2_3D.pt"}, {"repo_id": "me/Weights", "filename": "net.ckpt"}]
     (tmp_path / "apps" / "Settings" / "app.json").write_text(json.dumps({**APP, "model_files": elsewhere}))
-    assert lint.method("Settings")[-2:] == ["model_files: me/Weights:net.ckpt, without its commit (its 'revision')",
+    said = lint.method("Settings")
+    elsewhere[0]["revision"] = "main"  # no longer where KonfAI reads them
+    (tmp_path / "apps" / "Settings" / "app.json").write_text(json.dumps({**APP, "model_files": elsewhere}))
+    assert "R1D2_3D.pt, without its commit" in " ".join(lint.method("Settings"))
+    assert said[-2:] == ["model_files: me/Weights:net.ckpt, without its commit (its 'revision')",
                                        "net.ckpt: a format that can run code when it is read; weights are .safetensors"]
     (tmp_path / "apps" / "Settings" / "app.json").write_text(json.dumps(APP))
     (tmp_path / "apps" / "Ported" / "MODEL.PTH.tar").touch(), (tmp_path / "apps" / "Settings" / "body.pkl").touch()
