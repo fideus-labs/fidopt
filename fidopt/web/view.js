@@ -23,7 +23,9 @@ const facts = pairs => `<dl class="facts">${pairs.filter(([, value]) => value)
   .map(([key, value]) => `<div><dt>${esc(key)}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
 const tag = (text, tone = "", tip) => `<span class="tag ${tone}"${attrs({title: tip})}>${esc(text)}</span>`;
 // What is marked beside a method: its license, or that of the data it learned from, when it is not an open one.
-const unopen = why => why ? tag(why, "warn", "Its license, or the license of the data it learned from, is not among the open ones.") : "";
+const unopen = why => why ? tag(restricted(why), "warn", `Not open: ${why}.`) : "";
+// Two words of it, for a table: its page says the rest.
+const restricted = why => why.startsWith("trained on") ? "restricted data" : why.length > 22 ? "restricted" : why;
 // A place, in its color.
 const pos = p => p == null ? "" : `<span class="pos p${Math.min(p, 4)}">${p}</span>`;
 // A license in words, each part linked to its text, and what its holders say where that does not tell it.
@@ -31,7 +33,7 @@ const licenseOf = info => info.license.split(" AND ").map(part => D.licenses[par
   .map(l => web(l.url) ? `<a href="${esc(l.url)}" rel="noopener">${esc(l.name)}</a>` : esc(l.name)).join(" and ");
 // What keeps a dataset off the official board, the research one ranking it: its license, or the maintainers' word to come.
 const apart = dataset => SETS[dataset].admitted ? "" : isOpen(dataset) ? tag("unofficial", "warn", "Brought to the benchmark, not accepted yet: ranked on the research board only.")
-  : tag(SETS[dataset].restriction, "warn", "Not an open license: ranked on the research board only.");
+  : tag(restricted(SETS[dataset].restriction), "warn", `Not an open license (${SETS[dataset].restriction}): ranked on the research board only.`);
 const copyable = (text, shown = esc(text)) => `<div class="copyable"><pre>${shown}</pre><button class="chip copy" type="button" data-script>Copy</button></div>`;
 const scroll = (table, cls = "") => `<div class="scroll"><table${attrs({class: cls || null})}>${table}</table></div>`;
 // Names in a sentence: "A", "A and B", "A, B and C".
