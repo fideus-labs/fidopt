@@ -162,7 +162,7 @@ const pages = {
     const shown = featured()[0];
     return `<div class="band"><canvas id="grid" aria-hidden="true"></canvas><div class="wrap">
         <h1>A frictionless research exchange for biomedical imaging</h1>
-        <p>Massive shared data corpus, code that re-runs, and continuous open leaderboards, all in one place. Tune your method, or find the very best one for your dataset.</p>
+        <p>A dynamic benchmark: a massive shared data corpus, code that re-runs, and continuous open leaderboards, all in one place. Tune your method, or find the very best one for your dataset.</p>
         <div class="actions"><a class="btn primary" href="#/registration">See the leaderboards</a><a class="btn" href="#/datasets">Explore the datasets</a></div>
         <p class="meta"><a href="${LINKS.code}" rel="noopener">Code</a> · <a href="${LINKS.data}" rel="noopener">Datasets on Hugging Face</a> · <a href="${LINKS.docs}">Documentation</a> · Paper, coming</p>
       </div></div>
@@ -303,6 +303,7 @@ const pages = {
           "<b>Ground truth made by people.</b> The main leaderboards are scored on what people made: contours and landmarks that experts drew, placed or checked, and for synthesis the real image. Datasets a program annotated are ranked apart, and say so.",
           "<b>Baselines at their best.</b> Each baseline is a KonfAI app at a pinned version, held to its authors' own results and compared with its official configuration. Its authors are invited to check how it runs.",
           "<b>Tuning in plain sight.</b> Defaults compete with defaults. Settings chosen for a task are a line apart, and a method tuned on a dataset's test cases is not ranked there.",
+          "<b>A dynamic benchmark.</b> A benchmark that never changes is a fixed target. Here datasets and methods keep joining, ground truths are corrected, and every result names the version it was scored on.",
           "<b>Everything in the open.</b> Every number names its method version, its machine and its date. Results worse than doing nothing and ties the test cannot break are shown as they are; a method has a line on a dataset once it gives a result on every case."])}
           <p>The rules are public and versioned: <a href="${DOCS("protocol")}" rel="noopener">read them in full</a>, or <a href="#/contribute">bring a method</a>.</p></div></section>
       <section><h2>Who keeps it</h2>

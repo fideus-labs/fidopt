@@ -323,7 +323,7 @@ def listed(content: dict) -> list:
 
 def summary(content: dict) -> str:
     """What fidopt is, in a sentence."""
-    return (f"A frictionless research exchange for biomedical image registration, segmentation and synthesis: {len(content['datasets'])} datasets, "
+    return (f"A dynamic benchmark and frictionless research exchange for biomedical image registration, segmentation and synthesis: {len(content['datasets'])} datasets, "
             "with the same test cases, the same scoring and the same rules for every method, classical or learned.")
 
 
