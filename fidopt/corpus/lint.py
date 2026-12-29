@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 
 import huggingface_hub
+from konfai.utils.hub import MODELS_REPO, split_model_ref
 
 from .. import corpus, run
 from ..boards import published
@@ -114,8 +115,8 @@ def dataset(name: str) -> list[str]:
     return found
 
 
-#: What Python reads by running it (a pickle): no weights are published in one
-PICKLED = (".bin", ".ckpt", ".pickle", ".pkl", ".pt", ".pth")
+#: What Python reads by running it (a pickle), by its name (``model.pth.tar`` too): no weights are published in one
+PICKLED = re.compile(r"\.(bin|ckpt|pickle|pkl|pt|pth)(\.|$)", re.IGNORECASE)
 WORK = (".onnx", ".pt", ".py", ".safetensors", ".wasm")  # what an app publishes under a license: its weights, its code
 _listed = functools.cache(huggingface_hub.list_repo_files)
 
@@ -142,14 +143,23 @@ def method(name: str) -> list[str]:
         found.append("it publishes weights or code, and holds no LICENSE, in its folder or at its repository's root")
 
     def needed_by(file: Path, held: str) -> list[tuple[str, Path, str]]:  # once what it publishes is read
-        if pickled := sorted({f for f in _files(file, held.partition("@")[0]) if f.endswith(PICKLED)}):
+        manifest, read = corpus.written(file), {*_files(file, held.partition("@")[0])}
+        for model in manifest.get("model_files", []):  # what it downloads of other repositories
+            repo, commit, path = split_model_ref(f"{model.get('repo_id')}:{model.get('filename')}")
+            if repo == MODELS_REPO:  # the networks of IMPACT, TorchScript at the commit KonfAI names
+                continue
+            read.add(path)
+            if not re.fullmatch("[0-9a-f]{40}", str(model.get("revision") or commit)):
+                found.append(f"model_files: {repo}:{path}, without its commit (its 'revision')")
+        if pickled := sorted(f for f in read if PICKLED.search(f)):
             found.append(f"{', '.join(pickled)}: a format that can run code when it is read; weights are .safetensors")
-        needs = corpus.written(file).get("needs")
+        needs = manifest.get("needs")
         return [(str(app), file, held) for app in needs.values()] if isinstance(needs, dict) else []  # else a flaw above
 
     needs, seen = needed_by(path, repository if run._local(name) else f"{repository}@{path.parents[1].name}"), set()
     while needs:  # and what those need in turn
         needed, file, held = needs.pop()
+        needed = needed.partition("#")[0]  # whatever its preset
         beside = file.parents[1] / needed / "app.json"  # a name alone: an app of the same repository, at its commit
         if alone := ":" not in needed:
             needed = f"{held}:{needed}"

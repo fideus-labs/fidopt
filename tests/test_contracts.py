@@ -2639,12 +2639,12 @@ def test_an_app_that_publishes_weights_or_code_holds_their_license(monkeypatch, 
 
 def test_an_app_holds_nothing_that_can_run_unread(monkeypatch, tmp_path):
     """Weights in a pickle, which runs code when it is read, and another repository's app without its commit."""
-    needs = {"Mine": "Settings", "Read": f"me/Apps@{'a' * 40}:A"}
+    needs = {"Mine": "Settings#fast", "Read": f"me/Apps@{'a' * 40}:A#fast"}
     (tmp_path / "app.json").write_text("{}")
     hub(monkeypatch, tmp_path, methods={"Settings": APP, "Ported": {**APP, "needs": needs}, "Loose": {**APP, "needs": {"Body": "me/Apps@main:A"}}})
     monkeypatch.setenv("FIDOPT_APPS", str(tmp_path / "apps"))
     (tmp_path / "apps" / "LICENSE").touch()
-    monkeypatch.setattr(run, "_fetched", lambda app: tmp_path / "app.json")
+    monkeypatch.setattr(run, "_fetched", lambda app: tmp_path / "app.json" if app.endswith(":A") else None)
     assert not lint.method("Ported") and "without its commit" in " ".join(lint.method("Loose"))
     (tmp_path / "needing.json").write_text('{"needs": {"Body": "you/Apps:B"}}')  # what the app it needs needs
     monkeypatch.setattr(run, "_fetched", lambda app: tmp_path / "needing.json")
@@ -2653,10 +2653,15 @@ def test_an_app_holds_nothing_that_can_run_unread(monkeypatch, tmp_path):
     assert f"me/Apps@{'a' * 40}:A, which could not be read" in " ".join(lint.method("Ported"))
     (tmp_path / "apps" / "Settings" / "app.json").write_text(json.dumps({**APP, "needs": {"Body": "you/Apps:C"}}))  # through an app of its own repository
     assert "you/Apps:C, without its commit" in " ".join(lint.method("Ported"))
-    (tmp_path / "apps" / "Ported" / "model.pt").touch(), (tmp_path / "apps" / "Settings" / "body.pkl").touch()
+    elsewhere = [{"repo_id": "VBoussot/impact-torchscript-models", "filename": "MIND/R1D2_3D.pt"}, {"repo_id": "me/Weights", "filename": "net.ckpt"}]
+    (tmp_path / "apps" / "Settings" / "app.json").write_text(json.dumps({**APP, "model_files": elsewhere}))
+    assert lint.method("Settings")[-2:] == ["model_files: me/Weights:net.ckpt, without its commit (its 'revision')",
+                                       "net.ckpt: a format that can run code when it is read; weights are .safetensors"]
+    (tmp_path / "apps" / "Settings" / "app.json").write_text(json.dumps(APP))
+    (tmp_path / "apps" / "Ported" / "MODEL.PTH.tar").touch(), (tmp_path / "apps" / "Settings" / "body.pkl").touch()
     said = " ".join(lint.method("Ported"))
-    assert "Ported/model.pt: a format that can run code" in said and "Settings/body.pkl: a format" in said and not check.declared("Ported")
-    (tmp_path / "apps" / "Ported" / "model.pt").unlink()
+    assert "Ported/MODEL.PTH.tar: a format that can run code" in said and "Settings/body.pkl: a format" in said and not check.declared("Ported")
+    (tmp_path / "apps" / "Ported" / "MODEL.PTH.tar").unlink()
     snapshot = "models--me--Apps/snapshots/" + "b" * 40  # fetched before, and offline: what the caches hold of it
     held, sandboxed = tmp_path / snapshot, tmp_path / "fidopt/apps/.cache/huggingface/hub" / snapshot / "Ported"
     shutil.copytree(tmp_path / "apps", held), sandboxed.mkdir(parents=True), (sandboxed / "model.ckpt").touch()
