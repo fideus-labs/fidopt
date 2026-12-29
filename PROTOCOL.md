@@ -13,8 +13,7 @@ pair (source and target). Each case has a ground truth. A dataset also names dev
 not part of the benchmark. CT is in Hounsfield units, masks are binary on their image's grid, and landmarks are `x,y,z` in
 millimeters in the world (ITK, LPS) frame.
 
-**The ground truth's versions.** A ground truth changes: a correction the corpus accepts, a dataset seeded with its leaders' results
-or with annotations that readers audit. Each published state of a dataset's ground truth is a version, named by a UUIDv7
+**The ground truth's versions.** A ground truth changes: a correction the corpus accepts, or annotations that readers audit. Each published state of a dataset's ground truth is a version, named by a UUIDv7
 (RFC 9562: unique, and in the order it was made), listed in `dataset.json` under `truth.versions`, oldest first, each
 with its date, what changed and the correction pull requests it takes; the last is the current one (`fidopt truth
 DATASET --what ...` adds one, in the commit that records the new ground truth's checksums). A ground truth listed with no version has
