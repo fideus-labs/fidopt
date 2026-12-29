@@ -2641,16 +2641,22 @@ def test_an_app_holds_nothing_that_can_run_unread(monkeypatch, tmp_path):
     """Weights in a pickle, which runs code when it is read, and another repository's app without its commit."""
     needs = {"Mine": "Settings", "Read": f"me/Apps@{'a' * 40}:A"}
     (tmp_path / "app.json").write_text("{}")
-    monkeypatch.setattr(run, "_fetched", lambda app: tmp_path / "app.json")
-    hub(monkeypatch, tmp_path, methods={"Ported": {**APP, "needs": needs}, "Loose": {**APP, "needs": {"Body": "me/Apps@main:A"}}})
+    hub(monkeypatch, tmp_path, methods={"Settings": APP, "Ported": {**APP, "needs": needs}, "Loose": {**APP, "needs": {"Body": "me/Apps@main:A"}}})
     monkeypatch.setenv("FIDOPT_APPS", str(tmp_path / "apps"))
     (tmp_path / "apps" / "LICENSE").touch()
+    monkeypatch.setattr(run, "_fetched", lambda app: tmp_path / "app.json")
     assert not lint.method("Ported") and "without its commit" in " ".join(lint.method("Loose"))
     (tmp_path / "needing.json").write_text('{"needs": {"Body": "you/Apps:B"}}')  # what the app it needs needs
     monkeypatch.setattr(run, "_fetched", lambda app: tmp_path / "needing.json")
     assert "you/Apps:B, without its commit" in " ".join(lint.method("Ported"))
+    monkeypatch.setattr(run, "_fetched", lambda app: None)
+    assert f"me/Apps@{'a' * 40}:A, which could not be read" in " ".join(lint.method("Ported"))
+    (tmp_path / "apps" / "Settings" / "app.json").write_text(json.dumps({**APP, "needs": {"Body": "you/Apps:C"}}))  # through an app of its own repository
+    assert "you/Apps:C, without its commit" in " ".join(lint.method("Ported"))
     (tmp_path / "apps" / "Ported" / "model.pt").touch()
     assert "can run code" in " ".join(lint.method("Ported")) and not check.declared("Ported")
+    monkeypatch.setattr(run, "_local", lambda method: None)  # fetched before, and offline: what the cache holds of it
+    assert "can run code" in " ".join(lint.method("Ported"))
 
 
 def test_an_app_of_another_repository_runs_at_the_commit_apps_json_gives(monkeypatch, tmp_path, capsys):
@@ -2679,14 +2685,14 @@ def test_the_sandbox_gives_an_app_its_images_its_folder_and_no_credential(monkey
     for tool in (runners / "fence" / "fence", tmp_path / "bin" / "bwrap", tmp_path / "bin" / "socat"):
         tool.write_text('#!/bin/sh\ncat "$2"\nenv\necho "asked $@"\n')
         tool.chmod(0o755)
-    for name, value in (("PATH", f"{tmp_path / 'bin'}:{os.environ['PATH']}"), ("HF_TOKEN", "hf_x"), ("PIP_INDEX_URL", "https://me:pw@host"), ("FIDOPT_WORK", str(work)),
+    for name, value in (("PATH", f"{tmp_path / 'bin'}:{os.environ['PATH']}"), ("HF_TOKEN", "hf_x"), ("FIDOPT_APP_SET", "max_tokens=512"), ("PIP_INDEX_URL", "https://me:pw@host"), ("FIDOPT_WORK", str(work)),
                         ("FIDOPT_DATA", str(tmp_path / "corpus")), ("XDG_CACHE_HOME", str(tmp_path / "cache"))):
         monkeypatch.setenv(name, value)
     said = lambda *arguments: subprocess.run([runners / "sandbox", *arguments], capture_output=True, text=True, check=True).stdout
     (quoted := corpus / 'a"b\\c').touch()
     assert json.dumps(str(quoted)) in said("app.py", str(quoted))
     alone = said("app.py", "segmentation", str(corpus / "image"), str(work))
-    assert f'"{corpus / "image"}"' in alone and "truth" not in alone and "hf_x" not in alone and "me:pw" not in alone
+    assert f'"{corpus / "image"}"' in alone and "truth" not in alone and "hf_x" not in alone and "me:pw" not in alone and "max_tokens=512" in alone
     assert f'"{tmp_path / "corpus"}",' not in alone + said("serve.py", "--serve")
     assert alone.rstrip().endswith(f"venv/bin/python app.py segmentation {corpus / 'image'} {work}")
 

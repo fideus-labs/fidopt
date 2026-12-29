@@ -335,13 +335,18 @@ def _lent(path: Path, folder: Path) -> str:
     return path.name
 
 
-def _read_mask(path: Path, image) -> tuple[np.ndarray | None, str | None]:
+def _within(path: Path, folder: int | None) -> Path | str:
+    """The path as a call beside ``dir_fd=folder`` takes it: its name in the open folder, itself without one (Windows)."""
+    return path if folder is None else path.name
+
+
+def _read_mask(path: Path, image, folder: int | None = None) -> tuple[np.ndarray | None, str | None]:
     """A step's mask as an array (k, j, i), or why it cannot be read: missing, not on the image's grid, or not a
-    label map. It is read from a copy the session cannot reach, and a link is refused: it would lead to what fidopt
-    reads, the truth say."""
+    label map. It is read from a copy the session cannot reach, and a link is refused, in the place of the mask or of its
+    folder (``folder``, open since before the session had it): it would lead to what fidopt reads, the truth say."""
     try:
         with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as kept:
-            with open(path, "rb", opener=lambda name, flags: os.open(name, flags | getattr(os, "O_NOFOLLOW", 0))) as written, \
+            with open(path, "rb", opener=lambda name, flags: os.open(_within(path, folder), flags | getattr(os, "O_NOFOLLOW", 0), dir_fd=folder)) as written, \
                     open(Path(kept) / path.name, "wb") as copy:
                 shutil.copyfileobj(written, copy)
             mask = store.read(Path(kept) / path.name)
@@ -406,6 +411,7 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
     image_name = _lent(channels(case.image, info.get("channels", []), method_info(method).get("channels", []), given), given)
     mask_name = _lent(case.mask, given) if case.mask else None
     shutil.rmtree(shared, ignore_errors=True)
+    folder = os.open(given, os.O_RDONLY) if os.open in os.supports_dir_fd else None
     given.rename(shared)
     last, previous, errors, seconds, produced = np.zeros(truth.shape, np.uint16), None, [], [], 0
 
@@ -416,6 +422,10 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
 
     def keep(array: np.ndarray, name: str) -> None:  # a map on the image's grid, for the evaluation
         sitk.WriteImage(placed(array.astype(np.uint16)), str(work / name), True)
+
+    def drop(mask: Path) -> None:
+        with contextlib.suppress(OSError):
+            os.unlink(_within(mask, folder), dir_fd=folder)
 
     keep(instances, "TARGETS.mha")
     deadline = time.monotonic() + timeout  # the case's time, its steps sharing it
@@ -436,20 +446,20 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
                                         "previous": str(previous) if previous else None, "out": str(out),
                                         "targets": prompts}, left)
         seconds.append(took)
-        mask, unread = (None, error) if error else _read_mask(out, image)
+        mask, unread = (None, error) if error else _read_mask(out, image, folder)
         if mask is not None and (mask.min() < 0 or mask.max() > len(found)):  # a label that is no target's
             mask, unread = None, f"{out.name} holds labels outside 0 to {len(found)}, its targets"
         if mask is None:
             errors.append(f"step {step}: {unread}")
             mask = np.zeros(truth.shape, np.uint16)
-            out.unlink(missing_ok=True)  # the next step starts from the empty mask scored here, not the rejected one
+            drop(out)  # the next step starts from the empty mask scored here, not the rejected one
         else:
             produced += 1
             if ignore is not None:
                 mask[ignore] = 0
         if previous:
-            previous.unlink(missing_ok=True)  # a step's mask is kept until the next has read it
-        last, previous = mask, out if out.exists() else None
+            drop(previous)  # a step's mask is kept until the next has read it
+        last, previous = mask, None if unread else out
         keep(last, f"STEP{step}.mha")
         if not session.alive:  # a method that stopped is started again for the next case; this one's steps are empty
             errors.append("the method stopped")
@@ -465,6 +475,8 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
     label = {name: k for k, name in lesions(info).items()}
     shown = placed(np.array([0, *(label[t["structure"]] for t in found)], np.uint16)[last])
     sitk.WriteImage(shown, str(work / "SEG.nii.gz"))
+    if folder is not None:
+        os.close(folder)
     shutil.rmtree(shared, ignore_errors=True)
     row = {"protocol": protocol, "targets": len(found),
            "seconds": round(sum(seconds), 2), "step_seconds": seconds, "load_seconds": session.load_seconds,

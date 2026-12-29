@@ -123,23 +123,29 @@ def method(name: str) -> list[str]:
     path = run._manifest(name)
     app, root = path.parent.name, path.parents[1]
     found = flaws("app", corpus.written(path)) + (["its folder's name holds --, which separates the parts of a method's name in a path"] if "--" in name.rpartition(":")[2] else [])
-    files = ([p.relative_to(root).as_posix() for p in (*root.glob("LICENSE"), *path.parent.rglob("*"))] if run._local(name)
-             else [] if huggingface_hub.constants.HF_HUB_OFFLINE else _listed(run.split(name)[0].rpartition(":")[0], revision=root.name))
-    if any(f.startswith(f"{app}/") and f.endswith(WORK) for f in files) and not {"LICENSE", f"{app}/LICENSE"} & {*files}:
+    repository, whole = run.split(name)[0].rpartition(":")[0], run._local(name) or not huggingface_hub.constants.HF_HUB_OFFLINE
+    files = (_listed(repository, revision=root.name) if whole and not run._local(name)  # offline, what was fetched, all that would run
+             else [p.relative_to(root).as_posix() for p in (*root.glob("LICENSE"), *path.parent.rglob("*"))])
+    if whole and any(f.startswith(f"{app}/") and f.endswith(WORK) for f in files) and not {"LICENSE", f"{app}/LICENSE"} & {*files}:
         found.append("it publishes weights or code, and holds no LICENSE, in its folder or at its repository's root")
     if pickled := sorted(f for f in files if f.startswith(f"{app}/") and f.endswith(PICKLED)):
         found.append(f"{', '.join(pickled)}: a format that can run code when it is read; weights are .safetensors")
-    needed_by = lambda file: [*needs.values()] if isinstance(needs := corpus.written(file).get("needs"), dict) else []  # else a flaw above
-    needs, seen = needed_by(path), set()
+    needed_by = lambda file, held: [(str(app), file, held) for app in needs.values()] if isinstance(needs := corpus.written(file).get("needs"), dict) else []  # else a flaw above
+    needs, seen = needed_by(path, repository if run._local(name) else f"{repository}@{root.name}"), set()
     while needs:  # and what those need in turn
-        needed = str(needs.pop())
-        if ":" not in needed or needed in seen:  # an app of its own repository, a name alone, has its commit
+        needed, file, held = needs.pop()
+        beside = file.parents[1] / needed / "app.json"  # a name alone: an app of the same repository, at its commit
+        if alone := ":" not in needed:
+            needed = f"{held}:{needed}"
+        if needed in seen:
             continue
         seen.add(needed)
-        if not re.search("@[0-9a-f]{40}:", needed):
+        if not alone and not re.search("@[0-9a-f]{40}:", needed):
             found.append(f"it needs {needed}, without its commit: <repository>@<commit>:<App>")
-        elif there := run._fetched(needed):
-            needs += needed_by(there)
+        elif there := beside if alone and beside.exists() else run._fetched(needed):
+            needs += needed_by(there, needed.rpartition(":")[0])
+        else:
+            found.append(f"it needs {needed}, which could not be read")
     return found
 
 

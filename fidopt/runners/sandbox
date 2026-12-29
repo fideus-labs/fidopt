@@ -48,6 +48,7 @@ END
 }
 # the apps are public: none is given a credential, an address that holds one (https://user:password@host) included
 for name in $(compgen -e); do
+  [ $name != FIDOPT_APP_SET ] || continue  # the app's own settings (max_tokens=512), which its row publishes
   case ${name,,}=${!name} in *token*=*|*secret*=*|*password*=*|*credential*=*|*api_key*=*|*apikey*=*|*access_key*=*|ssh_auth_sock=*|*://*@*) unset "$name" ;; esac
 done
 unset HF_HOME HF_HUB_CACHE HF_XET_CACHE XDG_CACHE_HOME PIP_CACHE_DIR UV_CACHE_DIR TORCH_HOME KONFAI_DECOMPRESSED_DIRECTORY  # under HOME then

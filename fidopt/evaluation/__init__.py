@@ -400,9 +400,10 @@ def rows_synthesis(dataset: str, report: dict, staged: dict[str, dict]) -> dict[
 def _reader() -> dict:
     """The app that reads the anatomy (structures.json), at the commit apps.json gives it: KonfAI's evaluation runs it, in
     fidopt's own environment and outside the apps' sandbox."""
-    from ..run import _manifest
+    from ..run import _apps_of, _fetched
     app = structures.vocabulary()["reader"]
-    found = _manifest(f"{app['repo_id']}:{app['model_name']}")
+    name = f"{app['repo_id']}:{app['model_name']}"
+    found = _apps_of(None).get(name) or _fetched(name)  # never the folder of FIDOPT_APPS: its apps run in the sandbox alone
     return {**app, "repo_id": f"{app['repo_id']}@{found.parent.parent.name}"} if found else app
 
 
@@ -412,10 +413,8 @@ def _organs(cases: list[Case]) -> dict[Case, Path]:
     run, and KonfAI."""
     from importlib.metadata import version
 
-    from ..run import _manifest, stamp
-    app = structures.vocabulary()["reader"]
-    found = _manifest(f"{app['repo_id']}:{app['model_name']}")
-    ran = [app, found.parent.parent.name if found else None, version("konfai"), version("konfai-apps")]
+    from ..run import stamp
+    ran = [structures.vocabulary()["reader"], _reader()["repo_id"].partition("@")[2] or None, version("konfai"), version("konfai-apps")]
     return {case: root() / "organs" / case.dataset / f"{case.slug}.{hashlib.sha256(json.dumps([stamp(case.target), *ran]).encode()).hexdigest()[:16]}.mha"
             for case in cases}
 

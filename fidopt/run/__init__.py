@@ -28,6 +28,7 @@ import functools
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -178,7 +179,7 @@ def sandbox() -> None:
     import urllib.request
     home, (release, digest) = RUNNER / "fence", FENCE
     url = f"https://github.com/fencesandbox/fence/releases/download/v{release}/fence_{release}_Linux_x86_64.tar.gz"
-    if sys.platform == "linux":
+    if (platform.system(), platform.machine()) == ("Linux", "x86_64"):
         print(f"the apps' sandbox, Fence {release}, into {home}", flush=True)
         with urllib.request.urlopen(url, timeout=60) as answer:  # nosec B310 - a fixed https address, its content checked below
             archive = answer.read()
@@ -190,8 +191,8 @@ def sandbox() -> None:
         (home / "python").unlink(missing_ok=True)
         (home / "python").symlink_to(sys.base_prefix)
     if not os.environ.get("FIDOPT_APP_PYTHON") and asked("-c", "import konfai").returncode:
-        print("the apps cannot run in their sandbox on this machine, and no method runs until they do: its error is above, and "
-              "docs.fidopt.io, Environment variables, says what it needs", file=sys.stderr)
+        raise SystemExit("the apps' environment is installed, and they cannot run in their sandbox on this machine: no method runs until "
+                         "they do. Its error is above, and docs.fidopt.io, Environment variables, says what it needs")
 
 
 def split(method: str) -> tuple[str, str, str]:
@@ -231,6 +232,8 @@ def _apps_of(local: str | None) -> dict[str, Path]:
                 print(f"fidopt: the apps.json of {repository} gives no commit for {app}: it is left out", file=sys.stderr)
             elif path := _fetched(at(app, sha)):
                 found[app] = path
+            else:
+                print(f"fidopt: {app} could not be read at its commit, {sha}: it is left out", file=sys.stderr)
     if local:
         found |= {f"{repository}:{p.parent.name}": p for p in Path(local).glob("*/app.json")
                   if (repository := REPOSITORIES.get(task(written(p))))}
