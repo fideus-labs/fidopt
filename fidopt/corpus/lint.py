@@ -6,6 +6,7 @@
 """
 import functools
 import json
+import os
 import re
 from pathlib import Path
 
@@ -124,8 +125,11 @@ def method(name: str) -> list[str]:
     app, root = path.parent.name, path.parents[1]
     found = flaws("app", corpus.written(path)) + (["its folder's name holds --, which separates the parts of a method's name in a path"] if "--" in name.rpartition(":")[2] else [])
     repository, whole = run.split(name)[0].rpartition(":")[0], run._local(name) or not huggingface_hub.constants.HF_HUB_OFFLINE
-    files = (_listed(repository, revision=root.name) if whole and not run._local(name)  # offline, what was fetched, all that would run
-             else [p.relative_to(root).as_posix() for p in (*root.glob("LICENSE"), *path.parent.rglob("*"))])
+    # offline, what was fetched, all that would run: in this cache, and in the sandbox's own (runners/sandbox)
+    own = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "fidopt/apps/.cache/huggingface/hub"
+    held = [root] if whole else [root, own.joinpath(*root.parts[-3:])]
+    files = (_listed(repository, revision=root.name) if whole and not run._local(name)
+             else [p.relative_to(at).as_posix() for at in held for p in (*at.glob("LICENSE"), *(at / app).rglob("*"))])
     if whole and any(f.startswith(f"{app}/") and f.endswith(WORK) for f in files) and not {"LICENSE", f"{app}/LICENSE"} & {*files}:
         found.append("it publishes weights or code, and holds no LICENSE, in its folder or at its repository's root")
     if pickled := sorted(f for f in files if f.startswith(f"{app}/") and f.endswith(PICKLED)):

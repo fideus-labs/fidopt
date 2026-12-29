@@ -2655,7 +2655,11 @@ def test_an_app_holds_nothing_that_can_run_unread(monkeypatch, tmp_path):
     assert "you/Apps:C, without its commit" in " ".join(lint.method("Ported"))
     (tmp_path / "apps" / "Ported" / "model.pt").touch()
     assert "can run code" in " ".join(lint.method("Ported")) and not check.declared("Ported")
-    monkeypatch.setattr(run, "_local", lambda method: None)  # fetched before, and offline: what the cache holds of it
+    monkeypatch.setattr(run, "_local", lambda method: None)  # fetched before, and offline: what the caches hold of it
+    assert "can run code" in " ".join(lint.method("Ported"))
+    (tmp_path / "apps" / "Ported" / "model.pt").unlink()
+    fetched = tmp_path / "fidopt/apps/.cache/huggingface/hub" / Path(*(tmp_path / "apps").parts[-3:]) / "Ported"  # by the sandbox
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path)), fetched.mkdir(parents=True), (fetched / "model.pt").touch()
     assert "can run code" in " ".join(lint.method("Ported"))
 
 
