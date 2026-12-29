@@ -6,8 +6,9 @@ __pycache__/
 # local only, kept on the machines where the campaign runs: the campaign's scripts and the roadmap
 /campaign/
 /ROADMAP.md
-# the environment fidopt setup makes for the apps
+# the environment fidopt setup makes for the apps, and their sandbox's program
 fidopt/runners/venv
+fidopt/runners/fence
 _build/
 .serena/
 # a fidfab run's plans, reviews and state

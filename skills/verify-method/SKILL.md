@@ -22,8 +22,11 @@ five checks, in this order; a failed check ends the review as "not admitted" wit
    synthesis, or a network trained on anatomy is checked `--on` a real case of the anatomy it was trained on
    (`docs/add-method.md`, "Check and run"). Only `FAILED` stops the method; how each check decides is `docs/contract.md`.
 4. **Pins.** The code runs at a pinned version (a commit, a release archive by hash, an exact package version),
-   weights are checked against their hash, and nothing is fetched from a moving branch. For an app, read
-   `model.py` and `requirements.txt`.
+   weights are checked against their hash, and nothing is fetched from a moving branch. `apps.json` names an app of
+   another repository at the commit you read.
+   Then read all its code for what a method has no reason to do: files outside its folders, hosts it does not install
+   from, credentials, other programs, code decoded or fetched when it runs. For a new version, read the
+   difference between the two commits. The sandbox limits what an app reaches; it does not say that its result is honest.
 5. **Settings.** Compare what runs (`app.json`, `Prediction.yml`, the pull request's description) with the authors' official
    configuration: their README, their paper, the challenge organizers' call. Defaults compete with defaults: a
    setting chosen for a task must be a declared preset, never the main line. The app must give

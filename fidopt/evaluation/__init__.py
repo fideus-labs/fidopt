@@ -371,7 +371,7 @@ def blocks_synthesis(dataset: str, cases: list[Case], organs: Path | None = None
     values = {"mask": "MASK" if any(case.mask for case in cases) else "BODY",
               "dynamic_range": "None" if truth.get("dynamic_range") is None else float(truth["dynamic_range"])}
     # the anatomy kept, segmented on both images, when the dataset asks for it
-    return configuration("synthesis", [("target", values), *([("geometry", {"organs": str(organs), "reader": structures.vocabulary()["reader"]})] if organs else [])])
+    return configuration("synthesis", [("target", values), *([("geometry", {"organs": str(organs), "reader": _reader()})] if organs else [])])
 
 
 def rows_synthesis(dataset: str, report: dict, staged: dict[str, dict]) -> dict[str, dict]:
@@ -397,15 +397,24 @@ def rows_synthesis(dataset: str, report: dict, staged: dict[str, dict]) -> dict[
     return out
 
 
+def _reader() -> dict:
+    """The app that reads the anatomy (structures.json), at the commit apps.json gives it: KonfAI's evaluation runs it, in
+    fidopt's own environment and outside the apps' sandbox."""
+    from ..run import _manifest
+    app = structures.vocabulary()["reader"]
+    found = _manifest(f"{app['repo_id']}:{app['model_name']}")
+    return {**app, "repo_id": f"{app['repo_id']}@{found.parent.parent.name}"} if found else app
+
+
 def _organs(cases: list[Case]) -> dict[Case, Path]:
     """Where each case's real image segmented is kept, $FIDOPT_DATA/organs/<dataset>/<case>.<digest>.mha: it is the same
     at every run. The digest is of what it depends on: the real image's own files, the app at its commit and how it is
     run, and KonfAI."""
     from importlib.metadata import version
 
-    from ..run import _fetched, stamp
+    from ..run import _manifest, stamp
     app = structures.vocabulary()["reader"]
-    found = _fetched(f"{app['repo_id']}:{app['model_name']}")
+    found = _manifest(f"{app['repo_id']}:{app['model_name']}")
     ran = [app, found.parent.parent.name if found else None, version("konfai"), version("konfai-apps")]
     return {case: root() / "organs" / case.dataset / f"{case.slug}.{hashlib.sha256(json.dumps([stamp(case.target), *ran]).encode()).hexdigest()[:16]}.mha"
             for case in cases}

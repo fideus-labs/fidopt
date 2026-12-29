@@ -1,5 +1,16 @@
 # Changes
 
+## 0.1.3
+
+**Upgrade: `pip install -U fidopt`, then `fidopt setup`**: it brings the sandbox the methods now run in.
+
+**A method runs in a sandbox.** Your files and tokens are out of its reach, and it reaches the hosts it installs from
+alone ([Environment](environment.md)). Its downloads go in a cache of its own: a method you already ran is fetched
+once more. On macOS and Windows, name the apps' Python with `FIDOPT_APP_PYTHON`.
+
+**A method runs at the commit that was read.** `apps.json` gives each app of another repository its commit, and `fidopt check`
+refuses weights in a format that can run code (`.pt`, `.pth`, `.pkl`...) and an app that needs another without its commit.
+
 ## 0.1.2
 
 **Upgrade: `pip install -U fidopt`**. Nothing you wrote changes.

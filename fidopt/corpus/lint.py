@@ -113,6 +113,8 @@ def dataset(name: str) -> list[str]:
     return found
 
 
+#: What Python reads by running it (a pickle): no weights are published in one
+PICKLED = (".bin", ".ckpt", ".pickle", ".pkl", ".pt", ".pth")
 WORK = (".onnx", ".pt", ".py", ".safetensors", ".wasm")  # what an app publishes under a license: its weights, its code
 _listed = functools.cache(huggingface_hub.list_repo_files)
 
@@ -125,6 +127,19 @@ def method(name: str) -> list[str]:
              else [] if huggingface_hub.constants.HF_HUB_OFFLINE else _listed(run.split(name)[0].rpartition(":")[0], revision=root.name))
     if any(f.startswith(f"{app}/") and f.endswith(WORK) for f in files) and not {"LICENSE", f"{app}/LICENSE"} & {*files}:
         found.append("it publishes weights or code, and holds no LICENSE, in its folder or at its repository's root")
+    if pickled := sorted(f for f in files if f.startswith(f"{app}/") and f.endswith(PICKLED)):
+        found.append(f"{', '.join(pickled)}: a format that can run code when it is read; weights are .safetensors")
+    needed_by = lambda file: [*needs.values()] if isinstance(needs := corpus.written(file).get("needs"), dict) else []  # else a flaw above
+    needs, seen = needed_by(path), set()
+    while needs:  # and what those need in turn
+        needed = str(needs.pop())
+        if ":" not in needed or needed in seen:  # an app of its own repository, a name alone, has its commit
+            continue
+        seen.add(needed)
+        if not re.search("@[0-9a-f]{40}:", needed):
+            found.append(f"it needs {needed}, without its commit: <repository>@<commit>:<App>")
+        elif there := run._fetched(needed):
+            needs += needed_by(there)
     return found
 
 
