@@ -2653,14 +2653,17 @@ def test_an_app_holds_nothing_that_can_run_unread(monkeypatch, tmp_path):
     assert f"me/Apps@{'a' * 40}:A, which could not be read" in " ".join(lint.method("Ported"))
     (tmp_path / "apps" / "Settings" / "app.json").write_text(json.dumps({**APP, "needs": {"Body": "you/Apps:C"}}))  # through an app of its own repository
     assert "you/Apps:C, without its commit" in " ".join(lint.method("Ported"))
-    (tmp_path / "apps" / "Ported" / "model.pt").touch()
-    assert "can run code" in " ".join(lint.method("Ported")) and not check.declared("Ported")
-    monkeypatch.setattr(run, "_local", lambda method: None)  # fetched before, and offline: what the caches hold of it
-    assert "can run code" in " ".join(lint.method("Ported"))
+    (tmp_path / "apps" / "Ported" / "model.pt").touch(), (tmp_path / "apps" / "Settings" / "body.pkl").touch()
+    said = " ".join(lint.method("Ported"))
+    assert "Ported/model.pt: a format that can run code" in said and "Settings/body.pkl: a format" in said and not check.declared("Ported")
     (tmp_path / "apps" / "Ported" / "model.pt").unlink()
-    fetched = tmp_path / "fidopt/apps/.cache/huggingface/hub" / Path(*(tmp_path / "apps").parts[-3:]) / "Ported"  # by the sandbox
-    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path)), fetched.mkdir(parents=True), (fetched / "model.pt").touch()
-    assert "can run code" in " ".join(lint.method("Ported"))
+    snapshot = "models--me--Apps/snapshots/" + "b" * 40  # fetched before, and offline: what the caches hold of it
+    held, sandboxed = tmp_path / snapshot, tmp_path / "fidopt/apps/.cache/huggingface/hub" / snapshot / "Ported"
+    shutil.copytree(tmp_path / "apps", held), sandboxed.mkdir(parents=True), (sandboxed / "model.ckpt").touch()
+    monkeypatch.setattr(run, "_manifest", lambda method: held / "Ported" / "app.json"), monkeypatch.setattr(run, "_local", lambda method: None)
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
+    said = " ".join(lint.method("me/Apps:Ported"))
+    assert "Ported/model.ckpt: a format" in said and "Settings/body.pkl: a format" in said and "LICENSE" not in said
 
 
 def test_an_app_of_another_repository_runs_at_the_commit_apps_json_gives(monkeypatch, tmp_path, capsys):

@@ -120,22 +120,34 @@ WORK = (".onnx", ".pt", ".py", ".safetensors", ".wasm")  # what an app publishes
 _listed = functools.cache(huggingface_hub.list_repo_files)
 
 
+def _files(app: Path, repository: str) -> list[str]:
+    """What the app of this app.json publishes, named in its repository, and the LICENSE at its root."""
+    root, name = app.parents[1], app.parent.name
+    if root.parent.name != "snapshots":  # a folder (FIDOPT_APPS), not Hugging Face's cache
+        return [p.relative_to(root).as_posix() for p in (*root.glob("LICENSE"), *app.parent.rglob("*"))]
+    if not huggingface_hub.constants.HF_HUB_OFFLINE:
+        return [f for f in _listed(repository, revision=root.name) if f == "LICENSE" or f.startswith(f"{name}/")]
+    # offline, what was fetched, all that would run: in this cache, and in the sandbox's own (runners/sandbox). No cache
+    # is sure to hold the LICENSE: it is asked for online
+    own = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "fidopt/apps/.cache/huggingface/hub"
+    return ["LICENSE", *(p.relative_to(at).as_posix() for at in (root, own.joinpath(*root.parts[-3:])) for p in (at / name).rglob("*"))]
+
+
 def method(name: str) -> list[str]:
     path = run._manifest(name)
-    app, root = path.parent.name, path.parents[1]
     found = flaws("app", corpus.written(path)) + (["its folder's name holds --, which separates the parts of a method's name in a path"] if "--" in name.rpartition(":")[2] else [])
-    repository, whole = run.split(name)[0].rpartition(":")[0], run._local(name) or not huggingface_hub.constants.HF_HUB_OFFLINE
-    # offline, what was fetched, all that would run: in this cache, and in the sandbox's own (runners/sandbox)
-    own = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "fidopt/apps/.cache/huggingface/hub"
-    held = [root] if whole else [root, own.joinpath(*root.parts[-3:])]
-    files = (_listed(repository, revision=root.name) if whole and not run._local(name)
-             else [p.relative_to(at).as_posix() for at in held for p in (*at.glob("LICENSE"), *(at / app).rglob("*"))])
-    if whole and any(f.startswith(f"{app}/") and f.endswith(WORK) for f in files) and not {"LICENSE", f"{app}/LICENSE"} & {*files}:
+    repository = run.split(name)[0].rpartition(":")[0]
+    files = _files(path, repository)
+    if any(f.endswith(WORK) for f in files) and not {"LICENSE", f"{path.parent.name}/LICENSE"} & {*files}:
         found.append("it publishes weights or code, and holds no LICENSE, in its folder or at its repository's root")
-    if pickled := sorted(f for f in files if f.startswith(f"{app}/") and f.endswith(PICKLED)):
-        found.append(f"{', '.join(pickled)}: a format that can run code when it is read; weights are .safetensors")
-    needed_by = lambda file, held: [(str(app), file, held) for app in needs.values()] if isinstance(needs := corpus.written(file).get("needs"), dict) else []  # else a flaw above
-    needs, seen = needed_by(path, repository if run._local(name) else f"{repository}@{root.name}"), set()
+
+    def needed_by(file: Path, held: str) -> list[tuple[str, Path, str]]:  # once what it publishes is read
+        if pickled := sorted({f for f in _files(file, held.partition("@")[0]) if f.endswith(PICKLED)}):
+            found.append(f"{', '.join(pickled)}: a format that can run code when it is read; weights are .safetensors")
+        needs = corpus.written(file).get("needs")
+        return [(str(app), file, held) for app in needs.values()] if isinstance(needs, dict) else []  # else a flaw above
+
+    needs, seen = needed_by(path, repository if run._local(name) else f"{repository}@{path.parents[1].name}"), set()
     while needs:  # and what those need in turn
         needed, file, held = needs.pop()
         beside = file.parents[1] / needed / "app.json"  # a name alone: an app of the same repository, at its commit

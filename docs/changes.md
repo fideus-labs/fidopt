@@ -9,7 +9,8 @@ alone ([Environment](environment.md)). Its downloads go in a cache of its own: a
 once more. On macOS and Windows, name the apps' Python with `FIDOPT_APP_PYTHON`.
 
 **A method runs at the commit that was read.** `apps.json` gives each app of another repository its commit, and `fidopt check`
-refuses weights in a format that can run code (`.pt`, `.pth`, `.pkl`...) and an app that needs another without its commit.
+refuses weights in a format that can run code (`.pt`, `.pth`, `.pkl`...), in the app and in those it needs, and an app that
+needs another without its commit.
 
 ## 0.1.2
 
