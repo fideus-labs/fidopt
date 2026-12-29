@@ -1,7 +1,7 @@
 name: website
 
 # the boards at https://fidopt.io and the documentation at https://docs.fidopt.io, two Workers on Cloudflare
-# (cloudflare.config.ts, docs/cloudflare.config.ts); a pull request gets a preview of each, deleted when it closes
+# (cloudflare.config.ts); a pull request gets a preview of each, deleted when it closes
 on:
   push:
     branches: [main]
@@ -81,7 +81,7 @@ jobs:
           # runs need not queue in push order: a newer commit on main is deployed by its own run
           [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA" ] || { echo "::notice::main has moved past $GITHUB_SHA"; exit 0; }
           npx cf deploy
-          cd docs && npx cf deploy ../_build/docs
+          npx cf deploy --mode docs
       - if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -89,7 +89,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           site=$(npx cf previews deploy --preview-name "$PREVIEW" | jq -er '.preview_urls[0]')
-          docs=$(cd docs && npx cf previews deploy ../_build/docs --preview-name "$PREVIEW" | jq -er '.preview_urls[0]')
+          docs=$(npx cf previews deploy --mode docs --preview-name "$PREVIEW" | jq -er '.preview_urls[0]')
           gh pr comment "$PR" --edit-last --create-if-none --body "Preview of ${SHA::7}: [the boards]($site) · [the documentation]($docs)"
 
   cleanup:

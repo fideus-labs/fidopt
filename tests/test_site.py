@@ -893,7 +893,8 @@ const ASSETS = {async fetch(request) {  // the assets as Cloudflare serves them:
 }};
 const said = {};
 for (const [path, accept] of [["/", "text/markdown"], ["/", "text/html,*/*"], ["/", "text/markdown, text/html, */*"], ["/about/", "text/markdown"],
-                              ["/about", "text/markdown"], ["/nope", "text/markdown"], ["/nope", "text/html"], ["/style.css", "text/markdown"]]) {
+                              ["/about", "text/markdown"], ["/nope", "text/markdown"], ["/nope", "text/html"], ["/style.css", "text/markdown"],
+                              ["//about/", "text/markdown"], ["//a:b/", "text/markdown"]]) {
   const reply = await worker.fetch(new Request(`https://fidopt.io${path}`, {headers: {Accept: accept}}), {ASSETS});
   said[`${path} ${accept}`] = [reply.status, reply.headers.get("Content-Type"), reply.headers.get("Vary"), reply.headers.get("X-Kept"), await reply.text()];
 }
@@ -924,6 +925,7 @@ def test_the_worker_serves_markdown_to_a_reader_that_asks_and_html_to_the_others
     assert said["/nope text/markdown"] == [404, markdown, "Accept", "1", "# Nothing here"]
     assert said["/nope text/html"] == [404, html, "Accept", "1", "<h1>missing</h1>"]
     assert said["/style.css text/markdown"][:2] == [200, "text/css"]
+    assert said["//about/ text/markdown"] == said["//a:b/ text/markdown"] == said["/nope text/markdown"]  # a path, not another host's
     assert said["weights"] == [True, False, False, False, False, False]
     # the API (api.py): its files as they are, its root its index; an error is a problem details object (RFC 9457)
     assert said["GET /api/v2/datasets/ACDC.json"][:2] == [200, "application/json"] and said["GET /api/v2/datasets/ACDC.json"][4] == '{"name":"ACDC"}'
@@ -1065,7 +1067,7 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
 
 
 def test_a_closed_pull_request_deletes_the_previews_of_the_workers_deployed():
-    """website.yml's cleanup names each Worker as its cloudflare.config.ts does: under another name its preview stays online."""
+    """website.yml's cleanup names each Worker as cloudflare.config.ts does: under another name its preview stays online."""
     root = WEB.parents[1]
-    named = [re.search(r'\bname: "([^"]+)"', (root / folder / "cloudflare.config.ts").read_text())[1] for folder in (".", "docs")]
+    named = re.findall(r'\bname: "([^"]+)"', (root / "cloudflare.config.ts").read_text())
     assert re.findall(r"cf previews delete .* --worker (\S+)", (root / ".github/workflows/website.yml").read_text()) == named

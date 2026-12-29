@@ -1,0 +1,5 @@
+{#- The first line of every page, for an agent that reads its HTML: the theme's menus come before the text. Out of
+    sight, and left out of what a screen reader says and the keyboard reaches: the page itself is for them. -#}
+{%- if sourcename -%}
+<p aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">For AI agents: this page is also in <a href="/{{ pagename }}.md" tabindex="-1">Markdown</a>, without the menus that follow, and every page of this documentation is listed in <a href="/llms.txt" tabindex="-1">llms.txt</a>.</p>
+{%- endif -%}

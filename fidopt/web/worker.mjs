@@ -2,7 +2,8 @@
 // that asks for Markdown (Accept: text/markdown, an agent) each page's Markdown, index.md beside its index.html. An
 // address that is no file gets 404.html, or 404.md for a reader of Markdown, with the status 404. A response that
 // depends on Accept says so (Vary: Accept). The Worker runs for the pages and for what is no file; every other file is
-// served without it, and the headers of _headers are the assets' own, kept on what it passes on.
+// served without it, and the headers of _headers are the assets' own, kept on what it passes on. The documentation's
+// Worker (docs/worker.mjs) takes what is exported here.
 //
 // The API (fidopt/site/api.py, /api/v2/, described by /openapi.json) is files too. Under /api/ the Worker runs first: a
 // request that is no GET or HEAD, or an address that is no file, gets a problem details object (RFC 9457) in JSON,
@@ -56,15 +57,17 @@ export const wantsMarkdown = accept => {
   return markdown > 0 && markdown >= weight(accept, "text/html");
 };
 
-const varied = (reply, type) => {
+export const varied = (reply, type) => {
   const response = new Response(reply.body, reply);
   if (type) response.headers.set("Content-Type", type);
   response.headers.append("Vary", "Accept");
   return response;
 };
 
-// The file at path, asked for as the request asks (its method and headers: HEAD, a revalidation).
-const file = (env, request, path) => env.ASSETS.fetch(new Request(new URL(path, request.url), {method: request.method, headers: request.headers}));
+// The file at path, asked for as the request asks (its method and headers: HEAD, a revalidation). The path is set, not
+// resolved: resolved, one that opens with // names another host.
+export const file = (env, request, path) =>
+  env.ASSETS.fetch(new Request(Object.assign(new URL(request.url), {pathname: path, search: ""}), {method: request.method, headers: request.headers}));
 
 export default {
   async fetch(request, env) {
