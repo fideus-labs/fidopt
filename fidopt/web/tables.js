@@ -163,7 +163,7 @@ function facetRows(choice, facets, link, count, first = "") {
 function podium(d, n) {
   const lines = ranked(d).toSorted((a, b) => a.rank - b.rank), key = mainMetric(d), top = bestOf(lines, [key]), first = lines.slice(0, n).map(l => [l, ...named(l.method, d)]);
   const who = (name, how) => esc(name) + (how && first.filter(x => x[1] === name).length > 1 ? `<small>${esc(how)}</small>` : "");
-  return `<ol class="podium">${first.map(([l, name, how]) => `<li>${heldPlace(lines, l)}<span class="who">${who(name, how)}${l.restriction ? `<small>${esc(l.restriction)}</small>` : ""}</span><b${isBest(top, key, l) ? ` class="best"` : ""}>${shown(key, l[key])}</b></li>`).join("")}</ol>`;
+  return `<ol class="podium">${first.map(([l, name, how]) => `<li>${heldPlace(lines, l)}<span class="who">${who(name, how)}${l.restriction ? `<small title="Not open: ${esc(l.restriction)}.">${esc(restricted(l.restriction))}</small>` : ""}</span><b${isBest(top, key, l) ? ` class="best"` : ""}>${shown(key, l[key])}</b></li>`).join("")}</ol>`;
 }
 // The measure a dataset's scores are in, and which way is better.
 const measure = d => `${esc(label(mainMetric(d), d))} ${arrow(METRIC[mainMetric(d)].better)}`;
