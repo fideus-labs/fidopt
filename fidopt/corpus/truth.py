@@ -1,7 +1,6 @@
 """A dataset's truth and its versions (PROTOCOL.md, "The ground truth's versions").
 
-A truth changes when the corpus accepts a correction, or when a dataset seeded with its leaders' results or with
-annotations is audited: each published state of it is a version, named by a UUIDv7, unique and in the order it was
+A truth changes when the corpus accepts a correction, or when a dataset's annotations are audited: each published state of it is a version, named by a UUIDv7, unique and in the order it was
 made. `dataset.json` lists them under `truth.versions`, oldest first; the last is the current one. A row records the
 version it was scored against (`truth`); a row without one was scored against the first. A leaderboard ranks the rows
 of one version: the newest that has rows.

@@ -1,6 +1,6 @@
 # fidopt
 
-fidopt is a frictionless research exchange for biomedical image registration, segmentation and synthesis: a corpus
+fidopt is a dynamic benchmark and a frictionless research exchange for biomedical image registration, segmentation and synthesis: a corpus
 built once, every method ported to a KonfAI app that gives its authors' results and that anyone can run again, and challenges that do not close,
 with one scorer and public leaderboards at [fidopt.io](https://fidopt.io). [Why it exists, and what it does](overview.md).
 

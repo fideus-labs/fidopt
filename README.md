@@ -47,7 +47,7 @@ the way a person submits to a challenge, but in a loop.
 
 ## What fidopt does
 
-fidopt is built to be that exchange for biomedical image registration, segmentation and synthesis. It puts the three
+fidopt is a dynamic benchmark built to be that exchange for biomedical image registration, segmentation and synthesis. It puts the three
 practices in one place: a corpus built once, every method ported to a KonfAI app (a folder of its code, settings and
 weights that `konfai-apps` runs by name) that gives its authors' results and that anyone can run again, and
 challenges that do not close, with one scorer and public leaderboards. It takes the whole evaluation off your hands and
@@ -70,6 +70,8 @@ keeps it the same for everyone.
 - **Every number traceable, everything in the open.** A result records the method version, the corpus checksums,
   the machine and the date; the protocol and the evaluation code are in this repository, each dataset's recipe beside
   its data on Hugging Face. Anything on a leaderboard can be questioned, and reproduced.
+- **A dynamic benchmark.** A benchmark that never changes is a fixed target. Here datasets and methods keep joining,
+  ground truths are corrected, and every result names the version it was scored on.
 - **Tuning in plain sight.** Defaults compete with defaults; settings chosen for a task are a separate line, shown
   next to the board and never ranked with it. Across the datasets, how much a method owes to one dataset shows.
 
