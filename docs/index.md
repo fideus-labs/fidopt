@@ -17,7 +17,7 @@ with one scorer and public leaderboards at [fidopt.io](https://fidopt.io). [Why 
 | know how a number is computed and ranked | [Protocol](protocol.md) |
 | read the leaderboards, datasets and methods from a program | [The fidopt API](api.md) |
 
-For agents: [llms.txt](https://docs.fidopt.io/llms.txt) lists every page, and the leaderboards have [theirs](https://fidopt.io/llms.txt).
+For agents: [llms.txt](https://docs.fidopt.io/llms.txt) lists every page, and the leaderboards have [theirs](https://fidopt.io/llms.txt). [What an agent can use here](skills.md#these-pages-for-an-agent).
 
 ```{toctree}
 :hidden:
