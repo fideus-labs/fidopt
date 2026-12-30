@@ -48,7 +48,7 @@ COMMANDS = {
     "The corpus": ["datasets", "catalog", "get", "build", "draw", "verify", "lint"],
     "Methods": ["setup", "check", "run", "score"],
     "Boards": ["table", "publish", "site"],
-    "References": ["corrections", "truth"],
+    "References": ["corrections", "truth", "scout"],
 }
 
 

@@ -27,9 +27,16 @@ def _method(ref: str, known: dict) -> str | None:
     return name if name in known else None
 
 
-def _line(line: dict, known: dict, protocol: str | None = None) -> dict:
+def _place(line: dict, lines: list[dict]) -> int | None:
+    """The place a line holds among those of its board, as the pages number it (model.js, `place`); None when it is not ranked."""
+    if (rank := line.get("rank")) is None:
+        return None
+    return 1 + sum(other["rank"] < rank - 1e-9 for other in lines if other.get("rank") is not None)
+
+
+def _line(line: dict, known: dict, lines: list[dict], protocol: str | None = None) -> dict:
     return {"method": _method(line["method"], known), "run": line["method"], "protocol": protocol, "machine": line.get("machine"), "date": line.get("date"),
-            "cases": line.get("cases"), "of": line.get("of"), "failed": line.get("failed"), "coverage": line.get("coverage"), "rank": line.get("rank"),
+            "cases": line.get("cases"), "of": line.get("of"), "failed": line.get("failed"), "coverage": line.get("coverage"), "place": _place(line, lines), "rank": line.get("rank"),
             "places": line.get("places"), "tied": bool(line.get("tied")), "tuned": bool(line.get("tuned")),
             "below_zero": bool(line.get("below_zero")), "restriction": line.get("restriction"), "scores": {k: line[k] for k in SCORES if line.get(k) is not None},
             "intervals": {k: v for k, v in (line.get("ci") or {}).items() if v is not None},
@@ -78,7 +85,7 @@ def files(content: dict, site: str, docs: str) -> dict[str, object]:
         for protocol, lines in boards:
             for line in lines:
                 if (name := _method(line["method"], known)) is not None:
-                    results[name].append({"dataset": dataset, "dataset_title": d["title"], **_line(line, known, protocol)})
+                    results[name].append({"dataset": dataset, "dataset_title": d["title"], **_line(line, known, lines, protocol)})
     # ranked on a dataset's leaderboard, as the pages count it: a protocol's board is apart
     ranked = {name: len({r["dataset"] for r in rows if r["rank"] is not None and r["protocol"] is None}) for name, rows in results.items()}
     out: dict[str, object] = {f"{ROOT}/index.json": {
@@ -90,15 +97,15 @@ def files(content: dict, site: str, docs: str) -> dict[str, object]:
     for k, t in content["tracks"].items():
         out[f"{ROOT}/leaderboards/{k}.json"] = {
             **_track(site, k, t), "note": t.get("note"), "truth": t.get("truth"),
-            "ranking": [{"method": _method(line["method"], known), "run": line["method"], "rank": line.get("rank"), "ranks": line.get("ranks", {}),
+            "ranking": [{"method": _method(line["method"], known), "run": line["method"], "place": _place(line, t["board"]), "rank": line.get("rank"), "ranks": line.get("ranks", {}),
                          "restriction": closed.get(line["method"])} for line in t.get("board", [])]}
     out[f"{ROOT}/datasets.json"] = {"generated": content["generated"], "datasets": [_dataset(site, k, d) for k, d in content["datasets"].items()]}
     for k, d in content["datasets"].items():
         out[f"{ROOT}/datasets/{k}.json"] = {
             **_dataset(site, k, d), "split": d.get("split"), "cases": d.get("cases", []), "development": d.get("development", []),
             "source": d.get("origin", []), "truth": d.get("truth") or {}, "notes": d.get("notes", []),
-            "leaderboard": [_line(line, known) for line in d["board"]],
-            "prompted": {p: [_line(line, known, p) for line in lines] for p, lines in (d.get("prompted") or {}).items()}}
+            "leaderboard": [_line(line, known, d["board"]) for line in d["board"]],
+            "prompted": {p: [_line(line, known, lines, p) for line in lines] for p, lines in (d.get("prompted") or {}).items()}}
     out[f"{ROOT}/methods.json"] = {"generated": content["generated"], "methods": [_method_summary(site, content, k, ranked[k]) for k in known]}
     for k in known:
         _, m = _app(content, k)
@@ -140,6 +147,7 @@ SCHEMAS = {
         "note": _nullable(_str), "truth": {"type": ["string", "null"]},
         "ranking": {"type": "array", "items": _ref("Standing")}}, ["ranking"])]},
     "Standing": _object({"method": _nullable(_str), "run": _str,
+                         "place": {"type": ["integer", "null"], "description": "Its place on the leaderboard, as the page numbers it; null when not ranked."},
                          "rank": {"type": ["number", "null"], "description": "The mean of its places on the leaderboard's official datasets; null when it has no result on every one."},
                          "ranks": {**_numbers, "description": "Its place on each dataset it is ranked on, of those of the official board (a dataset's `admitted`); the leaderboard's other datasets are on the research board."},
                          "restriction": RESTRICTION},
@@ -169,7 +177,8 @@ SCHEMAS = {
         "of": {**_nullable(_int), "description": "The cases the dataset scores."},
         "failed": {**_nullable(_int), "description": "The cases it failed."},
         "coverage": {"type": ["array", "null"], "items": _int, "description": "The number of structures a segmentation is scored on, those it writes, and the number the dataset has."},
-        "rank": {"type": ["number", "null"], "description": "The mean of its ranks on the measures every ranked line has; null when not ranked: a case is missing, it is "
+        "place": {"type": ["integer", "null"], "description": "Its place on the board, as the page numbers it: 1 for the lowest `rank`; null when not ranked."},
+        "rank": {"type": ["number", "null"], "description": "What `place` orders by, not a place: the mean of its ranks on the measures every ranked line has; null when not ranked: a case is missing, it is "
                                                             "tuned or below_zero, another machine's run of it is ranked, or the lines ranked are of other structures (coverage)."},
         "places": {"type": ["array", "null"], "items": _int, "description": "The best and worst place it could hold: its own and those of every line it is tied with: of the two, the test does not find the higher better on the main measure."},
         "tied": {**_bool, "description": "Tied with the line above: the test does not find that line better on the main measure."},

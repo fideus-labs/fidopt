@@ -10,18 +10,19 @@ const WAYS = [["Bring a method", "Its port to a KonfAI app at a fixed version, g
 pages.contribute = () => banner("", "Contribute", "Bring a method or a dataset, or audit the ground truth that results are checked against: under the same rules for everyone.")
   + `<div class="wrap contribute"><section><div class="tasks">${WAYS.map(([title, what, go]) =>
       `<article><h3>${title}</h3><p>${what}</p>${go}</article>`).join("")}</div></section>
-    <section><h2>From a pull request to the leaderboards <span class="dim">Everything is decided on Hugging Face, by who maintains the repository.</span></h2><div class="steps">
+    <section><h2>From a pull request to the leaderboards <span class="dim">Everything is decided on Hugging Face, by its maintainers, at Fideus Labs.</span></h2><div class="steps">
         <div><b>1 · Brought</b><h3>The pull request is open</h3><p>Nothing runs yet. The maintainers read what was brought: the license of the code and the weights, what it was trained on, the annotations of a dataset.</p></div>
         <div><b>2 · Checked</b><h3>Read, then run</h3><p>A method is checked to run as every method is, without network and without the annotations. A dataset is built and shown tagged unofficial, on the research board only.</p></div>
-        <div><b>3 · Accepted</b><h3>Ranked as every other</h3><p>The method is ranked; the dataset joins the official board when its license admits it. A pull request closed unmerged says why.</p></div></div></section>
-    <p class="small">A ground truth to audit? Every dataset's page ends with its own. An accepted correction makes a new version of it.</p>
+        <div><b>3 · Accepted</b><h3>Ranked as every other</h3><p>The method is ranked; the dataset joins the official board when its license is open, such as CC BY 4.0; under another, it stays on the research board. A pull request closed unmerged says why.</p></div></div></section>
+    ${gameSection()}
+    <p class="small">Every dataset's page ends with its ground truth, which anyone can correct. An accepted correction makes a new version of it.</p>
     <p class="small">In the documentation: <a href="${DOCS("review")}" rel="noopener">what a correction holds</a>, <a href="${DOCS("protocol")}" rel="noopener">the protocol</a> and <a href="${DOCS("results-format")}" rel="noopener">the results' format</a>.</p></div>`;
 const slug = name => name.replaceAll("/", "__");  // a case's name in an address
 // A dataset's ground truth, at the bottom of its page (#/dataset/NAME/truth[/CASE]): its versions and the one the
 // leaderboard ranks, a correction to send, and the corrections proposed.
 function truthSection(name, part) {
   return `<section id="truth"><h2>The ground truth <span class="dim">Its versions, and where it may be wrong.</span></h2>`
-    + versionsOf(name)
+    + versionsOf(name) + scouted(name)
     + `<h3>Correct a case <span class="dim">Say where it is wrong and send the corrected file.</span></h3><div id="correcting">${correcting(name, part)}</div>`
     + `<h3>Corrections proposed <span class="dim">Pull requests on the corpus on Hugging Face: open, accepted, or not accepted.</span></h3><div id="corrections" data-dataset="${esc(name)}"><p class="small">The interactive view reads them from Hugging Face.</p></div></section>`;
 }
@@ -49,6 +50,7 @@ const CORRECTS = {
     kinds: {mask: "A mask of where the target must not be scored: the body changed between the two acquisitions, or the target is off the source there",
             target: "The target registered again to the source, on the source's grid"}},
 };
+const DRAWN_BY = {labels: "the correction", fixed_labels: "on the fixed image", moving_labels: "on the moving image", mask: "the mask"};
 // A case's files by the names the corpus gives them, each with its key in caseFiles (viewer.js).
 const CASE_FILES = {segmentation: {image: "base", labels: "labels_fixed"}, synthesis: {image: "moving", target: "base"},
   registration: {fixed: "base", moving: "moving", fixed_labels: "labels_fixed", moving_labels: "labels_moving", fixed_landmarks: "points_fixed", moving_landmarks: "points_moving"}};
@@ -108,12 +110,14 @@ function sendArea(dataset) {
     + (!D.hf_client ? `<button class="btn primary" type="submit" id="correction-send">Show how to open it on Hugging Face</button>`
       : who ? `<button class="btn primary" type="submit" id="correction-send">Propose the correction as ${esc(who.name)}</button><button class="chip" type="button" id="hf-sign-out">Sign out of Hugging Face</button>`
       : `<button class="btn primary" type="button" id="hf-sign-in">Sign in with Hugging Face</button>`)
-    + `</div><p class="small">${hfSaid ? `${esc(hfSaid)} ` : ""}It goes to <a href="${HUB}/datasets/${corpusOf(dataset)}" rel="noopener">${corpusOf(dataset)}</a> on Hugging Face, as a pull request under your account. `
+    + `</div><p class="small say">${hfSaid ? `${esc(hfSaid)} ` : ""}It goes to <a href="${HUB}/datasets/${corpusOf(dataset)}" rel="noopener">${corpusOf(dataset)}</a> on Hugging Face, as a pull request under your account. `
     + `The maintainers review it there; no score changes before they accept it.</p></div>`;
 }
 function drawSend() {
   const host = pick("hf-send");
   if (host) host.outerHTML = sendArea(pick("correction").dataset.dataset);
+  if (hfSaid) sentTo = esc(hfSaid);
+  keepAnswers();
 }
 
 // A correction as its pull request: the folder it adds, its correction.json, its title and its description. `said`:
@@ -128,7 +132,7 @@ function correction(said, files, by, changes) {
   const title = `Correct the reference of ${said.dataset}, case ${said.case}`;
   const description = ["A correction of a reference, proposed on fidopt.io. The corpus's maintainers review it here; no score changes before they merge it.", "",
     `- Dataset: ${said.dataset}`, `- Case: [${said.case}](https://fidopt.io/#/dataset/${said.dataset}/truth/${slug(said.case)})`,
-    `- What: corrected ${said.what}`, ...(changes ? [`- Changes: ${quiet(changes)}`] : []),
+    `- What: corrected ${said.what}${said.helped ? `, drawn in the page with ${quiet(said.helped)}` : ""}`, `- Worth: ${worth(said.severity)} points once merged${said.severity ? ` (a ${quiet(said.severity)} error, says KonfAI Scout)` : ""}`, ...(changes ? [`- Changes: ${quiet(changes)}`] : []),
     `- By: ${quiet(by)}, on Hugging Face`, `- Files: ${["correction.json", ...facts.files].map(name => `\`${folder}/${name}\``).join(", ")}`, "",
     ...quiet(said.note).split("\n").map(line => `> ${line}`)].join("\n");
   return {folder, title, description, json, files: [{path: `${folder}/correction.json`, content: new Blob([json])},
@@ -147,10 +151,9 @@ const opened = url => `<b>Opened</b>: ${String(url).startsWith(`${HUB}/`) ? `<a 
   + "The maintainers review it there; no score changes before they accept it.";
 // Without the app's client id, the reader opens the pull request on Hugging Face: what to upload, where. `files`: the
 // reader's under the names they are sent by (packaged), those correction.json lists.
-const byHand = (said, files, changes) => { const pr = correction(said, files, "", changes), names = Object.entries(files).map(([name, {name: own = name}]) =>
-    `<code>${esc(own)}</code>${own === name ? "" : `, renamed <code>${esc(name)}</code>`}`);
+const byHand = (said, files, changes) => { const pr = correction(said, files, "", changes), names = Object.entries(files).map(([name, file]) => `<a download="${esc(name)}" href="${URL.createObjectURL(file)}">${esc(name)}</a>`);
   return `<p>Three steps on Hugging Face, with a free account:</p><ol>`
-    + `<li>Save <a download="correction.json" href="data:application/json,${encodeURIComponent(pr.json)}">correction.json</a>, which says what you correct, beside your file${names.length > 1 ? "s" : ""}: ${names.join(" and ")}.</li>`
+    + `<li>Save <a download="correction.json" href="data:application/json,${encodeURIComponent(pr.json)}">correction.json</a>, which says what you correct, and ${names.join(" and ")}.</li>`
     + `<li>Drop them all on <a href="${HUB}/datasets/${corpusOf(said.dataset)}/upload/main/${esc(pr.folder)}" target="_blank" rel="noopener">the upload page of the corpus</a>: this link opens it on the right folder.</li>`
     + `<li>There, choose to open a pull request, titled “${esc(pr.title)}”.</li></ol>`; };
 // The name a reader's file is sent by: its own, without a path or a hidden file's dot, never correction.json's.
@@ -195,7 +198,7 @@ function corrections() {
   })();
 }
 const correctionsTable = list => !list ? `<p class="small">The corrections cannot be read just now: they are pull requests on the corpus on Hugging Face${D.hf_client && !hfSigned() ? ": sign in with Hugging Face to read them" : ""}.</p>`
-  : !list.length ? `<p class="small">No correction proposed here yet.</p>`
+  : !list.length ? `<p class="small">No correction proposed here yet. <a href="#/contribute">Practice, or repair a place that may be wrong</a>.</p>`
   : scroll(`<thead><tr><th>Case</th><th>Status</th><th>What</th><th>Why</th><th>By</th></tr></thead><tbody>${list.map(c => { const [word, tone, means] = STATES[c.status === "draft" ? "open" : c.status] ?? [c.status, "", ""];
       return `<tr><td>${esc(c.case ?? c.slug)}</td>`
         + `<td>${tag(word, tone, means)} <a class="quiet" href="${esc(c.url)}" rel="noopener" aria-label="Pull request #${esc(c.pr)} on Hugging Face">#${esc(c.pr)}</a></td>`
@@ -220,11 +223,11 @@ const concerns = (c, dataset) => { if (c.dataset === dataset) return true;
   return /labels/.test(c.what) && (!side || (SETS[dataset].from?.images ?? ["fixed", "moving"]).includes(side)); };
 // A correction of one of a dataset's cases: the case chosen (app.js draws this again in place, with the note already
 // written), then the form: the case's files to take, what is wrong, the corrected file.
-function correcting(dataset, part, note = "") {
+function correcting(dataset, part) {
   const set = SETS[dataset], name = set.cases.find(c => slug(c) === part), corrects = CORRECTS[set.task], word = NOUN[set.task];
-  const chooser = `<div class="pickers"><label>${word === "pair" ? "Pair" : "Case"} <select id="truth-case" data-dataset="${esc(dataset)}"><option value="">Choose one</option>${set.cases.map(c =>
+  const chooser = `<div class="pickers"><label data-script>${word === "pair" ? "Pair" : "Case"} <select id="truth-case" data-dataset="${esc(dataset)}"><option value="">Choose one</option>${set.cases.map(c =>
       `<option value="${esc(slug(c))}"${c === name ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>`;
-  if (!name) return chooser + `<p class="small">In ${TASKS[set.task].toLowerCase()}, the ground truth is ${corrects.is}. Choose a ${word}: the form opens here. `
+  if (!name) return chooser + `<p class="small">In ${TASKS[set.task].toLowerCase()}, the ground truth is ${corrects.is}. Choose a ${word}, or <a href="#/dataset/${esc(dataset)}/truth/${esc(slug(set.cases[0]))}">open the first one</a>: its form comes here. `
     + `It becomes a pull request on the corpus on Hugging Face, reviewed there before anything changes.</p>`;
   const files = caseFiles(dataset, name), same = sharing(dataset), ids = typeof set.truth.labels === "object" ? Object.entries(set.truth.labels) : [];
   const take = Object.entries(CASE_FILES[set.task]).filter(([file]) => hasFile(dataset, file)).map(([file, key]) => key.startsWith("points")
@@ -232,18 +235,21 @@ function correcting(dataset, part, note = "") {
   // what the form says is wrong joins it when the link is followed (app.js)
   const wrong = new URLSearchParams({title: `${dataset}, case ${name}: the ground truth is wrong`,
     description: `Case: https://fidopt.io/#/dataset/${dataset}/truth/${slug(name)}\n\nWhat is wrong, and where:\n`});
-  return chooser + `<form class="form-card" id="correction" data-dataset="${esc(dataset)}" data-case="${esc(name)}">
-      <fieldset><legend>The ${word}'s files, to correct in the tool you like (3D Slicer, ITK-SNAP)</legend><div class="chips">${take.join("")}</div>
-        <p class="small"><a ${viewAttrs(dataset, name)}>Look at the ${word}</a>${set.channels?.length > 1 ? `. The image is its ${sequence(set.channels).toUpperCase()} alone` : ""}${same.length ? `. The ground truth is shared with ${series(same.map(d => setLink(d)))}: a correction counts for each` : ""}.</p>
-        ${ids.length ? fold("The label ids", `<p class="small">${ids.map(([id, text]) => `<b>${esc(id)}</b>&nbsp;${esc(text)}`).join(" · ")}</p>`) : ""}</fieldset>
-      <fieldset><legend>What you send</legend>${Object.entries(corrects.kinds).filter(([kind]) => hasFile(dataset, kind)).map(([kind, text], i) =>
-        `<label class="choice"><input type="radio" name="kind" value="${kind}"${i ? "" : " checked"}> <span>${esc(text)}</span></label>`).join("")}</fieldset>
-      <label>What is wrong, and where <textarea name="note" required rows="4" placeholder="For example: the label stops halfway through the mass beside the right kidney, and misses its lower half.">${esc(note)}</textarea></label>
-      <p class="small">No corrected file, structures nobody drew, or an image that is wrong? <a id="correction-say" href="${HUB}/datasets/${corpusOf(dataset)}/discussions/new?${esc(wrong)}" target="_blank" rel="noopener">Say it in a discussion</a> on the corpus: what you wrote above goes with you.</p>
-      <label>The corrected file <input type="file" name="file" accept=".nii,.nii.gz,.gz,.zip,.csv" multiple required></label>
+  const drawn = drawable(dataset), doubts = gathered(Object.entries(set.scout ?? []).filter(([, r]) => r.truth && r.case === name && !setAside(r)));
+  return chooser + (doubts.length ? `<p class="small">KonfAI Scout doubts it here:</p>${findings(dataset, doubts)}` : "") + `<form class="form-card" id="correction" data-dataset="${esc(dataset)}" data-case="${esc(name)}"><input type="hidden" name="helped"><input type="hidden" name="severity">
+      <div class="actions" data-script>${drawn.map((kind, i) => `<button class="btn${i ? "" : " primary"}" type="button" data-retouch="${kind}">Draw ${esc(DRAWN_BY[kind])} here</button>`).join("")}<a ${viewAttrs(dataset, name)}>Look at the ${word}</a></div>
+      <details class="more"${drawn.length ? "" : " open"}><summary>Corrected in another tool (3D Slicer, ITK-SNAP)</summary><div class="read">
+        <fieldset><legend>1. Take the ${word}'s files</legend><div class="chips">${take.join("")}</div>
+          ${set.channels?.length > 1 ? `<p class="small">The image is its ${sequence(set.channels).toUpperCase()} alone.</p>` : ""}${ids.length ? `<p class="small">Labels: ${ids.map(([id, text]) => `<b>${esc(id)}</b>&nbsp;${esc(text)}`).join(" · ")}</p>` : ""}</fieldset>
+        <fieldset><legend>2. Give the corrected one</legend>${Object.entries(corrects.kinds).filter(([kind]) => hasFile(dataset, kind)).map(([kind, text], i) =>
+          `<label class="choice"><input type="radio" name="kind" value="${kind}"${i ? "" : " checked"}> <span>${esc(text)}</span></label>`).join("")}
+          <input type="file" name="file" aria-label="The corrected file" accept=".nii,.nii.gz,.gz,.zip,.csv" multiple required></fieldset></div></details>
+      <label>What is wrong, and where <textarea name="note" required rows="3" placeholder="For example: the label misses the lower half of the mass beside the right kidney."></textarea></label>
+      ${same.length ? `<p class="small">The ground truth is shared with ${series(same.map(d => setLink(d)))}: a correction counts for each.</p>` : ""}
       <div class="small" id="correction-check" role="status"></div>
       ${sendArea(dataset)}
-      <div class="small" id="correction-state" role="status"></div></form>`;
+      <div class="small" id="correction-state" role="status"></div>
+      <p class="small">No corrected file? <a id="correction-say" href="${HUB}/datasets/${corpusOf(dataset)}/discussions/new?${esc(wrong)}" target="_blank" rel="noopener">Say it in a discussion</a>: what you wrote goes with you.</p></form>`;
 }
 
 // A file made here handed to the reader's downloads.
@@ -259,13 +265,14 @@ async function readWhole(dataset, pair, file) {
   if (found?.voxels > BROWSER_MOST) throw new Error("the image is too large for a browser: fidopt.corpus.store.read reads it in Python (docs.fidopt.io/review)");
   return readStore(corpus, path, /labels/.test(file) ? [] : SETS[dataset].channels, WHOLE);
 }
+const gzipped = image => new Response(nifti(image).stream().pipeThrough(new CompressionStream("gzip"))).blob();
 async function saveCaseFile(button) {
   const {dataset, case: pair} = button.closest("form").dataset, state = pick("correction-check"), file = button.dataset.save;
   button.disabled = true;
   state.textContent = `Reading ${file} from Hugging Face…`;
   try {
     const image = await readWhole(dataset, pair, file);
-    if (image) download(await new Response(nifti(image).stream().pipeThrough(new CompressionStream("gzip"))).blob(), `${slug(pair)}_${file}.nii.gz`);
+    if (image) download(await gzipped(image), `${slug(pair)}_${file}.nii.gz`);
     state.textContent = image ? "" : `This case has no ${file} on Hugging Face.`;
   } catch (error) { state.textContent = `Not read: ${failed(error)}.`; }
   button.disabled = false;
@@ -315,7 +322,7 @@ async function checked(dataset, pair, kind, files) {
   try { made = await readMade(file, n); } catch { return {wrong: `${file.name} cannot be read as a NIfTI image`}; }
   const now = await readWhole(dataset, pair, kind === "mask" ? "target" : kind);
   if (!now) return {said: ""};
-  if (!sameVoxels(made, now)) return {wrong: `its grid is not that of the file it replaces: ${made.dims.join(" × ")} voxels against ${now.dims.join(" × ")}${made.dims.join() === now.dims.join() ? ", placed or spaced otherwise" : ""}. In 3D Slicer, export the segmentation with the image as its reference volume`};
+  if (!sameVoxels(made, now)) return {wrong: `its grid is not that of the file it replaces: ${made.dims.join(" × ")} pixels against ${now.dims.join(" × ")}${made.dims.join() === now.dims.join() ? ", placed or spaced otherwise" : ""}. In 3D Slicer, export the segmentation with the image as its reference volume`};
   if (!/labels/.test(kind)) return {said: ""};
   const names = typeof set.truth.labels === "object" ? set.truth.labels : {}, data = inOrder(now, made), known = new Set([0, ...Object.keys(names).map(Number)]);
   const between = data.find(v => !Number.isInteger(v));
@@ -329,10 +336,10 @@ async function checked(dataset, pair, kind, files) {
   }
   const odd = [...changes.keys()].filter(v => !known.has(v));
   if (odd.length) return {wrong: `it holds ${series(odd.slice(0, 5).map(String))}, which ${odd.length > 1 ? "are no labels" : "is no label"} of this dataset (its label ids are above)`};
-  if (!differ) return {wrong: "it is the current ground truth: no voxel differs"};
+  if (!differ) return {wrong: "it is the current ground truth: no pixel differs"};
   const many = v => v.toLocaleString("en"), told = [...changes].sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1]).map(([v, [lost, won]]) => `${names[v] ?? v} (${[won && `+${many(won)}`, lost && `−${many(lost)}`].filter(Boolean).join(", ")})`);
-  const found = `${many(differ)} voxel${differ > 1 ? "s" : ""}: ${series(told)}`;
-  return {changes: found, said: `It changes ${found}. If you did not mean to change one of these structures, your tool renumbered the labels: 3D Slicer does when a segment is deleted.`};
+  const found = `${many(differ)} pixel${differ > 1 ? "s" : ""}: ${series(told)}`;
+  return {changes: found, said: `It changes ${found}.${changes.size > 1 ? " If you did not mean to change one of these structures, your tool renumbered the labels: 3D Slicer does when a segment is deleted." : ""}`};
 }
 // The file checked as soon as it is chosen, and said; `form.checking`: what it found, which the sending waits for.
 function checkCorrection(form) {
@@ -349,7 +356,7 @@ function checkCorrection(form) {
 async function sendCorrection(form) {
   const state = pick("correction-state"), {dataset, case: pair} = form.dataset, kind = form.elements.kind.value;
   const replaces = caseFiles(dataset, pair)[CASE_FILES[SETS[dataset].task][kind]];  // the corpus's file it corrects
-  const said = {dataset, case: pair, what: kind, ...(replaces ? {replaces} : {}), note: form.elements.note.value};
+  const said = {dataset, case: pair, what: kind, ...(replaces ? {replaces} : {}), ...Object.fromEntries(["helped", "severity"].map(name => [name, form.elements[name].value]).filter(([, value]) => value)), note: form.elements.note.value};
   const files = Object.fromEntries([...form.elements.file.files].map(file => [packaged(file.name), file]));
   checkCorrection(form);  // again: the file may have been corrected under the same name, which the browser does not say
   const {wrong, changes} = await form.checking ?? {};
@@ -360,7 +367,8 @@ async function sendCorrection(form) {
   form.dataset.sending = "1";
   state.textContent = "Opening the pull request…";
   try {
-    const done = opened(await openCorrection(said, files, changes));
+    const done = opened(await openCorrection(said, files, changes)) + ` It earns you ${worth(said.severity)} points then.${places().length ? ` <button class="chip" type="button" data-play="real">Take another place</button>` : ""}`;
+    await dropDraft(dataset, pair);
     form.reset();
     checkCorrection(form);
     state.innerHTML = done;  // after the check, which clears what was said of the former file

@@ -28,15 +28,55 @@ truth) is. If you find a wrong reference, send a corrected one, or only say what
 ## From the site
 
 1. **Open the case.** At the bottom of the dataset's page, *Correct a case*; or, in the viewer, *Correct it* under the images.
-2. **Take its files.** The buttons give the image and its reference as `.nii.gz`, landmarks as `.csv`.
-3. **Correct the file** in the tool you like. Change only what is wrong: every other voxel or point stays as it is.
-4. **Choose the corrected file.** The page checks it before anything is sent, and says what it changes, structure by structure.
-5. **Say what is wrong, and where**, then send. It becomes a pull request on Hugging Face under your own account (free).
+2. **Draw the correction** in the page ([below](#draw-it-in-your-browser)), or take the files (`.nii.gz`, landmarks as `.csv`), correct them
+   in the tool you like and choose the corrected one, under *Corrected in another tool*. Change only what is wrong: every other pixel or point stays as it is.
+3. **Read what it changes.** The page checks the file before anything is sent, and says what it changes, structure by structure.
+4. **Say what is wrong, and where**, then send. It becomes a pull request on Hugging Face under your own account (free).
    Where the page cannot sign you in, it gives the three steps to open it there.
 
-No corrected file? A link under what you wrote opens a discussion that starts with it.
+No corrected file? A link at the bottom of the form opens a discussion that starts with what you wrote.
 
 The maintainers answer on Hugging Face, which e-mails you. No score changes before they accept the correction.
+
+### Draw it in your browser
+
+The case opens at its full resolution, its reference under the pen. Nothing leaves your machine until you send it, and
+what you drew is kept in this browser until then.
+
+| Tool | What it does |
+|---|---|
+| Brush, erase | draws or erases the structure chosen, as wide as you set |
+| Outline | fills the area you draw around |
+| Grow | takes the pixels alike around the pointer: scroll to take more or fewer, click to keep them |
+| Model adds, model removes | click on a part that is missing, or that is too much: a model draws it. Only the part you point at changes |
+
+The models run on your machine's GPU with KonfAI Edge: nnInteractive for any structure, IMPACT-Seg-Lesion for lesions, both
+for non-commercial use, and SAM-Med3D, under an open license, which only adds. The first click downloads the model. A 2D image has no model.
+
+For a synthesis, you mark where the target must not be scored. Landmarks are not drawn here: send their files.
+
+### Where to look
+
+Some datasets show places where the reference may be wrong. KonfAI Scout, a vision model, found them as it read the methods'
+results. Each one has a picture: the reference in orange, the result in cyan, the place in yellow. It can be mistaken.
+
+- *Repair* opens the case there, to be drawn on. *Look* only shows it.
+- *Report* shows what KonfAI Scout concluded on that result, and everything it saw.
+
+Under each remark, say whether it is right: *Yes*, *No*, or that the other one is wrong, the result rather than the
+reference. The [Contribute](https://fidopt.io/#/contribute) page asks about one remark at a time, which suits a phone. Your
+answers stay in your browser until you send them, as one pull request on the results repository. KonfAI Scout's
+instructions and thresholds are improved from them; `fidopt scout` prints how often it was right, and where it was wrong.
+
+### Practice, and points
+
+The [Contribute](https://fidopt.io/#/contribute) page makes a game of it.
+
+- **Practice.** The page damages a label map, a piece missing or a piece too many, and scores your repair out of 100. Higher
+  levels say less: not what is wrong, then not where. Nothing is sent, and these points stay in your browser.
+- **For real.** *Take one* opens a place nobody has sent a correction of. It earns 10, 20, 30 or 50 points by how grave KonfAI
+  Scout says it is, and 10 for a correction of your own finding, once the maintainers merge it. The page lists who
+  earned the most, by their Hugging Face name.
 
 ## What the file must be
 
@@ -77,6 +117,8 @@ One folder, `corrections/<dataset>/<case>/<id>/`: the corrected file or files as
 | `dataset`, `case` | the case corrected |
 | `what` | what is corrected: a name of the table above |
 | `replaces` | the corpus's file it corrects, when the site sends it |
+| `helped` | the models that helped to draw it in the page, when some did |
+| `severity` | how grave KonfAI Scout says the error is, when the correction answers one of its remarks: what it earns |
 | `note` | what is wrong, in the reader's words |
 | `by` | the reader's Hugging Face name |
 | `files` | the files beside it |

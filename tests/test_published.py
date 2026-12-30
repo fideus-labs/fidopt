@@ -3,10 +3,12 @@ repository of its license, and a commit that does not hold what was sent removes
 import json
 import os
 import shutil
+import types
 from pathlib import Path
 
 import pytest
 
+from fidopt import cli
 from fidopt.boards import published, tables
 
 ROWS = {("m", "ants", "x", "a"): {"case": "a", "tre": 2.0, "per_label": {"1": [0.5, None]}, "date": "2026-10-30"},
@@ -209,3 +211,42 @@ def test_rows_that_are_not_a_published_apps_run_on_the_test_cases_are_never_publ
             with pytest.raises(SystemExit, match=said):
                 published.publish(tree(hub / variable, ROWS))
     assert not published.scored()  # nothing reached the hub
+
+
+def test_what_scout_found_is_read_once_it_stands_behind_it_and_has_a_place(hub, monkeypatch):
+    """remarks: of each published report, what has a place and a confidence of a half at least, the gravest first; none
+    beside rows kept apart."""
+    seen = {"kind": "suspected_error", "defect": "missing", "severity": "minor", "confidence": 0.9, "description": "a part is missing", "id": "o001", "box_mm": {"min": [0, 0, 0], "max": [5, 5, 5]}}
+    report = {"created_at": "2026-11-24T10:00:00", "observations": [
+        seen, {**seen, "defect": "reference_error", "severity": "major", "confidence": 0.5, "description": "the reference is cut flat"},
+        {**seen, "confidence": 0.4}, {**seen, "box_mm": None}, {**seen, "kind": "measured_property"}]}
+    path = "scout/m/an__App/x.scout/a_1--liver/report.json"
+    (hub / "report.json").write_text(json.dumps(report))
+    first = next(iter(published.REPOS.values()))
+    monkeypatch.setattr(published, "_download", lambda repository, path, at=None: hub / "report.json")
+    monkeypatch.setattr(published, "_head", lambda repository: "sha")
+    monkeypatch.setattr(published.huggingface_hub.HfApi, "list_repo_tree",
+                        lambda self, repository, *a, **k: [types.SimpleNamespace(path=p) for p in (path, path + ".lock")] if repository == first else [])
+    blamed, missed = published.remarks()
+    assert (blamed["dataset"], blamed["case"], blamed["structure"], blamed["truth"], blamed["severity"], blamed["date"]) == ("x", "a_1", "liver", True, "major", "2026-11-24")
+    assert (missed["truth"], missed["text"], missed["box"]) == (False, "a part is missing", [[0, 0, 0], [5, 5, 5]])
+    assert (missed["report"], missed["id"], missed["defect"]) == (f"{first}/resolve/main/{path.removesuffix('/report.json')}", "o001", "missing")
+    monkeypatch.setenv("FIDOPT_RESULTS", str(hub))
+    assert published.remarks() == []
+
+
+def test_a_reader_s_last_answer_to_scout_is_the_one_counted(hub, monkeypatch, capsys):
+    """answers, and the command that prints them: a reader who changed their mind counts once, two readers count twice."""
+    said = lambda by, *answers: {"by": by, "answers": [{"report": "r", "id": i, "date": "2026-11-24", "defect": "leak", "severity": "minor", "confidence": 0.7, "said": s} for i, s in answers]}
+    files = {"scout/answers/1-ana.json": said("ana", ("o001", "wrong"), ("o002", "right")), "scout/answers/2-ana.json": said("ana", ("o001", "right")),
+             "scout/answers/3-bo.json": said("bo", ("o001", "other"))}
+    for path, sent in files.items():
+        (hub / Path(path).name).write_text(json.dumps(sent))
+    monkeypatch.setattr(published, "_download", lambda repository, path, at=None: hub / Path(path).name)
+    monkeypatch.setattr(published, "_head", lambda repository: "sha")
+    monkeypatch.setattr(published.huggingface_hub.HfApi, "list_repo_tree", lambda self, *a, **k: [types.SimpleNamespace(path=p) for p in files])
+    assert sorted((a["id"], a["said"]) for a in published.answers()) == [("o001", "other"), ("o001", "right"), ("o002", "right")]
+    monkeypatch.setattr("sys.argv", ["fidopt", "scout"])
+    cli.main()
+    out = capsys.readouterr().out
+    assert "every remark" in out and "67%" in out and "70% sure" in out and "other: leak" in out and "wrong: leak" not in out
