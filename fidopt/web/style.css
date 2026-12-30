@@ -14,9 +14,20 @@
 @font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url("/npm/-fontsource/ibm-plex-sans-5.3.1/files/ibm-plex-sans-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 @font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap; src: url("/npm/-fontsource/ibm-plex-mono-5.3.2/files/ibm-plex-mono-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 @font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-display: swap; src: url("/npm/-fontsource/ibm-plex-mono-5.3.2/files/ibm-plex-mono-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-/* the start page's title until Archivo is here: Arial at the measures of its cut, so that no line breaks elsewhere and
-   nothing under it moves. The other headings are in narrower cuts, for which it is too wide. */
-@font-face { font-family: "Archivo Fallback"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 117.5%; ascent-override: 74.7%; descent-override: 17.9%; line-gap-override: 0%; }
+/* What stands in for a font until it comes: the system's own, drawn to its widths and its height, so that no line moves when it
+   does. Arial, or Liberation Sans on Linux; Android's Roboto; Consolas on Windows, the other systems' monospaced fonts being as
+   wide as Plex Mono already. Arial Bold says it is bold, or the browser would thicken it again. Latin letters only: any other
+   sign goes on to the next font.
+   A column of text is as many em wide, never ch: a ch is the font's own 0, and the column would change with the font. */
+@font-face { font-family: "Plex Stand-in"; src: local("Arial"), local("Liberation Sans"); size-adjust: 100.7%; ascent-override: 101.8%; descent-override: 27.3%; line-gap-override: 0%; unicode-range: U+0000-00FF,U+2010-2026; }
+@font-face { font-family: "Plex Stand-in"; font-weight: 500 700; src: local("Arial"), local("Liberation Sans"); size-adjust: 103.2%; ascent-override: 99.3%; descent-override: 26.6%; line-gap-override: 0%; unicode-range: U+0000-00FF,U+2010-2026; }
+@font-face { font-family: "Plex Stand-in Roboto"; src: local("Roboto-Regular"); size-adjust: 101.2%; ascent-override: 101.3%; descent-override: 27.2%; line-gap-override: 0%; unicode-range: U+0000-00FF,U+2010-2026; }
+@font-face { font-family: "Plex Stand-in Roboto"; font-weight: 500 700; src: local("Roboto-Regular"); size-adjust: 104%; ascent-override: 98.6%; descent-override: 26.4%; line-gap-override: 0%; unicode-range: U+0000-00FF,U+2010-2026; }
+@font-face { font-family: "Plex Mono Stand-in"; src: local("Consolas"); size-adjust: 109.1%; ascent-override: 94.0%; descent-override: 25.2%; line-gap-override: 0%; unicode-range: U+0000-00FF,U+2010-2026; }
+@font-face { font-family: "Archivo Stand-in"; font-weight: 700; font-stretch: 62% 109%; src: local("Arial Bold"), local("Liberation Sans Bold"); size-adjust: 104%; ascent-override: 84.4%; descent-override: 20.2%; line-gap-override: 0%; unicode-range: U+0000-00FF,U+2010-2026; }
+@font-face { font-family: "Archivo Stand-in"; font-weight: 700; font-stretch: 110% 125%; src: local("Arial Bold"), local("Liberation Sans Bold"); size-adjust: 115.5%; ascent-override: 76.0%; descent-override: 18.2%; line-gap-override: 0%; unicode-range: U+0000-00FF,U+2010-2026; }
+@font-face { font-family: "Archivo Stand-in Roboto"; font-stretch: 62% 109%; src: local("Roboto-Regular"); size-adjust: 111%; ascent-override: 79.1%; descent-override: 18.9%; line-gap-override: 0%; unicode-range: U+0000-00FF,U+2010-2026; }
+@font-face { font-family: "Archivo Stand-in Roboto"; font-stretch: 110% 125%; src: local("Roboto-Regular"); size-adjust: 123%; ascent-override: 71.4%; descent-override: 17.1%; line-gap-override: 0%; unicode-range: U+0000-00FF,U+2010-2026; }
 :root {
   --ground: #f4f5f8; --surface: #ffffff; --raised: #f7f8fb; --ink: #0d1017; --muted: #535b6a; --faint: #626977;
   --line: #e1e4eb; --soft: #edeff4; --accent: #0047ab; --accent-ink: #ffffff; --good: #0e7a56; --bad: #c33f2b;
@@ -31,9 +42,9 @@
   --band-main-lift: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 8px 24px -8px rgb(0 0 0 / 0.6);
   /* a chosen option of a filter or of a switch: a tint of the accent on a light page, the accent itself on a dark one */
   --chosen: color-mix(in srgb, var(--accent) 11%, var(--surface)); --chosen-ink: var(--accent); --chosen-line: color-mix(in srgb, var(--accent) 42%, var(--line));
-  --display: "Archivo", "IBM Plex Sans", system-ui, sans-serif;
-  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --display: "Archivo", "Archivo Stand-in", "Archivo Stand-in Roboto", "IBM Plex Sans", system-ui, sans-serif;
+  --sans: "IBM Plex Sans", "Plex Stand-in", "Plex Stand-in Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", "Plex Mono Stand-in", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --radius: 14px; --bar: 76px;
 }
 /* dark: the system's choice, unless the reader chose a theme with the bar's button (data-theme, kept in the browser) */
@@ -114,9 +125,9 @@ main > .band:first-child, main > .sub:first-child { margin-top: calc(-1 * var(--
 .band::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(ellipse 80% 70% at 50% 42%, transparent 52%, var(--band) 100%), linear-gradient(transparent 72%, var(--band)); }
 .band .wrap { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; padding-block: 120px 236px; }
-.band h1 { font: 680 clamp(38px, 6.6vw, 86px)/0.98 "Archivo", "Archivo Fallback", var(--display); font-stretch: 116%; letter-spacing: -0.035em; max-width: 16ch;
+.band h1 { font: 680 clamp(38px, 6.6vw, 86px)/0.98 var(--display); font-stretch: 116%; letter-spacing: -0.035em; max-width: 11.25em;
   text-shadow: 0 2px 34px rgb(0 0 0 / 0.55); }
-.band p { color: #c9cdd6; font-size: 18px; max-width: 56ch; text-shadow: 0 1px 18px rgb(0 0 0 / 0.75); }
+.band p { color: #c9cdd6; font-size: 18px; max-width: 33.6em; text-shadow: 0 1px 18px rgb(0 0 0 / 0.75); }
 .band .meta { font: 12.5px var(--mono); color: var(--band-muted); letter-spacing: 0.02em; max-width: none; }
 .band .meta a { color: var(--band-muted); }
 .band .meta a:hover { color: var(--band-ink); }
@@ -144,7 +155,7 @@ main > .band:first-child, main > .sub:first-child { margin-top: calc(-1 * var(--
 .sub::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gray) 45%, transparent), color-mix(in srgb, var(--orange) 45%, transparent), transparent); }
 .sub .wrap { padding-block: 44px 38px; }
 .sub h1 { color: var(--band-ink); font-size: clamp(30px, 4vw, 44px); }
-.sub .lede { color: var(--band-muted); max-width: 66ch; }
+.sub .lede { color: var(--band-muted); max-width: 39.6em; }
 .sub .eyebrow, .sub .eyebrow a { color: var(--spark); }
 .sub .chips span { background: var(--band-hover); border: 1px solid var(--band-line); color: var(--band-muted); }
 .sub .chips span b { color: var(--band-ink); }
@@ -160,7 +171,7 @@ section > h3 .dim { color: var(--faint); font-weight: 400; margin-left: 6px; }
 footer.end { background: var(--band); color: var(--band-muted); font-size: 13.5px; border-top: 1px solid var(--band-line); }
 footer.end .wrap { padding-block: 48px 52px; display: grid; grid-template-columns: minmax(220px, 1.6fr) repeat(5, minmax(96px, 1fr)); gap: 32px 28px; }
 footer.end .about-us { display: flex; flex-direction: column; gap: 10px; }
-footer.end .about-us p { max-width: 34ch; }
+footer.end .about-us p { max-width: 20.4em; }
 footer.end #foot { font: 11.5px var(--mono); }
 footer.end nav { display: flex; flex-direction: column; gap: 8px; }
 footer.end h2 { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 4px; }
@@ -191,7 +202,7 @@ footer.end nav a:hover { color: var(--band-ink); text-decoration: none; }
 .gt { display: inline-block; font: 11px var(--mono); padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
 .gt.expert { color: var(--good); border-color: color-mix(in srgb, currentColor 55%, transparent); }
 .gt.semi-automatic, .gt.provider { color: var(--warn); border-color: color-mix(in srgb, currentColor 55%, transparent); }
-.note { border: 1px solid var(--line); border-left: 3px solid var(--accent); background: var(--surface); padding: 14px 18px; border-radius: 0 var(--radius) var(--radius) 0; max-width: 96ch; }
+.note { border: 1px solid var(--line); border-left: 3px solid var(--accent); background: var(--surface); padding: 14px 18px; border-radius: 0 var(--radius) var(--radius) 0; max-width: 57.6em; }
 .note p { max-width: none; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 28px 48px; }
 .two > div { display: flex; flex-direction: column; gap: 12px; }
@@ -202,7 +213,7 @@ h1 { font: 700 34px/1.08 var(--display); font-stretch: 112%; letter-spacing: -0.
 h2 { font: 640 21px/1.25 var(--display); font-stretch: 108%; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
 :is(h1, h2) .dim { display: block; color: var(--faint); font-weight: 520; }
 h3 { font: 600 15px/1.3 var(--sans); margin: 0; }
-p { margin: 0; max-width: 70ch; }
+p { margin: 0; max-width: 42em; }
 .lede { color: var(--muted); font-size: 16.5px; margin-top: 12px; }
 .eyebrow { font: 500 11px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 10px; }
 .eyebrow a { color: inherit; }
@@ -380,8 +391,8 @@ select { background: var(--surface); border: 1px solid var(--line); border-radiu
 details.notes { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 details.notes summary { cursor: pointer; padding: 12px 16px; font: 500 11px var(--mono); color: var(--warn); text-transform: uppercase; letter-spacing: 0.12em; }
 details.notes summary small { display: block; margin-top: 4px; color: var(--faint); text-transform: none; letter-spacing: 0; }
-details.notes ul { margin: 0; padding: 0 20px 16px 36px; display: flex; flex-direction: column; gap: 6px; max-width: 96ch; }
-ul.plain { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; max-width: 80ch; }
+details.notes ul { margin: 0; padding: 0 20px 16px 36px; display: flex; flex-direction: column; gap: 6px; max-width: 57.6em; }
+ul.plain { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; max-width: 48em; }
 .key { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 8px 20px 0; font-size: 13px; color: var(--muted); }
 .key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 .key span span { margin-left: 12px; white-space: nowrap; }
@@ -397,7 +408,7 @@ table.places .name { position: sticky; left: 0; z-index: 1; background: var(--su
 table.places tbody tr:hover .name { background: var(--raised); }
 table.places td.pl.best a { font-weight: 650; color: var(--accent); }
 small.range { white-space: nowrap; color: var(--muted); font-size: 11px; margin-left: 4px; }
-.answer { font-size: 16.5px; color: var(--ink); max-width: 80ch; }
+.answer { font-size: 16.5px; color: var(--ink); max-width: 48em; }
 .answer b { font-weight: 600; }
 /* a problem's or a dataset's picture: beside its title in its banner, and on its card */
 .face { display: block; flex: none; width: 72px; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); background: var(--scope); }
@@ -676,7 +687,7 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 .closing::before { content: ""; position: absolute; inset: 0; z-index: -1;
   background: radial-gradient(ellipse 50% 90% at 30% 120%, color-mix(in srgb, var(--blue) 28%, transparent), transparent 70%), radial-gradient(ellipse 40% 80% at 70% 120%, color-mix(in srgb, var(--orange) 22%, transparent), transparent 70%),
     radial-gradient(ellipse 40% 60% at 50% 110%, color-mix(in srgb, var(--gray) 18%, transparent), transparent 70%); }
-.closing h2 { font-size: clamp(24px, 3vw, 32px); max-width: 30ch; }
+.closing h2 { font-size: clamp(24px, 3vw, 32px); max-width: 19.2em; }
 .closing h2 .dim { color: var(--band-muted); font-size: 0.6em; font-weight: 450; margin-top: 8px; font-family: var(--sans); font-stretch: 100%; letter-spacing: 0; }
 .closing .actions { justify-content: center; }
 .top .search { position: relative; }
@@ -702,7 +713,7 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 /* the contributing pages: one column of sections */
 .contribute { display: flex; flex-direction: column; gap: 48px; padding-block: 36px 64px; }
 details.more > .read { display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 16px; }
-details.more > .read > :is(p, ul) { margin: 0; max-width: 100ch; }
+details.more > .read > :is(p, ul) { margin: 0; max-width: 60em; }
 #results { display: flex; flex-direction: column; gap: 12px; }
 .quiet { color: var(--muted); font-size: 13.5px; }
 /* a correction proposed to a reference: the case chosen, then what is wrong and the corrected file */

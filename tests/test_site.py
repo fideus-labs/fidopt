@@ -705,6 +705,8 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     assert (out / "thumbs/me/Apps/Reg.webp").read_bytes() == b"RIFF"
     cards = (out / "methods/index.html").read_text()  # the card of reg, of the three: the others show their name
     assert cards.count('<img src="../thumbs/me/Apps/Reg.webp"') == 2 and cards.count('class="scene none"') == 2
+    preload = '<link rel="preload" as="image" href="../thumbs/me/Apps/Reg.webp" media="(min-width: 600px)" fetchpriority="high">'
+    assert cards.split("</head>")[0].count(preload) == 1 and 'as="image"' not in (out / "about/index.html").read_text()  # the list's first picture, early on a wide screen
     page = (out / "method/me--Apps--Reg/index.html").read_text()  # the result, and the same in gray past the line: this app carries one picture
     assert page.count('<img src="../../thumbs/me/Apps/Reg.webp"') == 2 and 'class="scene' not in (out / "method/me--Apps--Seg/index.html").read_text()
     # a registration app through impact-reg-konfai, the others through konfai-apps; an option with its value
@@ -756,6 +758,21 @@ def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     (out / "data.000000000000.json").write_text("{}")  # a former build's
     site.build(out)
     assert sorted(p.name for p in out.glob("data.*.json")) == [data] and (out / data).read_text() == kept
+
+
+def test_a_font_has_its_stand_in():
+    """Each stand-in a stack of style.css names is a face it declares, and the other way round, as tall as the font it
+    stands for once its size is adjusted; and no column is as wide as a font's own 0."""
+    css = (site.WEB / "style.css").read_text()
+    faces = re.findall(r'@font-face { font-family: "([^"]*Stand-in[^"]*)";.*?src: local\(.*?size-adjust: ([\d.]+)%; ascent-override: ([\d.]+)%; descent-override: ([\d.]+)%; line-gap-override: 0%', css)
+    stacks = re.findall(r"--(?:display|sans|mono): (.*?);", css)
+    assert len(stacks) == 3 and set(re.findall(r'"([^"]*Stand-in[^"]*)"', " ".join(stacks))) == {name for name, *_ in faces}
+    tall = {"Plex": (1.025, 0.275), "Archivo": (0.878, 0.210)}  # their ascent and descent, in em
+    for name, size, up, down in faces:
+        assert [float(size) * float(x) / 1e4 for x in (up, down)] == pytest.approx(tall[name.split()[0]], abs=0.002), name
+    bold = re.findall(r'@font-face { ([^}]*local\("Arial Bold"\)[^}]*)}', css)
+    assert len(bold) == 2 and all("font-weight: 700;" in face for face in bold)  # bold already: the browser must not thicken it again
+    assert not re.search(r"\d(ch|ex)\b", css), "a width that changes when the font comes"
 
 
 def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
@@ -1327,13 +1344,8 @@ def test_the_home_page_s_title_is_painted_first(sample_site):
         assert link["href"] in served and f'url("{link["href"]}")' in style and link["type"] == "font/woff2"
     for address in ("", "#/"):
         assert {link["href"].split(".")[0]: link["fetchPriority"] for link in hinted(index, address)["links"]} == {"data": "low", "app": "low"}
-    # until Archivo is here, the title is in a local font at its measures, before any other: no line moves. It alone: the
-    # other headings are in narrower cuts, for which that font is too wide
-    assert re.search(r'\.band h1 \{ font: [^;]*? "Archivo", "Archivo Fallback", var\(--display\);', style)
-    assert style.count('"Archivo Fallback"') == 2  # its @font-face, and the title
-    fallback = re.search(r'@font-face \{ font-family: "Archivo Fallback"; ([^}]+)\}', style)[1]
-    assert "url(" not in fallback and {"size-adjust", "ascent-override", "descent-override", "line-gap-override"} <= set(re.findall(r"([\w-]+):", fallback))
-    assert "font-weight: 700;" in fallback  # it is bold already: the browser must not thicken it again
+    # until Archivo is here, the title is in its stand-in, before any other font (test_a_font_has_its_stand_in)
+    assert re.search(r"\.band h1 \{ font: [^;]*? var\(--display\);", style) and '--display: "Archivo", "Archivo Stand-in",' in style
 
 
 HEAD = r"""
