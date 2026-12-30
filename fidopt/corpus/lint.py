@@ -54,7 +54,7 @@ def license(name: str) -> str:
         if any("-SA-" in p for p in parts):
             made.append("What fidopt added (the pyramids, the alignment, the pairing, the labels it made) is shared under "
                         "the same license.")
-    if archived(info.get("credit", "")) or any("cancerimagingarchive.net" in u or archived(u) for u in info.get("origin", [])):
+    if archived(info.get("credit", "")) or any("cancerimagingarchive.net" in u.lower() or archived(u) for u in info.get("origin", [])):
         made.append(TCIA)
     return "\n".join([*lines, "", *(x for m in made for x in (m, "")), "Source:", "",
                       *(f"- {u}" for u in info.get("origin", []))]) + "\n"
@@ -69,7 +69,7 @@ def dataset(name: str) -> list[str]:
     if not file("LICENSE.md").exists() or file("LICENSE.md").read_text() != license(name):
         found.append("its LICENSE.md is missing or not the one its descriptor writes (fidopt lint --fix)")
     source = " ".join(info.get("origin", []))
-    if len(set(re.findall(COLLECTION, source))) > len(archived(source)):
+    if len(set(re.findall(COLLECTION, source.lower()))) > len(archived(source)):
         found.append("its origin names a dataset of The Cancer Imaging Archive by its page alone: with its DOI, or not at all when no image comes from it")
     if uncited := archived(source) - archived(info.get("credit", "")):
         found.append(f"its credit does not cite {', '.join(sorted(uncited))} of The Cancer Imaging Archive, where images of its origin are")

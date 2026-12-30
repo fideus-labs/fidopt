@@ -1803,7 +1803,7 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
         with mock.patch.object(lint, "descriptor", lambda name, said=credited: {**descriptor(name), "origin": [scans], **said}):
             assert any("TCIA.2016.ABC" in p for p in lint.dataset("Good")) == (not credited)
             assert "Data Usage Policy" in lint.license("Good")
-    with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "origin": [scans, *(f"https://www.cancerimagingarchive.net/collection/{x}/" for x in "ab")], **again}):
+    with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), "origin": [scans, *(f"https://www.CancerImagingArchive.net/collection/{x}/" for x in "ab")], **again}):
         assert any("by its page alone" in p for p in lint.dataset("Good"))  # two collections, one DOI
     with mock.patch.object(lint, "descriptor", lambda name: {k: v for k, v in descriptor(name).items() if k != "credit"}):
         assert any("'credit' is a required property" in p for p in lint.dataset("Good"))  # every dataset names its creators
@@ -2758,7 +2758,7 @@ def test_a_revision_of_the_corpus_is_listed_once(tmp_path, monkeypatch):
 
 
 def test_a_license_links_its_legal_code_and_says_what_its_terms_ask():
-    info = {"title": "t", "license": "CC-BY-SA-4.0", "origin": ["https://www.cancerimagingarchive.net/collection/x/"]}
+    info = {"title": "t", "license": "CC-BY-SA-4.0", "origin": ["https://www.CancerImagingArchive.net/collection/x/"]}
     with mock.patch.object(lint, "descriptor", lambda name: info):
         text = lint.license("x")
     assert "same license" in text and "Cancer Imaging Archive" in text
