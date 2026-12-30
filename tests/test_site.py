@@ -643,7 +643,11 @@ def test_the_top_bar_names_five_sections_and_the_documentation():
     plain = re.search(r'<nav aria-label="Sections">(.*?)</nav>', (WEB / "page.html").read_text())[1]
     assert re.findall(r">([^<]+)</a>", plain) == five
     header = re.search(r'<header class="top">(.*?)</header>', (WEB / "index.html").read_text(), re.S)[1]
-    assert "Sign in" not in header and "docs.fidopt.io" not in header
+    assert "Sign in" not in header and "docs.fidopt.io" not in header and "preview" not in header
+    style = (WEB / "style.css").read_text()
+    narrow = style.split("@media (max-width: 1020px) {")[1].split("\n}")[0]
+    margins = re.findall(r"\.top button\.theme \{[^}]*margin-left: ([^;]+);", narrow)
+    assert margins == ["auto"], "on a narrow screen the theme button keeps to the right of the bar"
 
 
 def test_every_page_draws_for_every_task(drawn_data):
