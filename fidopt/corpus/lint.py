@@ -6,10 +6,12 @@
 """
 import functools
 import json
+import os
 import re
 from pathlib import Path
 
 import huggingface_hub
+from konfai.utils.hub import MODELS_REPO, MODELS_REVISION, split_model_ref
 
 from .. import corpus, run
 from ..boards import published
@@ -113,18 +115,64 @@ def dataset(name: str) -> list[str]:
     return found
 
 
+#: What Python reads by running it (a pickle), by its name (``model.pth.tar`` too): no weights are published in one
+PICKLED = re.compile(r"\.(bin|ckpt|pickle|pkl|pt|pth)(\.|$)", re.IGNORECASE)
 WORK = (".onnx", ".pt", ".py", ".safetensors", ".wasm")  # what an app publishes under a license: its weights, its code
 _listed = functools.cache(huggingface_hub.list_repo_files)
 
 
+def _files(app: Path, repository: str) -> list[str]:
+    """What the app of this app.json publishes, named in its repository, and the LICENSE at its root."""
+    root, name = app.parents[1], app.parent.name
+    if root.parent.name != "snapshots":  # a folder (FIDOPT_APPS), not Hugging Face's cache
+        return [p.relative_to(root).as_posix() for p in (*root.glob("LICENSE"), *app.parent.rglob("*"))]
+    if not huggingface_hub.constants.HF_HUB_OFFLINE:
+        return [f for f in _listed(repository, revision=root.name) if f == "LICENSE" or f.startswith(f"{name}/")]
+    # offline, what was fetched, all that would run: in this cache, and in the sandbox's own (runners/sandbox). No cache
+    # is sure to hold the LICENSE: it is asked for online
+    own = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "fidopt/apps/.cache/huggingface/hub"
+    return ["LICENSE", *(p.relative_to(at).as_posix() for at in (root, own.joinpath(*root.parts[-3:])) for p in (at / name).rglob("*"))]
+
+
 def method(name: str) -> list[str]:
     path = run._manifest(name)
-    app, root = path.parent.name, path.parents[1]
     found = flaws("app", corpus.written(path)) + (["its folder's name holds --, which separates the parts of a method's name in a path"] if "--" in name.rpartition(":")[2] else [])
-    files = ([p.relative_to(root).as_posix() for p in (*root.glob("LICENSE"), *path.parent.rglob("*"))] if run._local(name)
-             else [] if huggingface_hub.constants.HF_HUB_OFFLINE else _listed(run.split(name)[0].rpartition(":")[0], revision=root.name))
-    if any(f.startswith(f"{app}/") and f.endswith(WORK) for f in files) and not {"LICENSE", f"{app}/LICENSE"} & {*files}:
+    repository = run.split(name)[0].rpartition(":")[0]
+    files = _files(path, repository)
+    if any(f.endswith(WORK) for f in files) and not {"LICENSE", f"{path.parent.name}/LICENSE"} & {*files}:
         found.append("it publishes weights or code, and holds no LICENSE, in its folder or at its repository's root")
+
+    def needed_by(file: Path, held: str) -> list[tuple[str, Path, str]]:  # once what it publishes is read
+        manifest, read = corpus.written(file), {*_files(file, held.partition("@")[0])}
+        for model in manifest.get("model_files", []):  # what it downloads of other repositories
+            repo, commit, path = split_model_ref(f"{model.get('repo_id')}:{model.get('filename')}")
+            commit = str(model.get("revision") or commit)
+            if (repo, commit) == (MODELS_REPO, MODELS_REVISION):  # the networks of IMPACT, TorchScript, where KonfAI reads them
+                continue
+            read.add(path)
+            if not re.fullmatch("[0-9a-f]{40}", commit):
+                found.append(f"model_files: {repo}:{path}, without its commit (its 'revision')")
+        if pickled := sorted(f for f in read if PICKLED.search(f)):
+            found.append(f"{', '.join(pickled)}: a format that can run code when it is read; weights are .safetensors")
+        needs = manifest.get("needs")
+        return [(str(app), file, held) for app in needs.values()] if isinstance(needs, dict) else []  # else a flaw above
+
+    needs, seen = needed_by(path, repository if run._local(name) else f"{repository}@{path.parents[1].name}"), set()
+    while needs:  # and what those need in turn
+        needed, file, held = needs.pop()
+        needed = needed.partition("#")[0]  # whatever its preset
+        beside = file.parents[1] / needed / "app.json"  # a name alone: an app of the same repository, at its commit
+        if alone := ":" not in needed:
+            needed = f"{held}:{needed}"
+        if needed in seen:
+            continue
+        seen.add(needed)
+        if not alone and not re.search("@[0-9a-f]{40}:", needed):
+            found.append(f"it needs {needed}, without its commit: <repository>@<commit>:<App>")
+        elif there := beside if alone and beside.exists() else run._fetched(needed):
+            needs += needed_by(there, needed.rpartition(":")[0])
+        else:
+            found.append(f"it needs {needed}, which could not be read")
     return found
 
 

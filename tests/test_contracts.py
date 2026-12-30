@@ -4,6 +4,7 @@ import gzip
 import io
 import json
 import os
+import platform
 import re
 import runpy
 import shlex
@@ -1488,6 +1489,7 @@ def test_setup_takes_torch_where_its_version_is(monkeypatch, tmp_path):
     asked, codes = [], []
     monkeypatch.setattr(run, "RUNNER", tmp_path)
     monkeypatch.setattr(venv, "create", lambda *a, **k: None)
+    monkeypatch.setattr(run, "sandbox", lambda: None)
     monkeypatch.setattr(run.subprocess, "run", lambda command: asked.append(command) or types.SimpleNamespace(returncode=codes.pop() if codes else 0))
     monkeypatch.delenv("TORCH_INDEX", raising=False)
     for smi, index in (("/usr/bin/nvidia-smi", None), (None, "https://download.pytorch.org/whl/cpu")):
@@ -2633,6 +2635,82 @@ def test_an_app_that_publishes_weights_or_code_holds_their_license(monkeypatch, 
         place.touch()
         assert check.declared("Ported")
         place.unlink()
+
+
+def test_an_app_holds_nothing_that_can_run_unread(monkeypatch, tmp_path):
+    """Weights in a pickle, which runs code when it is read, and another repository's app without its commit."""
+    needs = {"Mine": "Settings#fast", "Read": f"me/Apps@{'a' * 40}:A#fast"}
+    (tmp_path / "app.json").write_text("{}")
+    hub(monkeypatch, tmp_path, methods={"Settings": APP, "Ported": {**APP, "needs": needs}, "Loose": {**APP, "needs": {"Body": "me/Apps@main:A"}}})
+    monkeypatch.setenv("FIDOPT_APPS", str(tmp_path / "apps"))
+    (tmp_path / "apps" / "LICENSE").touch()
+    monkeypatch.setattr(run, "_fetched", lambda app: tmp_path / "app.json" if app.endswith(":A") else None)
+    assert not lint.method("Ported") and "without its commit" in " ".join(lint.method("Loose"))
+    (tmp_path / "needing.json").write_text('{"needs": {"Body": "you/Apps:B"}}')  # what the app it needs needs
+    monkeypatch.setattr(run, "_fetched", lambda app: tmp_path / "needing.json")
+    assert "you/Apps:B, without its commit" in " ".join(lint.method("Ported"))
+    monkeypatch.setattr(run, "_fetched", lambda app: None)
+    assert f"me/Apps@{'a' * 40}:A, which could not be read" in " ".join(lint.method("Ported"))
+    (tmp_path / "apps" / "Settings" / "app.json").write_text(json.dumps({**APP, "needs": {"Body": "you/Apps:C"}}))  # through an app of its own repository
+    assert "you/Apps:C, without its commit" in " ".join(lint.method("Ported"))
+    elsewhere = [{"repo_id": "VBoussot/impact-torchscript-models", "filename": "MIND/R1D2_3D.pt"}, {"repo_id": "me/Weights", "filename": "net.ckpt"}]
+    (tmp_path / "apps" / "Settings" / "app.json").write_text(json.dumps({**APP, "model_files": elsewhere}))
+    said = lint.method("Settings")
+    elsewhere[0]["revision"] = "main"  # no longer where KonfAI reads them
+    (tmp_path / "apps" / "Settings" / "app.json").write_text(json.dumps({**APP, "model_files": elsewhere}))
+    assert "R1D2_3D.pt, without its commit" in " ".join(lint.method("Settings"))
+    assert said[-2:] == ["model_files: me/Weights:net.ckpt, without its commit (its 'revision')",
+                                       "net.ckpt: a format that can run code when it is read; weights are .safetensors"]
+    (tmp_path / "apps" / "Settings" / "app.json").write_text(json.dumps(APP))
+    (tmp_path / "apps" / "Ported" / "MODEL.PTH.tar").touch(), (tmp_path / "apps" / "Settings" / "body.pkl").touch()
+    said = " ".join(lint.method("Ported"))
+    assert "Ported/MODEL.PTH.tar: a format that can run code" in said and "Settings/body.pkl: a format" in said and not check.declared("Ported")
+    (tmp_path / "apps" / "Ported" / "MODEL.PTH.tar").unlink()
+    snapshot = "models--me--Apps/snapshots/" + "b" * 40  # fetched before, and offline: what the caches hold of it
+    held, sandboxed = tmp_path / snapshot, tmp_path / "fidopt/apps/.cache/huggingface/hub" / snapshot / "Ported"
+    shutil.copytree(tmp_path / "apps", held), sandboxed.mkdir(parents=True), (sandboxed / "model.ckpt").touch()
+    monkeypatch.setattr(run, "_manifest", lambda method: held / "Ported" / "app.json"), monkeypatch.setattr(run, "_local", lambda method: None)
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
+    said = " ".join(lint.method("me/Apps:Ported"))
+    assert "Ported/model.ckpt: a format" in said and "Settings/body.pkl: a format" in said and "LICENSE" not in said
+
+
+def test_an_app_of_another_repository_runs_at_the_commit_apps_json_gives(monkeypatch, tmp_path, capsys):
+    """Not at its author's last one; an app named without its commit is left out, and said so."""
+    from konfai_apps import app_repository
+    sha = "a" * 40
+    (tmp_path / "apps.json").write_text(json.dumps({"me/Apps:A": sha, "me/Apps:B": "main"}))
+    monkeypatch.setattr(app_repository, "split_repo_reference", lambda repo: (repo.partition("@")[0], repo.partition("@")[2] or "v9"))
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", lambda repo, revision, allow_patterns: str(tmp_path))
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", lambda repo, file, revision: f"/hub/{revision}/{file}")
+    run._fetched.cache_clear()
+    assert run._apps_of.__wrapped__(None) == {"me/Apps:A": Path(f"/hub/{sha}/A/app.json")}
+    assert "no commit for me/Apps:B" in capsys.readouterr().err
+    (tmp_path / "apps.json").write_text('["me/Apps:A"]')  # as before 0.1.3
+    assert run._apps_of.__wrapped__(None) == {}
+
+
+@pytest.mark.skipif((sys.platform, platform.machine()) != ("linux", "x86_64"), reason="the sandbox runs on Linux, on x86-64")
+def test_the_sandbox_gives_an_app_its_images_its_folder_and_no_credential(monkeypatch, tmp_path):
+    """What runners/sandbox hands to Fence, here a script that prints it."""
+    runners, corpus, work = tmp_path / "runners", tmp_path / "corpus" / "case", tmp_path / "work"
+    for folder in (runners / "fence" / "python", runners / "venv", corpus, work, tmp_path / "bin"):
+        folder.mkdir(parents=True)
+    shutil.copy(run.RUNNER / "sandbox", runners)
+    (corpus / "image").touch(), (corpus / "truth").touch()
+    for tool in (runners / "fence" / "fence", tmp_path / "bin" / "bwrap", tmp_path / "bin" / "socat"):
+        tool.write_text('#!/bin/sh\ncat "$2"\nenv\necho "asked $@"\n')
+        tool.chmod(0o755)
+    for name, value in (("PATH", f"{tmp_path / 'bin'}:{os.environ['PATH']}"), ("HF_TOKEN", "hf_x"), ("FIDOPT_APP_SET", "max_tokens=512"), ("PIP_INDEX_URL", "https://me:pw@host"), ("FIDOPT_WORK", str(work)),
+                        ("FIDOPT_DATA", str(tmp_path / "corpus")), ("XDG_CACHE_HOME", str(tmp_path / "cache"))):
+        monkeypatch.setenv(name, value)
+    said = lambda *arguments: subprocess.run([runners / "sandbox", *arguments], capture_output=True, text=True, check=True).stdout
+    (quoted := corpus / 'a"b\\c').touch()
+    assert json.dumps(str(quoted)) in said("app.py", str(quoted))
+    alone = said("app.py", "segmentation", str(corpus / "image"), str(work))
+    assert f'"{corpus / "image"}"' in alone and "truth" not in alone and "hf_x" not in alone and "me:pw" not in alone and "max_tokens=512" in alone
+    assert f'"{tmp_path / "corpus"}",' not in alone + said("serve.py", "--serve")
+    assert alone.rstrip().endswith(f"venv/bin/python app.py segmentation {corpus / 'image'} {work}")
 
 
 def test_a_revision_of_the_corpus_is_listed_once(tmp_path, monkeypatch):

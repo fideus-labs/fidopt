@@ -28,6 +28,7 @@ import functools
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -54,20 +55,31 @@ from . import previews, prompted
 #: other repositories the task's benchmark runs too
 REPOSITORIES = {task: f"fideus-labs/fidopt-{task}" for task in ("registration", "segmentation", "synthesis")}
 #: The runners of the apps (app.py for the three tasks, serve.py for a prompted app's session), and the environment they
-#: run in (runners/venv, made by fidopt setup)
+#: run in (runners/venv, made by fidopt setup), started in a sandbox (runners/sandbox)
 RUNNER = Path(__file__).resolve().parents[1] / "runners"
+#: Fence, the sandbox's program: its release and the archive's SHA-256
+FENCE = "0.1.70", "a9bc952cad6d4298e05816a220560284554c3d56e8f45e996a51fde659f2807e"
 
 
 def python() -> str:
-    """The Python the apps run in, with KonfAI and konfai-apps: FIDOPT_APP_PYTHON, or fidopt setup's."""
-    return os.environ.get("FIDOPT_APP_PYTHON") or str(RUNNER / "venv" / "bin" / "python")
+    """The Python the apps run in, with KonfAI and konfai-apps: fidopt setup's in the sandbox, or FIDOPT_APP_PYTHON."""
+    return os.environ.get("FIDOPT_APP_PYTHON") or str(RUNNER / "sandbox")
+
+
+def asked(*arguments: str, environment: dict[str, str] | None = None, **how) -> subprocess.CompletedProcess:
+    """The apps' Python run with these arguments, outside a run: in a folder of its own, gone at the end."""
+    with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as work:
+        return subprocess.run([python(), *arguments], env={**os.environ, **(environment or {}), "FIDOPT_WORK": work}, **how)
 
 
 def ready(arguments: list[str]) -> None:
     """Refuse a run whose Python is not there, or is fidopt setup's from before an upgrade of KonfAI, before it starts."""
     if not shutil.which(arguments[0]):
         raise SystemExit(f"no Python of the apps at {arguments[0]}: run fidopt setup (or name one with FIDOPT_APP_PYTHON)")
-    if arguments[0] == str(RUNNER / "venv" / "bin" / "python"):
+    made = RUNNER / "venv" / "bin" / "python"
+    if arguments[0] in (str(RUNNER / "sandbox"), str(made)):
+        if not made.exists():
+            raise SystemExit("the apps' environment is not installed: run fidopt setup (or name a Python with FIDOPT_APP_PYTHON)")
         from importlib.metadata import distributions, version
         there = [str(p) for p in (RUNNER / "venv").glob("lib/python*/site-packages")]
         for package in ("konfai", "konfai-apps"):
@@ -78,9 +90,10 @@ def ready(arguments: list[str]) -> None:
 
 
 def _fetched_at(app: str) -> Path:
-    """Where the commit an app was last fetched at into this Hugging Face cache is kept: the one a run offline takes."""
+    """Where the commit an app was last fetched at is kept, by this Python of the apps (the sandbox has a cache of its own)
+    into this Hugging Face cache: the one a run offline takes."""
     from huggingface_hub import constants
-    key = hashlib.sha1(f"{constants.HF_HUB_CACHE}\n{app}".encode()).hexdigest()[:16]
+    key = hashlib.sha1(f"{constants.HF_HUB_CACHE}\n{python()}\n{app}".encode()).hexdigest()[:16]
     return Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "fidopt" / "fetched" / key
 
 
@@ -99,10 +112,15 @@ def commit(app: str) -> str:
     return found.parent.parent.name  # the folder of the cache its app.json is in is named by its commit
 
 
+def at(app: str, sha: str) -> str:
+    """An app's name at this commit of its repository."""
+    repository, _, entry = app.rpartition(":")
+    return f"{repository.partition('@')[0]}@{sha}:{entry}"
+
+
 def pinned(app: str) -> str:
     """A published app's name at the commit its cases run (commit)."""
-    repository, _, entry = app.rpartition(":")
-    return f"{repository.partition('@')[0]}@{commit(app)}:{entry}"
+    return at(app, commit(app))
 
 
 @functools.cache
@@ -116,9 +134,8 @@ def fetch(app: str) -> str:
         return str(local.parent) + "".join(app.partition("#")[1:])
     sha, name = commit(app), pinned(app)
     if not constants.HF_HUB_OFFLINE:
-        arguments = [python(), str(RUNNER / "app.py"), "fetch"]
-        ready(arguments)
-        if subprocess.run(arguments, env={**os.environ, "FIDOPT_APP": name}).returncode:
+        ready([python()])
+        if asked(str(RUNNER / "app.py"), "fetch", environment={"FIDOPT_APP": name}).returncode:
             raise SystemExit(f"{app} could not be fetched: what failed is said above")
         _fetched_at(app).parent.mkdir(parents=True, exist_ok=True)
         _fetched_at(app).write_text(sha)
@@ -135,7 +152,7 @@ def setup() -> None:
     """The environment of the apps (runners/venv), apart from fidopt's: konfai-apps installs an app's requirements
     there on its first run, so an app's pins never change fidopt's own packages. torch at fidopt's version, from PyPI
     (its CUDA build) on a machine with an NVIDIA GPU and PyTorch's CPU index elsewhere (TORCH_INDEX names another), with
-    the torchvision built for it; KonfAI and konfai-apps at fidopt's versions."""
+    the torchvision built for it; KonfAI and konfai-apps at fidopt's versions. Then the sandbox the apps run in."""
     import venv
     from importlib.metadata import version
     home, torch = RUNNER / "venv", version("torch").split("+")[0]
@@ -151,7 +168,31 @@ def setup() -> None:
         if subprocess.run([*pip, *arguments]).returncode:
             raise SystemExit(f"fidopt setup stopped: pip could not install {' '.join(arguments)}" + (
                 "; TORCH_INDEX names another index of torch" if "torchvision" in arguments else ""))
-    print(f"installed: check an app with 'fidopt check <repository>:<App>'; run one by hand with {home / 'bin' / 'konfai-apps'}")
+    sandbox()
+    print("installed: check an app with 'fidopt check <repository>:<App>'")
+
+
+def sandbox() -> None:
+    """Fence at the release checked here, beside the runners (runners/fence), and one start of the apps' Python in it."""
+    import io
+    import tarfile
+    import urllib.request
+    home, (release, digest) = RUNNER / "fence", FENCE
+    url = f"https://github.com/fencesandbox/fence/releases/download/v{release}/fence_{release}_Linux_x86_64.tar.gz"
+    if (platform.system(), platform.machine()) == ("Linux", "x86_64"):
+        print(f"the apps' sandbox, Fence {release}, into {home}", flush=True)
+        with urllib.request.urlopen(url, timeout=60) as answer:  # nosec B310 - a fixed https address, its content checked below
+            archive = answer.read()
+        if hashlib.sha256(archive).hexdigest() != digest:
+            raise SystemExit(f"{url} is not the archive fidopt knows: nothing of it is installed")
+        home.mkdir(exist_ok=True)
+        with tarfile.open(fileobj=io.BytesIO(archive)) as held:
+            held.extract("fence", home, filter="data")
+        (home / "python").unlink(missing_ok=True)
+        (home / "python").symlink_to(sys.base_prefix)
+    if not os.environ.get("FIDOPT_APP_PYTHON") and asked("-c", "import konfai").returncode:
+        raise SystemExit("the apps' environment is installed, and they cannot run in their sandbox on this machine: no method runs until "
+                         "they do. Its error is above, and docs.fidopt.io, Environment variables, says what it needs")
 
 
 def split(method: str) -> tuple[str, str, str]:
@@ -166,8 +207,9 @@ def split(method: str) -> tuple[str, str, str]:
 def _apps() -> dict[str, Path]:
     """Each app's app.json by the app's name (``<repository>:<App>``), the first that holds it winning: the apps of the
     folder FIDOPT_APPS names (an app being added, before its pull request: named as an app of its task's repository),
-    then those of each task's repository and the ones its apps.json names. A repository this account cannot read, or
-    not fetched before and offline, is left out, and said so."""
+    then those of each task's repository and the ones its apps.json names, each at the commit it gives there: what was
+    read before the app joined, or changed, is what runs. A repository this account cannot read, or not fetched before
+    and offline, is left out, and said so, as an app named without its commit."""
     return _apps_of(os.environ.get("FIDOPT_APPS"))  # read again when FIDOPT_APPS changes
 
 
@@ -183,8 +225,15 @@ def _apps_of(local: str | None) -> dict[str, Path]:
             print(f"fidopt: {repository} could not be read ({type(error).__name__}): its methods are left out", file=sys.stderr)
             continue
         found |= {f"{repository}:{p.parent.name}": p for p in root.glob("*/app.json")}
-        elsewhere = json.loads((root / "apps.json").read_text()) if (root / "apps.json").exists() else []
-        found |= {app: path for app in elsewhere if (path := _fetched(app))}
+        elsewhere = json.loads((root / "apps.json").read_text()) if (root / "apps.json").exists() else {}
+        elsewhere = elsewhere if isinstance(elsewhere, dict) else dict.fromkeys(elsewhere)  # names alone, as before 0.1.3
+        for app, sha in elsewhere.items():
+            if not re.fullmatch("[0-9a-f]{40}", str(sha)):
+                print(f"fidopt: the apps.json of {repository} gives no commit for {app}: it is left out", file=sys.stderr)
+            elif path := _fetched(at(app, sha)):
+                found[app] = path
+            else:
+                print(f"fidopt: {app} could not be read at its commit, {sha}: it is left out", file=sys.stderr)
     if local:
         found |= {f"{repository}:{p.parent.name}": p for p in Path(local).glob("*/app.json")
                   if (repository := REPOSITORIES.get(task(written(p))))}
@@ -571,11 +620,11 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
 
 def _launch(method: str, inputs: list[str], work: Path, gpu: str, timeout: float, more: dict | None = None) -> tuple[int, dict, Path]:
     """The method's runner with these arguments and ``more`` in its environment, on the GPU given (or none): its exit
-    code, its cost and its log. It runs with the GPU to itself: a run another process interrupted is run again once
-    the GPU is free, three times at most."""
+    code, its cost and its log. It writes in ``work`` alone (FIDOPT_WORK, which the sandbox reads), and runs with the GPU
+    to itself: a run another process interrupted is run again once the GPU is free, three times at most."""
     image = container()
     arguments, environment = started(method, gpu, image)
-    environment.update(more or {})
+    environment.update({"FIDOPT_WORK": str(work), **(more or {})})
     log = work.parent / f"{work.name}.log"
     for _ in range(3):
         exclusive(gpu)
@@ -590,7 +639,7 @@ def _launch(method: str, inputs: list[str], work: Path, gpu: str, timeout: float
         work.mkdir(parents=True)
     else:
         raise SystemExit(f"another process took GPU {gpu} during each of three runs of {method}: a run needs it to itself")
-    for path in [work, *work.rglob("*")] if image else []:  # a link the app left would make this host read what it points to: the truth, say
+    for path in [work, *work.rglob("*")]:  # a link the app left would make fidopt read what it points to, the truth say, or write there
         if path.is_symlink():
             path.unlink()
     return code, cost, log
@@ -747,8 +796,8 @@ def provenance(app: str) -> dict:
         return {}
     found = {"app_revision": commit(app)}
     with contextlib.suppress(OSError, subprocess.SubprocessError):
-        found["konfai"] = subprocess.run([python(), "-c", "import konfai; print(konfai.__version__)"], capture_output=True,
-                                         text=True, timeout=120, check=True).stdout.strip()
+        found["konfai"] = asked("-c", "import konfai; print(konfai.__version__)", capture_output=True, text=True,
+                                timeout=120, check=True).stdout.strip()
     return found
 
 

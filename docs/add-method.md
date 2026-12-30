@@ -187,6 +187,12 @@ hf upload fideus-labs/fidopt-registration bundled . --exclude "**/__pycache__/*"
 ```
 
 The description of the pull request gives how the app compares with the authors' code, and where you looked for the
-test cases in its training data. An app that stays in a repository of your own is proposed by its name, added
-to `apps.json` at the root of the task's repository. From there it goes through three stages, brought, checked and
+test cases in its training data. An app that stays in a repository of your own is proposed by its name and
+the commit to run, added to `apps.json` at the root of the task's repository:
+
+```json
+{"me/my-apps:MyMethod": "72e2a784b114dc45d8236a074314470157d45dcb"}
+```
+
+fidopt runs that commit, whatever your repository becomes: a new version is a new pull request, which changes the commit. From there it goes through three stages, brought, checked and
 accepted, as [Contributing](contributing.md) says.

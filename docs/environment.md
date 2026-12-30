@@ -21,6 +21,20 @@
 | `FIDOPT_CONTAINER` | a Docker image an app of `FIDOPT_APPS` runs in, for code this machine should not run itself (an agent's): no network, a read-only system, only its inputs and its work folder mounted; the image's `FIDOPT_APP_PYTHON` runs it: build one where fidopt is installed and `fidopt setup` was run, that variable naming the Python it made |
 | `FIDOPT_WARP_SECRET` | the maintainers' secret a test case's known warp is drawn with (`fidopt build`): without it, the test cases of a dataset with a known warp are not built, they come built from Hugging Face |
 | `FIDOPT_RESULT_IMAGES` | a folder `fidopt run` writes each result's image into, for the site's viewer: the test cases' only, never with `--dev` |
-| `FIDOPT_APP_PYTHON` | the Python the apps run in, with KonfAI and konfai-apps: the one `fidopt setup` makes (`fidopt/runners/venv`, about 6 GB that `pip uninstall fidopt` leaves: delete the folder) unless set. It may be a launcher of that Python (a sandbox, say), whose start and RAM are then left out of a run's: the app is known by its arguments and timed from the start of its process, so the launcher passes them unchanged, has others of its own, and starts the app as another process, as a script does without `exec` |
+| `FIDOPT_APP_PYTHON` | the Python the apps run in, with KonfAI and konfai-apps: the one `fidopt setup` makes (`fidopt/runners/venv`, about 6 GB that `pip uninstall fidopt` leaves: delete the folder) unless set, started in [the apps' sandbox](#the-apps-sandbox). Set, it is run as it is, without that sandbox. It may be a launcher of that Python (a sandbox of yours, say), whose start and RAM are then left out of a run's: the app is known by its arguments and timed from the start of its process, so the launcher passes them unchanged, has others of its own, and starts the app as another process, as a script does without `exec` |
 | `FIDOPT_APP_RUNNER` | the command that runs an app, with its own arguments: the `konfai-apps` beside that Python unless set; another runner of its interface, its `infer` and `download` (`konfai-edge-apps`) |
 | `FIDOPT_HF_CLIENT_ID` | the Hugging Face OAuth app a reader opens a correction with, read when the site is built (`fidopt site`); without it the site says what to upload by hand |
+
+## The apps' sandbox
+
+A method is code from Hugging Face that installs its own requirements. `fidopt run` and `fidopt check` start every one,
+the benchmark's own included, in [Fence](https://github.com/fencesandbox/fence), which `fidopt setup` brings:
+
+- **Files:** an app reads the system, its environment and the images it is given; it writes the run's folder and a cache
+  of its own (`~/.cache/fidopt/apps`). Your files, the other runs and the truth beside an image are not there.
+- **Network:** Hugging Face, GitHub, PyPI, PyTorch and Google Drive, nothing else.
+- **Credentials:** none is passed on. An app of a private repository runs from a folder (`FIDOPT_APPS`).
+
+It needs Linux on x86-64, with `bubblewrap` and `socat` (`sudo apt install bubblewrap socat`). Where a machine keeps programs
+from making a sandbox (most containers, some Ubuntu), and on macOS and Windows, a method does not run until you name its
+Python yourself, `FIDOPT_APP_PYTHON=<fidopt>/runners/venv/bin/python`: it then has your files and tokens in its reach.

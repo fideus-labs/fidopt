@@ -1,0 +1,59 @@
+#!/bin/bash
+# The Python of the apps, in Fence (https://github.com/fencesandbox/fence, brought by fidopt setup): what fidopt runs
+# every app with, unless FIDOPT_APP_PYTHON names another Python. An app is code from Hugging Face that installs its own
+# requirements: here it reads the system, its own environment and the images it is given, writes this run's folder
+# (FIDOPT_WORK) and the apps' own cache, and reaches the hosts named below. Not your files, your tokens, your other
+# programs, nor the truth beside an image. The apps alone are fenced: in Fence's PID namespace nvidia-smi lists no
+# process, and fidopt measures a run's GPU memory by it.
+set -eu
+runners=$(dirname "$(readlink -f "$0")")
+venv=$(readlink -m "$runners/venv") own=${XDG_CACHE_HOME:-$HOME/.cache}/fidopt/apps
+fail() { printf '%s\n' "$1" "To run the apps without it, with your files and tokens in their reach: FIDOPT_APP_PYTHON=$runners/venv/bin/python" >&2; exit 1; }
+[ "$(uname -sm)" = "Linux x86_64" ] || fail "the apps' sandbox runs on Linux, on x86-64"
+[ -x "$runners/fence/fence" ] || fail "the apps' sandbox is not installed: run fidopt setup"
+for tool in bwrap socat; do command -v $tool > /dev/null || fail "the apps' sandbox needs $tool: sudo apt install bubblewrap socat"; done
+[ ! -e /tmp/fence ] || fail "/tmp/fence is there: the apps would see this machine's /proc. Remove it"
+# what an app writes: this run's folder, its environment (it installs its requirements) and the apps' cache, their HOME:
+# programs outside the sandbox read yours
+writes=("${FIDOPT_WORK:?the folder an app writes in}" "$venv" "$own")
+mkdir -p "$own"
+# the Python both environments are made from (fidopt setup's link: an app can write in its own, and nothing of it runs out here)
+reads=("$runners" "$(readlink -f "$runners/fence/python")" "$HOME/.local/share/uv" ${FIDOPT_APPS:+"$FIDOPT_APPS"})
+for argument in "$@"; do case $argument in /*) [ ! -e "$argument" ] || reads+=("$argument") ;; esac; done
+links=()  # Fence mounts what a link leads to, not the link (a cache or a corpus kept on another disk), and hides /tmp
+for path in "${reads[@]}"; do [ ! -e "$path" ] || [[ $path = "$(readlink -f "$path")" && $path != /tmp/* ]] || links+=(--expose-host-path "$path"); done
+for path in "${writes[@]}"; do [ "$path" = "$(readlink -f "$path")" ] || links+=(--expose-host-path-rw "$path"); done
+shopt -s nullglob
+list() { for path in "$@"; do path=${path//\\/\\\\}; printf '"%s",' "${path//\"/\\\"}"; done; }
+policy() {
+  cat << END
+{
+  "network": {"allowedDomains": [
+    "huggingface.co", "*.huggingface.co", "*.hf.co", "github.com", "codeload.github.com", "*.githubusercontent.com",
+    "pypi.org", "files.pythonhosted.org", "download.pytorch.org", "download-r2.pytorch.org",
+    "drive.google.com", "drive.usercontent.google.com"
+  ]},
+  // the system and what is named here, nothing else of the disk; /run has the sockets of Docker and of the SSH agent.
+  // CUDA does not start unless it can name its threads in /proc: spelled by /tmp/fence, which is in the sandbox alone,
+  // it is the sandbox's own; written "/proc", Fence would mount this machine's
+  "filesystem": {
+    "defaultDenyRead": true, "denyRead": ["/run"], "allowRead": [$(list "${reads[@]}")],
+    "allowWrite": ["/tmp/fence/../../proc", $(list "${writes[@]}")]
+  },
+  // where one program is all of coreutils (Ubuntu 26.04), Fence cannot refuse chroot alone, and says so at each start
+  "command": {"acceptSharedBinaryCannotRuntimeDeny": ["chroot"]},
+  "devices": {"mode": "minimal", "allow": [$(list /dev/nvidia*)]}
+}
+END
+}
+# the apps are public: none is given a credential, an address that holds one (https://user:password@host) included
+for name in $(compgen -e); do
+  [ $name != FIDOPT_APP_SET ] || continue  # the app's own settings (max_tokens=512), which its row publishes
+  case ${name,,}=${!name} in *token*=*|*secret*=*|*password*=*|*credential*=*|*api_key*=*|*apikey*=*|*access_key*=*|ssh_auth_sock=*|*://*@*) unset "$name" ;; esac
+done
+unset HF_HOME HF_HUB_CACHE HF_XET_CACHE XDG_CACHE_HOME PIP_CACHE_DIR UV_CACHE_DIR TORCH_HOME KONFAI_DECOMPRESSED_DIRECTORY  # under HOME then
+cd "$FIDOPT_WORK"
+# Fence's sockets go in /tmp: in the run's folder, their path could pass the 108 characters a socket's may have. Its HTTP
+# proxy alone: huggingface_hub takes the SOCKS one first, and stops for want of a package
+TMPDIR=/tmp exec "$runners/fence/fence" --settings <(policy) "${links[@]}" -- \
+  /usr/bin/env -u ALL_PROXY -u all_proxy HOME="$own" TMPDIR="$FIDOPT_WORK" "$venv/bin/python" "$@"

@@ -347,6 +347,9 @@ def main() -> None:
         from .run import described, method_info
         if described(a.method) and method_info(a.method).get("device") == "cpu":
             a.gpu = "cpu"
+    for name in ("FIDOPT_APPS", "FIDOPT_DATA", "FIDOPT_WORK"):  # an app runs in a folder of its own
+        if os.environ.get(name):
+            os.environ[name] = os.path.abspath(os.environ[name])
     if os.environ.get("FIDOPT_WORK"):  # the folder every command's scratch goes under
         Path(os.environ["FIDOPT_WORK"]).mkdir(parents=True, exist_ok=True)
     if a.command == "datasets":

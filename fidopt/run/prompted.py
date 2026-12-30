@@ -52,6 +52,7 @@ import json
 import os
 import queue
 import re
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -203,11 +204,12 @@ class Session:
     be reset between cases (``reset``).
     """
 
-    def __init__(self, method: str, gpu: str, log: Path, timeout: float, modality: str):
+    def __init__(self, method: str, gpu: str, log: Path, timeout: float, modality: str, work: Path):
+        work.mkdir(parents=True, exist_ok=True)
         from . import launched, method_info, started, tree
-        self.method, self.gpu = method, gpu
+        self.method, self.gpu, self.work = method, gpu, work
         arguments, environment = started(method, gpu)
-        environment["FIDOPT_MODALITY"] = modality
+        environment |= {"FIDOPT_MODALITY": modality, "FIDOPT_WORK": str(work)}
         if box := method_info(method).get("box"):  # which box the app takes of the protocol's: "volume" or "slice"
             environment["FIDOPT_BOX"] = box
         log.parent.mkdir(parents=True, exist_ok=True)
@@ -303,16 +305,16 @@ class Session:
 _session: Session | None = None
 
 
-def _started(method: str, dataset: str, gpu: str, timeout: float) -> Session:
-    """The method's session on this GPU, started once and kept for every case of the run, on a GPU no other process
-    uses (run.exclusive)."""
+def _started(method: str, dataset: str, gpu: str, timeout: float, work: Path) -> Session:
+    """The method's session on this GPU, started once and kept for every case of the run, on a GPU no other process uses
+    (run.exclusive). ``work`` is the folder it shares with fidopt: all it is given, all it returns."""
     global _session
-    if not _session or not _session.alive or (_session.method, _session.gpu) != (method, gpu):
+    if not _session or not _session.alive or (_session.method, _session.gpu, _session.work) != (method, gpu, work):
         close()
         from . import exclusive
         exclusive(gpu)
         logs = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())) / "fidopt-logs"
-        _session = Session(method, gpu, logs / f"{slug(method)}__{dataset}.session.log", timeout, descriptor(dataset)["modalities"][0])
+        _session = Session(method, gpu, logs / f"{slug(method)}__{dataset}.session.log", timeout, descriptor(dataset)["modalities"][0], work)
     return _session
 
 
@@ -326,13 +328,30 @@ def close() -> None:
 atexit.register(close)
 
 
-def _read_mask(path: Path, image) -> tuple[np.ndarray | None, str | None]:
+def _lent(path: Path, folder: Path) -> str:
+    """The name of an image of the case, copied into ``folder``: the corpus, its truth included, is not the session's."""
+    if path.parent != folder:
+        (shutil.copytree if path.is_dir() else shutil.copyfile)(path, folder / path.name)
+    return path.name
+
+
+def _within(path: Path, folder: int | None) -> Path | str:
+    """The path as a call beside ``dir_fd=folder`` takes it: its name in the open folder, itself without one (Windows)."""
+    return path if folder is None else path.name
+
+
+def _read_mask(path: Path, image, folder: int | None = None) -> tuple[np.ndarray | None, str | None]:
     """A step's mask as an array (k, j, i), or why it cannot be read: missing, not on the image's grid, or not a
-    label map."""
-    if not path.exists():
-        return None, f"no mask at {path.name}"
+    label map. It is read from a copy the session cannot reach, and a link is refused, in the place of the mask or of its
+    folder (``folder``, open since before the session had it): it would lead to what fidopt reads, the truth say."""
     try:
-        mask = store.read(path)
+        with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as kept:
+            with open(path, "rb", opener=lambda name, flags: os.open(_within(path, folder), flags | getattr(os, "O_NOFOLLOW", 0), dir_fd=folder)) as written, \
+                    open(Path(kept) / path.name, "wb") as copy:
+                shutil.copyfileobj(written, copy)
+            mask = store.read(Path(kept) / path.name)
+    except OSError:
+        return None, f"no mask at {path.name}"
     except RuntimeError as error:
         return None, f"{path.name} cannot be read: {str(error).strip().splitlines()[-1][:120]}"
     if mask.GetNumberOfComponentsPerPixel() != 1:
@@ -378,78 +397,89 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
     instances, found = targets(truth, spacing, lesions(info), seed(case, 0))
     if not found:
         return {"targets": 0}, None
-    given = work.parent / f"{work.name}_inputs"
-    image_path = channels(case.image, info.get("channels", []), method_info(method).get("channels", []), given)
-    mask_path = case.mask
     image = store.geometry(case.image)  # the grid of the case's image: the method holds the image, not this process
     lesion = ndimage.find_objects(instances)  # each target's box, by its id: a prompt is drawn there, not on the image
     prompts = [{"id": t["id"], **first(protocol, instances, lesion[t["id"] - 1], t["id"], seed(case, t["id"])), "clicks": []}
                for t in found]
     try:
-        session = _started(method, case.dataset, gpu, timeout)
+        session = _started(method, case.dataset, gpu, timeout, work.parent / ".session")
     except RuntimeError as error:
         return {"targets": len(found), "error": str(error)}, None
     session.reset()
-    last, previous, errors, seconds, produced = np.zeros(truth.shape, np.uint16), None, [], [], 0
+    given, shared = work / "given", session.work / work.name  # made apart, then moved in whole: the method is running
+    given.mkdir()
+    image_name = _lent(channels(case.image, info.get("channels", []), method_info(method).get("channels", []), given), given)
+    mask_name = _lent(case.mask, given) if case.mask else None
+    shutil.rmtree(shared, ignore_errors=True)
+    folder = os.open(given, os.O_RDONLY) if os.open in os.supports_dir_fd else None
+    try:
+        given.rename(shared)
+        last, previous, errors, seconds, produced = np.zeros(truth.shape, np.uint16), None, [], [], 0
 
-    def placed(array: np.ndarray) -> sitk.Image:  # a map on the image's grid
-        out = sitk.GetImageFromArray(array)
-        out.SetOrigin(image.GetOrigin()), out.SetSpacing(image.GetSpacing()), out.SetDirection(image.GetDirection())
-        return out
+        def placed(array: np.ndarray) -> sitk.Image:  # a map on the image's grid
+            out = sitk.GetImageFromArray(array)
+            out.SetOrigin(image.GetOrigin()), out.SetSpacing(image.GetSpacing()), out.SetDirection(image.GetDirection())
+            return out
 
-    def keep(array: np.ndarray, name: str) -> None:  # a map on the image's grid, for the evaluation
-        sitk.WriteImage(placed(array.astype(np.uint16)), str(work / name), True)
+        def keep(array: np.ndarray, name: str) -> None:  # a map on the image's grid, for the evaluation
+            sitk.WriteImage(placed(array.astype(np.uint16)), str(work / name), True)
 
-    keep(instances, "TARGETS.mha")
-    deadline = time.monotonic() + timeout  # the case's time, its steps sharing it
-    corrects = method_info(method).get("corrections", True)  # a method that takes none is run once, scored on that mask
-    for step in range(CORRECTIONS + 1 if corrects else 1):
-        if step:
-            reached = ndimage.find_objects(last, len(found))  # each target's mask, where it is
-            for prompt in prompts:
-                click = click_of(last, instances, [lesion[prompt["id"] - 1], reached[prompt["id"] - 1]], prompt["id"])
-                if click:
-                    prompt["clicks"].append({"at": click[0], "positive": click[1]})
-        out = work / f"step{step}.nii"
-        if (left := deadline - time.monotonic()) <= 0:  # out of time: this step and the next are empty
-            error, took = f"the case took more than {timeout:g} s", 0.0
-        else:
-            error, took = session.step({"case": case.name, "step": step, "protocol": protocol, "image": str(image_path),
-                                        "modality": info["modalities"][0], "mask": str(mask_path) if mask_path else None,
-                                        "previous": str(previous) if previous else None, "out": str(out),
-                                        "targets": prompts}, left)
-        seconds.append(took)
-        mask, unread = (None, error) if error else _read_mask(out, image)
-        if mask is not None and (mask.min() < 0 or mask.max() > len(found)):  # a label that is no target's
-            mask, unread = None, f"{out.name} holds labels outside 0 to {len(found)}, its targets"
-        if mask is None:
-            errors.append(f"step {step}: {unread}")
-            mask = np.zeros(truth.shape, np.uint16)
-            out.unlink(missing_ok=True)  # the next step starts from the empty mask scored here, not the rejected one
-        else:
-            produced += 1
-            if ignore is not None:
-                mask[ignore] = 0
-        if previous:
-            previous.unlink(missing_ok=True)  # a step's mask is kept until the next has read it
-        last, previous = mask, out if out.exists() else None
-        keep(last, f"STEP{step}.mha")
-        if not session.alive:  # a method that stopped is started again for the next case; this one's steps are empty
-            errors.append("the method stopped")
-            break
-    if step < CORRECTIONS:  # the steps that did not run: the first mask again for a method that takes no correction,
-        if corrects:        # else an empty mask, and so is the map
-            last = np.zeros(truth.shape, np.uint16)
-        for later in range(step + 1, CORRECTIONS + 1):
-            keep(last, f"STEP{later}.mha")
-    clicks = {p["id"]: len(p["clicks"]) for p in prompts}
-    (work / "targets.json").write_text(json.dumps([{**t, "clicks": clicks[t["id"]]} for t in found]))
-    # the output, the site's result image: the last mask, each target at its structure's label, as the truth holds it
-    label = {name: k for k, name in lesions(info).items()}
-    shown = placed(np.array([0, *(label[t["structure"]] for t in found)], np.uint16)[last])
-    sitk.WriteImage(shown, str(work / "SEG.nii.gz"))
-    if previous:
-        previous.unlink(missing_ok=True)
+        def drop(mask: Path) -> None:
+            with contextlib.suppress(OSError):
+                os.unlink(_within(mask, folder), dir_fd=folder)
+
+        keep(instances, "TARGETS.mha")
+        deadline = time.monotonic() + timeout  # the case's time, its steps sharing it
+        corrects = method_info(method).get("corrections", True)  # a method that takes none is run once, scored on that mask
+        for step in range(CORRECTIONS + 1 if corrects else 1):
+            if step:
+                reached = ndimage.find_objects(last, len(found))  # each target's mask, where it is
+                for prompt in prompts:
+                    click = click_of(last, instances, [lesion[prompt["id"] - 1], reached[prompt["id"] - 1]], prompt["id"])
+                    if click:
+                        prompt["clicks"].append({"at": click[0], "positive": click[1]})
+            out = shared / f"step{step}.nii"
+            if (left := deadline - time.monotonic()) <= 0:  # out of time: this step and the next are empty
+                error, took = f"the case took more than {timeout:g} s", 0.0
+            else:
+                error, took = session.step({"case": case.name, "step": step, "protocol": protocol, "image": str(shared / image_name),
+                                            "modality": info["modalities"][0], "mask": str(shared / mask_name) if mask_name else None,
+                                            "previous": str(previous) if previous else None, "out": str(out),
+                                            "targets": prompts}, left)
+            seconds.append(took)
+            mask, unread = (None, error) if error else _read_mask(out, image, folder)
+            if mask is not None and (mask.min() < 0 or mask.max() > len(found)):  # a label that is no target's
+                mask, unread = None, f"{out.name} holds labels outside 0 to {len(found)}, its targets"
+            if mask is None:
+                errors.append(f"step {step}: {unread}")
+                mask = np.zeros(truth.shape, np.uint16)
+                drop(out)  # the next step starts from the empty mask scored here, not the rejected one
+            else:
+                produced += 1
+                if ignore is not None:
+                    mask[ignore] = 0
+            if previous:
+                drop(previous)  # a step's mask is kept until the next has read it
+            last, previous = mask, None if unread else out
+            keep(last, f"STEP{step}.mha")
+            if not session.alive:  # a method that stopped is started again for the next case; this one's steps are empty
+                errors.append("the method stopped")
+                break
+        if step < CORRECTIONS:  # the steps that did not run: the first mask again for a method that takes no correction,
+            if corrects:        # else an empty mask, and so is the map
+                last = np.zeros(truth.shape, np.uint16)
+            for later in range(step + 1, CORRECTIONS + 1):
+                keep(last, f"STEP{later}.mha")
+        clicks = {p["id"]: len(p["clicks"]) for p in prompts}
+        (work / "targets.json").write_text(json.dumps([{**t, "clicks": clicks[t["id"]]} for t in found]))
+        # the output, the site's result image: the last mask, each target at its structure's label, as the truth holds it
+        label = {name: k for k, name in lesions(info).items()}
+        shown = placed(np.array([0, *(label[t["structure"]] for t in found)], np.uint16)[last])
+        sitk.WriteImage(shown, str(work / "SEG.nii.gz"))
+    finally:
+        if folder is not None:
+            os.close(folder)
+        shutil.rmtree(shared, ignore_errors=True)
     row = {"protocol": protocol, "targets": len(found),
            "seconds": round(sum(seconds), 2), "step_seconds": seconds, "load_seconds": session.load_seconds,
            **{k: round(v) for k, v in session.peaks.items()}}

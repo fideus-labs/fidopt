@@ -232,7 +232,7 @@ def test_the_load_of_a_session_leaves_out_what_its_launcher_takes(tmp_path):
     launcher.chmod(0o755)
     app = ["-c", "import sys; print('fidopt: ready', flush=True); sys.stdin.read()"]
     with mock.patch.object(run, "method_info", lambda _: {}), mock.patch.object(run, "started", lambda *_: ([str(launcher), *app], dict(os.environ))):
-        session = prompted.Session("m", "cpu", tmp_path / "log", 60, "ct")
+        session = prompted.Session("m", "cpu", tmp_path / "log", 60, "ct", tmp_path)
     session.close()
     assert session.load_seconds < 0.8
 
@@ -264,13 +264,50 @@ def test_a_method_that_stops_fails_its_steps_not_the_run(stand_in):
     assert row["dice"] == 0 and "the method stopped" in (row.get("error", "") + row.get("step_errors", ""))
 
 
+def test_a_session_that_links_to_the_truth_has_no_mask(stand_in, tmp_path):
+    """What it returns is read outside the sandbox, where the link would lead to the truth; and the corpus is not named to it."""
+    case, scratch = stand_in
+    script = scratch.parent / "stand_in" / "stand_in.py"
+    script.write_text(script.read_text().replace("for line in sys.stdin:\n", f"""for line in sys.stdin:
+    asked = json.loads(line)
+    assert {str(case.folder)!r} not in line
+    import os
+    os.symlink({str(case.folder / "truth" / "labels.ome.zarr")!r}, asked["out"])
+    print("fidopt: done", flush=True)
+    continue
+"""))
+    (scratch / "links").mkdir(parents=True)
+    row, _ = scored("stand_in", case, scratch / "links", 60, "box")
+    assert row["error"].startswith("step 0: no mask at step0.nii")
+
+
+def test_a_session_that_puts_a_link_in_place_of_its_folder_reads_and_deletes_nothing_there(stand_in, tmp_path):
+    case, scratch = stand_in
+    (elsewhere := tmp_path / "elsewhere").mkdir()
+    mask = sitk.Cast(store.read(case.folder / "truth" / "labels.ome.zarr") > 0, sitk.sitkUInt8)  # read, it would score
+    sitk.WriteImage(mask, str(elsewhere / "step0.nii"))
+    script = scratch.parent / "stand_in" / "stand_in.py"
+    script.write_text(script.read_text().replace("for line in sys.stdin:\n", f"""for line in sys.stdin:
+    import os
+    folder = os.path.dirname(json.loads(line)["out"])
+    if not os.path.islink(folder):
+        os.rename(folder, folder + ".kept")
+        os.symlink({str(elsewhere)!r}, folder)
+    print("fidopt: done", flush=True)
+    continue
+"""))
+    (scratch / "folder").mkdir(parents=True)
+    row, _ = scored("stand_in", case, scratch / "folder", 60, "box")
+    assert row["error"].startswith("step 0: no mask at step0.nii") and (elsewhere / "step0.nii").exists()
+
+
 def test_a_step_that_times_out_stops_the_session_and_fails_its_case_steps_not_the_next_case(stand_in):
     case, scratch = stand_in
     script = scratch.parent / "stand_in" / "stand_in.py"
     script.write_text(script.read_text().replace("for line in sys.stdin:\n", "import time\nfor line in sys.stdin:\n    time.sleep(3)\n"))
     work = scratch / "slow"
     work.mkdir(parents=True)
-    prompted._started("stand_in", case.dataset, "cpu", 60)  # its start has its own limit, which a busy machine would pass
+    prompted._started("stand_in", case.dataset, "cpu", 60, scratch / ".session")  # its start has its own limit, which a busy machine would pass
     row, final = scored("stand_in", case, work, 1, "box")
     assert row["error"].startswith("step 0: no answer after") and row["dice_steps"] == [0.0] * (prompted.CORRECTIONS + 1)
     assert not sitk.GetArrayFromImage(final).any()  # the map of a case that stopped is empty
@@ -319,7 +356,7 @@ def test_a_rejected_mask_is_not_the_next_step_s_last_mask(stand_in, monkeypatch)
     given = scratch / "previous.txt"  # the last mask each step is handed
     script.write_text(script.read_text().replace(
         "    m = json.loads(line)\n", f"    m = json.loads(line)\n    open({str(given)!r}, 'a').write(str(m['previous']) + '\\n')\n"))
-    monkeypatch.setattr(prompted, "_read_mask", lambda path, image: (None, "rejected"))
+    monkeypatch.setattr(prompted, "_read_mask", lambda path, image, folder: (None, "rejected"))
     work = scratch / "rejected"
     work.mkdir(parents=True)
     row, _ = prompted.produce("stand_in", case, work, "cpu", 30, "click")

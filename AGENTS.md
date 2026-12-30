@@ -22,7 +22,7 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
 - `fidopt/runners/` — the runners of the apps (`app.py` for the three tasks, `serve.py` for a prompted app), which run the
   methods. Skills: `add-method`, `wrap-method`, `verify-method`, and KonfAI's `konfai-port`.
 - The apps on Hugging Face, `fideus-labs/fidopt-registration`, `fidopt-segmentation`, `fidopt-synthesis`: a method is
-  an app, named as konfai-apps names it, and its `app.json` says what the benchmark must know of it. At the root of each, `apps.json` names the apps kept in other repositories, and `methods/screening.json` is the
+  an app, named as konfai-apps names it, and its `app.json` says what the benchmark must know of it. At the root of each, `apps.json` names the apps kept in other repositories, each at the commit that runs, and `methods/screening.json` is the
   screening of published methods.
 - `fidopt/` — `corpus/` (the datasets: reading, building and correcting them), `run/` (running and checking a method),
   `evaluation/` (the scorer), `boards/` (the published rows and the tables), `site/` and `web/` (fidopt.io). A new module

@@ -20,8 +20,8 @@ Everything is decided on Hugging Face, by who maintains the repository: the site
 
 1. **Brought.** The pull request is open. Nothing runs yet.
 2. **Checked.** A maintainer has read what was brought and checked that it runs. A method is somebody else's code:
-   it is read before it is run (`konfai-apps check`, `fidopt check METHOD`), and run as every method is, without
-   network and without the annotations. A dataset is built (`fidopt build`) with `"unofficial": true` in its
+   it is read before it is run (`konfai-apps check`, `fidopt check METHOD`), and run as every method is, in the
+   [apps' sandbox](docs/environment.md#the-apps-sandbox) and without the annotations. A dataset is built (`fidopt build`) with `"unofficial": true` in its
    descriptor: it is on the site, tagged unofficial, and ranked on the research board only.
 3. **Accepted.** The pull request is merged. The maintainers run the method on the datasets it applies to, on a
    reference machine, and it is ranked as every other. `"unofficial"` leaves a dataset's descriptor, and it joins the
