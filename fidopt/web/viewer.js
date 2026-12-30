@@ -641,10 +641,10 @@ function viewWords() {
 }
 
 // `then`: what the viewer does with the case, show it unless told.
-function openViewer(dataset, pair, method = "identity", then = show) {
+function openViewer(dataset, pair, method = "identity", then = show, at = null) {
   const set = SETS[dataset], changed = look.dataset !== dataset;
   look.dataset = dataset;
-  look.at = null;
+  look.at = at;
   look.direct = then !== show;
   look.index = Math.max(0, set.cases.findIndex(c => slug(c) === slug(pair ?? "")));  // named as a link or as an address names it
   if (!pick("look-dataset").options.length)

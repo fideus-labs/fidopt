@@ -69,7 +69,7 @@ function onRemark(button) {
   const [dataset, i] = button.dataset.remark.split("|"), r = SETS[dataset].scout[i], [low, high] = r.box, at = {mm: low.map((v, a) => (a < 2 ? -1 : 1) * (v + high[a]) / 2), size: Math.max(...high.map((v, a) => v - low[a]))};  // LPS to RAS
   if ("report" in button.dataset) return readReport(dataset, r);
   const [kind] = "correct" in button.dataset ? drawable(dataset) : [];
-  openViewer(dataset, r.case, r.method, () => { look.at = at; kind ? retouch(kind, at, r) : show(); });
+  openViewer(dataset, r.case, r.method, kind ? () => retouch(kind, at, r) : show, at);
 }
 function onShot(button) {
   const image = button.closest("figure").querySelector("img");

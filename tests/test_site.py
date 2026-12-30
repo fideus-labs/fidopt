@@ -434,11 +434,12 @@ def test_no_script_takes_the_name_of_another_s_function():
 
 
 def test_a_table_kept_and_what_beats_the_leader_name_each_method_as_it_ran(drawn_data):
-    """csvOf gives the version a line's results are of, not the method's now; beyond names a method once, by its best run."""
+    """csvOf gives the version a line's results are of, not the method's now; beyond names a method once, by its best run
+    over at least half of the structures."""
     content = json.loads(drawn_data)
     run = lambda method, value, version, **more: {**line(method, value), "rank": None, "version": version, **more}
     content["datasets"]["SetA"] = {**plain(content, "registration"), "title": "SetA", "admitted": True, "previews": {}, "board": [
-        {**line("alpha", 3.0, 1.0, [1, 1]), "version": "1.0"}, run("beta", 2.0, "2.0"), run("beta", 1.5, "2.1", machine="other"), run("pi", 2.5, "3.0")]}
+        {**line("alpha", 3.0, 1.0, [1, 1]), "version": "1.0"}, run("beta", 2.0, "2.0"), run("beta", 1.5, "2.1", machine="other"), run("pi", 2.5, "3.0"), run("beta", 1.2, "2.2", coverage=[1, 5])]}
     csv, best = value(json.dumps(content), '[csvOf(["SetA"]).split("\\n").map(l => l.split(",").slice(1, 3).join(" ")), beyond("SetA")]')
     assert csv[1:5] == ["alpha 1.0", "beta 2.0", "beta 2.1", "pi 3.0"]
     assert best.count("beta") == 1 and "1.5" in best and "pi" in best

@@ -87,10 +87,11 @@ function answer(lines, dataset, over) {
 // least half of the structures, or a method of one organ would beat them all. Another run of a method ranked here is none.
 function beyond(d) {
   const key = mainMetric(d), lines = ranked(d), better = METRIC[key].better, best = Math.max(...lines.map(l => better * l[key]));
-  const says = l => { const [has, of] = l.coverage ?? [1, 1]; return 2 * has < of ? "" : `<p class="answer"><b>${esc(named(l.method, d)[0])}</b> has a better ${esc(label(key, d))}, ${shown(key, l[key])}, `
+  const covers = l => l.coverage ?? [1, 1], half = l => { const [has, of] = covers(l); return 2 * has >= of; };
+  const says = l => { const [has, of] = covers(l); return `<p class="answer"><b>${esc(named(l.method, d)[0])}</b> has a better ${esc(label(key, d))}, ${shown(key, l[key])}, `
     + (has < of ? `over the ${has} structures of ${of} it writes: the ranking asks for all of them.</p>` : `and is not ranked: ${why(d, l)}.</p>`); };
-  return SETS[d].board.filter(l => l.rank == null && l.cases === l.of && l[key] != null && better * l[key] > best && !lines.some(o => o.method === l.method))
-    .sort((a, b) => better * (b[key] - a[key])).filter((l, i, all) => all.findIndex(o => o.method === l.method) === i).map(says).filter(Boolean).slice(0, 2).join("");
+  return SETS[d].board.filter(l => l.rank == null && l.cases === l.of && half(l) && l[key] != null && better * l[key] > best && !lines.some(o => o.method === l.method))
+    .sort((a, b) => better * (b[key] - a[key])).filter((l, i, all) => all.findIndex(o => o.method === l.method) === i).slice(0, 2).map(says).join("");
 }
 
 const howToRead = () => `<a href="${DOCS("read", "read-a-line")}" rel="noopener">How to read a line</a>.`;
