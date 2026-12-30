@@ -47,14 +47,14 @@ import huggingface_hub
 
 from .. import __version__
 from ..boards import published, tables
-from ..corpus import structures, truth, LEADERBOARDS, admitted, common, dataset_file, datasets, descriptor, licenses, restriction, slug, task, tracks
+from ..corpus import truth, LEADERBOARDS, admitted, common, dataset_file, datasets, descriptor, licenses, restriction, slug, task, tracks
 from ..run import applies, method_info, methods, refusal, split
 from ..run.prompted import PROTOCOLS, protocols
 from . import api, as_markdown
 
 ROW = (*api.SCORES, "error", "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
 WEB = Path(__file__).parents[1] / "web"
-SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "contribute.js", "app.js")
+SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "contribute.js", "scout.js", "retouch.js", "game.js", "app.js")
 # The libraries the app loads and the fonts the pages are set in, served by the site itself, so that no script of another
 # host runs where a reader's Hugging Face token is kept, and no reader is known to another host: {their path on
 # cdn.jsdelivr.net: their sha256}. Each is served at its path without @ or + (served), which Cloudflare would redirect
@@ -111,12 +111,12 @@ def data() -> dict:
     sets = {}
     with ThreadPoolExecutor(8) as pool:  # the files read below of each dataset, one request each: together, not one by one
         list(pool.map(lambda asked: dataset_file(*asked), itertools.product(datasets(), (LEADERBOARDS, "thumb.webp", "checksums.json", "alignment/checked.json"))))
-    shown, seen = methods(), published.images()
+    shown, seen, remarks = methods(), published.images(), published.remarks()
 
     def shown_line(key: tuple[str, str], line: dict, rows: dict, dataset: str, board: str) -> dict:
         """A line of a board as the pages read it: its rows by case, each saying whether its result's image can be looked at."""
         (method, machine), at = key, f"{key[1]}/{slug(key[0])}/{board}"
-        return {"method": method, "machine": machine, **line, "notes": tables.notes(method, dataset), "rows": {
+        return {"method": method, "machine": machine, "version": " + ".join(sorted({row["version"] for row in rows.values() if row.get("version")})), **line, "notes": tables.notes(method, dataset), "rows": {
             case: {**{k: row[k] for k in ROW if k in row}, **({"image": True} if f"{at}/{case.replace('/', '__')}" in seen else {})}
             for case, row in rows.items()}}
 
@@ -137,14 +137,13 @@ def data() -> dict:
                       "board": board, "applicable": [m for m in shown if applies(m, name) and not protocols(m)],
                       "saw": [m for m in shown if "trained_on" in (refusal(m, name) or "")],  # kept off it: their weights saw its cases
                       "ignore": any(k.endswith("ignore") for k in (descriptor(info["from"]["dataset"]) if "from" in info else info)["source"]["layout"])}  # a region neither map is scored in
+        # a ground truth corrected since is not the one Scout read
+        folders = {case.replace("/", "__"): case for case in info["cases"]}  # a remark names its case as its folder does
+        read = [{**r, "case": folders[r["case"]]} for r in remarks if r["dataset"] == name and r["case"] in folders and not (r["truth"] and any(v["date"] >= r["date"] for v in truth.versions(info)))]
+        if read:
+            sets[name]["scout"] = [{k: v for k, v in r.items() if k != "dataset"} for r in read]
         if info.get("alignment", "provider") != "provider" and (n := tables.redone(name, info["cases"])):
             sets[name]["redone"] = n
-        if task(info) == "segmentation" and (labels := info.get("truth", {}).get("labels")):
-            # each truth id written under the id the app gives that structure, for the browser's evaluation: a structure
-            # the app writes as several ids (a merge) is left out, the truth holds it as one
-            sets[name]["matched"] = {app: {i: ids[0] for i, ids in structures.match(labels, terms).items() if len(ids) == 1}
-                                     for app in {split(m)[0] for m in sets[name]["applicable"]}
-                                     if (terms := method_info(app).get("labels"))}
         # the board of each protocol prompted methods ran under on it (prompted.py): their lines, never the board's
         prompts = {}
         for p in PROTOCOLS:  # each line with its cases' rows, as a board's: the viewer draws their result images
@@ -335,7 +334,9 @@ USES = ["Which method to use for a registration, segmentation or synthesis probl
         "A test set for biomedical images: each dataset's license, its source and who made its annotations.",
         "How to run a method at the benchmark's settings: each method's page gives the command of its KonfAI app.",
         "How a method of your own compares with the published ones: `pip install fidopt`, score it on a dataset's "
-        f"development cases, then read the leaderboard ({DOCS}evaluate.html)."]
+        f"development cases, then read the leaderboard ({DOCS}evaluate.html).",
+        "How to do it from an assistant: KonfAI's MCP server reads these leaderboards and scores a method on them (`pip install "
+        "konfai-mcp`, https://github.com/fideus-labs/KonfAI/tree/main/konfai-mcp), with the tools `fidopt_catalog`, `fidopt_table` and `fidopt_run`."]
 HOW = (f"Every page is plain HTML, and Markdown for a request with `Accept: text/markdown` (or at `index.md` beside "
        f"it). The same data is JSON in the API, {SITE}{api.ROOT}/index.json, described by {SITE}openapi.json (OpenAPI "
        f"3.1) and named by {SITE}.well-known/api-catalog. Start from a task's page, {SITE}registration/, "

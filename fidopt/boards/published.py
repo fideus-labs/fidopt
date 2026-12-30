@@ -11,6 +11,9 @@ method's in ``<dataset>.<protocol>.json`` (prompted.py), its lines' dataset name
 rows: an agent sees its method beside the baselines without publishing anything. ``fidopt publish`` sends those files,
 and ``--drop`` removes them once the hub holds them. A folder named by $FIDOPT_RESULTS stands alone: tuning's and the
 tests' rows are never mixed with the benchmark's.
+
+KonfAI Scout's reports, a vision model's reading of a result, are beside the scores under
+``scout/<machine>/<method>/<dataset>.scout/<case>[--<structure>]/`` (``remarks``).
 """
 import functools
 import json
@@ -18,6 +21,7 @@ import os
 import shutil
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import huggingface_hub
@@ -32,6 +36,8 @@ TASKS = ("registration", "segmentation", "synthesis")
 EVALUATIONS = "evaluations"
 #: The most paths the hub answers for in one request: it refuses 1000 parameters
 ASKED = 900
+#: How grave KonfAI Scout says a remark is (konfai_scout/report.py)
+SEVERITIES = ("minor", "moderate", "major", "critical")
 #: The row's values kept as columns of a line, beside the row itself: its measures and costs, then what dates it.
 NUMBERS = ("dice", "sdice", "dice_first", "dice_auc", "sdice_auc", "hd95", "tre", "sdlogj", "mae", "psnr", "ssim", "rtre", "seg_dice", "seg_hd95", "folds",
            "seconds", "ram_mb", "vram_mb")
@@ -123,6 +129,55 @@ def images() -> set[str]:
         print(f"fidopt: the results' images could not be read ({type(error).__name__}: {error})", file=sys.stderr)
         return set()
     return kept
+
+
+def remarks() -> list[dict]:
+    """What KonfAI Scout found wrong in the published results, or in the ground truth they are scored against
+    (``truth``), the gravest first: each remark it stands behind that has a place, ``box`` (its two corners, LPS). None
+    of a repository that cannot be read, which is said, nor beside rows kept apart."""
+    found = []
+    if kept_apart():
+        return found
+    for repository in REPOS.values():
+        try:
+            at = _head(repository)
+            paths = [entry.path for entry in huggingface_hub.HfApi().list_repo_tree(repository, "scout", recursive=True, revision=at, repo_type="dataset")
+                     if entry.path.endswith("/report.json")]
+            with ThreadPoolExecutor(8) as pool:
+                files = list(pool.map(lambda path: _download(repository, path, at), paths))
+            for path, file in zip(paths, files):
+                try:
+                    report = json.loads(file.read_text())
+                    _, _, method, folder, case, _ = path.split("/")
+                    case, _, structure = case.partition("--")
+                    found += [{"dataset": folder.removesuffix(".scout"), "case": case, "method": unslug(method), "structure": structure,
+                               "date": report["created_at"][:10], "truth": o["defect"] == "reference_error", "severity": o["severity"], "confidence": o["confidence"],
+                               "defect": o["defect"], "text": o["description"], "report": f"{repository}/resolve/main/{path.removesuffix('/report.json')}", "id": o["id"],  # its pictures are beside it
+                               "box": [o["box_mm"]["min"], o["box_mm"]["max"]]}
+                              for o in report["observations"] if o["kind"] != "measured_property" and o["confidence"] >= 0.5 and o.get("box_mm")]
+                except (AttributeError, KeyError, TypeError, ValueError) as error:  # this one alone is left out
+                    print(f"fidopt: KonfAI Scout's report {path} is not written as one ({type(error).__name__}): it is not shown", file=sys.stderr)
+        except huggingface_hub.errors.EntryNotFoundError:  # no report there
+            continue
+        except Exception as error:  # the network, a missing token
+            print(f"fidopt: KonfAI Scout's reports of {repository} could not be read ({type(error).__name__}): they are not shown", file=sys.stderr)
+    return sorted(found, key=lambda r: (-SEVERITIES.index(r["severity"]) if r["severity"] in SEVERITIES else 1, -r["confidence"]))
+
+
+def answers() -> list[dict]:
+    """What readers answered to KonfAI Scout's remarks, merged on the results repository: ``said`` is right, wrong, or
+    other when something is wrong there, but in the other one of the result and the ground truth (scout.js). A reader
+    counts once a remark, by their last answer; one not signed in is known by their browser (``reader``)."""
+    at, repository = _head(REPOS["open"]), REPOS["open"]
+    try:
+        paths = sorted(entry.path for entry in huggingface_hub.HfApi().list_repo_tree(repository, "scout/answers", revision=at, repo_type="dataset"))
+    except huggingface_hub.errors.EntryNotFoundError:  # nobody answered yet
+        return []
+    last = {}
+    for path in paths:  # named by their date
+        sent = json.loads(_download(repository, path, at).read_text())
+        last |= {(sent["by"] or sent.get("reader") or path, a["report"], a["id"], a["date"]): a for a in sent["answers"]}
+    return list(last.values())
 
 
 def _read(path: Path | None, *columns: str) -> list[dict]:

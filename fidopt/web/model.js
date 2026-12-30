@@ -113,8 +113,11 @@ const REGION = {head: /^head|brain|cortex|tongue|eye|orbit/, thorax: /thorax|lun
                 pelvis: /pelvis|prostate|whole body/, spine: /spine/, limbs: /limbs|knee|hand/, cell: /^cell/};
 // The structures a dataset's labels name, in words: "kidney left".
 const structuresOf = d => typeof SETS[d].truth?.labels === "object" ? Object.values(SETS[d].truth.labels).map(n => n.replaceAll("_", " ")) : [];
-// The words a dataset is found by: its name, its anatomy, its images and its structures.
-const wordsOf = d => { const set = SETS[d]; return `${d} ${set.title} ${set.anatomy.join(" ")} ${set.modalities.join(" ")} ${structuresOf(d).join(" ")}`.toLowerCase(); };
+// The words a dataset is found by: its name, its anatomy, its images and its structures. A leaderboard of registrations is found by its
+// structures only when no other holds the words (narrowed): they check it, a pelvis's labels can hold a lung.
+// A word typed, as it is looked for: lungs finds lung, nuclei finds nucleus, synthetic finds synthesis.
+const stem = word => word.replace(/^synth.*/, "synth").replace(/(?<=....)(ies|ei|eus|ae)$|(?<=...)s$/, "");
+const wordsOf = (d, deep = true) => { const set = SETS[d]; return `${d} ${set.title} ${set.anatomy.join(" ")} ${set.modalities.join(" ")} ${deep ? structuresOf(d).join(" ") : ""}`.toLowerCase(); };
 // The grades of what a board ranks: its labels and landmarks, not the other label sets it only shows.
 const rankedGrades = d => ["labels", "landmarks", "target"].map(k => SETS[d].truth.quality?.[k]).filter(Boolean);
 // Do its terms let anyone use it, whatever the use (its corpus repository follows).
@@ -186,15 +189,15 @@ function appOf(method) {
   const set = (info.set ?? []).filter(x => !x.includes("{")), gpu = info.device === "gpu";
   const pair = (info.task ?? "registration") === "registration", masks = info.masks === "required";
   const register = pair && String(info.dimensions) !== "2";
-  const prompts = info.protocols?.length ? ["points.fcsv"] : [], files = !pair ? ["image.nii.gz", ...prompts]
-    : ["fixed.nii.gz", "moving.nii.gz", ...(masks ? ["fixed_mask.nii.gz", "moving_mask.nii.gz"] : [])];
+  const prompts = info.protocols?.length ? ["points.fcsv"] : [], kind = String(info.dimensions) === "2" ? "png" : "nii.gz", files = !pair ? [`image.${kind}`, ...prompts]
+    : [`fixed.${kind}`, `moving.${kind}`, ...(masks ? ["fixed_mask.nii.gz", "moving_mask.nii.gz"] : [])];
   const run = register ? `impact-reg-konfai register ${method} -f fixed.nii.gz -m moving.nii.gz${masks ? " --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz" : ""}`
     : `konfai-apps infer ${method} ${files.map(f => `-i ${f}`).join(" ")}`;
   return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`, pip: register ? "impact-reg-konfai" : "konfai-apps",
           command: `${run} -o out${gpu ? " --gpu 0" : ""}${set.map(x => ` --set=${x}`).join("")}`,
-          python: `from pathlib import Path\nfrom konfai_apps import KonfAIApp\n\napp = KonfAIApp(\n    "${method}",\n    download=False,\n    force_update=False,\n)\n`
-            + `app.infer(\n    [${files.map(f => `[Path("${f}")]`).join(", ")}],\n    output=Path("out"),${gpu ? " gpu=[0]," : ""}`
-            + `${set.length ? `\n    config_overrides=${JSON.stringify(set)},` : ""}\n)`};
+          python: `from pathlib import Path\nfrom konfai_apps import KonfAIApp\n\nif __name__ == "__main__":  # its workers import this file\n    app = KonfAIApp("${method}", download=False, force_update=False)\n`
+            + `    app.infer(\n        [${files.map(f => `[Path("${f}")]`).join(", ")}],\n        output=Path("out"),${gpu ? " gpu=[0]," : ""}`
+            + `${set.length ? `\n        config_overrides=${JSON.stringify(set)},` : ""}\n    )`};
 }
 // Methods: a KonfAI app, "<repository>:<App>", or one of its presets, "<repository>:<App>#<preset>". A line that names
 // a revision of the repository ("<repository>@<revision>:<App>") is of the same app.

@@ -4,7 +4,12 @@ const HOME = document.title;
 let drawn = "", from = null;  // `from`: the last page drawn that was not a dataset's, the section a dataset's page lights
 let built = true;  // the page is still the one the build drew: home, under the official board
 let due = false;  // the page asked for last waits to be drawn: the viewer, which takes its address meanwhile, asks for it again as it closes
-async function route() {
+const depths = new Map();  // how far each page was read, by its address: Back finds it there
+let traversed = false;
+window.navigation?.addEventListener("navigate", event => { depths.set(location.href, window.scrollY); traversed = event.navigationType === "traverse"; });
+async function route(event) {
+  const read = traversed ? depths.get(location.href) : 0;
+  if (event?.oldURL && pick("look").open && !lose()) return history.pushState(null, "", event.oldURL);  // Back, on a drawing the reader keeps
   let address = location.hash;
   try { address = decodeURIComponent(address); } catch {}  // a stray % is read as it is: the page of that name is missing
   const [path, board] = address.split("?");
@@ -18,6 +23,7 @@ async function route() {
   // Back, or another address, while one is looked at: closed before the wait for the rows, during which its own close would put the former address back
   if (!looked && pick("look").open) { look.origin = location.hash; pick("look").close(); }
   if (due) {
+    const listing = of => ["", "filter"].includes(of?.split("/")[1]), same = drawn?.startsWith(`${page}/`) && listing(drawn) && listing(key) && pick("filters"), sought = same && pick("find")?.value, held = same && document.activeElement?.closest("#page a")?.firstChild?.textContent;  // a filter or an order chosen: what was typed stays, and the place in the page
     if (page === "dataset") boardsRead(name);
     const asked = location.hash, unread = (page === "dataset" || needsRows(page, name, part)) && await rowsRead();
     if (!due || location.hash !== asked) return;  // drawn meanwhile, or the reader went elsewhere
@@ -34,10 +40,13 @@ async function route() {
     pick("nav").innerHTML = topnav(page === "dataset" && from === "datasets" ? "datasets" : page);
     pick("nav").classList.remove("open");
     pick("menu").setAttribute("aria-expanded", "false");
-    if (!kept) window.scrollTo(0, 0);
+    if (!kept && !same) window.scrollTo(0, read ?? 0);
+    if (!kept && !same && event) { const top = pick("page").querySelector("h1"); top.tabIndex = -1; top.focus({preventScroll: true}); }  // a screen reader says the page it is on
     document.title = page === "home" ? HOME : `${pick("page").querySelector("h1").firstChild.textContent} · fidopt`;
     if (name === "filter") toShown();
     afterDraw(page, name, part, pair);
+    if (sought && pick("find")) { pick("find").value = sought; pick("find").oninput(); }
+    if (held) ([...pick("page").querySelectorAll("a.chip, nav a")].find(a => a.checkVisibility() && a.firstChild?.textContent === held) ?? pick("page").querySelector("#filters summary"))?.focus({preventScroll: true});
   }
   if (looked) openViewer(name, pair, method);
 }
@@ -71,18 +80,23 @@ async function afterDraw(page, name, part, pair) {
   const at = page === "dataset" ? (part === "truth" && pair ? "correcting" : part)
     : null;
   if (at) pick(at)?.scrollIntoView();
+  restoreDraft();
   sortable();
   if (page === "home") { drawGrid(); turn(); }
-  const proposed = pick("corrections");  // read from Hugging Face, a request or more each: once they are near the screen
-  if (proposed) new IntersectionObserver((seen, watch) => { if (seen.some(at => at.isIntersecting)) { watch.disconnect(); drawCorrections(); } },
-    {rootMargin: "400px"}).observe(proposed);
-  const find = pick("find");  // the datasets page's search: the cards whose words hold every word typed
+  for (const [id, draw] of [["corrections", drawCorrections], ["repairers", drawRepairers]])  // read from Hugging Face, a request or more each: once they are near the screen
+    if (pick(id)) new IntersectionObserver((seen, watch) => { if (seen.some(at => at.isIntersecting)) { watch.disconnect(); draw(); } },
+      {rootMargin: "400px"}).observe(pick(id));
+  const find = pick("find");  // the search of the datasets and of the methods: the cards whose words hold every word typed
   if (find) find.oninput = () => {
-    const words = typed(find.value);
+    const words = typed(find.value).map(stem);
+    pick("page").classList.toggle("sought", words.length > 0);  // the numbers beside a filter or a task count every card
     let n = 0;
-    for (const card of pick("sets")?.children ?? []) n += !(card.hidden = !words.every(w => card.dataset.find.includes(w)));
+    for (const card of document.querySelectorAll("#page [data-find]")) n += !(card.hidden = !words.every(w => [w, w.replaceAll("-", "")].some(x => card.dataset.find.includes(x))));
     pick("found").textContent = n;
+    pick("nothing").hidden = n > 0 || !words.length;
   };
+  const clear = document.querySelector("[data-clear]");
+  if (clear && find) clear.onclick = () => { find.value = ""; find.oninput(); find.focus(); };
   const measure = pick("pair-metric");
   if (measure) measure.onchange = () => { pick("pairs").innerHTML = pairTable(name, measure.value); };
 }
@@ -192,7 +206,7 @@ document.addEventListener("input", event => {
   const {task, values} = input.dataset, words = typed(input.value), list = shownBy(input);
   for (const card of document.querySelectorAll("#page .challenge")) card.hidden = !list.includes(card.dataset.dataset);
   const at = (path, board) => galleryLink(task, path.split("/")[3]?.split("+") ?? [], words) + (board ? `?${board}` : "");
-  for (const a of pick("filters").querySelectorAll("search a, p.small a")) a.setAttribute("href", at(...a.getAttribute("href").split("?")));
+  for (const a of document.querySelectorAll("#filters a, #page .browse .under a")) a.setAttribute("href", at(...a.getAttribute("href").split("?")));
   pick("shown").outerHTML = shownLine(task, list, words.length > 0 || values.split("+").some(v => v !== "all"));
   history.replaceState(null, "", at(`#/${task}/filter/${values}`, location.hash.split("?")[1]));
   drawn = "";  // the address moved without the router: the next one draws its page
@@ -216,12 +230,12 @@ document.addEventListener("click", event => {
   ticked(inTask);
 });
 // The window over the page, a method's run box in it: the one asked for as it was left, or a new one. A box whose run
-// is asked or goes on, or whose result waits (konfai-jobs, viewer.js), stays behind it; any other leaves.
+// goes on, or whose result waits (konfai-jobs, viewer.js), stays behind it; any other leaves.
 const boxOf = html => document.createRange().createContextualFragment(html).firstElementChild;
-const goesOn = app => app && ("asked" in app.dataset || app.running || document.querySelector("konfai-jobs")?.has(app));
-function inWindow(name, config, way, focus) {
-  const over = pick("over"), boxes = [...over.querySelectorAll(".run")], at = {method: name, config, way};
-  const box = boxes.find(box => Object.keys(at).every(key => !at[key] || box.dataset[key] === at[key])) ?? boxOf(runBox(name, config, way, true));
+const goesOn = app => app && (app.running || document.querySelector("konfai-jobs")?.has(app));
+function inWindow(name, config, focus) {
+  const over = pick("over"), boxes = [...over.querySelectorAll(".run")], at = {method: name, config};
+  const box = boxes.find(box => Object.keys(at).every(key => !at[key] || box.dataset[key] === at[key])) ?? boxOf(runBox(name, config, true));
   for (const other of boxes) {
     if (other === box) continue;
     if (goesOn(other.querySelector("konfai-app"))) { other.hidden = true; continue; }
@@ -231,32 +245,44 @@ function inWindow(name, config, way, focus) {
   box.hidden = false;
   if (!box.isConnected) {
     over.append(box);
-    if (way === "edge") edge(box.querySelector(".edge")).catch(error => { box.querySelector("[data-edge-line]").textContent = failed(error); });
+    if ("edge" in box.dataset) edge(box.querySelector(".edge")).catch(error => { box.querySelector("[data-edge-line]").textContent = failed(error); });
   }
   over.ariaLabel = box.querySelector("h2").textContent;
   if (!over.open) over.showModal();
   if (focus) box.querySelector(focus).focus();
 }
-// A method's run box: another preset, another way to run it. Its picture stays as the reader
-// left it. The line over the picture follows the reader's hand.
-document.addEventListener("click", event => {
-  const pressed = event.target.closest(".run button:is([data-config], [data-way])");
-  if (!pressed) return;
-  const box = pressed.closest(".run"), key = "config" in pressed.dataset ? "config" : "way", {method, config, way} = {...box.dataset, ...pressed.dataset};
-  if (box.closest("dialog") || way === "edge") return inWindow(method, config, way, `button.on[data-${key}]`);  // a run outlives the page it is asked from
-  const next = boxOf(runBox(method, config, way));
+// A method's run box: another preset, the app at work in the window, and there what scores it too. Its picture stays as
+// the reader left it. The line over the picture follows the reader's hand.
+document.addEventListener("change", event => {
+  const select = event.target.closest(".run .which"), box = select?.closest(".run");
+  if (!box) return;
+  if (box.closest("dialog")) return inWindow(box.dataset.method, select.value, ".which");
+  const next = boxOf(runBox(box.dataset.method, select.value));
   next.querySelector(".scene")?.replaceWith(box.querySelector(".scene"));
   box.replaceWith(next);
-  next.querySelector(`button.on[data-${key}]`).focus();
+  next.querySelector(".which").focus();
 });
-// The box that runs a method in the browser (viewer.js, edge): KonfAI Edge's block, given a case of a dataset.
+const useAs = (box, use) => {
+  const app = box.querySelector("konfai-app"), buttons = box.querySelectorAll("[data-use]");
+  if (!app || app.running || !buttons.length) return;
+  for (const button of buttons) button.setAttribute("aria-pressed", button.dataset.use === use);
+  app.setAttribute("chain", use === "evaluation" ? "inference evaluation" : "inference");
+};
+// A preset chosen in the app at work: what runs it elsewhere follows.
+document.addEventListener("preset", ({target, detail: {preset}}) => {
+  const box = target.closest?.("#over .run[data-edge]"), {method, config} = box?.dataset ?? {}, asked = `${config?.split("#")[0]}${preset ? `#${preset.split("#").pop()}` : ""}`;
+  if (!box || asked === config || !configurations(method).some(([, m]) => m === asked)) return;
+  box.dataset.config = asked;
+  const next = boxOf(runBox(method, asked, true));
+  for (const part of [".foot", ".who > p"]) box.querySelector(part).replaceWith(next.querySelector(part));
+});
+document.addEventListener("click", event => { const {to} = event.target.closest?.("a[data-to]")?.dataset ?? {}; if (to) LINKED[known(to)] = to; }, true);  // from a ranking: its line's preset
 document.addEventListener("click", event => {
-  const button = event.target.closest(".edge button[data-edge-case]");
-  if (!button) return;
-  const app = button.closest(".edge").querySelector("konfai-app");
-  button.disabled = true;  // while it is read: a second press would run it twice
-  app.dataset.asked = "";
-  edgeCase(button).catch(error => { delete app.dataset.asked; button.closest(".edge").querySelector("[data-edge-line]").textContent = failed(error); }).finally(() => { button.disabled = false; });
+  const pressed = event.target.closest(".run :is([data-here], [data-use], [data-elsewhere])"), box = pressed?.closest(".run");
+  if (!box) return;
+  if ("elsewhere" in pressed.dataset) { const ways = box.querySelector(".foot details"); ways.open = true; return ways.scrollIntoView({behavior: "smooth"}); }
+  if (pressed.dataset.use) useAs(box, pressed.dataset.use);
+  else inWindow(box.dataset.method, box.dataset.config);
 });
 document.addEventListener("input", event => { if (event.target.matches(".scene input")) event.target.parentElement.style.setProperty("--x", `${event.target.value}%`); });
 // A card of the methods' catalog opens its method over the page: its picture and where to run it, its page a link
@@ -290,15 +316,15 @@ document.addEventListener("click", async event => {  // a command's Copy button
   const plain = text => text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replaceAll("tumour", "tumor");  // IMPACT-Reg, impact_reg and ImpactReg are one name
   const input = pick("search"), list = pick("search-list"), items = [
     ...KNOWN.map(k => ["Method", title(appAt(k)), k, `#/method/${k}`]),
-    ...Object.entries(SETS).map(([k, x]) => [TASKS[x.task], x.title, k, `#/dataset/${k}`, structuresOf(k), `${x.modalities.map(m => MODALITY[m] ?? m).join(" ")} ${x.anatomy.join(" ")}`]),
+    ...Object.entries(SETS).map(([k, x]) => [TASKS[x.task], x.title, k, `#/dataset/${k}`, [...structuresOf(k), x.scout?.length ? "scout" : ""], `${x.modalities.map(m => MODALITY[m] ?? m).join(" ")} ${x.anatomy.join(" ")}`]),
     ...Object.entries(TRACKS).map(([k, t]) => ["Leaderboard", t.title, k, trackLink(k)]),
   ].map(([kind, text, key, href, holds = [], what = ""]) => ({kind, text, href, holds: plain(holds.join(" ")),
     words: ` ${plain(`${key} ${text} ${key.replace(/[_-]|(?<=[a-z])(?=[A-Z])/g, " ")} ${what}`)}`}));  // LungCT is Lung CT too
   const show = () => {
-    const words = typed(input.value).map(word => plain(word).replace(/(?<=...)s$/, "")).filter(Boolean);  // lungs finds lung
+    const words = typed(input.value).map(word => stem(plain(word))).filter(Boolean);
     const hits = !words.length ? [] : [...new Set([x => words.every(w => x.words.includes(` ${w}`)), x => words.every(w => x.words.includes(w)),
       x => words.every(w => `${x.words} ${x.holds}`.includes(w))].flatMap(found => items.filter(found)))];
-    list.innerHTML = hits.slice(0, 8).map(x => `<a href="${esc(x.href)}"><span>${x.kind}</span>${esc(x.text)}</a>`).join("") + (hits.length > 8 ? `<p>The first 8 of ${hits.length}: add a word.</p>` : hits.length ? "" : `<p>Nothing by that name.</p>`);
+    list.innerHTML = hits.slice(0, 8).map(x => `<a href="${esc(x.href)}"><span>${x.kind}</span>${esc(x.text)}</a>`).join("") + `<p role="status">${hits.length > 8 ? `The first 8 of ${hits.length}: add a word.` : hits.length ? `${hits.length} found.` : "Nothing by that name."}</p>`;
     list.hidden = !words.length;
   };
   const clear = () => { input.value = ""; show(); input.blur(); };
@@ -348,6 +374,8 @@ const ahead = () => (window.requestIdleCallback ?? (run => setTimeout(run, 2000)
 if (document.readyState === "complete") ahead(); else window.addEventListener("load", ahead);
 hfBack().then(route);  // back from a sign-in with Hugging Face, the page the reader left
 
+// A field the form asks for shows itself where it is folded away.
+document.addEventListener("invalid", event => { const fold = event.target.closest("details"); if (fold) fold.open = true; }, true);
 // The theme switched; the sign-in with Hugging Face; a case of the ground truth chosen, a correction sent (contribute.js).
 document.addEventListener("click", event => {
   if (event.target.closest?.("#theme")) {  // the other theme than the one on screen, kept for the next visit
@@ -357,15 +385,30 @@ document.addEventListener("click", event => {
     return;
   }
   if (event.target.matches?.("[data-save]")) return saveCaseFile(event.target);
-  if (event.target.id === "hf-sign-in") return hfSignIn();
+  if (event.target.matches?.("[data-csv]")) { const {csv} = event.target.dataset; return download(new Blob([csvOf(csv.split("+"))], {type: "text/csv"}), `fidopt-${csv.includes("+") ? "together" : csv}.csv`); }
+  if (event.target.closest?.("[data-remark]")) return onRemark(event.target.closest("[data-remark]"));
+  if (event.target.matches?.("[data-shot]")) return onShot(event.target);
+  if (event.target.id === "report" || event.target.matches?.("#report .shut")) return pick("report").close();
+  if (event.target.matches?.("[data-say]")) return onSay(event.target);
+  if (event.target.matches?.("[data-answers]")) return sendAnswers();
+  if (event.target.matches?.("[data-play]")) return play(event.target.dataset.play);
+  if (event.target.matches?.("[data-retouch]")) {
+    const {dataset, case: pair} = event.target.form.dataset;
+    return openViewer(dataset, pair, "identity", () => retouch(event.target.dataset.retouch));
+  }
+  if (event.target.id === "hf-sign-in") return keepForm(event.target.form).then(hfSignIn);
   if (event.target.id === "hf-sign-out") return hfSignOut();
 });
+const keepForm = form => keepDraft(form.dataset.dataset, form.dataset.case, new FormData(form));
 document.addEventListener("change", event => {
+  if (event.target.form?.id === "correction" && event.target.type === "file") event.target.form.elements.helped.value = "";  // a file of the reader's own
+  if (event.target.form?.id === "correction") keepForm(event.target.form);
   if (event.target.matches('#correction :is([name="file"], [name="kind"])')) return checkCorrection(event.target.form);
-  if (event.target.id !== "truth-case") return;  // the form follows in place, its note kept, and the address with it
+  if (event.target.id !== "truth-case") return;  // the form follows in place, and the address with it
   const {dataset} = event.target.dataset, part = event.target.value;
-  pick("correcting").innerHTML = correcting(dataset, part, pick("correction")?.elements.note.value);
+  pick("correcting").innerHTML = correcting(dataset, part);
   history.replaceState(null, "", `#/dataset/${dataset}/truth${part ? `/${part}` : ""}${RESEARCH ? "?research" : ""}`);
+  restoreDraft();
   drawn = ["dataset", dataset, "truth", part, RESEARCH].join("/");  // as the router names it: what is written stays when it comes back
 });
 document.addEventListener("submit", event => {

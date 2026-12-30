@@ -28,7 +28,7 @@ async function planes(canvas) {
   return nv;
 }
 async function engine() {  // not named niivue: that is the library's global
-  look.made ??= planes(pick("look-canvas")).then(nv => look.nv = nv);  // one, however many ask while it loads
+  look.made ??= planes(pick("look-canvas")).then(nv => { nv.onLocationChange = slices; return look.nv = nv; });  // one, however many ask while it loads
   return look.made.catch(error => { look.made = null; throw error; });
 }
 
@@ -113,7 +113,7 @@ function pyramid(base, path) {
     const shapes = ms.datasets.map(d => first.shape.map((n, i) => spatial[i] ? Math.ceil(n * s0[i] / scale(d)[i] - 1e-6) : n));
     const fits = (shape, voxels, side) => { const sizes = shape.filter((_, i) => spatial[i]); return sizes.reduce((a, b) => a * b, 1) <= voxels && Math.max(...sizes) <= side; };
     const levels = STAGES.map(([voxels, side]) => { const k = shapes.findIndex(shape => fits(shape, voxels, side)); return k < 0 ? shapes.length - 1 : k; });
-    return {group, ms, axes, spatial, levels, voxels: shapes[0].reduce((a, b) => a * b, 1)};
+    return {group, ms, axes, spatial, levels, voxels: shapes[0].reduce((a, b) => a * b, 1), side: Math.max(...shapes[0].filter((_, i) => spatial[i]))};
   });
 }
 
@@ -478,6 +478,44 @@ async function show() {
   }
 }
 
+// The planes on screen: the three of a volume or the one chosen, a 2D image's own.
+function sliced(nv, flat) {
+  pick("look-plane").hidden = flat;
+  const plane = Number(pick("look-plane").lastElementChild.value), large = !flat && plane < 3 && pick("look").matches(".drawing");
+  // drawn on, the plane chosen is large and the two others beside it, or under it on a phone
+  const beside = i => PHONE ? [i / 2, 0.68, 0.5, 0.32] : [0.68, i / 2, 0.32, 0.5];
+  if (large) nv.setCustomLayout([{sliceType: plane, position: PHONE ? [0, 0, 1, 0.67] : [0, 0, 0.675, 1]}, ...[0, 1, 2].filter(p => p !== plane).map((sliceType, i) => ({sliceType, position: beside(i)}))]);
+  else nv.clearCustomLayout();
+  nv.setSliceType(flat ? nv.sliceTypeAxial : large ? nv.sliceTypeMultiplanar : plane);
+  nv.opts.isOrientationTextVisible = !flat;
+}
+
+// The slice each plane shows, said beside them.
+function slices() {
+  const {nv} = look, size = nv?.back?.dimsRAS, shown = Number(pick("look-plane").lastElementChild.value);
+  pick(look.draw ? "draw-slice" : "look-slice").textContent = !size || size[3] < 2 ? "" : [["axial", 2], ["coronal", 1], ["sagittal", 0]].filter((_, plane) => shown > 2 || plane === shown)
+    .map(([name, axis]) => `${name} ${Math.min(Math.floor(nv.scene.crosshairPos[axis] * size[axis + 1]) + 1, size[axis + 1])}/${size[axis + 1]}`).join(" · ");
+}
+// What is on screen as a picture, with what it is and its legend under it.
+function saveView() {
+  const {nv} = look, from = pick("look-canvas"), to = document.createElement("canvas"), pen = to.getContext("2d"), size = Math.max(14, Math.round(from.width / 90)), font = `${size}px sans-serif`;
+  if (!nv?.volumes.length) return;
+  pen.font = font;
+  const lines = [[pick("look-set"), pick("look-title")].map(x => x.textContent).join(" · ") + ` · ${pick("look-method").selectedOptions[0].text}`, pick("look-key").innerText, pick("look-row").innerText].flatMap(text => {
+    const rows = [""];
+    for (const word of text.split(/\s+/)) if (pen.measureText(`${rows.at(-1)} ${word}`).width > from.width - 2 * size) rows.push(word); else rows[rows.length - 1] += ` ${word}`;
+    return rows.map(row => row.trim()).filter(Boolean);
+  });
+  [to.width, to.height] = [from.width, from.height + (1.5 * lines.length + 1) * size];
+  pen.fillStyle = "#080b0f";
+  pen.fillRect(0, 0, to.width, to.height);
+  nv.drawScene();
+  pen.drawImage(from, 0, 0);
+  [pen.fillStyle, pen.font] = ["#fff", font];
+  lines.forEach((line, i) => pen.fillText(line, size, from.height + 1.5 * (i + 1) * size));
+  to.toBlob(blob => download(blob, `${look.dataset}-${slug(SETS[look.dataset].cases[look.index])}.png`));
+}
+
 // NiiVue's volumes for one case, and the legend under them.
 async function draw(set, volumes, words, method, before, annotated, turn, refined = false) {
   const nv = await engine();
@@ -486,8 +524,8 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
   const place = refined && nv.volumes.length ? {crosshairPos: [...nv.scene.crosshairPos], pan2Dxyzmm: [...nv.scene.pan2Dxyzmm]} : null;
   // a 2D image is its own slice, shown as stored: first row on top, first column on the left, no anatomical letters
   const flat = set.dimension === 2;
-  nv.setSliceType(flat ? nv.sliceTypeAxial : nv.sliceTypeMultiplanar);
-  nv.opts.isOrientationTextVisible = !flat;
+  sliced(nv, flat);
+  pick("look-how").hidden = flat;
   const {labels, points} = volumes;
   await nv.loadVolumes([
     volumes.base,
@@ -498,12 +536,16 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
   [volumes.base, volumes.over, ...labels.map(([, v]) => v), ...points.map(([, v]) => v)]  // NiiVue holds its own copy now
     .forEach(v => v?.url.startsWith("blob:") && URL.revokeObjectURL(v.url));
   if (turn !== look.shown) return show();  // overtaken while loading: draw the case asked for last
+  const here = `${look.dataset}/${look.index}`;
+  if (look.placed !== here) {  // another case is seen whole, on what its annotation holds; another method, at the same place
+    nv.scene.pan2Dxyzmm = [0, 0, 0, 1];
+    nv.scene.crosshairPos = !flat && labels.length && within(nv, nv.volumes[volumes.over ? 2 : 1]) || [0.5, 0.5, 0.5];
+    look.placed = here;
+  }
+  if (!place) { goTo(nv, look.at); look.at = null; }  // the place a link asks for (a remark of KonfAI Scout), once
   if (place) { for (const [k, v] of Object.entries(place)) nv.scene[k]?.set ? nv.scene[k].set(v) : nv.scene[k] = v; nv.drawScene(); }
   const first = volumes.over ? 2 : 1;
-  look.scans = nv.volumes.slice(0, first).filter(v => set.modalities.some(m => /^(cb)?ct$/.test(m)) && v.global_min < -200)  // in Hounsfield units, unlike an MR
-    .map(volume => ({volume, own: [volume.cal_min, volume.cal_max]}));
-  pick("look-windowing").hidden = !look.scans.length;
-  windowed();
+  windows(set, first);
   look.labels = nv.volumes.slice(first, first + labels.length);
   look.labels.forEach(volume => { volume.values = volume.img.slice(); });
   look.words = labels.length > 1 ? [words.truth, before ? words.other : words.carried(method)] : [words.truth];
@@ -521,6 +563,16 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
     + (annotated ? "" : `<span>No annotation to draw for this dataset.</span>`)
     + (labels.length ? `<span id="look-mode"></span>` : "");
   structure();
+  slices();
+}
+
+// A pixel of the map `volume`, the one half of its others come before; none in an empty map.
+function within(nv, volume) {
+  const {img, hdr} = volume, [, x, y] = hdr.dims;
+  let left = Math.ceil(img.reduce((sum, value) => sum + (value > 0), 0) / 2), at = -1;
+  if (!left) return null;
+  while (left) if (img[++at] > 0) left--;
+  return nv.mm2frac([...volume.vox2mm([at % x, Math.floor(at / x) % y, Math.floor(at / x / y)], hdr.affine.flat())].slice(0, 3), 0, true);
 }
 
 // What Dice does not count, so no difference either: a structure one image of a registration lacks (of the moving one
@@ -528,10 +580,20 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
 const uncounted = (set, truth, other, written) => new Set(set.task === "registration" ? [...truth.symmetricDifference(other)].filter(Boolean)
   : written ? [...truth.difference(other)].filter(k => k && !(set.truth.labels?.[k] in written)) : []);
 
-// The CTs on screen in the window chosen, or in the one NiiVue gives each.
+// The images among the first volumes, their contrast to choose: a CT's in Hounsfield units, an MR's its own or its whole range.
+function windows(set, first) {
+  look.scans = look.nv.volumes.slice(0, first).filter(v => ![128, 2304].includes(v.hdr.datatypeCode))
+    .map(volume => ({volume, own: [volume.cal_min, volume.cal_max], ct: set.modalities.some(m => /^(cb)?ct$/.test(m)) && volume.global_min < -200}));
+  const choice = pick("look-window"), ct = look.scans.some(scan => scan.ct);
+  for (const option of choice.options) option.hidden = !ct && option.value.includes(",");
+  if (choice.selectedOptions[0].hidden) choice.value = "";
+  pick("look-windowing").hidden = !look.scans.length;
+  windowed();
+}
+// The images on screen in the contrast chosen, or in the one NiiVue gives each.
 function windowed() {
-  const range = pick("look-window").value.split(",").map(Number);
-  for (const {volume, own} of look.scans ?? []) [volume.cal_min, volume.cal_max] = range.length === 2 ? range : own;
+  const {value} = pick("look-window");
+  for (const {volume, own, ct} of look.scans ?? []) [volume.cal_min, volume.cal_max] = value === "whole" ? [volume.global_min, volume.global_max] : ct && value ? value.split(",").map(Number) : own;
   look.nv.updateGLVolume();
 }
 
@@ -546,13 +608,14 @@ const colors = (nv, named) => { const lut = nv.colormap("nih"), at = v => 4 * Ma
   return named.map(([v, name]) => `<span><i style="background:rgb(${lut.slice(at(v), at(v) + 3).join(" ")})"></i>${esc(name)}</span>`).join(" "); };
 // The label maps on screen. One structure: the first map's alone in green, the second's alone in magenta, white where they agree.
 // All of them: each structure in its own color, the second map's when there are two (a method's, not the ground truth's).
-// The differences: the voxels where the two maps disagree, of the structures Dice counts.
+// The differences: where the two maps disagree, of the structures Dice counts: the truth alone in green, the result alone in
+// magenta, another structure in each in white.
 function structure() {
   const k = pick("look-structure").value, [a, b] = look.labels || [];
   if (!a) return;
   if (k === "differences") {
     const counted = v => look.uncounted.has(v) ? 0 : v;
-    paint(a, i => counted(a.values[i]) !== counted(b.values[i]) ? 1 : 0, COLORS.moving[0], 1, 0.6);
+    paint(a, i => { const ours = counted(a.values[i]), theirs = counted(b.values[i]); return ours === theirs ? 0 : !theirs ? 1 : !ours ? 2 : 3; }, "compared", 3, 0.6);
     paint(b, () => 0, COLORS.moving[0], 1, 0);
   } else if (k !== "all") {
     paint(a, i => (a.values[i] === Number(k)) + 2 * (b?.values[i] === Number(k)), "compared", 3, 0.5);
@@ -571,14 +634,18 @@ function viewWords() {
   const named = [...choice.options].filter(o => o.value > 0).map(o => [Number(o.value), o.text]);
   const left = [...look.uncounted].map(v => esc((SETS[look.dataset].truth.labels?.[v] ?? `structure ${v}`).replaceAll("_", " ")));
   pick("look-mode").innerHTML = (look.region ? "The region this dataset does not score is left out. " : "")
-    + (k === "differences" ? "In magenta, the voxels where the two label maps disagree." + (left.length ? ` Not counted, one side having none: ${series(left)}.` : "")
+    + (k === "differences" ? `Where the two label maps disagree: green only ${first}, magenta only ${esc(second)}, white another structure in each.` + (left.length ? ` Not compared, one side having none: ${series(left)}.` : "")
     : k !== "all" ? `Structure ${esc(choice.selectedOptions[0].text)}: ${b ? `white where both have it, green only ${first}, magenta only ${esc(second)}` : `in green, from ${first}`}.${pick("look-row").querySelector("b") ? " The scores are the means over every structure." : ""}`
-    : `Each structure in its own color, from ${esc(second ?? first)}${named.length > 24 ? "." : `: ${colors(look.nv, named)}`}`);
+    : !(b ?? a).values.some(v => v) ? `${esc((second ?? first).replace(/^./, c => c.toUpperCase()))} is empty: nothing was found on this image.`
+    : `Each structure in its own color, from ${esc(second ?? first)}${named.length > 24 ? "." : `: ${colors(look.nv, named)}.`}${b ? ` Choose a structure, or the differences, to see it against ${esc(first)}.` : ""}`);
 }
 
-function openViewer(dataset, pair, method = "identity") {
-  const set = SETS[dataset], changed = look.dataset !== dataset;
+// `then`: what the viewer does with the case, show it unless told.
+function openViewer(dataset, pair, method = "identity", then = show, at = null) {
+  const set = SETS[dataset], changed = look.dataset !== dataset, drawing = look.direct, under = location.hash.replace(/\/view\/.*$/, "");  // the page under the dialog, given back when it closes
   look.dataset = dataset;
+  look.at = at;
+  look.direct = then !== show;
   look.index = Math.max(0, set.cases.findIndex(c => slug(c) === slug(pair ?? "")));  // named as a link or as an address names it
   if (!pick("look-dataset").options.length)
     pick("look-dataset").innerHTML = ORDER.map(d => `<option value="${esc(d)}">${esc(SETS[d].title)}</option>`).join("");
@@ -589,47 +656,46 @@ function openViewer(dataset, pair, method = "identity") {
   const methods = [...new Set(set.board.map(l => l.method))].filter(m => m !== "identity")
     .concat(Object.entries(set.prompted ?? {}).flatMap(([protocol, lines]) => [...new Set(lines.map(l => `${l.method}~${protocol}`))]));
   pick("look-method").innerHTML = `<option value="identity">${esc(title("identity", dataset))}</option>`
-    + methods.map(m => `<option value="${esc(m)}">${esc(choiceTitle(m))}</option>`).join("");
+    + methods.map(m => `<option value="${esc(m)}">${esc(choiceTitle(m))}${Object.values(lineIn(dataset, m)?.rows ?? {}).some(row => row.image) ? "" : " (scores only)"}</option>`).join("");
   pick("look-method").value = methods.find(m => methodSlug(m) === methodSlug(method)) ?? "identity";  // named as a link or as an address names it
   if (!pick("look").open) {
-    look.origin = location.hash.replace(/\/view\/.*$/, "");  // the page under the dialog, given back when it closes
+    look.origin = under;
+    look.pushed = !look.direct && look.origin === location.hash;  // from a page: Back closes the viewer on it. A drawing has no address of its own
+    if (look.pushed) history.pushState(null, "", location.hash || "#/");
     pick("look").showModal();
+  } else if (drawing && !look.direct) {  // Back to a case's address, over a drawing
+    penned(false);
+    look.origin = under;
   }
-  show();
+  then();
 }
 
 // One pair on, into the neighboring dataset at either end.
 function step(by) {
   const set = SETS[look.dataset], to = look.index + by;
-  if (to >= 0 && to < set.cases.length) { look.index = to; return show(); }
+  if (to >= 0 && to < set.cases.length) { look.at = null; look.index = to; return show(); }
   const next = ORDER[ORDER.indexOf(look.dataset) + by];
   if (next) openViewer(next, SETS[next].cases[by > 0 ? 0 : SETS[next].cases.length - 1], pick("look-method").value);
 }
 
 // KonfAI Edge's block (its npm package, served here: VENDOR), loaded once a run box offers to run in the browser.
 let edgeLoaded = null;  // forgotten when it fails: the next box or the next press tries again
-const loaded = () => edgeLoaded ??= import("/npm/-fideus-labs/konfai-edge-0.1.0/js/konfai-elements.js").then(watched).catch(error => { edgeLoaded = null; throw error; });
+const loaded = () => edgeLoaded ??= import("/npm/-fideus-labs/konfai-edge-0.1.1/js/konfai-elements.js").then(watched).catch(error => { edgeLoaded = null; throw error; });
 async function edge(box) {
   if (!box.querySelector("konfai-app")) return;  // a browser that cannot run it
   weigh(box).catch(() => {});  // a word less
-  // a case given is run; the block says itself what stopped a run
-  box.querySelector("konfai-app").addEventListener("case", ({target}) => {
-    delete target.dataset.asked;
-    if (target.scoring) {  // a synthesis: scored as edgeCase says, until the reader gives another reference
-      target.evaluation.app = target.scoring;
-      target.evaluation.addEventListener("inputs", () => { target.evaluation.app = undefined; }, {once: true});
-    }
-    target.run().catch(() => {});
-  });
   await loaded();
-  if (!box.querySelector("konfai-app[data-formats]")) saveAs(box.querySelector("konfai-app"));
+  const app = box.querySelector("konfai-app:not([data-formats])"), {drops} = await import("/npm/-fideus-labs/konfai-edge-0.1.1/js/konfai-elements.js");
+  if (!app) return;
+  saveAs(app);
+  drops(box, files => app.take(files));  // anywhere in the box
 }
 // The app's images saved in the format the reader picks: KonfAI writes them again in this tab, what the page shows stays
 // as it is. An OME-Zarr store is a folder, which the reader chooses.
 function saveAs(app) {
   const row = document.createElement("div"), kind = ext => ext === "ome.zarr" ? "omezarr" : ext;
   const write = async ext => {
-    const {outputs, files} = app.ran.inference, {call} = await import("/npm/-fideus-labs/konfai-edge-0.1.0/js/konfai-elements.js"), folder = ext === "ome.zarr" ? await showDirectoryPicker({mode: "readwrite"}) : null;
+    const {outputs, files} = app.ran.inference, {call} = await import("/npm/-fideus-labs/konfai-edge-0.1.1/js/konfai-elements.js"), folder = ext === "ome.zarr" ? await showDirectoryPicker({mode: "readwrite"}) : null;
     row.lastChild.textContent = "Writing...";
     for (const path of Object.values(outputs).flat()) {
       const at = path.split("/").slice(5).join("/"), [name, stem, had] = /([^/]+?)\.(mha|nii|nii\.gz|nrrd|ome\.zarr)$/.exec(at) ?? [];
@@ -640,7 +706,7 @@ function saveAs(app) {
       const config = {Transformer: {Dataset: {dataset_filenames: [`./Dataset:${kind(had)}`], groups_src: groups}}};
       if (had !== ext) made = (await call("workflow", {files: {...made, "Transform.yml": new Blob([JSON.stringify(config)])}, config: "Transform.yml", models: []})).files;
       made = Object.fromEntries(Object.entries(made).filter(([file]) => /^(Dataset|Saved)\/P000\//.test(file)).map(([file, blob]) => [of + file.split("/").slice(2).join("/"), blob]));
-      if (folder) await (await import("/npm/-fideus-labs/konfai-edge-0.1.0/js/folder.js")).saved(folder, made);
+      if (folder) await (await import("/npm/-fideus-labs/konfai-edge-0.1.1/js/folder.js")).saved(folder, made);
       else {
         const link = Object.assign(document.createElement("a"), {download: `${of}${stem}.${ext}`, href: URL.createObjectURL(made[`${of}${stem}.${ext}`])});
         link.click();
@@ -659,6 +725,8 @@ function saveAs(app) {
     row.inert = false;
   };
   app.saving.after(row);
+  app.saving.textContent = "All files";
+  row.lastChild.before(app.saving);
   new MutationObserver(() => { row.hidden = !app.ran; }).observe(app.saving, {attributes: true});  // set with each result
 }
 // What the page downloads to run the app, said before an image is given: its graph and its models.
@@ -666,73 +734,45 @@ async function weigh(box) {
   const [repository, app] = box.querySelector("konfai-app").getAttribute("ref").split(/[:#]/);
   const files = await (await fetch(`${HUB}/api/models/${repository}/tree/main/${app}`)).json();
   const bytes = files.reduce((sum, {path, size}) => sum + (/\/model\.onnx(\.data)?$|\.safetensors$/.test(path) ? size : 0), 0);
-  if (bytes > 1e6) box.querySelector("[data-edge-weight]").textContent = ` The app's models, ${bytes < 1e9 ? `${Math.round(bytes / 1e6)} MB` : `${(bytes / 1e9).toFixed(1)} GB`}, are downloaded once, then kept by this browser.`;
+  if (bytes > 1e6) box.querySelector("[data-edge-line]").textContent = `${bytes < 1e9 ? `${Math.round(bytes / 1e6)} MB` : `${(bytes / 1e9).toFixed(1)} GB`} of models, downloaded once.`;
 }
 // The runs under way, at the bottom right of every page: Open brings a run's box back.
 async function watched() {
-  await import("/npm/-fideus-labs/konfai-edge-0.1.0/js/konfai-jobs.js");
+  await import("/npm/-fideus-labs/konfai-edge-0.1.1/js/konfai-jobs.js");
   const jobs = document.createElement("konfai-jobs");
   jobs.addEventListener("open", event => {
-    const {method, config, way} = event.detail.element.closest(".run").dataset;
+    const box = event.detail.element.closest(".run");
+    if (!box) return;  // a model a ground truth is corrected with (retouch.js)
+    const {method, config} = box.dataset;
     event.preventDefault();
-    inWindow(method, config, way);
+    inWindow(method, config);
   });
   document.body.append(jobs);
 }
 // A volume read by the viewer as a NIfTI File, as the engine takes it.
 const asFile = (image, name) => new File([nifti(image)], name);
-// A case of the dataset given to the block, every channel at the resolution it is stored in (coarser past what a page
-// holds), and its truth for the evaluation: the target image of a synthesis, the labels of a segmentation on the
-// image's grid, each structure the app writes under its value in the app, the others left out, and the region scored.
-const HELD = 2 ** 27;  // a CT of 512 x 512 x 300 fits
-async function edgeCase(button) {
-  const box = button.closest(".edge"), dataset = button.dataset.edgeCase, set = SETS[dataset], pair = set.cases[0], line = box.querySelector("[data-edge-line]");
-  const files = caseFiles(dataset, pair), {corpus} = HF(dataset);
-  line.textContent = `Reading case ${pair} from Hugging Face...`;
-  const large = (await Promise.all([files.base, files.moving].filter(Boolean).map(path => pyramid(corpus, path)))).some(p => p?.voxels > HELD);
-  const read = path => path ? readStore(corpus, path, null, large ? undefined : WHOLE) : null;
-  let [image, moving, labels, ignored, mask] = await Promise.all([read(files.base), read(files.moving), read(set.task === "segmentation" && files.labels_fixed), read(files.ignore), read(files.mask)]);
-  if (!image || files.moving && !moving) throw Error("This case is not on Hugging Face.");
-  let scored = "";
-  if (labels) {
-    const to = set.matched?.[base(box.closest(".run").dataset.config)] ?? {};  // structures.match, at the site's build
-    const known = Object.keys(to).length, all = structuresOf(dataset).length;
-    if (known && known < all) scored = `, scored on the ${known} of its ${all} structures the app knows`;  // the boards count the others as missed
-    labels = {...labels, data: Int32Array.from(labels.data, v => to[v] ?? 0)};  // a copy: the viewer keeps the store it read; an app's values pass 255
-  }
-  const inputs = set.task === "registration" ? [asFile(image, "fixed.nii"), asFile(moving, "moving.nii")] : [asFile(set.task === "synthesis" ? moving : image, "image.nii")];
-  const truth = set.task === "synthesis" ? image : labels && await onGrid(image, labels, true), level = Math.max(image.level, moving?.level ?? 0);
-  let region = truth && (ignored ?? mask) && await onGrid(image, ignored ?? mask, true);  // where it is scored, as evaluation's stage_segmentation and stage_synthesis do
-  if (set.task === "synthesis" && !region) scored = ", scored on the whole image";
-  if (ignored && region) region = {...region, data: region.data.map(v => v ? 0 : 1)};
-  // a synthesis is scored slice by slice: a whole body's scores take minutes
-  if (set.task === "synthesis" && truth.dims[2] > 256) scored += ". The result comes first, its scores take several minutes";
-  await loaded();  // the case may be read before the block is
-  const block = box.querySelector("konfai-app");
-  if (set.task === "synthesis") {  // PSNR and SSIM on the dataset's range (evaluation/synthesis.yml): the app's evaluation, given it
-    const [repository, app] = block.getAttribute("ref").split(/[:#]/);
-    const [about, evaluation] = await Promise.all(["app.json", "Evaluation.yml"].map(async name => {
-      const answer = await fetch(`${HUB}/${repository}/resolve/main/${app}/${name}`);
-      if (!answer.ok) throw Error(`Hugging Face does not give ${app}'s ${name}.`);
-      return answer.text();
-    }));
-    const ranged = evaluation.replace(/dynamic_range: .*/g, `dynamic_range: ${set.truth.dynamic_range ?? "None"}`);
-    block.scoring = {name: app, files: {"app.json": new File([about], "app.json"), "Evaluation.yml": new File([ranged], "Evaluation.yml")}};
-  }
-  block.case = {inputs, references: [truth && asFile(truth, "truth.nii"), region && asFile(region, "scored.nii")].filter(Boolean), name: `${set.title}, case ${pair}`};
-  line.textContent = `${set.title}, case ${pair}${level ? `, at 1/${2 ** level} of its resolution` : ""}${scored}`;
-}
+const HELD = 2 ** 27;  // the pixels a page holds of an image: a CT of 512 x 512 x 300 fits
 
 function wireViewer() {
   pick("look-method").onchange = pick("look-truth").onchange = () => show();
   pick("look-structure").onchange = () => structure();
   pick("look-window").onchange = () => windowed();
-  pick("look-correct").onclick = () => { look.origin = pick("look-correct").hash; pick("look").close(); };  // the page it opens, under the dialog
+  pick("look-plane").onchange = () => { if (look.nv) { sliced(look.nv, false); slices(); } };
+  pick("look-save").onclick = saveView;
+  pick("look-correct").onclick = event => {  // drawn on here, or its page's form for what is not drawn (landmarks)
+    const [kind] = drawable(look.dataset);
+    event.preventDefault();
+    kind ? retouch(kind) : leaveTo(pick("look-correct").hash);
+  };
   pick("look-blend").oninput = event => look.nv?.volumes.length > 1 && look.nv.setOpacity(1, Number(event.target.value));
   pick("look-prev").onclick = () => step(-1);
   pick("look-next").onclick = () => step(1);
   pick("look-dataset").onchange = event => openViewer(event.target.value, SETS[event.target.value].cases[0]);
-  pick("look-canvas").onkeydown = event => { const by = {ArrowUp: 1, ArrowDown: -1}[event.key]; if (by && look.nv) { event.preventDefault(); look.nv.moveCrosshairInVox(0, 0, by); } };
-  pick("look-close").onclick = () => pick("look").close();
-  pick("look").onclose = () => { history.replaceState(null, "", look.origin || "#/"); if (due) route(); };  // the router does not hear of an address given back
+  pick("look-canvas").onkeydown = event => { const by = {ArrowUp: 1, ArrowDown: -1}[event.key]; if (by && look.nv) { event.preventDefault(); look.nv.moveCrosshairInVox(...[[0, 0, by], [0, by, 0], [by, 0, 0]][pick("look-plane").lastElementChild.value % 3]); } };
+  pick("look").onclose = () => {
+    if (look.pushed && location.hash.includes("/view/")) return history.back();
+    history.replaceState(null, "", look.origin || "#/");  // the router does not hear of an address given back
+    if (due) route();
+  };
+  wireRetouch();
 }

@@ -310,6 +310,9 @@ def arguments() -> argparse.ArgumentParser:
     p = add("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus repository of each license.")
     p.add_argument("pull_request", nargs="?", help="the address of one: what its label maps change of the reference, structure by structure")
 
+    add("scout", help="How often readers of the site found KonfAI Scout right, by kind of defect and by how sure it was, then the remarks "
+                      "they found wrong: what its instructions and its thresholds are improved from.")
+
     parser.commands = commands
     return parser
 
@@ -536,6 +539,17 @@ def main() -> None:
     elif a.command == "site":
         from .site import build
         print(build(a.out), flush=True)
+    elif a.command == "scout":
+        from .boards import published
+        found = published.answers()
+        if not found:
+            return print("no answer yet")
+        print(f"{'':<26}{'right':>7}{'wrong':>7}{'other':>7}")
+        for kind in (lambda r: "every remark", lambda r: r["defect"], lambda r: f"{int(10 * r['confidence']) * 10}% sure"):
+            for what in sorted({kind(r) for r in found}):
+                said = [r["said"] for r in found if kind(r) == what]
+                print(f"{what:<26}" + "".join(f"{said.count(s):>7}" for s in ("right", "wrong", "other")) + f"{said.count('right') / len(said):>7.0%}")
+        print("\n".join(["", *(f"{r['said']}: {r['defect']}, https://huggingface.co/datasets/{r['report']}/report.json {r['id']} ({r['date']})" for r in found if r["said"] != "right")]))
     elif a.command == "corrections":
         from .corpus import corrections
         if a.pull_request:

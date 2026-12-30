@@ -147,7 +147,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     assert ": me/Reg:New." in waiting and "settings" not in waiting  # its other preset still is
     content["datasets"]["SetA"]["cases"] = [f"p{i}" for i in range(6)]  # enough for the test to tell two methods apart
     assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test does not find it better on the main measure." in value(json.dumps(content), 'answer(SETS.SetA.board, "SetA")')
-    tie = board.index("1–2: the places a method could hold. It is tied with the methods there: of two, the test does not find the higher better on the main measure.")
+    tie = board.index("1–2: a tie. Of two tied methods, the test does not find the one placed higher better on TRE mm")
     assert board.index("Checked against") < ordered < said < table < tie and "?research" not in board  # one dataset: the same lines on both boards
     assert board.count("<table") == 1 and 'class="sortable"' in board
     assert re.search(r"No result here yet: me/Reg:New \(2 settings\)\.", board)
@@ -338,25 +338,27 @@ def test_the_about_page_leaves_the_rules_to_the_documentation(drawn_data):
 
 
 def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
-    """The filter stands before the gallery, in sight (beside it on a wide screen): a search by name and a row of chips
-    a facet, the address keeping both. A card the name leaves out is hidden (to come back as the search changes), and the count and the filter's own
+    """A search by name stands before the gallery, in sight, and beside it the filters, folded: a row of chips a facet,
+    the address keeping both. A card the name leaves out is hidden (to come back as the search changes), and the count and the filter's own
     link follow. Each card has a Compare box beside its star, and a bar at the
     bottom of the screen says how many are ticked and, from two of them, ranks them together on the together page."""
     text = three_a_task(json.loads(drawn_data))
     pages = site.drawn(text, ["registration", "registration/filter/all+all+all+all/registration1", "registration/filter/intra+all+all+all/registration",
                               "registration/together/registration0+registration2", "datasets", "methods"])
-    # the datasets and the methods are browsed the same way: the filter in its column, the search first in the datasets'
-    for page, what, first in (("datasets", "datasets", '<label class="facet" data-script><span>Search</span><input id="find"'), ("methods", "methods", '<div class="facet">')):
-        assert f'<div class="browse"><section id="filters"><search aria-label="Filter the {what}"><div class="facets">{first}' in pages[page]
+    # the datasets and the methods are browsed the same way: a search in sight, the filters folded beside it
+    for page in ("datasets", "methods"):
+        assert '<div class="browse"><div id="filters"><label class="seek" data-script><input id="find" type="search"' in pages[page]
+        assert f'<details><summary class="btn">Filters</summary><search aria-label="Filter the {page}"><div class="facets"><div class="facet">' in pages[page]
     every, one, some = pages["registration"], pages["registration/filter/all+all+all+all/registration1"], pages["registration/filter/intra+all+all+all/registration"]
     shown = lambda page: re.findall(r'<article class="shot challenge" data-dataset="([^"]+)">', page)
     hidden = lambda page: re.findall(r'<article class="shot challenge" data-dataset="([^"]+)" hidden>', page)
-    # the bar: before the line that says how to compare and the gallery; the name first, then a facet a row
+    # the bar: before the gallery and the line that says how to compare; the name, then a facet a row
     bar = every.split('<search aria-label="Filter the challenges">')[1].split("</search>")[0]
-    assert every.index("<search") < every.index("Tick two or more challenges to rank the methods over them together.") < every.index('class="shot challenge"')
+    assert every.index("<search") < every.index('class="shot challenge"') < every.index("Tick two or more challenges to rank the methods over them together.")
     assert "In blue: the contours and landmarks of the fixed image" in every  # what a card's picture shows
     assert re.findall(r'<div class="facet"><span>([^<]+)</span>', bar) == ["Modalities", "Ground truth"] and "<details" not in bar  # a facet all the datasets share is not offered
-    assert bar.startswith('<div class="facets"><label class="facet" data-script><span>Search</span><input id="named" type="search" value=""')
+    assert '<div id="filters"><label class="seek" data-script><input id="named" type="search"' in every and 'class="chip on"' not in every.split('<div id="filters">')[1].split("<details>")[0]
+    assert '<a class="chip on" href="#/registration/filter/all+all+all+all/registration" title="Leave out this filter">' in some  # a filter in force stays in sight, and is left out from there
     assert 'href="#/registration/filter/all+all+all+program">' in bar and hidden(every) == []
     assert f"<b>{len(shown(every))}</b> challenges shown" in every and "Rank these" not in every
     # a name: the cards it leaves shown, the others hidden; the chips and the other board keep the name
@@ -391,7 +393,7 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
 
 def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     """No page of its own: a dataset's page ends with its truth, its versions and the case to correct; a case named in
-    the address opens its correction form. No page names KonfAI Scout."""
+    the address opens its correction form, and offers to draw it. No page names KonfAI Scout where it found nothing."""
     content = json.loads(drawn_data)
     d1, s1 = next((k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and len(s["cases"]) > 1)
     method = next(m for m, info in content["methods"].items() if info.get("task") == "segmentation")
@@ -401,7 +403,72 @@ def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     assert 'id="truth-case"' in truth and 'id="correction"' not in truth
     assert "One version so far: no correction has been taken yet." in truth
     assert 'id="correction"' in pages[f"dataset/{d1}/truth/{case}"] and f'value="{case}" selected' in pages[f"dataset/{d1}/truth/{case}"]
+    assert 'data-retouch="labels"' in pages[f"dataset/{d1}/truth/{case}"]
     assert not [page for page, drawn in pages.items() if "scout" in drawn.lower()]
+
+
+def test_what_scout_found_is_on_the_truth_it_blames_and_on_the_method_it_blames(drawn_data):
+    """A remark on a ground truth is on its dataset's page, once however many results it was seen on, with the way to
+    correct it; one on a result is on its method's page."""
+    content = json.loads(drawn_data)
+    name, entry = next((k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and len(s["cases"]) > 1)
+    of, info = next((k, m) for k, m in content["methods"].items() if m.get("task") == "segmentation")
+    method, case = of, entry["cases"][0]
+    entry.update(admitted=True, board=[{**line(method, 0.0, 1, [1, 1]), "dice": 0.8}])
+    remark = {"case": case, "method": method, "structure": "liver_tip", "date": "2026-11-24", "truth": True, "severity": "moderate", "confidence": 0.7, "defect": "reference_error", "text": "The top is cut <flat> (m001, v02; 12 mm). It goes on for three slices (l04).",
+              "report": "fideus-labs/fidopt-results/resolve/main/scout/m/a method/x.scout/c--liver_tip", "id": "o002", "box": [[0, 0, 0], [10, 10, 10]]}
+    entry["scout"] = [remark, {**remark, "box": [[1, 1, 1], [12, 12, 12]], "text": "the same again"}, {**remark, "truth": False, "defect": "under_segmentation", "text": "the result misses a part"}]
+    pages = site.drawn(json.dumps(content), [f"dataset/{name}", f"method/{slug(of)}", "contribute"])
+    truth, result = pages[f"dataset/{name}"].split('<section id="truth">')[1], pages[f"method/{slug(of)}"]
+    assert "<h4>The top is cut &lt;flat&gt; (12 mm)</h4>" in truth and "<p>It goes on for three slices.</p>" in truth and "seen on 2 results" in truth and "liver tip" in truth and "the same again" not in truth and "misses a part" not in truth
+    assert truth.count("data-correct") == 1 and "The result misses a part" in result and "data-correct" not in result and "liver tip · a part is missed" in result
+    assert "/datasets/fideus-labs/fidopt-results/resolve/main/scout/m/a%20method/x.scout/c--liver_tip/judge/o002-contours.png" in truth and truth.count("data-report") == 1
+    assert "Is the ground truth wrong here?" in truth and "Is the result wrong here?" in result and truth.count("data-say") == 3
+    assert f'href="#/dataset/{name}/truth"' in pages["contribute"]
+
+
+def test_no_script_takes_the_name_of_another_s_function():
+    """The scripts are joined in one: a function defined twice would silently replace the first."""
+    names = re.findall(r"^(?:async )?function (\w+)", "\n".join((WEB / name).read_text() for name in SCRIPTS), re.M)
+    assert not {name for name in names if names.count(name) > 1}
+
+
+def test_a_table_kept_and_what_beats_the_leader_name_each_method_as_it_ran(drawn_data):
+    """csvOf gives the version a line's results are of, not the method's now; beyond names a method once, by its best run
+    over at least half of the structures."""
+    content = json.loads(drawn_data)
+    run = lambda method, value, version, **more: {**line(method, value), "rank": None, "version": version, **more}
+    content["datasets"]["SetA"] = {**plain(content, "registration"), "title": "SetA", "admitted": True, "previews": {}, "board": [
+        {**line("alpha", 3.0, 1.0, [1, 1]), "version": "1.0"}, run("beta", 2.0, "2.0"), run("beta", 1.5, "2.1", machine="other"), run("pi", 2.5, "3.0"), run("beta", 1.2, "2.2", coverage=[1, 5])]}
+    csv, best = value(json.dumps(content), '[csvOf(["SetA"]).split("\\n").map(l => l.split(",").slice(1, 3).join(" ")), beyond("SetA")]')
+    assert csv[1:5] == ["alpha 1.0", "beta 2.0", "beta 2.1", "pi 3.0"]
+    assert best.count("beta") == 1 and "1.5" in best and "pi" in best
+
+
+def test_a_round_of_practice_is_scored_and_only_an_accepted_correction_earns_points():
+    """damage harms one structure at its rim, and says how many voxels it changed; the score is how much of it is gone.
+    Points for real are of the merged corrections alone, by the severity each says, an unknown one the least."""
+    empty = json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}})
+    ask = """const n = 20, whole = Uint8Array.from({length: n ** 3}, (_, i) => { const [x, y, z] = [i % n, Math.floor(i / n) % n, Math.floor(i / n / n)]; return x > 4 && x < 15 && y > 4 && y < 15 && z > 4 && z < 15 ? 7 : x === 2 && y === 2 && z === 2 ? 3 : 0; });
+      const round = rolls => { const drawn = whole.slice(), done = damage(drawn, [n, n, n], [1, 1, 2], () => rolls.length > 1 ? rolls.shift() : rolls[0]), off = [...drawn.keys()].filter(i => drawn[i] !== whole[i]);
+        return [done.structure, done.adds, done.changed === off.length && off.length > 20, off.every(i => done.adds ? whole[i] === 0 && drawn[i] === 7 : whole[i] === 7 && drawn[i] === 0), repaired(drawn, whole, done.changed), repaired(whole, whole, done.changed)]; };
+      const sent = [["ana", "merged", "major"], ["ana", "open", "critical"], ["bo", "merged", "constructor"], ["bo", "merged"], ["cy", "closed", "major"]].map(([by, status, severity]) => ({by, status, severity}));"""
+    lost, added, who, levels = value(empty, "[round([0.9]), round([0.2]), repairers(sent), [0, 99, 100, 400, 1600].map(level)]", ask)
+    assert lost == [7, False, True, True, 0, 100] and added == [7, True, True, True, 0, 100]
+    assert who == [{"by": "ana", "points": 30, "accepted": 1, "waiting": 1}, {"by": "bo", "points": 20, "accepted": 2, "waiting": 0}]
+    assert levels == [1, 1, 2, 3, 5]
+
+
+def test_a_model_s_click_changes_only_the_part_pointed_at():
+    """patch (retouch.js): what a model's answer adds to a structure, or takes from it, where the reader clicked."""
+    source = (site.WEB / "retouch.js").read_text()
+    patch = source[source.index("function patch("):source.index("// What is drawn, as the corrected file of")]
+    said = """const row = s => Uint8Array.from(s, c => +c), on = (drawn, said, x, adds) => { const d = row(drawn), n = patch(d, [10, 1, 1], row(said), [x, 0, 0], 1, adds); return d.join("") + " " + n; };
+      const cube = new Uint8Array(27);
+      console.log(JSON.stringify([on("0011002200", "0011110110", 4, true), on("1111000011", "1100000000", 3, false), on("0000000000", "0011100000", 8, true),
+                                  on("0022200000", "0011110000", 3, true), patch(cube, [3, 3, 3], new Uint8Array(27).fill(1), [1, 1, 1], 7, true)]))"""
+    ran = subprocess.run(["node", "-e", patch + said], capture_output=True, text=True, check=True)
+    assert json.loads(ran.stdout) == ["0011112200 2", "1100000011 2", "0000000000 0", "0011110000 4", 27]
 
 
 def test_a_truth_s_versions_are_shown_and_the_one_ranked_is_said(drawn_data):
@@ -447,7 +514,7 @@ globalThis.fetch = async (address, options = {}) => {
 const bytes = async commit => ({...commit, files: await Promise.all(commit.files.map(async f => ({path: f.path, bytes: [...new Uint8Array(await f.content.arrayBuffer())]})))});
 (async () => {
   const urls = [await openCorrection({dataset: "Set", case: "pair/fixed", what: "labels", note: "the mass\nis out, ask @someone"},
-                                     {"labels.nii.gz": new Blob(["fixed"])}, "12 voxels: liver (+12)"),
+                                     {"labels.nii.gz": new Blob(["fixed"])}, "12 pixels: liver (+12)"),
                 await openCorrection({dataset: "Set", case: "c2", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nifti"])})];
   vm.runInThisContext('SETS.Closed = {restriction: "CC BY-NC 4.0"}');  // a dataset under non-commercial terms
   urls.push(await openCorrection({dataset: "Closed", case: "c3", what: "labels", note: "n"}, {"labels.nii.gz": new Blob(["nc"])}));
@@ -501,7 +568,7 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     assert done.returncode == 0, done.stderr
     seen = json.loads(done.stdout)
     first, upload, closed = seen["opened"]
-    assert "- Changes: 12 voxels: liver (+12)" in first["commitDescription"] and "Changes" not in upload["commitDescription"]
+    assert "- Changes: 12 pixels: liver (+12)" in first["commitDescription"] and "Changes" not in upload["commitDescription"]
     assert closed["repo"] == {"type": "dataset", "name": "fideus-labs/fidopt-restrictive"}  # never the open corpus
     for commit in (first, upload):  # one commit, as a pull request, under the reader's token
         assert commit["repo"] == {"type": "dataset", "name": "fideus-labs/fidopt"} and commit["isPullRequest"] is True
@@ -544,10 +611,10 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     assert re.search(r'href="https://huggingface.co/datasets/fideus-labs/fidopt/upload/main/corrections/Set/c2/\d{14}-reader"', hand)
     said = json.loads(unquote(re.search(r'download="correction.json" href="data:application/json,([^"]+)"', hand)[1]))
     assert said == {"dataset": "Set", "case": "c2", "what": "landmarks", "note": "wrong", "files": ["labels.nii.gz", "liver_1_.nii.gz"]}
-    assert "beside your files: <code>labels.nii.gz</code> and <code>liver (1).nii.gz</code>, renamed <code>liver_1_.nii.gz</code>." in hand and "Correct the reference of Set, case c2" in hand
+    assert re.findall(r'<a download="([^"]+)" href="blob:', hand) == said["files"] and "Correct the reference of Set, case c2" in hand
     # a file is read before it is sent: what it holds, or why it cannot go
     *others, between, whole = seen["checks"]
-    assert between == {"wrong": "it holds 0.5, between two labels: it was interpolated. Resample a label map with the nearest neighbor"} and whole["changes"] == "1 voxel: 1 (+1)"
+    assert between == {"wrong": "it holds 0.5, between two labels: it was interpolated. Resample a label map with the nearest neighbor"} and whole["changes"] == "1 pixel: 1 (+1)"
     assert [next(iter(c.items())) for c in others] == [
         ("said", "2 points in each image."), ("wrong", "fixed_landmarks.csv, row 1: a row is x,y,z, numbers alone, with no header"),
         ("wrong", "the fixed image has 1 points, the moving one 2: a row is the same point in both"),
@@ -670,23 +737,6 @@ def test_an_app_runs_in_the_browser_by_its_graph_or_the_element_its_app_json_nam
     assert site.edged({app: {"app": f"me/Apps:{app}"} for app in ("Graph", "Element", "Neither")}) == ["me/Apps:Element", "me/Apps:Graph"]
 
 
-def test_a_truth_is_given_to_the_browser_under_the_app_s_own_labels(drawn_data):
-    """The browser scores a segmentation against the truth's labels written as the app writes them, met by name."""
-    sets = json.loads(drawn_data)["datasets"]
-    assert sets["Seg"]["matched"] == {"me/Apps:Seg": {"1": 1, "2": 2}}
-    assert sets["Seg2"]["matched"] == {"me/Apps:Seg": {"1": 2}}  # the spleen, the dataset's first label, is the app's second
-
-
-def test_the_browser_is_given_a_case_that_is_on_hugging_face(drawn_data):
-    content = json.loads(drawn_data)
-    content["licenses"]["LicenseRef-no-redistribution"] = {"name": "Not redistributed", "use": "ask"}
-    content["datasets"]["Seg"]["board"] = [{"method": "me/Apps:Seg", "dice": 0.9, "seconds": 1.0}]
-    offered = lambda: re.findall(r'data-edge-case="(\w+)"', value(json.dumps(content), 'inBrowser("me--Apps--Seg", "me/Apps:Seg")', "WebAssembly.Suspending = 1;"))  # noqa: E731
-    assert offered() == ["Seg"]
-    content["datasets"]["Seg"]["license"] = "CC-BY-4.0 AND LicenseRef-no-redistribution"
-    assert offered() == []
-
-
 def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsys):
     """A method's picture is its app's own, <app>/preview.webp in the app's repository: written beside the datasets'
     thumbnails, shown on the method's card and, on its page, beside the command that runs it. A method whose app carries
@@ -710,7 +760,7 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     # a registration app through impact-reg-konfai, the others through konfai-apps; an option with its value
     assert "pip install impact-reg-konfai\nimpact-reg-konfai register me/Apps:Reg <span>-f fixed.nii.gz</span> <span>-m moving.nii.gz</span> <span>-o out</span>" in page
     assert "pip install konfai-apps\nkonfai-apps infer me/Apps:Seg <span>-i image.nii.gz</span>" in (out / "method/me--Apps--Seg/index.html").read_text()
-    assert 'data-way="terminal"' in page and "data-script" not in page  # the choices are the app's: a plain page gives the command
+    assert '<details name="way" open><summary>Terminal</summary>' in page and "data-script" not in page and "Run it in this page" not in page  # the choices are the app's: a plain page gives the command
     cards = json.loads(next(out.glob("data.*.json")).read_text())["known"]
     (tmp_path / "held" / "Reg" / "preview_input.webp").write_bytes(b"WEBP")  # what the result was made from, beside it
     assert site.previews(cards, out) == {"me/Apps:Reg": True}  # a build run again writes over the former one's
@@ -834,17 +884,17 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     assert fast["summary"] == "A coarser grid." and "tuned" not in fast
     assert ("Lung mask, KonfAI port", "method/me--Apps--Lungs", "The lungs.") in dict(site.listed(content))["Methods"]
     pages = site.drawn(json.dumps(content), ["methods", "method/me--Apps--Lungs", "method/me--Apps--Prompted", "method/me--Apps--Nope", "missing"])
-    cards = pages["methods"]  # its app's name, how it is run in a tag
-    assert '<h3><a href="#/method/me--Apps--Lungs">Lung mask</a></h3>' in cards and ">KonfAI port</span>" in cards
+    cards = pages["methods"]  # its app's name, and how it is run
+    assert '<h3><a href="#/method/me--Apps--Lungs">Lung mask</a></h3>' not in cards and '">Lung mask</a> <small>KonfAI port</small></h3>' in cards
     lungs, prompted = pages["method/me--Apps--Lungs"], pages["method/me--Apps--Prompted"]  # a card's choices: the app as it is, and its presets
-    assert "<h1>Lung mask</h1>" in lungs and 'data-config="me/Apps:Lungs#fast"' in lungs and ">Default</button>" in lungs
+    assert "<h1>Lung mask</h1>" in lungs and '<option value="me/Apps:Lungs#fast">fast</option>' in lungs and ">Default</option>" in lungs
     assert 'aria-label="Preset"' not in prompted and "impact-reg-konfai register me/Apps:Prompted#eye" in prompted  # its one preset, no choice
     assert pages["method/me--Apps--Nope"] == pages["missing"]
     assert value(json.dumps(content), '[appOf("me/Apps:Lungs#fast").command, title("me/Apps:Lungs#fast"), known("me/Apps@abc:Lungs#fast")]') == [
         "impact-reg-konfai register me/Apps:Lungs#fast -f fixed.nii.gz -m moving.nii.gz --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz -o out --gpu 0",
         "Lung mask · fast", "me--Apps--Lungs"]
     assert value(json.dumps(content), '[appOf("me/Apps:Flat").pip, appOf("me/Apps:Flat").command]') == [  # register refuses an app of 2D images only
-        "konfai-apps", "konfai-apps infer me/Apps:Flat -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0"]
+        "konfai-apps", "konfai-apps infer me/Apps:Flat -i fixed.png -i moving.png -o out --gpu 0"]
 
 
 def test_a_prompted_method_s_lines_are_on_its_page_and_its_dataset_s(drawn_data):
@@ -993,7 +1043,7 @@ def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(sample_
 START = r"""
 const fs = require("fs"), vm = require("vm"), path = require("path"), [data, app, home, ...addresses] = process.argv.slice(1);
 const element = () => ({innerHTML: "", dataset: {}, style: {}, options: [], classList: {add() {}, remove() {}, toggle() {}}, setAttribute() {},
-                        append() {}, showModal() { this.open = true; }, close() { if (this.open) setTimeout(() => this.onclose?.()); this.open = false; },
+                        append() {}, addEventListener() {}, showModal() { this.open = true; }, close() { if (this.open) setTimeout(() => this.onclose?.()); this.open = false; },
                         querySelector: () => ({firstChild: {textContent: "A page"}})});
 const parts = {page: Object.assign(element(), {innerHTML: fs.readFileSync(home, "utf8"), prepend(note) { this.innerHTML = note.textContent + this.innerHTML; }})}, heard = {}, asked = [], parsed = [], kinds = new Map(), images = [], idle = [], seen = [], under = {}, priority = {};
 const {SLOW = "", LOST = "", READY = ""} = process.env, root = element();
@@ -1007,10 +1057,10 @@ const challenge = () => { const set = parts.page.innerHTML.match(/<div id="chall
                           return set ? box ??= Object.assign(element(), {dataset: {set}}) : null; };
 for (const id of ["nav", "menu", "look", "search", "search-list"]) parts[id] = element();
 parts["look-row"] = {innerHTML: "", querySelector(which) { return this.innerHTML.includes(`<${which}>`) || null; }, get textContent() { return this.innerHTML.replace(/<[^>]+>/g, ""); }};
-const wired = new Proxy(parts, {get: (all, id) => id === "challenge" ? challenge() : all[id] ?? (/^look-/.test(id) ? all[id] = element() : null)});
+const wired = new Proxy(parts, {get: (all, id) => id === "challenge" ? challenge() : all[id] ?? (/^(look|draw)-/.test(id) ? all[id] = element() : null)});
 Object.assign(globalThis, {window: globalThis, FIDOPT_DATA: fs.readFileSync(data, "utf8"), location: {hash: addresses[0], search: "", pathname: "/"},
   localStorage: {getItem: key => ({"fidopt-task": "segmentation", "fidopt-favorites": '["Seg"]'})[key] ?? null, setItem() {}, removeItem() {}},
-  sessionStorage: {getItem: () => null, setItem() {}, removeItem() {}}, history: {replaceState(state, title, address) { location.hash = address.replace(/^[^#]*/, ""); }}, matchMedia: () => ({matches: false}), scrollTo: () => { tops++; }, cancelAnimationFrame() {},
+  sessionStorage: {getItem: () => null, setItem() {}, removeItem() {}}, history: {past: [], replaceState(state, title, address) { location.hash = address.replace(/^[^#]*/, ""); }, pushState(...entry) { this.past.push(location.hash); this.replaceState(...entry); }, back() { location.hash = this.past.pop(); route(); }}, matchMedia: () => ({matches: false}), scrollTo: () => { tops++; }, cancelAnimationFrame() {},
   requestAnimationFrame: run => setTimeout(() => { setTimeout(() => { onScreen = parts.page.innerHTML; }); run(); }),
   addEventListener: (type, hears) => (heard[type] ??= []).push(hears), requestIdleCallback: run => idle.push(run),
   fetch: async (address, options) => {

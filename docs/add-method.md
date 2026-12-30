@@ -20,6 +20,9 @@ fidopt. Show me the checks and the comparison with the authors'
 code before you open the pull request.
 ```
 
+Without an agent: `pip install fidopt`, `fidopt setup`, then the steps of this page in order, down to
+[Propose it](#propose-it).
+
 ## What a method is
 
 A method joins as a KonfAI app: one folder that runs the method at a pinned version and writes its result in
@@ -198,3 +201,5 @@ the commit to run, added to `apps.json` at the root of the task's repository:
 
 fidopt runs that commit, whatever your repository becomes: a new version is a new pull request, which changes the commit. From there it goes through three stages, brought, checked and
 accepted, as [Contributing](contributing.md) says.
+
+Until then you run it on your own images with `konfai-apps infer`.

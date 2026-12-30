@@ -21,8 +21,8 @@ uses: `ACDC` for <https://fidopt.io/dataset/ACDC/>.
 
 ## A line
 
-A method's result on a dataset, as the dataset's leaderboard shows it: its rank (lower is better, null when the line
-is not ranked), the places it could hold, the mean of each measure with its interval, its cost, and where and when it
+A method's result on a dataset, as the dataset's leaderboard shows it: its place (null when the line is not
+ranked), the mean rank that orders it, the places it could hold, the mean of each measure with its interval, its cost, and where and when it
 ran. [openapi.json](https://fidopt.io/openapi.json) describes each field (`Line`), and [the protocol](protocol.md)
 says how each is computed. A prompted method's lines are on the board of its protocol, apart from the leaderboard, as
 on the pages; a method's `datasets_ranked` counts the leaderboards only.

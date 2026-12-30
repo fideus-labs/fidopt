@@ -60,31 +60,47 @@
     <p>A frictionless research exchange for biomedical image registration, segmentation and synthesis.</p><span id="foot">__FOOT__</span></div>
   <nav aria-label="Leaderboards"><h2>Leaderboards</h2><a href="#/registration">Registration</a><a href="#/segmentation">Segmentation</a><a href="#/synthesis">Synthesis</a></nav>
   <nav aria-label="Corpus"><h2>Corpus</h2><a href="#/datasets">Datasets</a><a href="https://huggingface.co/datasets/fideus-labs/fidopt" rel="noopener">Hugging Face</a></nav>
-  <nav aria-label="Methods"><h2>Methods</h2><a href="#/methods">All methods</a><a href="#/contribute">Contribute</a><a href="https://docs.fidopt.io/" rel="noopener">Docs</a></nav>
+  <nav aria-label="Methods"><h2>Methods</h2><a href="#/methods">All methods</a><a href="#/contribute">Contribute</a><a href="https://docs.fidopt.io/" rel="noopener">Docs</a><a href="https://fideus-labs.github.io/KonfAI/" rel="noopener">KonfAI, which runs them</a></nav>
   <nav aria-label="About"><h2>About</h2><a href="#/about">About</a><a href="https://docs.fidopt.io/protocol.html" rel="noopener">Protocol</a><a href="#/contact">Contact</a><a href="#/privacy">Privacy</a><a href="https://fideus.io/terms" rel="noopener">Terms of Use</a><a href="sitemap.xml">Sitemap</a></nav>
   <nav aria-label="Code"><h2>Code</h2><a href="https://github.com/fideus-labs" rel="noopener">Fideus Labs on GitHub</a><a href="https://github.com/fideus-labs/fidopt" rel="noopener">GitHub</a><a href="https://docs.fidopt.io/api" rel="noopener">API</a><a href="openapi.json">OpenAPI</a><a href="llms.txt">llms.txt</a></nav>
 </div></footer>
 <dialog id="over"><button class="shut" type="button" aria-label="Close">×</button></dialog>
+<dialog id="report" aria-labelledby="report-title"><button class="shut" type="button" aria-label="Close">×</button><div></div></dialog>
 <dialog id="look" aria-labelledby="look-title">
   <header>
     <div><div class="eyebrow" id="look-set"></div><h2 id="look-title"></h2></div>
-    <button id="look-close" type="button">Close</button>
+    <button id="look-close" type="button" data-looking>Close</button>
+    <span id="draw-ends"><button id="draw-leave" type="button">Cancel</button> <button id="draw-keep" class="btn primary" type="button">Use this correction</button></span>
   </header>
   <div class="controls">
-    <label>Dataset <select id="look-dataset"></select></label>
-    <button id="look-prev" type="button">Previous</button>
-    <button id="look-next" type="button">Next</button>
-    <label>Method <select id="look-method"></select></label>
+    <label data-looking>Dataset <select id="look-dataset"></select></label>
+    <button id="look-prev" type="button" data-looking>Previous</button>
+    <button id="look-next" type="button" data-looking>Next</button>
+    <label data-looking>Method <select id="look-method"></select></label>
     <label id="look-blending"><span id="look-base">fixed image</span> <input id="look-blend" type="range" min="0" max="1" step="0.02" value="0.5"> <span id="look-shown"></span></label>
-    <label><input id="look-truth" type="checkbox" checked> annotations</label>
-    <label id="look-windowing" hidden>CT window <select id="look-window"><option value="-175,275">soft tissue</option><option value="-1000,250">lung</option><option value="-400,1600">bone</option><option value="">automatic</option></select></label>
-    <label id="look-pick" hidden>structure <select id="look-structure"><option value="all">all</option></select></label>
+    <label data-looking><input id="look-truth" type="checkbox" checked> annotations</label>
+    <label id="look-windowing" hidden>Contrast <select id="look-window"><option value="-175,275">soft tissue</option><option value="-1000,250">lung</option><option value="-400,1600">bone</option><option value="">automatic</option><option value="whole">whole range</option></select></label>
+    <label id="look-pick" data-looking hidden>structure <select id="look-structure"><option value="all">all</option></select></label>
+    <label id="look-plane">View <select><option value="3">three planes</option><option value="0">axial</option><option value="1">coronal</option><option value="2">sagittal</option></select></label>
+    <span class="zooms"><button type="button" data-zoom-by="0.67" aria-label="Zoom out">−</button> <button type="button" data-zoom-by="1.5" aria-label="Zoom in">+</button></span>
+    <button id="look-save" type="button" data-looking>Save the view</button>
   </div>
-  <p id="look-note" hidden></p>
+  <aside id="look-side" aria-label="The correction">
+    <section id="draw-task" aria-live="polite"></section>
+    <div id="look-tools">
+      <fieldset class="tools"><legend>Draw</legend><label title="Draw the structure chosen (B)"><input type="radio" name="tool" value="brush" checked aria-keyshortcuts="B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c-5 2-9 6-11 9l2 2c3-2 7-6 9-11zM9 13c-3 0-3 3-5 5 3 2 8 1 8-3"/></svg><span>Brush</span><kbd aria-hidden="true">B</kbd></label><label title="Drag around an area: it is filled (O)"><input type="radio" name="tool" value="outline" aria-keyshortcuts="O"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c5 0 8 2.200 8 5s-3 5-8 5-8-2.200-8-5 3-5 8-5zM7 14c-2 1-2 3 0 4 1 .6 1 2-1 2.500"/></svg><span>Outline</span><kbd aria-hidden="true">O</kbd></label><label title="Point at a structure, scroll to widen what is taken, click to keep it (G)"><input type="radio" name="tool" value="grow" aria-keyshortcuts="G"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.500"/><path d="M12 6V3M12 21v-3M6 12H3M21 12h-3M7.500 7.500 5.500 5.500M18.500 18.500l-2-2M16.500 7.500l2-2M5.500 18.500l2-2"/></svg><span>Grow</span><kbd aria-hidden="true">G</kbd></label><label title="Erase what is drawn (E)"><input type="radio" name="tool" value="erase" aria-keyshortcuts="E"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 9-10 7 6-8 9H8zM9 10l7 6M12 20h8"/></svg><span>Erase</span><kbd aria-hidden="true">E</kbd></label></fieldset>
+      <fieldset class="tools two" data-model><legend>Click, and a model draws</legend><label title="Click where a part is missing: the model draws it (A)"><input type="radio" name="tool" value="model-add" aria-keyshortcuts="A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l1.600 4.400L15 10l-4.400 1.600L9 16l-1.600-4.400L3 10l4.400-1.600zM18 14v6M15 17h6"/></svg><span>Add</span><kbd aria-hidden="true">A</kbd></label><label title="Click where there is too much: the model takes it away (R)"><input type="radio" name="tool" value="model-take" aria-keyshortcuts="R"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l1.600 4.400L15 10l-4.400 1.600L9 16l-1.600-4.400L3 10l4.400-1.600zM15 17h6"/></svg><span>Remove</span><kbd aria-hidden="true">R</kbd></label></fieldset>
+      <label class="line" data-tools="model-add model-take">Model <select id="draw-model"></select></label>
+      <label class="line" data-tools="brush outline grow erase">Size <input id="draw-size" type="range" min="1" max="40" value="4" aria-keyshortcuts="[ ]"><output id="draw-wide"></output></label>
+      <fieldset id="draw-structure"><legend>Structure</legend><div></div></fieldset>
+      <button id="draw-undo" type="button">Undo <kbd aria-hidden="true">Ctrl Z</kbd></button>
+    </div>
+  </aside>
+  <p id="look-note" role="status" hidden></p>
   <div class="viewer"><canvas id="look-canvas" tabindex="0" aria-label="The images: scroll, or press the up and down arrows, to move through the slices"></canvas></div>
   <div class="key" id="look-key"></div>
-  <p id="look-row"></p>
-  <p class="small">Scroll, or press ↑ ↓, to move through the slices. <a id="look-correct">Is the ground truth wrong here? Correct it</a></p>
+  <p id="look-row" data-looking></p>
+  <p class="small" data-looking><span id="look-slice" role="status"></span> <span id="look-how">Scroll, or press ↑ ↓, to move through the slices.</span> <a id="look-correct">Is the ground truth wrong here? Correct it</a></p>
 </dialog>
 <script>
 fetch("__DATAFILE__", {priority: document.documentElement.classList.contains("routing") ? "high" : "low"}).then(reply => reply.ok ? reply.text() : Promise.reject(reply.status)).then(text => {
