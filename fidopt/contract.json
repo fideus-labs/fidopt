@@ -208,7 +208,7 @@
     "credit": {
      "type": "string",
      "minLength": 1,
-     "description": "The creators and the citation the provider asks for, as its LICENSE.md gives them. Required without `from`."
+     "description": "The creators and the citation the provider asks for, as its LICENSE.md gives them, and those of the images it took from another holder. Required without `from`."
     },
     "modalities": {
      "type": "array",

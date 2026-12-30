@@ -21,9 +21,17 @@ from . import datasets, descriptor, flaws
 OTHER = re.compile(r"""(?:folder|sibling)\(\s*["']([\w.-]+)["']|(?<![.\w])\.\./(?!\.\.?/)([\w.-]+)/""")  # another dataset's folder a prepare.py names
 USE = {"open": "any purpose, under the license's conditions", "restricted": "what the license allows: it is not an open one",
        "ask": "not redistributed: each user builds the cases from the provider's files, under the provider's terms"}
-TCIA = ("Data from The Cancer Imaging Archive, under its Data Usage Policy "
+TCIA = ("Data from The Cancer Imaging Archive (Clark et al., 2013, https://doi.org/10.1007/s10278-013-9622-7), under its Data Usage Policy "
         "(https://www.cancerimagingarchive.net/data-usage-policies-and-restrictions/): cite each collection as it asks, "
         "and do not use the data to identify or contact the participants.")
+
+ARCHIVED = r"10\.(?:7937|25737)/[\w./-]*\w"  # a DOI of the archive's
+COLLECTION = r"cancerimagingarchive\.net/((?:collection|analysis-result)s?/[\w.-]+)"  # the page of one of its datasets
+
+
+def archived(text: str) -> set[str]:
+    """The Cancer Imaging Archive's datasets a text cites, by their DOIs."""
+    return {doi.upper() for doi in re.findall(ARCHIVED, text)}
 
 
 def license(name: str) -> str:
@@ -46,7 +54,7 @@ def license(name: str) -> str:
         if any("-SA-" in p for p in parts):
             made.append("What fidopt added (the pyramids, the alignment, the pairing, the labels it made) is shared under "
                         "the same license.")
-    if any("cancerimagingarchive.net" in u or "10.7937/" in u for u in info.get("origin", [])):  # the archive's pages, or its DOIs
+    if archived(info.get("credit", "")) or any("cancerimagingarchive.net" in u.lower() or archived(u) for u in info.get("origin", [])):
         made.append(TCIA)
     return "\n".join([*lines, "", *(x for m in made for x in (m, "")), "Source:", "",
                       *(f"- {u}" for u in info.get("origin", []))]) + "\n"
@@ -60,6 +68,11 @@ def dataset(name: str) -> list[str]:
         return found
     if not file("LICENSE.md").exists() or file("LICENSE.md").read_text() != license(name):
         found.append("its LICENSE.md is missing or not the one its descriptor writes (fidopt lint --fix)")
+    source = " ".join(info.get("origin", []))
+    if len(set(re.findall(COLLECTION, source.lower()))) > len(archived(source)):
+        found.append("its origin names a dataset of The Cancer Imaging Archive by its page alone: with its DOI, or not at all when no image comes from it")
+    if uncited := archived(source) - archived(info.get("credit", "")):
+        found.append(f"its credit does not cite {', '.join(sorted(uncited))} of The Cancer Imaging Archive, where images of its origin are")
     held, right = corpus.held_by(name), corpus.corpus_of(info["license"])
     if held != right and held in corpus.CORPORA.values():  # a local folder of another name is no repository's copy
         found.append(f"it is in {held}, and its license puts it in {right}")
