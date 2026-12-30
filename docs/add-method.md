@@ -48,6 +48,7 @@ without an app, see [Evaluate your method](evaluate.md).
 |---|---|
 | `model.py` | the network, or the engine that calls a tool and the KonfAI model that hands it the inputs (`RegistrationNet`, `SegmentationNet` or `SynthesisNet`) |
 | the weights | a port's, converted once to a `.safetensors` file |
+| `model.onnx`, `manifest.json` | optional, the network for a browser, written by `konfai-apps bundle --onnx` (with `model.train.onnx` when the app has a `Config.yml`): with them the method's page runs it with nothing to install, when every other step is one of KonfAI's ([`konfai-port`](https://github.com/fideus-labs/KonfAI/blob/main/.claude/skills/konfai-port/SKILL.md), "In the browser") |
 | `Prediction.yml` | KonfAI's prediction config: the model, the steps before and after it, the method's settings |
 | `app.json` | what the app is and how to cite it; a segmentation's `terminology` names its labels |
 | `requirements.txt` | the packages it needs, pinned: konfai-apps installs them on first use into the environment they run in: the apps' own, with `fidopt run` and with the `konfai-apps` that `fidopt setup` names at its end |
@@ -177,8 +178,9 @@ free Hugging Face account. `konfai-apps` is the one `fidopt setup` names at its 
 environment: the one `pip` installed with fidopt would put the app's packages among fidopt's.
 
 ```bash
-# the app as one folder: one --support-file for each Python file of yours,
-# and --checkpoint net.safetensors when it has weights
+# the app as one folder: one --support-file for each Python file of yours, --checkpoint net.safetensors
+# when it has weights, and --onnx for a network that is to run in the browser
+# (it needs konfai[export], installed by the pip of that same environment)
 konfai-apps bundle MyMethod --out bundled --app-json app.json --config Prediction.yml --requirements requirements.txt \
   --support-root . --support-file model.py=model.py
 konfai-apps check bundled/MyMethod

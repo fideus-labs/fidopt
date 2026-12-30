@@ -54,6 +54,9 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    view) is said in `app.json`. Labels are named with the corpus's `structures.json` (ask for a name it lacks); a model
    per dataset is an app or a preset restricted by `"datasets"`. Its `fidopt check` must not say FAILED, run as
    `docs/add-method.md`, "Check and run", says for its task.
+   Bundle a network with `--onnx`, every time you bundle it: the method's page then runs it in the reader's browser too
+   (`konfai-port`, "In the browser", with what it asks of the app and how to try it). An app that does not run there is
+   taken all the same: the pull request says which of its classes keep it out.
 5. **The same results as the authors' code.** Run the authors' code untouched, at the pin, on the same cases as the app
    and hold one to the other with `konfai-apps compare` (`konfai-port`, "Prove it"): the same field, the same label map
    (Dice 1 per structure), the same synthetic image, or within what the authors' code changes from one run to the next
