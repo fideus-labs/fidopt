@@ -62,7 +62,7 @@ def corpus_of(license: str) -> str:
     """The corpus repository of a dataset of this license: those open to any use have their own."""
     return CORPORA["open" if use(license) == "open" else "restricted"]
 #: The folders of a corpus repository that are not read to know its datasets: the cases themselves
-CASES = {"development", "test", "examples"}
+CASES = {"development", "test"}
 #: The folder of a corpus repository that holds the tools the prepare scripts share
 TOOLS = "tools"
 #: The file of a dataset's folder that holds its challenge's own leaderboards, as the challenge shows them
