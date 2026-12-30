@@ -55,16 +55,19 @@ from . import api, as_markdown
 ROW = (*api.SCORES, "error", "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
 WEB = Path(__file__).parents[1] / "web"
 SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "contribute.js", "app.js")
-# The libraries the app loads and the fonts the pages are set in, served by the site itself, so that no script of another
-# host runs where a reader's Hugging Face token is kept, and no reader is known to another host: {their path on
-# cdn.jsdelivr.net: their sha256}. Each is served at its path without @ or + (served), which Cloudflare would redirect
-# to their escapes, a module's imports of the others written to match.
+# The libraries the app loads and the fonts the pages are set in, served by the site itself, so that reading them tells no
+# other host of a reader, and no script of another host runs where a reader's Hugging Face token is kept, but that of
+# Cloudflare, which serves the site (CSP): {their path on cdn.jsdelivr.net: their sha256}. Each is served at its path
+# without @ or + (served), which Cloudflare would redirect to their escapes, a module's imports of the others written to
+# match.
 VENDOR = json.loads((WEB / "vendor.json").read_text())
 # What a page may load and run (_headers): its own scripts and the inline ones of index.html by their digest (added at
 # build), WebAssembly and eval (the codecs of the stores, built by emscripten, make their bindings with new Function), the
 # hub library's workers, and Hugging Face, where the viewer reads the images and a correction is sent (its
-# large files through Hugging Face's storage on Amazon S3). No other host is reached, and no inline script but these runs.
-CSP = ("default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' {inline}; worker-src 'self' blob:; "
+# large files through Hugging Face's storage on Amazon S3). Cloudflare Web Analytics is the one script of another host:
+# Cloudflare writes it into each page it serves, and it reports to the site's own /cdn-cgi/rum; the privacy page says what
+# it sends. No other host is reached, and no inline script but these runs.
+CSP = ("default-src 'self'; script-src 'self' https://static.cloudflareinsights.com 'unsafe-eval' 'wasm-unsafe-eval' {inline}; worker-src 'self' blob:; "
        "style-src 'self' 'unsafe-inline'; "
        "img-src 'self' data: blob: https://huggingface.co https://*.hf.co; "
        "connect-src 'self' data: blob: https://huggingface.co https://*.huggingface.co https://*.hf.co "
