@@ -18,6 +18,12 @@ function notesOf(name) {
 const apartOf = d => !!trackOf(d) && isApart(trackOf(d));
 // Datasets to rank together: those ranked apart never mix with the others.
 const unmixed = list => list.every(apartOf) ? list : list.filter(d => !apartOf(d));
+// Whether a task's page, a leaderboard's or a choice's, needs the rows: it ranks one dataset alone, so shows that dataset's
+// own table (ranking), and a method has a result there, whose image they name (firstSeen).
+const needsRows = (task, name, encoded = "") => {
+  const on = name === "together" ? unmixed(entered([...new Set(encoded.split("+"))].filter(d => SETS[d]?.task === task)))
+    : TRACKS[name] && taskOf(name) === task ? entered(TRACKS[name].datasets) : [];
+  return on.length === 1 && SETS[on[0]].board.some(l => l.method !== "identity"); };
 const volume = d => (SETS[d].dimension ?? 3) === 3;
 const featured = () => Object.keys(TASKS).flatMap(t => matching(t, {})).filter(d => ranked(d).length >= 3 && !apartOf(d))
   .sort((a, b) => (SETS[b].task === "registration") - (SETS[a].task === "registration") || volume(b) - volume(a) || ranked(b).length - ranked(a).length);

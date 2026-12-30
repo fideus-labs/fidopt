@@ -2,6 +2,8 @@
 //   #/TASK[/TRACK|/filter/CHOICE[/WORDS]|/together/D1+D2+…]   #/dataset/NAME[/truth[/CASE]]   #/dataset/NAME/view/PAIR/METHOD   #/method/NAME   #/about   ...
 const HOME = document.title;
 let drawn = "", from = null;  // `from`: the last page drawn that was not a dataset's, the section a dataset's page lights
+let built = true;  // the page is still the one the build drew: home, under the official board
+let due = false;  // the page asked for last waits to be drawn: the viewer, which takes its address meanwhile, asks for it again as it closes
 async function route() {
   let address = location.hash;
   try { address = decodeURIComponent(address); } catch {}  // a stray % is read as it is: the page of that name is missing
@@ -11,11 +13,19 @@ async function route() {
   const [kind = "", name, part, pair, method] = path.replace(/^#\/?/, "").split("/");
   const page = !kind ? "home" : pages[kind] ? kind : "missing", viewing = part === "view";
   const key = [page, name, viewing ? "" : part, viewing ? "" : pair, RESEARCH].join("/");
-  if (key !== drawn) {
-    const asked = location.hash, unread = page === "dataset" && await ROWS;
-    if (location.hash !== asked) return;  // the reader went elsewhere meanwhile
+  const looked = viewing && SETS[name]?.cases?.some(c => slug(c) === pair);  // an address can name a result to look at; a case since removed opens none
+  due = key !== drawn;
+  // Back, or another address, while one is looked at: closed before the wait for the rows, during which its own close would put the former address back
+  if (!looked && pick("look").open) { look.origin = location.hash; pick("look").close(); }
+  if (due) {
+    if (page === "dataset") boardsRead(name);
+    const asked = location.hash, unread = (page === "dataset" || needsRows(page, name, part)) && await rowsRead();
+    if (!due || location.hash !== asked) return;  // drawn meanwhile, or the reader went elsewhere
     drawn = key;
-    pick("page").innerHTML = pages[page](name, part, pair);
+    due = false;
+    const kept = built && page === "home" && !RESEARCH;  // the same home drawn again would only paint later, and lose the reader's place
+    built = false;
+    if (!kept) pick("page").innerHTML = pages[page](name, part, pair);
     if (unread) pick("page").prepend(Object.assign(document.createElement("p"), {className: "note", textContent: unread}));
     document.documentElement.classList.remove("routing");
     // after the page: its links open on the task the page has just entered. A dataset's page is its challenge's
@@ -24,13 +34,12 @@ async function route() {
     pick("nav").innerHTML = topnav(page === "dataset" && from === "datasets" ? "datasets" : page);
     pick("nav").classList.remove("open");
     pick("menu").setAttribute("aria-expanded", "false");
-    window.scrollTo(0, 0);
+    if (!kept) window.scrollTo(0, 0);
     document.title = page === "home" ? HOME : `${pick("page").querySelector("h1").firstChild.textContent} · fidopt`;
     if (name === "filter") toShown();
     afterDraw(page, name, part, pair);
   }
-  if (viewing && SETS[name]?.cases.some(c => slug(c) === pair)) openViewer(name, pair, method);  // an address can name a result to look at; a case since removed opens none
-  else if (pick("look").open) { look.origin = location.hash; pick("look").close(); }  // Back, or another address, while one is looked at
+  if (looked) openViewer(name, pair, method);
 }
 
 // The home page's window shows another of the featured challenges every few seconds, in an order drawn at random and
@@ -305,17 +314,39 @@ pick("menu").onclick = event => event.currentTarget.setAttribute("aria-expanded"
 window.addEventListener("hashchange", route);
 window.addEventListener("resize", drawGrid);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) drawGrid(); });
-// The rows of the results, case by case: only a dataset's page shows them, and waits for them (route). Each line holds the
-// place of its rows in their file. Gives what to say when they could not be read.
-const ROWS = fetch(D.rows).then(reply => reply.json()).then(rows => {
-  for (const set of Object.values(SETS)) for (const line of linesOf(set)) line.rows = rows[line.rows];
-}).catch(() => "The results case by case could not be loaded: the site was just updated, or the connection failed. Reload the page.");
+// The text of a file, asked for once and kept until it is read; one that did not come is asked for again.
+const texts = {};
+const textOf = (file, options) => texts[file] ??= fetch(file, options).then(reply => reply.ok ? reply.text() : Promise.reject(new Error(reply.status)))
+  .catch(error => { delete texts[file]; throw error; });
+const jsonOf = file => textOf(file).then(text => { delete texts[file]; return JSON.parse(text); });
+// The rows of the results, case by case: megabytes, read once, for the first that shows them, any other page being spared
+// their weight. A dataset's page and a ranking of one dataset that has results wait for them (route), as does the viewer,
+// which opens from other pages too, before it reads a method's result (show). Each line holds the place of its rows in
+// their file. Gives what to say when they could not be read.
+let ROWS = null, BOARDS = null;
+function rowsRead() {
+  return ROWS ??= jsonOf(D.rows).then(rows => {
+    for (const set of Object.values(SETS)) for (const line of linesOf(set)) line.rows = rows[line.rows];
+  }).catch(() => "The results case by case could not be loaded: the site was just updated, or the connection failed. Reload the page.");
+}
+// Those of the challenges' own leaderboards, as heavy: read once, for the first page of a dataset that has some, which does
+// not wait for them. Fetched beside the rows, at a low priority, they are parsed once these have drawn the page and a frame
+// has shown it.
+const afterFrame = () => new Promise(done => requestAnimationFrame(() => setTimeout(done)));
+function boardsRead(dataset) {
+  if (THEIRS && SETS[dataset]?.leaderboards) BOARDS ??= Promise.all([rowsRead(), textOf(THEIRS, {priority: "low"})]).then(afterFrame).then(() => jsonOf(THEIRS)).then(rows => {
+    for (const [name, each] of Object.entries(rows)) SETS[name].leaderboards.forEach((board, i) => board.rows = each[i]);
+    const box = document.getElementById("challenge");  // only that section: the rest of the page, the reader's input in it, stays
+    if (box && SETS[box.dataset.set]) box.innerHTML = challengeTables(box.dataset.set);
+  }).catch(() => {});
+}
+// A tab left open: the next deployment takes these files away. Their text is fetched once the page has loaded and the browser
+// has nothing else to do (Safari does not say when: a moment later), and parsed only for what shows it.
+const ahead = () => (window.requestIdleCallback ?? (run => setTimeout(run, 2000)))(() => {
+  for (const [file, read] of [[D.rows, ROWS], [THEIRS, BOARDS]]) if (file && !read) textOf(file, {priority: "low"}).catch(() => {});
+});
+if (document.readyState === "complete") ahead(); else window.addEventListener("load", ahead);
 hfBack().then(route);  // back from a sign-in with Hugging Face, the page the reader left
-if (THEIRS) fetch(THEIRS).then(reply => reply.json()).then(rows => {  // a dataset's page shows them once they are here
-  for (const [name, each] of Object.entries(rows)) SETS[name].leaderboards.forEach((board, i) => board.rows = each[i]);
-  const box = document.getElementById("challenge");  // only that section: the rest of the page, the reader's input in it, stays
-  if (box && SETS[box.dataset.set]) box.innerHTML = challengeTables(box.dataset.set);
-}).catch(() => {});
 
 // The theme switched; the sign-in with Hugging Face; a case of the ground truth chosen, a correction sent (contribute.js).
 document.addEventListener("click", event => {

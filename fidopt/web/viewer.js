@@ -435,7 +435,6 @@ async function show() {
   pick("look-prev").disabled = look.index === 0 && at <= 0;
   pick("look-next").disabled = look.index === set.cases.length - 1 && at === ORDER.length - 1;
   pick("look-base").textContent = words.base;
-  pick("look-row").innerHTML = scores(dataset, pair, wanted);
   pick("look-correct").href = `#/dataset/${dataset}/truth/${slug(pair)}`;
   history.replaceState(null, "", viewLink(dataset, pair, wanted));
   // the case read live from Hugging Face, and a method's field from fidopt-results when that row has one
@@ -444,6 +443,17 @@ async function show() {
   pick("look-note").textContent = "Reading the case from Hugging Face...";
   clearView();
   engine().catch(() => {});  // NiiVue loads while the case is read; its failure shows when it draws
+  // the rows say the scores, and which results have an image: a page other than a dataset's does not wait for them. The
+  // case alone is read meanwhile. `lost`: what to say when they could not be read
+  let lost;
+  const scored = rowsRead().then(said => {
+    lost = said;
+    if (turn !== look.shown || !pick("look").open) return;
+    pick("look-row").innerHTML = lost ? esc(lost) : scores(dataset, pair, wanted);
+    viewWords();  // they speak of the scores
+  });
+  if (!before) await scored;
+  if (turn !== look.shown || !pick("look").open) return;  // closed meanwhile: nothing to read
   let drawn = "";
   try {
     for (let stage = 0; stage < STAGES.length; stage++) {  // the coarsest levels first, drawn at once; then the finer ones
@@ -455,7 +465,7 @@ async function show() {
       pick("look-blending").hidden = !volumes.over;
       pick("look-shown").textContent = !volumes.over ? "" : shownBefore ? words.before : words.after(wanted);
       pick("look-note").hidden = !refining && (before || volumes.result);
-      pick("look-note").textContent = !before && !volumes.result ? "No image of this result was kept: what you see is the case and its ground truth."
+      pick("look-note").textContent = !before && !volumes.result ? `${lost ? "The image of this result could not be looked up" : "No image of this result was kept"}: what you see is the case and its ground truth.`
         : refining ? "A coarser view; the full resolution is on its way." : "";
       await draw(set, volumes, words, wanted, before, volumes.has.labels || volumes.has.points, turn, stage > 0);
       if (!refining || turn !== look.shown) return;
@@ -538,7 +548,7 @@ const colors = (nv, named) => { const lut = nv.colormap("nih"), at = v => 4 * Ma
 // All of them: each structure in its own color, the second map's when there are two (a method's, not the ground truth's).
 // The differences: the voxels where the two maps disagree, of the structures Dice counts.
 function structure() {
-  const choice = pick("look-structure"), k = choice.value, [a, b] = look.labels || [], [first, second] = look.words || [];
+  const k = pick("look-structure").value, [a, b] = look.labels || [];
   if (!a) return;
   if (k === "differences") {
     const counted = v => look.uncounted.has(v) ? 0 : v;
@@ -552,11 +562,17 @@ function structure() {
     painted(b ?? a, 0.4);
   }
   look.nv.updateGLVolume();
+  viewWords();
+}
+// What the label maps on screen show, in words, and what the scores beside them are, once these are there.
+function viewWords() {
+  const choice = pick("look-structure"), k = choice.value, [a, b] = look.labels || [], [first, second] = look.words || [];
+  if (!a) return;
   const named = [...choice.options].filter(o => o.value > 0).map(o => [Number(o.value), o.text]);
   const left = [...look.uncounted].map(v => esc((SETS[look.dataset].truth.labels?.[v] ?? `structure ${v}`).replaceAll("_", " ")));
   pick("look-mode").innerHTML = (look.region ? "The region this dataset does not score is left out. " : "")
     + (k === "differences" ? "In magenta, the voxels where the two label maps disagree." + (left.length ? ` Not counted, one side having none: ${series(left)}.` : "")
-    : k !== "all" ? `Structure ${esc(choice.selectedOptions[0].text)}: ${b ? `white where both have it, green only ${first}, magenta only ${esc(second)}` : `in green, from ${first}`}.${pick("look-row").textContent ? " The scores are the means over every structure." : ""}`
+    : k !== "all" ? `Structure ${esc(choice.selectedOptions[0].text)}: ${b ? `white where both have it, green only ${first}, magenta only ${esc(second)}` : `in green, from ${first}`}.${pick("look-row").querySelector("b") ? " The scores are the means over every structure." : ""}`
     : `Each structure in its own color, from ${esc(second ?? first)}${named.length > 24 ? "." : `: ${colors(look.nv, named)}`}`);
 }
 
@@ -718,5 +734,5 @@ function wireViewer() {
   pick("look-dataset").onchange = event => openViewer(event.target.value, SETS[event.target.value].cases[0]);
   pick("look-canvas").onkeydown = event => { const by = {ArrowUp: 1, ArrowDown: -1}[event.key]; if (by && look.nv) { event.preventDefault(); look.nv.moveCrosshairInVox(0, 0, by); } };
   pick("look-close").onclick = () => pick("look").close();
-  pick("look").onclose = () => history.replaceState(null, "", look.origin || "#/");
+  pick("look").onclose = () => { history.replaceState(null, "", look.origin || "#/"); if (due) route(); };  // the router does not hear of an address given back
 }

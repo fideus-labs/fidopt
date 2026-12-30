@@ -28,11 +28,20 @@
  {"@type": "Organization", "@id": "https://fideus.io/#organization", "name": "Fideus Labs", "url": "https://fideus.io/", "email": "info@fideus.io", "telephone": "+1-919-213-1134", "address": {"@type": "PostalAddress", "streetAddress": "800 Park Offices Drive, Suite 3402", "addressLocality": "Durham", "addressRegion": "NC", "postalCode": "27713", "addressCountry": "US"}, "contactPoint": {"@type": "ContactPoint", "contactType": "general inquiries", "email": "info@fideus.io", "telephone": "+1-919-213-1134", "url": "https://fidopt.io/contact/", "availableLanguage": "English"}, "sameAs": ["https://github.com/fideus-labs", "https://huggingface.co/fideus-labs"]},
  {"@type": "SoftwareApplication", "name": "fidopt", "url": "https://fidopt.io/", "applicationCategory": "ScientificApplication", "operatingSystem": "Linux, macOS, Windows", "softwareHelp": {"@type": "CreativeWork", "url": "https://docs.fidopt.io/"}, "downloadUrl": "https://pypi.org/project/fidopt/", "license": "https://spdx.org/licenses/Apache-2.0.html", "description": "Tune your biomedical image registration, segmentation and synthesis method, or find the very best analysis method for your datasets.", "author": {"@id": "https://fideus.io/#organization"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "sameAs": ["https://github.com/fideus-labs/fidopt", "https://pypi.org/project/fidopt/"]},
  {"@type": "WebAPI", "name": "fidopt API", "description": "The leaderboards, datasets and methods of fidopt as JSON, read-only and with no key.", "url": "https://fidopt.io/api/v2/index.json", "documentation": "https://docs.fidopt.io/api", "provider": {"@id": "https://fideus.io/#organization"}}]}</script>
-<!-- the page draws at once: the data and the scripts, named by their content and kept by the browser, come after it -->
-<link rel="preload" href="__DATAFILE__" as="fetch" crossorigin>
-<link rel="preload" href="__APPFILE__" as="script">
-<link rel="preload" href="__ROWSFILE__" as="fetch" crossorigin fetchpriority="low">
-<script>if (location.hash.length > 2) document.documentElement.classList.add("routing");  // another page than home: none until the app draws it</script>
+<!-- home draws at once, in the fonts of its title and its text: the data and the scripts, named by their content and kept
+     by the browser, come after it. Any other page is hidden until the app draws it: there they come first, with the rows
+     beside them for a page that waits for these too: a dataset's, and a leaderboard, which may rank one dataset alone (the
+     data says which do), but not a choice of several. A link's priority is read as it enters the page, not after -->
+<link rel="preload" href="/npm/-fontsource-variable/archivo-5.3.1/files/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/npm/-fontsource/ibm-plex-sans-5.3.1/files/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>{
+  const other = location.hash.length > 2, first = other ? "high" : "low";
+  const preload = (href, as, fetchPriority) => document.head.append(Object.assign(document.createElement("link"), {rel: "preload", href, as, crossOrigin: as === "fetch" ? "" : null, fetchPriority}));
+  if (other) document.documentElement.classList.add("routing");
+  preload("__DATAFILE__", "fetch", first);
+  preload("__APPFILE__", "script", first);
+  if (/^#\/(dataset\/|(registration|segmentation|synthesis)\/(?!filter\/)[^+]+$)/.test(location.hash)) preload("__ROWSFILE__", "fetch", "low");
+}</script>
 <style>
 /*STYLE*/
 </style>
@@ -79,7 +88,7 @@
   <p class="small">Scroll, or press ↑ ↓, to move through the slices. <a id="look-correct">Is the ground truth wrong here? Correct it</a></p>
 </dialog>
 <script>
-fetch("__DATAFILE__").then(reply => reply.ok ? reply.text() : Promise.reject(reply.status)).then(text => {
+fetch("__DATAFILE__", {priority: document.documentElement.classList.contains("routing") ? "high" : "low"}).then(reply => reply.ok ? reply.text() : Promise.reject(reply.status)).then(text => {
   globalThis.FIDOPT_DATA = text;
   document.body.append(Object.assign(document.createElement("script"), {src: "__APPFILE__", onerror: () => document.documentElement.classList.remove("routing")}));
 }).catch(() => {  // no data: home, drawn, stays in sight

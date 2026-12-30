@@ -4,7 +4,9 @@ import hashlib
 import io
 import itertools
 import json
+import os
 import re
+import shutil
 import subprocess
 import types
 import unittest.mock
@@ -730,14 +732,14 @@ def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     # the page draws at once: home in it, no data; the data and the scripts named by their content,
     # each kept for good, and none of a former build's left behind
     index = (out / "index.html").read_text()
-    data, app = re.search(r'href="(data\.\w{12}\.json)"', index)[1], re.search(r'href="(app\.\w{12}\.js)"', index)[1]
+    data, app = re.search(r'"(data\.\w{12}\.json)"', index)[1], re.search(r'"(app\.\w{12}\.js)"', index)[1]
     assert "<h1" in index.split('<main id="page">')[1] and '"datasets":' not in index
     # the rows, case by case, in a file of their own, each line of the data holding its place there
     light = json.loads((out / data).read_text())
     rows = json.loads((out / light["rows"]).read_text())
     lines = lambda content: [line for s in content["datasets"].values() for line in [*s["board"], *itertools.chain(*s.get("prompted", {}).values())]]
     assert [rows[line["rows"]] for line in lines(light)] == [line["rows"] for line in lines(content)] and len(rows) == 4
-    assert json.loads((out / light["leaderboards"]).read_text()) == {} and f'href="{light["rows"]}"' in index and (out / app).read_text().startswith("// ")
+    assert json.loads((out / light["leaderboards"]).read_text()) == {} and f'"{light["rows"]}"' in index and (out / app).read_text().startswith("// ")
     assert all(f"/{kind}.*\n  Cache-Control: public, max-age=31536000, immutable" in (out / "_headers").read_text() for kind in ("data", "rows", "leaderboards", "app"))
     # every inline script of the page runs under its CSP, by its digest, and no other inline one would
     csp = re.search(r"Content-Security-Policy: (.*)", (out / "_headers").read_text())[1]
@@ -973,6 +975,396 @@ def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(sample_
     assert "\n## When to use\n" in llms and "\n## How to use\n" in llms and "Accept: text/markdown" in llms
     assert (out / "index.md").read_text().startswith("# fidopt\n") and (out / "404.md").read_text().startswith("# Nothing here")
     assert '<link rel="alternate" type="text/markdown" href="index.md">' in (out / "datasets/index.html").read_text()
+
+
+# The built app started in a page that holds the build's home, then led to each address: what the page shows, how many
+# times it went back to the top, and the files asked for, with the `priority` last given for each, and `parsed`, after each. The reader has a task and a favorite of their own. The
+# files are those beside the data; SLOW names the kinds that come only at the step LATER, where the reader does nothing,
+# LOST those that never do. The page has loaded at the step LOADED (before the app with READY), the browser has nothing
+# else to do at IDLE, and a new site has taken the place of this one's files at DEPLOYED. An address DATASET|CASE|METHOD is a click on the link that opens the viewer on it, over the
+# page; SHUT closes it. `address` is the one in the bar, which the viewer changes without the router. No image is on Hugging Face, but the case's own with CASE: `images` is those the viewer asked for,
+# `words` those under the view of one structure, chosen, `uploads` how many times NiiVue was given its voxels again.
+# A frame is painted after what was asked to run before it, its promises too, and before any later task: `under` is the page
+# last painted when each file was parsed.
+START = r"""
+const fs = require("fs"), vm = require("vm"), path = require("path"), [data, app, home, ...addresses] = process.argv.slice(1);
+const element = () => ({innerHTML: "", dataset: {}, style: {}, options: [], classList: {add() {}, remove() {}, toggle() {}}, setAttribute() {},
+                        append() {}, showModal() { this.open = true; }, close() { if (this.open) setTimeout(() => this.onclose?.()); this.open = false; },
+                        querySelector: () => ({firstChild: {textContent: "A page"}})});
+const parts = {page: Object.assign(element(), {innerHTML: fs.readFileSync(home, "utf8"), prepend(note) { this.innerHTML = note.textContent + this.innerHTML; }})}, heard = {}, asked = [], parsed = [], kinds = new Map(), images = [], idle = [], seen = [], under = {}, priority = {};
+const {SLOW = "", LOST = "", READY = ""} = process.env, root = element();
+let deployed = false, onScreen = null, uploads = 0, tops = 0, routing = addresses[0].length > 2, box = null, come;
+const later = new Promise(done => come = done);
+root.classList.remove = name => { if (name === "routing") routing = false; };
+const parse = JSON.parse;
+JSON.parse = (text, ...rest) => { if (kinds.has(text)) { parsed.push(kinds.get(text)); under[kinds.get(text)] = onScreen; } return parse(text, ...rest); };
+// the section of the challenge's own leaderboards, once a dataset's page holds it
+const challenge = () => { const set = parts.page.innerHTML.match(/<div id="challenge"[^>]* data-set="([^"]+)"/)?.[1];
+                          return set ? box ??= Object.assign(element(), {dataset: {set}}) : null; };
+for (const id of ["nav", "menu", "look", "search", "search-list"]) parts[id] = element();
+parts["look-row"] = {innerHTML: "", querySelector(which) { return this.innerHTML.includes(`<${which}>`) || null; }, get textContent() { return this.innerHTML.replace(/<[^>]+>/g, ""); }};
+const wired = new Proxy(parts, {get: (all, id) => id === "challenge" ? challenge() : all[id] ?? (/^look-/.test(id) ? all[id] = element() : null)});
+Object.assign(globalThis, {window: globalThis, FIDOPT_DATA: fs.readFileSync(data, "utf8"), location: {hash: addresses[0], search: "", pathname: "/"},
+  localStorage: {getItem: key => ({"fidopt-task": "segmentation", "fidopt-favorites": '["Seg"]'})[key] ?? null, setItem() {}, removeItem() {}},
+  sessionStorage: {getItem: () => null, setItem() {}, removeItem() {}}, history: {replaceState(state, title, address) { location.hash = address.replace(/^[^#]*/, ""); }}, matchMedia: () => ({matches: false}), scrollTo: () => { tops++; }, cancelAnimationFrame() {},
+  requestAnimationFrame: run => setTimeout(() => { setTimeout(() => { onScreen = parts.page.innerHTML; }); run(); }),
+  addEventListener: (type, hears) => (heard[type] ??= []).push(hears), requestIdleCallback: run => idle.push(run),
+  fetch: async (address, options) => {
+    const kind = address.split(".")[0];
+    asked.push(address);
+    priority[kind] = options?.priority ?? "auto";
+    if (LOST.includes(kind)) throw new Error("no connection");
+    if (deployed) return {ok: false, status: 404, text: async () => "<!doctype html>"};
+    if (SLOW.includes(kind)) await later;
+    const text = fs.readFileSync(path.join(path.dirname(data), address), "utf8");
+    kinds.set(text, kind);
+    return {ok: true, text: async () => text};
+  },
+  document: {title: "fidopt", readyState: READY ? "complete" : "interactive", documentElement: root, body: element(), getElementById: id => wired[id], querySelector: () => null, querySelectorAll: () => [],
+             addEventListener: (type, hears) => (heard[`page ${type}`] ??= []).push(hears), createElement: element}});
+vm.runInThisContext(fs.readFileSync(app, "utf8"), {filename: app});
+globalThis.readStore = async (from, path) => { images.push(path); return process.env.CASE && path.endsWith("/image.ome.zarr") ? {level: 0} : null; };
+const real = vm.runInThisContext("({structure, look})");
+globalThis.nifti = () => new Blob([]);
+globalThis.draw = async () => {  // a label map of one voxel, its only structure chosen
+  Object.assign(real.look, {labels: [{values: [1], img: [0]}], words: ["the ground truth"], uncounted: new Set(), nv: {volumes: [], updateGLVolume() { uploads++; }, colormap: () => []}});
+  Object.assign(wired["look-structure"], {value: "1", options: [{value: "1", text: "1 liver"}], selectedOptions: [{text: "1 liver"}]});
+  real.structure();
+};
+(async () => {
+  for (const [i, address] of addresses.entries()) {
+    const link = address.includes("|") && {dataset: {view: address}};
+    if (address === "LATER") come();
+    else if (address === "LOADED") for (const hears of heard.load ?? []) hears();
+    else if (address === "IDLE") for (const run of idle.splice(0)) run();
+    else if (address === "DEPLOYED") deployed = true;
+    else if (address === "SHUT") parts["look-close"].onclick();
+    else if (link) for (const hears of heard["page click"]) hears({target: {closest: which => which === "a[data-view]" ? link : null}, preventDefault() {}});
+    else {
+      location.hash = address;
+      if (i) for (const hears of heard.hashchange) if (hears.name === "route") hears();
+    }
+    await new Promise(done => setTimeout(done, 20));
+    seen.push({page: parts.page.innerHTML, address: location.hash, tops, asked: [...asked], priority: {...priority}, parsed: [...parsed], under: {...under}, routing, challenge: box?.innerHTML ?? null,
+               viewer: {open: !!parts.look.open, scores: parts["look-row"]?.innerHTML ?? "", note: parts["look-note"]?.hidden ? "" : parts["look-note"]?.textContent ?? "",
+                                                         words: parts["look-mode"]?.innerHTML ?? "", images: [...images], uploads}});
+  }
+  process.stdout.write(JSON.stringify({seen, home: vm.runInThisContext("RESEARCH = false; pages.home()")}), () => process.exit());
+})();
+"""
+
+
+def visited(folder, *addresses, **files):
+    """What the reader sees at each address of the site built in `folder`, home as the build drew it first (START)."""
+    data, app = (str(next(folder.glob(name))) for name in ("data.*.json", "app.*.js"))
+    done = subprocess.run(["node", "-e", START, "--", data, app, str(folder / "home.html"), *addresses], capture_output=True, text=True, env={**os.environ, **files})
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
+@pytest.fixture
+def opened(sample_site, tmp_path):
+    """A copy of the sample site's scripts and data, and the home page the build drew, for `visited`."""
+    for name in ("data.*.json", "app.*.js", "leaderboards.*.json", "rows.*.json"):
+        shutil.copy(next(sample_site.glob(name)), tmp_path)
+    built = (sample_site / "index.html").read_text().split('<main id="page">')[1].split("</main>")[0]
+    (tmp_path / "home.html").write_text(built)
+    return tmp_path
+
+
+def resulted(folder, **boards):
+    """The site's copy with these methods' lines on each dataset's board, {dataset: [method]}, an image of each first case kept."""
+    data, rows = next(folder.glob("data.*.json")), next(folder.glob("rows.*.json"))
+    content, kept = json.loads(data.read_text()), []
+    for dataset, methods in boards.items():
+        content["datasets"][dataset]["board"] = [{"machine": "m", "cases": 2, "of": 2, "failed": 0, "notes": [], "method": method, "dice": 0.9, "rows": len(kept) + i}
+                                                 for i, method in enumerate(methods)]
+        kept += [{"c1": {"dice": 0.875, "image": True}} for _ in methods]
+    data.write_text(json.dumps(content))
+    rows.write_text(json.dumps(kept))
+
+
+def test_home_stays_as_the_build_drew_it_and_reads_no_rows(opened):
+    """The app starts under the home page the build drew: it neither draws it again, which would paint its title later,
+    nor takes a reader who has begun to scroll back to the top, nor reads the rows of the results and of the challenges'
+    leaderboards, which home does not show. Home under the research board, or come back to, is drawn."""
+    built = (opened / "home.html").read_text()
+    told = visited(opened, "", "#/about", "#/", "#/datasets")
+    start, about, back, datasets = told["seen"]
+    assert (start["page"], start["tops"], start["asked"]) == (built, 0, [])
+    assert built.split("<noscript>")[0] == told["home"]  # what it would have drawn, whatever the reader's browser keeps
+    assert "<h1>About" in about["page"] and about["tops"] == 1
+    assert back["page"] == told["home"] and back["tops"] == 2
+    assert "The datasets" in datasets["page"] and datasets["asked"] == []
+    research, official = visited(opened, "#/?research", "#/?official")["seen"]
+    assert research["page"] != built and official["page"] == told["home"]
+
+
+def test_only_what_shows_the_rows_parses_them(opened):
+    """The rows and the challenges' leaderboards are megabytes: parsed at a click, they hold back what it shows. Fetched
+    ahead, they stay text until something shows them, and are parsed once: the rows for a dataset's page, a ranking of one
+    dataset or the viewer, the leaderboards for the page of a dataset whose challenge has some."""
+    resulted(opened, Seg=["me/Apps:Seg"])
+    ahead = ("", "LOADED", "IDLE")
+    parsed = lambda *addresses: visited(opened, *ahead, *addresses)["seen"][-1]["parsed"]
+    for address in ("#/about", "#/methods", "#/datasets", "#/segmentation", "#/registration/abdomen?research"):
+        *_, idle, page = visited(opened, *ahead, address)["seen"]
+        assert page["page"] != idle["page"] and len(idle["asked"]) == 2 and page["asked"] == idle["asked"] and page["parsed"] == [], address
+    for shows in ("#/dataset/Seg", "#/segmentation/together/Seg", "Seg|c1|identity"):
+        assert parsed("#/datasets", shows) == parsed("#/datasets", shows, "#/about", "#/dataset/Seg") == ["rows"], shows
+
+    data = next(opened.glob("data.*.json"))
+    content = json.loads(data.read_text())
+    content["datasets"]["Seg"]["leaderboards"] = [{"title": "Phase one", "url": "https://x.org/", "fetched": "2026-12-20", "columns": ["User"]}]
+    data.write_text(json.dumps(content))
+    next(opened.glob("leaderboards.*.json")).write_text(json.dumps({"Seg": [[["ann"]]]}))
+    assert parsed("#/about", "Seg|c1|identity") == ["rows"]
+    assert sorted(parsed("#/dataset/Seg", "#/about", "#/dataset/Seg")) == ["leaderboards", "rows"]
+
+
+def test_a_tab_left_on_home_keeps_the_rows_a_deployment_takes_away(opened):
+    """A build takes away the files of the former one. Home fetches the rows and the challenges' leaderboards once it has
+    loaded and the browser has nothing else to do, not before, so that a dataset's page opened after a deployment has
+    them: they are not asked for again. When that fetch failed, the page that needs them asks again."""
+    lost = "The results case by case could not be loaded"
+    later = sorted(next(opened.glob(name)).name for name in ("leaderboards.*.json", "rows.*.json"))
+    _, loaded, idle, _, page = visited(opened, "", "LOADED", "IDLE", "DEPLOYED", "#/dataset/Seg")["seen"]
+    assert loaded["asked"] == [] and sorted(idle["asked"]) == later
+    assert page["asked"] == idle["asked"] and "<h2>Leaderboard</h2>" in page["page"] and lost not in page["page"]
+    start, idle = visited(opened, "", "IDLE", READY="1")["seen"]  # the page had loaded before the app came
+    assert start["asked"] == [] and sorted(idle["asked"]) == later
+
+    *_, idle, page = visited(opened, "", "LOADED", "DEPLOYED", "IDLE", "#/dataset/Seg")["seen"]  # gone before: the 404 page is not kept as the rows
+    assert sorted(idle["asked"]) == later and page["asked"][2:] == later[1:] and lost in page["page"]
+    *_, idle, page = visited(opened, "", "LOADED", "IDLE", "#/dataset/Seg", LOST="rows")["seen"]
+    assert sorted(idle["asked"]) == later and len(page["asked"]) == 3 and lost in page["page"]
+    page, _, after = visited(opened, "#/dataset/Seg", "LOADED", "IDLE")["seen"]  # the rows are read already, by the page
+    assert page["asked"] == later[1:] and sorted(after["asked"]) == later
+    page, _, after = visited(opened, "#/datasets", "LOADED", "IDLE")["seen"]  # another page than home fetches them ahead too
+    assert page["asked"] == [] and sorted(after["asked"]) == later
+
+
+def test_a_dataset_s_page_waits_for_the_rows_and_says_when_they_are_lost(opened):
+    """A dataset's page, opened from home, is drawn once the rows are here, and says so when they could not be read; a
+    reader who goes back to home before they are keeps the home the build drew, in sight and where they were. The
+    challenge's own leaderboards come into their section after the page, and their loss alone says nothing."""
+    built, lost = (opened / "home.html").read_text(), "The results case by case could not be loaded"
+    data, theirs = next(opened.glob("data.*.json")), next(opened.glob("leaderboards.*.json"))
+    content = json.loads(data.read_text())
+    content["datasets"]["Seg"]["leaderboards"] = [{"title": "Phase one", "url": "https://x.org/", "fetched": "2026-12-20", "columns": ["User"]}]
+    data.write_text(json.dumps(content))
+    theirs.write_text(json.dumps({"Seg": [[["ann"]]]}))
+
+    home, page = visited(opened, "", "#/dataset/Seg")["seen"]
+    assert home["page"] == built and "<h2>Leaderboard</h2>" in page["page"] and lost not in page["page"] and page["tops"] == 1
+    assert lost in visited(opened, "", "#/dataset/Seg", LOST="rows")["seen"][1]["page"]
+    assert lost not in visited(opened, "", "#/dataset/Seg", LOST="leaderboards")["seen"][1]["page"]
+
+    waiting, left, after = visited(opened, "#/dataset/Seg", "#/", "LATER", SLOW="rows")["seen"]
+    assert waiting["page"] == built and waiting["routing"]  # the style hides it: another page was asked for
+    for seen in (left, after):
+        assert (seen["page"], seen["tops"], seen["routing"]) == (built, 0, False)
+
+    _, before, then = visited(opened, "", "#/dataset/Seg", "LATER", SLOW="leaderboards")["seen"]
+    assert "Phase one" not in before["page"] and before["challenge"] is None
+    assert "Phase one" in then["challenge"] and "<td>ann</td>" in then["challenge"] and then["page"] == before["page"]
+
+    # both files fetched ahead: the page is painted before the leaderboards, which it does not wait for, are parsed
+    *_, idle, page = visited(opened, "", "LOADED", "IDLE", "#/dataset/Seg")["seen"]
+    assert page["asked"] == idle["asked"] and page["parsed"] == ["rows", "leaderboards"]
+    assert page["under"]["leaderboards"] == page["page"] and "Phase one" not in page["page"] and "Phase one" in page["challenge"]
+    # asked for beside the rows, and here before them: still parsed after the page they draw, or the one that says they are lost
+    _, waiting, page = visited(opened, "", "#/dataset/Seg", "LATER", SLOW="rows")["seen"]
+    assert sorted(name.split(".")[0] for name in waiting["asked"]) == ["leaderboards", "rows"] and waiting["parsed"] == []
+    assert waiting["priority"] == {"rows": "auto", "leaderboards": "low"}  # the page waits for the rows alone
+    assert page["parsed"] == ["rows", "leaderboards"] and page["under"]["leaderboards"] == page["page"] and "Phase one" in page["challenge"]
+    page = visited(opened, "", "#/dataset/Seg", LOST="rows")["seen"][1]
+    assert lost in page["page"] and page["under"]["leaderboards"] == page["page"] and "Phase one" in page["challenge"]
+
+
+def test_a_ranking_of_one_dataset_waits_for_the_rows(opened):
+    """A ranking of one dataset, a leaderboard's or a choice's, is that dataset's table: it links to the image of each
+    method's result the rows say was kept, so it waits for them, and says when they are lost. A ranking of several does not
+    wait, nor does one no method has a result in: it has no image to look up."""
+    lost = "The results case by case could not be loaded"
+    alone = ("#/segmentation/seg-ct", "#/segmentation/together/Seg")
+    for methods in ([], ["identity"]):
+        resulted(opened, Seg=methods)
+        for address in alone:
+            home, page = visited(opened, "", address, SLOW="rows")["seen"]
+            assert page["page"] != home["page"] and "No method has a result" in page["page"] and page["asked"] == [], (address, methods)
+            assert visited(opened, "", address, LOST="rows")["seen"][1]["page"] == page["page"], (address, methods)
+
+    resulted(opened, Seg=["me/Apps:Seg"], RegOpen=["me/Apps:Reg"])
+    for address in alone:
+        home, waiting, page = visited(opened, "", address, "LATER", SLOW="rows")["seen"]
+        assert waiting["page"] == home["page"], address
+        assert 'data-view="Seg|c1|me/Apps:Seg"' in page["page"] and "none kept" not in page["page"] and lost not in page["page"], address
+        assert lost in visited(opened, "", address, LOST="rows")["seen"][1]["page"], address
+    # the research board ranks both datasets of this leaderboard, the official one a single one
+    for board, waits in (("research", False), ("official", True)):
+        home, page = visited(opened, "", f"#/registration/abdomen?{board}", SLOW="rows")["seen"]
+        assert (page["page"] == home["page"]) == waits, board
+    home, page = visited(opened, "", "#/segmentation", SLOW="rows")["seen"]
+    assert page["page"] != home["page"]
+
+
+def test_a_page_asked_for_before_the_viewer_opened_is_drawn_once_it_closes(opened):
+    """While a page waits for the rows, the former one stays in use: the viewer opened from it takes the address, then gives
+    back the one asked for. That page is drawn then, or when the rows come if they are later, and once; a viewer closed over
+    the page it was opened from draws nothing. Back, or another address, closes the viewer at once, before the page it
+    leads to is here."""
+    resulted(opened, Seg=["me/Apps:Seg"])
+    for address in ("#/segmentation/seg-ct", "#/dataset/Seg"):
+        there = visited(opened, address)["seen"][0]["page"]
+        former, _, looking, come, shut = visited(opened, "#/datasets", address, "Seg|c1|identity", "LATER", "SHUT", SLOW="rows")["seen"]
+        assert looking["address"] == come["address"] == "#/dataset/Seg/view/c1/identity" and come["viewer"]["open"], address
+        assert come["page"] == former["page"] != there, address
+        assert (shut["page"], shut["address"], shut["tops"], shut["viewer"]["open"]) == (there, address, former["tops"] + 1, False), address
+
+        *_, shut, come = visited(opened, "#/datasets", address, "Seg|c1|identity", "SHUT", "LATER", SLOW="rows")["seen"]
+        assert shut["page"] == former["page"] and shut["address"] == address, address
+        assert come["page"] == there and come["tops"] == former["tops"] + 1, address
+
+        # Back to it with the viewer open: its close button has nothing left to close, nor an address to give back
+        *_, looking, back, shut, come = visited(opened, "", address, "#/datasets", "Seg|c1|identity", address, "SHUT", "LATER", SLOW="rows")["seen"]
+        assert looking["viewer"]["open"] and looking["page"] == former["page"], address
+        for seen in (back, shut):
+            assert (seen["page"], seen["address"], seen["viewer"]["open"]) == (former["page"], address, False), address
+        assert (come["page"], come["address"], come["tops"]) == (there, address, looking["tops"] + 1), address
+
+    # the address of another result, while one is looked at: the viewer stays open, on that one, and so does its address
+    *_, other = visited(opened, "#/datasets", "Seg|c1|identity", "#/dataset/Seg/view/c2/identity")["seen"]
+    assert other["viewer"]["open"] and other["address"] == "#/dataset/Seg/view/c2/identity"
+
+    former, _, shut = visited(opened, "#/datasets", "Seg|c1|identity", "SHUT")["seen"]
+    assert (shut["page"], shut["address"], shut["tops"]) == (former["page"], "#/datasets", former["tops"])
+    # back on the former page before the rows came: it is the one asked for
+    *_, shut = visited(opened, "#/datasets", "#/dataset/Seg", "#/datasets", "Seg|c1|identity", "LATER", "SHUT", SLOW="rows")["seen"]
+    assert (shut["page"], shut["address"], shut["tops"]) == (former["page"], "#/datasets", former["tops"])
+
+
+def test_a_result_of_no_dataset_leaves_its_page_drawn(opened):
+    """An address that names a result to look at in a dataset the site has not, or in what every object has (constructor),
+    draws its page and opens no viewer."""
+    for name in ("nowhere", "constructor"):
+        page, = visited(opened, f"#/about/{name}/view/c1")["seen"]
+        assert "<h1>About" in page["page"] and not page["routing"] and not page["viewer"]["open"], name
+
+
+def test_the_viewer_opened_before_the_rows_are_here(opened):
+    """The viewer opens at a click on a page that does not wait for the rows. The case alone is read at once, its scores
+    said when they come. A method's result is read once the rows say whether an image of it was kept, and not at all for a
+    reader who closed the viewer meanwhile."""
+    data, rows = next(opened.glob("data.*.json")), next(opened.glob("rows.*.json"))
+    content = json.loads(data.read_text())
+    line = {"machine": "m", "cases": 2, "of": 2, "failed": 0, "notes": []}
+    content["datasets"]["Seg"]["board"] = [{**line, "method": "me/Apps:Seg", "dice": 0.9, "rows": 0}, {**line, "method": "identity", "dice": 0.1, "rows": 1}]
+    data.write_text(json.dumps(content))
+    rows.write_text(json.dumps([{"c1": {"dice": 0.875, "image": True}}, {"c1": {"dice": 0.125}}]))
+    case, result = "Seg/test/c1/image.ome.zarr", "m/me--Apps--Seg/Seg/c1/labels.ome.zarr"
+
+    page, waiting, after = visited(opened, "#/datasets", "Seg|c1|identity", "LATER", SLOW="rows")["seen"]
+    assert not page["viewer"]["open"] and not page["viewer"]["images"]
+    assert waiting["viewer"]["open"] and case in waiting["viewer"]["images"] and not waiting["viewer"]["scores"]
+    assert after["viewer"]["open"] and "<b>0.125</b>" in after["viewer"]["scores"]
+    assert after["viewer"]["images"] == waiting["viewer"]["images"]  # read once
+
+    # the case is on screen before the scores: the words under it speak of them once they come, and its voxels, which they do
+    # not change, are not gone through nor sent to the graphics card again
+    _, waiting, after = visited(opened, "#/datasets", "Seg|c1|identity", "LATER", SLOW="rows", CASE="1")["seen"]
+    assert "liver" in waiting["viewer"]["words"] and "scores" not in waiting["viewer"]["words"] and waiting["viewer"]["uploads"] == 1
+    assert "The scores are the means" in after["viewer"]["words"] and "<b>0.125</b>" in after["viewer"]["scores"] and after["viewer"]["uploads"] == 1
+    *_, shut, after = visited(opened, "#/datasets", "Seg|c1|identity", "SHUT", "LATER", SLOW="rows", CASE="1")["seen"]
+    assert not after["viewer"]["open"] and after["viewer"] == shut["viewer"]  # closed: nothing is written
+
+    page, waiting, after = visited(opened, "#/datasets", "Seg|c1|me/Apps:Seg", "LATER", SLOW="rows")["seen"]
+    assert waiting["viewer"]["open"] and not waiting["viewer"]["scores"] and not waiting["viewer"]["images"]
+    assert waiting["viewer"]["note"].startswith("Reading the case")
+    assert after["viewer"]["open"] and "<b>0.875</b>" in after["viewer"]["scores"] and {case, result} <= set(after["viewer"]["images"])
+    assert page["asked"] == [] and len(after["asked"]) == 1 and after["page"] == page["page"]  # the rows are read once, the page under it stays
+
+    *_, shut, after = visited(opened, "#/datasets", "Seg|c1|me/Apps:Seg", "SHUT", "LATER", SLOW="rows")["seen"]
+    assert not shut["viewer"]["open"] and not after["viewer"]["open"] and not after["viewer"]["images"]
+
+
+def test_the_viewer_says_that_the_rows_are_lost(opened):
+    """When the rows could not be read, the viewer says so where the scores would be, and shows the case. It does not say
+    of a method's result that no image of it was kept, which only the rows know, nor call what it says scores."""
+    lost, kept = "The results case by case could not be loaded", "No image of this result was kept"
+    data = next(opened.glob("data.*.json"))
+    content = json.loads(data.read_text())
+    line = {"machine": "m", "cases": 2, "of": 2, "failed": 0, "notes": [], "dice": 0.9}
+    content["datasets"]["Seg"]["board"] = [{**line, "method": "me/Apps:Seg", "rows": 0}, {**line, "method": "identity", "rows": 1}]
+    data.write_text(json.dumps(content))
+    next(opened.glob("rows.*.json")).write_text(json.dumps([{"c1": {"dice": 0.875}}, {"c1": {"dice": 0.125}}]))
+
+    for method, note in (("me/Apps:Seg", "The image of this result could not be looked up: what you see is the case and its ground truth."), ("identity", "")):
+        viewer = visited(opened, "#/datasets", f"Seg|c1|{method}", LOST="rows", CASE="1")["seen"][1]["viewer"]
+        assert viewer["open"] and viewer["scores"].startswith(lost) and "Seg/test/c1/image.ome.zarr" in viewer["images"], method
+        assert viewer["note"] == note and "liver" in viewer["words"] and "scores" not in viewer["words"], method
+    read = visited(opened, "#/datasets", "Seg|c1|me/Apps:Seg", CASE="1")["seen"][1]["viewer"]  # the rows are read, and name no image
+    assert "<b>0.875</b>" in read["scores"] and read["note"].startswith(kept) and "The scores are the means" in read["words"]
+
+
+def test_the_home_page_s_title_is_painted_first(sample_site):
+    """What the loading of the home page is measured by (its largest text, LCP) waits for nothing: its title and the
+    paragraph under it show without a fade, their fonts are asked for first, the data and the scripts leave them the
+    connection, and the rows are not asked for."""
+    index = (sample_site / "index.html").read_text()
+    style = index.split("<style>")[1].split("</style>")[0]
+    band = index.split('<div class="band">')[1].split('<div class="wrap">')[1]
+    assert re.match(r"\s*<h1>[^<]+</h1>\s*<p>", band)
+    assert re.findall(r"\.band \.wrap > ([^{]+?) \{ animation: enter", style) == [":nth-child(n + 3)"]
+    links = [dict(re.findall(r'([\w-]+)="([^"]*)"', link)) for link in re.findall(r'<link (rel="pre[^>]+)>', index)]
+    assert [(link["rel"], link["as"]) for link in links] == [("preload", "font")] * 2
+    served = {f"/{site.served(path)}" for path in site.VENDOR}
+    for link in links:  # the files the style names, or they would be fetched twice
+        assert link["href"] in served and f'url("{link["href"]}")' in style and link["type"] == "font/woff2"
+    for address in ("", "#/"):
+        assert {link["href"].split(".")[0]: link["fetchPriority"] for link in hinted(index, address)["links"]} == {"data": "low", "app": "low"}
+    # until Archivo is here, the title is in a local font at its measures, before any other: no line moves. It alone: the
+    # other headings are in narrower cuts, for which that font is too wide
+    assert re.search(r'\.band h1 \{ font: [^;]*? "Archivo", "Archivo Fallback", var\(--display\);', style)
+    assert style.count('"Archivo Fallback"') == 2  # its @font-face, and the title
+    fallback = re.search(r'@font-face \{ font-family: "Archivo Fallback"; ([^}]+)\}', style)[1]
+    assert "url(" not in fallback and {"size-adjust", "ascent-override", "descent-override", "line-gap-override"} <= set(re.findall(r"([\w-]+):", fallback))
+    assert "font-weight: 700;" in fallback  # it is bold already: the browser must not thicken it again
+
+
+HEAD = r"""
+const vm = require("vm"), [hash, ...scripts] = process.argv.slice(1), links = [], names = new Set(), asked = [];
+Object.assign(globalThis, {location: {hash}, localStorage: {getItem: () => null, removeItem() {}},
+  fetch: (address, {priority}) => { asked.push([address, priority]); return new Promise(() => {}); },
+  document: {documentElement: {dataset: {}, classList: {add: name => names.add(name), contains: name => names.has(name)}},
+             head: {append: link => links.push({...link})}, createElement: kind => ({kind})}});
+for (const script of scripts) vm.runInThisContext(script);
+process.stdout.write(JSON.stringify({links, asked, names: [...names]}));
+"""
+
+
+def hinted(index, address):
+    """What the inline scripts of the page ask the browser for at `address`, before the app is there."""
+    done = subprocess.run(["node", "-e", HEAD, "--", address, *re.findall(r"<script>(.*?)</script>", index, flags=re.S)], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
+def test_a_page_opened_by_its_own_address_comes_before_the_rest(sample_site):
+    """Another page than home is hidden until the app draws it: the data and the scripts are asked for first there, and the
+    rows beside them where the page waits for them, or may (a leaderboard, which can rank one dataset), not after. Each hint
+    is what the page then fetches, or the file would be fetched twice; its priority is set before the link is in the page,
+    when the browser reads it."""
+    index = (sample_site / "index.html").read_text()
+    data, app, rows = (next(sample_site.glob(name)).name for name in ("data.*.json", "app.*.js", "rows.*.json"))
+    first = [{"kind": "link", "rel": "preload", "href": data, "as": "fetch", "crossOrigin": "", "fetchPriority": "high"},
+             {"kind": "link", "rel": "preload", "href": app, "as": "script", "crossOrigin": None, "fetchPriority": "high"}]
+    beside = {"kind": "link", "rel": "preload", "href": rows, "as": "fetch", "crossOrigin": "", "fetchPriority": "low"}
+    alone = ("#/datasets", "#/?research", "#/method/me", "#/segmentation", "#/segmentation?research", "#/segmentation/filter/all+ct", "#/segmentation/filter/all/liver", "#/segmentation/together/Seg+Other")
+    waits = ("#/dataset/Seg", "#/dataset/Seg/view/c1/identity", "#/segmentation/seg-ct", "#/registration/abdomen?research", "#/synthesis/mr-ct", "#/segmentation/together/Seg")
+    for address, links in (*((address, first) for address in alone), *((address, [*first, beside]) for address in waits)):
+        assert hinted(index, address) == {"links": links, "asked": [[data, "high"]], "names": ["routing"]}, address
+    assert hinted(index, "")["asked"] == [[data, "low"]] and hinted(index, "")["names"] == []
 
 
 def test_the_home_page_s_headings_go_down_one_level_at_a_time(sample_site):
