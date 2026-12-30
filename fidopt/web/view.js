@@ -22,7 +22,7 @@ const links = urls => (urls || []).map(url => web(url)
   ? `<a href="${esc(url)}" rel="noopener">${esc(url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a>` : esc(url)).join("<br>");
 const facts = pairs => `<dl class="facts">${pairs.filter(([, value]) => value)
   .map(([key, value]) => `<div><dt>${esc(key)}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
-// What The Cancer Imaging Archive asks of a site that gives access to its images (a credit cites them by its DOIs, 10.7937).
+// What The Cancer Imaging Archive asks of a site that gives access to its images (a credit cites them by its DOIs, 10.7937 and 10.25737).
 const ARCHIVE = `<br>Images of The Cancer Imaging Archive, under its <a href="https://www.cancerimagingarchive.net/data-usage-policies-and-restrictions/" rel="noopener">Data Usage Policy</a>: cite their collection, and do not use them to identify or contact the participants.`;
 const tag = (text, tone = "", tip) => `<span class="tag ${tone}"${attrs({title: tip})}>${esc(text)}</span>`;
 // What is marked beside a method: its license, or that of the data it learned from, when it is not an open one.

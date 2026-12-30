@@ -232,7 +232,7 @@ const pages = {
     const lines = ranked(name);
     const about = () => {
       const dev = set.development?.length ? `<details class="notes"><summary>${noun(name, set.development.length)} for tuning, never tested</summary><p class="small">${esc(set.development.join(", "))}</p></details>` : "";
-      return `<section id="data"><h2>About the data</h2>${facts([[`Test ${NOUN[set.task]}s`, esc(set.split)], ["Source", links(set.origin)], ["License", [licenseOf(set), esc(set.license_note)].filter(Boolean).join("<br>")], ["Credit", esc(set.credit) + (/10\.7937\//.test(set.credit) ? ARCHIVE : "")]])}${dev}</section>`;
+      return `<section id="data"><h2>About the data</h2>${facts([[`Test ${NOUN[set.task]}s`, esc(set.split)], ["Source", links(set.origin)], ["License", [licenseOf(set), esc(set.license_note)].filter(Boolean).join("<br>")], ["Credit", esc(set.credit) + (/10\.(7937|25737)\//.test(set.credit) ? ARCHIVE : "")]])}${dev}</section>`;
     };
     return head + sections(`${notesBox(notesOf(name))}<section><h2>Leaderboard</h2>${checkedAgainst(name)}${datasetBoard(name)}</section>${set.prompted ? `<section><h2>From prompts</h2>${promptedTables(name)}</section>` : ""}<div id="challenge" class="rows" data-set="${esc(name)}">${challengeTables(name)}</div>
         ${measures.length ? `<section id="cases"><div class="head"><h2>${reg ? "Pair by pair" : "Case by case"}</h2><div class="controls"><label>Measure <select id="pair-metric">${measures.map(k => `<option value="${k}">${esc(label(k, name))}</option>`).join("")}</select></label></div></div>
