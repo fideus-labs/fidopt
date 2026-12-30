@@ -326,7 +326,7 @@ const pages = {
           <p>A reference that is wrong, a label, a landmark or a target: propose a correction, a pull request on the corpus on Hugging Face. A dataset's page shows its truth and how to correct it, and <a href="${DOCS("review")}" rel="noopener">the documentation</a> says what a correction holds.</p>
           <p>A method or a dataset to add: <a href="#/contribute">what each needs</a>, then a pull request or an issue.</p></div>
         <div><h2>Fideus Labs</h2>
-          <p>fidopt is developed by Valentin Boussot and Matt McCormick at <a href="https://fideus.io" rel="noopener">Fideus Labs</a>.</p>
+          <p>fidopt is a community effort curated by Valentin Boussot and Matt McCormick at <a href="https://fideus.io" rel="noopener">Fideus Labs</a>.</p>
           ${list([`Email: <a href="mailto:info@fideus.io">info@fideus.io</a>`, `Telephone: <a href="tel:+19192131134">+1 919 213 1134</a>`,
                   "Mail: Fideus Labs, 800 Park Offices Drive, Suite 3402, Durham, NC 27713, USA"])}
           <p>The code is on <a href="${LINKS.code}" rel="noopener">GitHub</a>, the corpus, the methods and the scores on <a href="https://huggingface.co/fideus-labs" rel="noopener">Hugging Face</a>.</p></div></section></div>`;
