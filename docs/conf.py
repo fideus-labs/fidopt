@@ -40,6 +40,7 @@ html_theme_options = {
     "github_url": "https://github.com/fideus-labs/fidopt",
     "nav_links": [
         {"title": "Leaderboards", "url": "https://fidopt.io", "external": True},
+        {"title": "Privacy", "url": "https://fidopt.io/privacy/", "external": True},  # these pages are measured too
     ],
 }
 

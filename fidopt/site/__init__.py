@@ -55,16 +55,19 @@ from . import api, as_markdown
 ROW = (*api.SCORES, "error", "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
 WEB = Path(__file__).parents[1] / "web"
 SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "contribute.js", "scout.js", "retouch.js", "game.js", "app.js")
-# The libraries the app loads and the fonts the pages are set in, served by the site itself, so that no script of another
-# host runs where a reader's Hugging Face token is kept, and no reader is known to another host: {their path on
-# cdn.jsdelivr.net: their sha256}. Each is served at its path without @ or + (served), which Cloudflare would redirect
-# to their escapes, a module's imports of the others written to match.
+# The libraries the app loads and the fonts the pages are set in, served by the site itself, so that reading them tells no
+# other host of a reader, and no script of another host runs where a reader's Hugging Face token is kept, but that of
+# Cloudflare, which serves the site (CSP): {their path on cdn.jsdelivr.net: their sha256}. Each is served at its path
+# without @ or + (served), which Cloudflare would redirect to their escapes, a module's imports of the others written to
+# match.
 VENDOR = json.loads((WEB / "vendor.json").read_text())
 # What a page may load and run (_headers): its own scripts and the inline ones of index.html by their digest (added at
 # build), WebAssembly and eval (the codecs of the stores, built by emscripten, make their bindings with new Function), the
 # hub library's workers, and Hugging Face, where the viewer reads the images and a correction is sent (its
-# large files through Hugging Face's storage on Amazon S3). No other host is reached, and no inline script but these runs.
-CSP = ("default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' {inline}; worker-src 'self' blob:; "
+# large files through Hugging Face's storage on Amazon S3). Cloudflare Web Analytics is the one script of another host:
+# Cloudflare writes it into each page it serves, and it reports to the site's own /cdn-cgi/rum; the privacy page says what
+# it sends. No other host is reached, and no inline script but these runs.
+CSP = ("default-src 'self'; script-src 'self' https://static.cloudflareinsights.com 'unsafe-eval' 'wasm-unsafe-eval' {inline}; worker-src 'self' blob:; "
        "style-src 'self' 'unsafe-inline'; "
        "img-src 'self' data: blob: https://huggingface.co https://*.hf.co; "
        "connect-src 'self' data: blob: https://huggingface.co https://*.huggingface.co https://*.hf.co "
@@ -405,7 +408,9 @@ def vendor(out: Path) -> None:
 
 
 def headers(page: str) -> str:
-    """_headers: the immutable files kept for good, and on every address the headers of safety, CSP among them."""
+    """_headers: the immutable files kept for good, and on every address the headers of safety, CSP among them. A request's
+    Referer is the site's name alone: Cloudflare Web Analytics asks for one with each report, and a page's whole address
+    may hold a search, or the code a sign-in comes back with. docs/_headers says the same."""
     inline = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'"
                       for s in re.findall(r"<script>(.*?)</script>", page, flags=re.S))
     return ("".join(f"/{kind}\n  Cache-Control: public, max-age=31536000, immutable\n" for kind in ("data.*", "rows.*", "leaderboards.*", "app.*", "npm/*"))
@@ -414,7 +419,7 @@ def headers(page: str) -> str:
             + "/openapi.json\n  Access-Control-Allow-Origin: *\n  Content-Type: application/openapi+json\n"
             + '/\n  Link: </.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc"; type="application/openapi+json"\n'
             + "/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  X-Content-Type-Options: nosniff\n"
-            "  Referrer-Policy: same-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n"
+            "  Referrer-Policy: strict-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n"
             f"  Content-Security-Policy: {CSP.format(inline=inline)}\n")
 
 

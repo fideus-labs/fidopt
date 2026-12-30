@@ -345,16 +345,19 @@ const pages = {
   },
 
   privacy() {
-    return banner("", "Privacy", "What the site keeps of a visit: nothing but what a reader's own browser keeps, and what goes to Hugging Face.")
-      + `<div class="wrap"><section class="two"><div><h2>What fidopt keeps</h2>
-          <p>Nothing of a visit. The site sets no cookie and runs no analytics or advertising script. Its scripts, its libraries and its fonts are its own, served by fidopt.io: no other host learns of a visit by them.</p>
+    return banner("", "Privacy", "What is measured of a visit, what stays in a reader's own browser, and what goes to Hugging Face.")
+      + `<div class="wrap"><section class="two"><div><h2>What is measured</h2>
+          <p>fidopt.io and docs.fidopt.io count their visits and measure their speed with <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">Cloudflare Web Analytics</a>. For each page, its script sends Cloudflare the address, without what follows a <code>?</code> or a <code>#</code>: a report holds no search, no filter and no sign-in. With it go the page the reader came from, the browser and the operating system with their versions, and how the page ran: its timings, its memory, and the part of it that was slow or moved. Cloudflare adds the country.</p>
+          <p>It sets no cookie and stores nothing in the browser, and Cloudflare states that it does not fingerprint anyone by their IP address, their browser or any other data.</p>
+          <p>The site runs no advertising script. Its other scripts, its libraries and its fonts are its own, served by fidopt.io.</p>
+          <h2>What stays in the browser</h2>
           <p>What a reader chooses is kept in their own browser: the light or dark theme, the task last opened, and the favorite datasets. Clearing the site's data in the browser forgets them.</p></div>
         <div><h2>Hugging Face</h2>
           <p>The images a reader looks at are read from Hugging Face, which hosts the corpus and the results. A sign-in with Hugging Face, to send a correction, is kept in this tab until it is closed, and goes to Hugging Face alone.</p>
           <p>An image of yours, chosen in <b>Run it</b>, is sent nowhere: the model is downloaded from Hugging Face and runs in the browser.</p>
           <p>A correction sent is a pull request on Hugging Face, under the reader's account, public as every pull request there.</p>
           <h2>The host</h2>
-          <p>fidopt.io is served by Cloudflare, which handles each request under <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">its own privacy policy</a>. <a href="https://fideus.io/privacy" rel="noopener">Fideus Labs' privacy policy</a> covers the rest. A question: <a href="#/contact">contact us</a>.</p></div></section></div>`;
+          <p>fidopt.io and docs.fidopt.io are served by Cloudflare, which handles each request under <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">its own privacy policy</a>. A request holds what follows a <code>?</code> in its address: the words of a search of the documentation, or the one-time code a sign-in with Hugging Face comes back with. <a href="https://fideus.io/privacy" rel="noopener">Fideus Labs' privacy policy</a> covers the rest. A question: <a href="#/contact">contact us</a>.</p></div></section></div>`;
   },
 
   missing: () => banner("", "Nothing here", `<a href="#/">Back to the start.</a>`),

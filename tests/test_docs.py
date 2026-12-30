@@ -94,6 +94,12 @@ console.log(JSON.stringify(said));
 """
 
 
+def test_every_page_links_the_privacy_page(built):
+    """The documentation is measured as fidopt.io is: each of its pages leads to what is said of it."""
+    for name in pages(built):
+        assert 'href="https://fidopt.io/privacy/"' in (built / f"{name}.html").read_text(), name
+
+
 def answers(built: Path, *asks) -> list:
     """What the Worker answers to each request: its status, its media type, its Vary, its body, all its headers."""
     run = subprocess.run(["node", "--input-type=module", "-e", WORKER, str(ROOT / "docs/worker.mjs"), str(built), json.dumps(asks)], capture_output=True, text=True)
