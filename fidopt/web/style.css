@@ -98,14 +98,11 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .top nav a:hover { color: var(--band-ink); background: var(--band-hover); text-decoration: none; }
 .top nav a[aria-current] { color: var(--band-ink); background: var(--band-press); font-weight: 500; }
 .top .submit { padding: 7px 14px; font-size: 13.5px; border-radius: 10px; }
-.top a.state:hover { color: var(--band-ink); text-decoration: none; }
-.top .state { font: 11.5px var(--mono); color: var(--band-muted); border: 1px solid var(--band-line); border-radius: 999px; padding: 3px 10px; }
 .top button { display: none; }
 .top button.theme { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; margin: 0; color: var(--band-muted); background: none; border: 1px solid var(--band-line); border-radius: 50%; cursor: pointer; }
 .top button.theme:hover { color: var(--band-ink); background: var(--band-hover); }
 .top button.theme svg { width: 16px; height: 16px; }
 @media (max-width: 1180px) { .top .search input { width: 96px; } .top .wrap { gap: 8px 10px; } }
-@media (max-width: 340px) { .top .wrap { gap: 6px; } }  /* the bar on one line down to 320 px */
 
 /* a band: what this place is. It runs up under the bar. */
 main > .band:first-child, main > .sub:first-child { margin-top: calc(-1 * var(--bar)); padding-top: var(--bar); }
@@ -172,8 +169,8 @@ footer.end nav a:hover { color: var(--band-ink); text-decoration: none; }
   .wrap { padding-inline: 16px; }
   .top { padding-top: 8px; }
   .top .wrap { width: calc(100% - 16px); padding-inline: 12px 8px; }
-  .top button { display: inline-block; margin-left: auto; font: 500 13px var(--sans); color: var(--band-ink); background: var(--band-hover); border: 1px solid var(--band-line); border-radius: 9px; padding: 6px 12px; cursor: pointer; }
-  .top .state { order: 1; margin-left: auto; } .top button { margin-left: 0; }
+  .top button { display: inline-block; font: 500 13px var(--sans); color: var(--band-ink); background: var(--band-hover); border: 1px solid var(--band-line); border-radius: 9px; padding: 6px 12px; cursor: pointer; }
+  .top button.theme { margin-left: auto; }
   .top nav { display: none; flex-basis: 100%; flex-wrap: wrap; justify-content: flex-start; padding-bottom: 10px; }
   .top nav.open { display: flex; }
   .top button { order: 1; } .top .submit { order: 2; } .top nav { order: 3; }
