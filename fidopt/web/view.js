@@ -174,7 +174,7 @@ const banner = (eyebrow, heading, lede, extra = "", beside = "") => `<div class=
 // What an app says of itself at length, in the HTML of its app.json: words in bold, in italics or in code, line breaks and
 // https links are kept, any other markup shows as it is written.
 const rich = html => esc(html).replace(/&lt;(\/?(?:b|i|cite|code)|br) ?\/?&gt;/g, "<$1>")
-  .replace(/&lt;a href=(&quot;|')(https:\/\/[^\s'<>]+?)\1&gt;(.*?)&lt;\/a&gt;/g, `<a href="$2" rel="noopener">$3</a>`).replace(/&amp;(#?\w+;)/g, "&$1");
+  .replace(/&lt;a href=(&quot;|')(https:\/\/[^\s'<>]+?)\1&gt;(.*?)&lt;\/a&gt;/gis, `<a href="$2" rel="noopener">$3</a>`).replace(/&amp;(#?\w+;)/g, "&$1");
 const longer = ({about, summary}) => about && about !== summary ? `<details class="longer"><summary>Read more</summary><div>${rich(about)}</div></details>` : "";
 
 // A page's sections, one under the other.

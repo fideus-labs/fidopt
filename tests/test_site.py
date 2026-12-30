@@ -903,13 +903,13 @@ def test_a_page_says_what_its_app_needs_and_which_starts_were_redone(monkeypatch
     from an alignment redone with the ground truth."""
     sample_hub(monkeypatch, tmp_path)
     hub(monkeypatch, tmp_path, {"RegOpen": {**SAMPLE["datasets"]["RegOpen"], "alignment": "elastix-rigid"}},
-        {"me/Apps:Reg": {**SAMPLE["methods"]["me/Apps:Reg"], "about": "Needs <b>make</b><br>&plusmn;1 <a href='https://a.b/?c&d'>it</a> <a href='javascript:x'>no</a> <img src=x onerror=y> <b onclick=z>"}})
+        {"me/Apps:Reg": {**SAMPLE["methods"]["me/Apps:Reg"], "about": "Needs <b>make</b><br>&plusmn;1 <a href='HTTPS://a.b/?c&d'>it\nis</a> <a href='javascript:x'>no</a> <img src=x onerror=y> <b onclick=z>"}})
     checked = tmp_path / "checked.json"
     checked.write_text(json.dumps({"c1": {"correction": "translation"}, "c2": {}, "d1": {"correction": "translation"}}))
     read = tables.dataset_file
     monkeypatch.setattr(tables, "dataset_file", lambda name, file: checked if (name, file) == ("RegOpen", "alignment/checked.json") else read(name, file))
     pages = site.drawn(json.dumps(site.data()), ["method/me--Apps--Reg", "dataset/RegOpen"])
-    assert ('Needs <b>make</b><br>&plusmn;1 <a href="https://a.b/?c&amp;d" rel="noopener">it</a> &lt;a href=\'javascript:x\'&gt;no&lt;/a&gt; '
+    assert ('Needs <b>make</b><br>&plusmn;1 <a href="HTTPS://a.b/?c&amp;d" rel="noopener">it\nis</a> &lt;a href=\'javascript:x\'&gt;no&lt;/a&gt; '
             "&lt;img src=x onerror=y&gt; &lt;b onclick=z&gt;</div>") in pages["method/me--Apps--Reg"]
     assert "; 1 of 2 redone from the ground truth" in pages["dataset/RegOpen"]
 
