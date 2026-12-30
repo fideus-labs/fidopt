@@ -142,7 +142,7 @@ const runBox = (name, config, over = false) => {
   const here = D.edge.includes(app.ref), edge = over && here, [called, how] = named(appAt(name));
   // the presets its app.json offers: ways to run the app, each a list of settings it applies
   const presets = configs.length > 1 ? `<select class="which" aria-label="Preset" data-script>${configs.map(([text, m]) => `<option value="${esc(m)}"${m === method ? " selected" : ""}>${esc(text)}</option>`).join("")}</select>` : "";
-  const summary = `<p>${esc(method.includes("#") ? presetOf(method).summary : info.summary)}</p>`;
+  const summary = `<p>${esc(method.includes("#") ? presetOf(method).summary : info.summary)}</p>${over ? longer(info) : ""}`;
   const processor = text => app.command.includes("--gpu") ? `<p class="small">Without an NVIDIA GPU, leave out <code>${text}</code>.</p>` : "";
   const ways = {
     Terminal: copyable(`${venv(app.pip)}\n${app.command}`, esc(venv(app.pip)) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")) + processor("--gpu 0"),
@@ -170,6 +170,12 @@ const setCard = dataset => { const set = SETS[dataset]; return `<a class="shot" 
 const banner = (eyebrow, heading, lede, extra = "", beside = "") => `<div class="sub"><div class="wrap">`
   + (eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : "") + (beside ? `<div class="titled"><h1>${heading}</h1>${beside}</div>` : `<h1>${heading}</h1>`)
   + (lede ? `<p class="lede">${lede}</p>` : "") + extra + `</div></div>`;
+
+// What an app says of itself at length, in the HTML of its app.json: words in bold, in italics or in code, line breaks and
+// https links are kept, any other markup shows as it is written.
+const rich = html => esc(html).replace(/&lt;(\/?(?:b|i|cite|code)|br) ?\/?&gt;/g, "<$1>")
+  .replace(/&lt;a href=(&quot;|')(https:\/\/[^\s'<>]+?)\1&gt;(.*?)&lt;\/a&gt;/g, `<a href="$2" rel="noopener">$3</a>`).replace(/&amp;(#?\w+;)/g, "&$1");
+const longer = ({about, summary}) => about && about !== summary ? `<details class="longer"><summary>Read more</summary><div>${rich(about)}</div></details>` : "";
 
 // A page's sections, one under the other.
 const sections = content => `<div class="wrap"><div class="rows">${content}</div></div>`;

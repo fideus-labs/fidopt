@@ -322,7 +322,7 @@ def method_info(method: str) -> dict:
     said, preset = written(path), split(method)[2]
     if preset and preset not in (said.get("presets") or {}):
         raise SystemExit(f"{split(method)[0]} has no preset {preset}: {', '.join(said.get('presets') or {}) or 'it has none'}")
-    own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], **{to: " ".join(re.sub(r"<[^>]+>", " ", said.get(key) or "").split()) for to, key in (("summary", "short_description"), ("about", "description"))},  # a catalog's HTML
+    own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], "summary": " ".join(re.sub(r"<[^>]+>", " ", said.get("short_description") or "").split()), "about": said.get("description"),  # HTML: the page keeps what it knows of it (web/view.js, rich)
            "task": said.get("task"), "modalities": said.get("modalities"), "tta": said.get("tta"),
            "structures": [x["name"] if isinstance(x, dict) else x for x in (said.get("terminology") or {}).values()],
            "labels": {k: x["name"] if isinstance(x, dict) else x for k, x in (said.get("terminology") or {}).items()},  # by the value it writes
