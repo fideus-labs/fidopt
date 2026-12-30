@@ -29,7 +29,7 @@ from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
 import reference_scorer as score  # the reference scorer the rows of KonfAI are checked against
-from conftest import APP, SAMPLE, boarded, hub, local_hub, manifest, methods_in, sample_hub, scripted
+from conftest import APP, SAMPLE, boarded, described, hub, local_hub, manifest, methods_in, sample_hub, scripted
 from fidopt.corpus import build, fields, large, lint, store, structures
 from fidopt.run import check, previews, prompted
 from fidopt import cli, corpus, evaluation, run, site
@@ -2617,7 +2617,8 @@ def test_a_build_says_what_a_person_must_look_at(monkeypatch, tmp_path, capsys):
 
 def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(monkeypatch, tmp_path, capsys):
 
-    hub(monkeypatch, tmp_path, datasets={"Any": {}}, methods={"silent": {k: v for k, v in APP.items() if k != "trained_on"}, "clean": APP, "learned": {**APP, "trained_on": ["Any", "Typo"]},
+    organs = {"task": "segmentation", "modalities": ["ct"], "truth": {"labels": {"1": "liver", "2": "spleen"}}}
+    hub(monkeypatch, tmp_path, datasets={"Any": described("Any", **organs)}, methods={"liver": {**APP, "task": "segmentation", "modalities": ["ct"], "structures": ["liver"]}, "silent": {k: v for k, v in APP.items() if k != "trained_on"}, "clean": APP, "learned": {**APP, "trained_on": ["Any", "Typo"]},
                                         "unlicensed": {k: v for k, v in APP.items() if k != "license"}, "word": {**APP, "trained_on": "Any"},
                                         "prompt": {**APP, "protocols": ["clicks", "box"]}, "app": {k: v for k, v in APP.items() if k not in ("device", "trained_on")},
                                         "presets": {"presets": {"said": {"trained_on": []}, "not": {}}}})
@@ -2626,6 +2627,8 @@ def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(mo
     said = capsys.readouterr().out
     assert "prompt: FAILED, its app.json (docs/files.md): protocols.0: 'clicks' is not one of ['box', 'click']" in said
     assert "Any, Typo (never run there); not a dataset of the corpus, check the spelling: Typo" in said and "'license' is a required property" in said
+    assert "clean, runs on 0 of the corpus's 1 datasets" in said  # a registration
+    assert check.declared("liver") and "liver, runs on 1 of the corpus's 1 datasets: Any (1 of 2 structures)" in capsys.readouterr().out
     monkeypatch.setattr(sys, "argv", ["fidopt", "run", "silent", "Any", "--machine", "m"])
     with pytest.raises(SystemExit, match="trained_on"):
         cli.main()

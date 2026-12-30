@@ -51,19 +51,23 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    app's, `<repository>:<App>`. It does what the authors'
    own script does (their resize, normalization, threshold, test-time augmentation), calling their functions where it
    can; anything beyond it (bringing a map back to the image's grid, a label map from overlapping outputs, a field of
-   view) is said in `app.json`. Labels are named with the corpus's `structures.json` (ask for a name it lacks); a model
-   per dataset is an app or a preset restricted by `"datasets"`. Its `fidopt check` must not say FAILED, run as
-   `docs/add-method.md`, "Check and run", says for its task.
+   view) is said in `app.json`. Labels are named with the corpus's `structures.json` (ask for a name it
+   lacks), each by what it covers on a development case, not by the authors' word: an "enhancing tumor" that takes in the
+   necrosis is `brain_tumour`. When the authors' tool picks its model by the images it is given, bring the one it picks
+   for what each dataset holds, an app each; a model per dataset is an app or a preset restricted by `"datasets"`. Its
+   `fidopt check` must not say FAILED, run as `docs/add-method.md`, "Check and run", says for its task, and the datasets
+   it lists are those you meant.
    Bundle a network with `--onnx`, every time you bundle it: the method's page then runs it in the reader's browser too
    (`konfai-port`, "In the browser", with what it asks of the app and how to try it). An app that does not run there is
    taken all the same: the pull request says which of its classes keep it out.
-5. **The same results as the authors' code.** Run the authors' code untouched, at the pin, on the same cases as the app
-   and hold one to the other with `konfai-apps compare` (`konfai-port`, "Prove it"): the same field, the same label map
+5. **The same results as the authors' code.** Run the authors' code untouched, at the pin, on the same development cases as the
+   app and hold one to the other with `konfai-apps compare` (`konfai-port`, "Prove it"): the same field, the same label map
    (Dice 1 per structure), the same synthetic image, or within what the authors' code changes from one run to the next
    (run it twice to know). The numbers go in the pull request. An
    app that does not agree is not brought: find the stage that differs first.
-6. **Run**, a maintainer, the test cases of every dataset it applies to, once the app is merged: `fidopt run <method>
-   <dataset>` on a reference machine (`--machine`), the GPU to itself, then review the rows and send them with
+6. **Run**, a maintainer, the test cases of every dataset it applies to, once the app is merged and the tag of its
+   repository moved (CONTRIBUTING.md, "For the maintainers"): `fidopt run <method> <dataset>` on a reference machine
+   (`--machine`), the GPU to itself, then review the rows and send them with
    `fidopt publish`. After a dataset is rebuilt, `fidopt run` runs its cases again by itself (PROTOCOL.md, "What is
    kept").
 

@@ -12,6 +12,9 @@ once more. On macOS and Windows, name the apps' Python with `FIDOPT_APP_PYTHON`.
 refuses weights in a format that can run code, known by its name (`.pt`, `.pth`, `.pkl`...), in the app and in those it
 needs, and an app or a file of another repository (`needs`, `model_files`) named without its commit.
 
+**`fidopt check` says where a method will run.** It lists the datasets its `app.json` lets it run on, and for a segmentation
+how many of each one's structures it writes.
+
 ## 0.1.2
 
 **Upgrade: `pip install -U fidopt`**. Nothing you wrote changes.
