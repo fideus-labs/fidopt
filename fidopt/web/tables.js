@@ -89,7 +89,7 @@ function beyond(d) {
   const key = mainMetric(d), lines = ranked(d), better = METRIC[key].better, best = Math.max(...lines.map(l => better * l[key]));
   const covers = l => l.coverage ?? [1, 1], half = l => { const [has, of] = covers(l); return 2 * has >= of; };
   const says = l => { const [has, of] = covers(l); return `<p class="answer"><b>${esc(named(l.method, d)[0])}</b> has a better ${esc(label(key, d))}, ${shown(key, l[key])}, `
-    + (has < of ? `over the ${has} structures of ${of} it writes: the ranking asks for all of them.</p>` : `and is not ranked: ${why(d, l)}.</p>`); };
+    + (has < of ? `over the ${has} structures it writes, of ${of} here: the ranking asks for all of them.</p>` : `and is not ranked: ${why(d, l)}.</p>`); };
   return SETS[d].board.filter(l => l.rank == null && l.cases === l.of && half(l) && l[key] != null && better * l[key] > best && !lines.some(o => o.method === l.method))
     .sort((a, b) => better * (b[key] - a[key])).filter((l, i, all) => all.findIndex(o => o.method === l.method) === i).slice(0, 2).map(says).join("");
 }

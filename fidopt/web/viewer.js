@@ -542,7 +542,7 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
     nv.scene.crosshairPos = !flat && labels.length && within(nv, nv.volumes[volumes.over ? 2 : 1]) || [0.5, 0.5, 0.5];
     look.placed = here;
   }
-  if (!place) goTo(nv, look.at);  // the place a link asks for (a remark of KonfAI Scout)
+  if (!place) { goTo(nv, look.at); look.at = null; }  // the place a link asks for (a remark of KonfAI Scout), once
   if (place) { for (const [k, v] of Object.entries(place)) nv.scene[k]?.set ? nv.scene[k].set(v) : nv.scene[k] = v; nv.drawScene(); }
   const first = volumes.over ? 2 : 1;
   windows(set, first);
@@ -642,7 +642,7 @@ function viewWords() {
 
 // `then`: what the viewer does with the case, show it unless told.
 function openViewer(dataset, pair, method = "identity", then = show, at = null) {
-  const set = SETS[dataset], changed = look.dataset !== dataset;
+  const set = SETS[dataset], changed = look.dataset !== dataset, drawing = look.direct, under = location.hash.replace(/\/view\/.*$/, "");  // the page under the dialog, given back when it closes
   look.dataset = dataset;
   look.at = at;
   look.direct = then !== show;
@@ -659,10 +659,13 @@ function openViewer(dataset, pair, method = "identity", then = show, at = null) 
     + methods.map(m => `<option value="${esc(m)}">${esc(choiceTitle(m))}${Object.values(lineIn(dataset, m)?.rows ?? {}).some(row => row.image) ? "" : " (scores only)"}</option>`).join("");
   pick("look-method").value = methods.find(m => methodSlug(m) === methodSlug(method)) ?? "identity";  // named as a link or as an address names it
   if (!pick("look").open) {
-    look.origin = location.hash.replace(/\/view\/.*$/, "");  // the page under the dialog, given back when it closes
+    look.origin = under;
     look.pushed = !look.direct && look.origin === location.hash;  // from a page: Back closes the viewer on it. A drawing has no address of its own
     if (look.pushed) history.pushState(null, "", location.hash || "#/");
     pick("look").showModal();
+  } else if (drawing && !look.direct) {  // Back to a case's address, over a drawing
+    penned(false);
+    look.origin = under;
   }
   then();
 }
