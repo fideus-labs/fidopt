@@ -755,6 +755,8 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     assert (out / "thumbs/me/Apps/Reg.webp").read_bytes() == b"RIFF"
     cards = (out / "methods/index.html").read_text()  # the card of reg, of the three: the others show their name
     assert cards.count('<img src="../thumbs/me/Apps/Reg.webp"') == 2 and cards.count('class="scene none"') == 2
+    preload = '<link rel="preload" as="image" href="../thumbs/me/Apps/Reg.webp" media="(min-width: 600px)" fetchpriority="high">'
+    assert cards.split("</head>")[0].count(preload) == 1 and 'as="image"' not in (out / "about/index.html").read_text()  # the list's first picture, early on a wide screen
     page = (out / "method/me--Apps--Reg/index.html").read_text()  # the result, and the same in gray past the line: this app carries one picture
     assert page.count('<img src="../../thumbs/me/Apps/Reg.webp"') == 2 and 'class="scene' not in (out / "method/me--Apps--Seg/index.html").read_text()
     # a registration app through impact-reg-konfai, the others through konfai-apps; an option with its value
@@ -768,6 +770,17 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     monkeypatch.setattr(site, "_snapshot", lambda repository, patterns: 1 / 0)  # offline
     assert site.previews(cards, out) == {}
     assert "the pictures of the apps of me/Apps could not be read (ZeroDivisionError)" in capsys.readouterr().err
+
+
+def test_a_plain_page_asks_early_for_its_first_lazy_picture_only():
+    """The preload names the address the picture itself has, from the page's folder, or the file would be fetched twice; a
+    picture that is not lazy is asked for by the page already, and a page without a lazy one asks for nothing."""
+    eager, first, second = '<img class="face" src="thumbs/A.webp" alt="A">', '<img src="thumbs/B.webp" alt="B" loading="lazy">', '<img src="thumbs/C.webp" loading="lazy" alt="C">'
+    head = lambda page, root="../": site.plain(site.Template("$head"), "", {"licenses": {}}, "methods", page, root, set())
+    hint = '<link rel="preload" as="image" href="{}thumbs/B.webp" media="(min-width: 600px)" fetchpriority="high">\n'
+    for root in ("../", "../../", "/"):  # a list's page, one a folder deeper, and 404.html
+        assert head(eager + first + second, root) == hint.format(root)
+    assert head("") == head(eager) == head(f'{eager}<p>loading="lazy"</p>') == ""
 
 
 def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
@@ -806,6 +819,41 @@ def test_the_logos_and_style_a_page_names_are_written(monkeypatch, tmp_path):
     (out / "data.000000000000.json").write_text("{}")  # a former build's
     site.build(out)
     assert sorted(p.name for p in out.glob("data.*.json")) == [data] and (out / data).read_text() == kept
+
+
+def test_a_font_has_its_stand_in():
+    """Each stand-in a stack of style.css names is a face it declares, and the other way round, as tall as the font it
+    stands for once its size is adjusted; and no column is as wide as a font's own 0."""
+    css = (site.WEB / "style.css").read_text()
+    faces = re.findall(r'@font-face { font-family: "([^"]*Stand-in[^"]*)";.*?src: local\(.*?size-adjust: ([\d.]+)%; ascent-override: ([\d.]+)%; descent-override: ([\d.]+)%; line-gap-override: 0%', css)
+    stacks = re.findall(r"--(?:display|sans|mono): (.*?);", css)
+    assert len(stacks) == 3 and set(re.findall(r'"([^"]*Stand-in[^"]*)"', " ".join(stacks))) == {name for name, *_ in faces}
+    tall = {"Plex": (1.025, 0.275), "Archivo": (0.878, 0.210)}  # their ascent and descent, in em
+    for name, size, up, down in faces:
+        assert [float(size) * float(x) / 1e4 for x in (up, down)] == pytest.approx(tall[name.split()[0]], abs=0.002), name
+    bold = re.findall(r'@font-face { ([^}]*local\("Arial Bold"\)[^}]*)}', css)
+    assert len(bold) == 4 and any('"Plex Stand-in"' in face for face in bold)
+    assert all('local("Arial-BoldMT")' in face for face in bold)  # Safari finds a font by its family or its PostScript name only
+    for face in re.findall(r'@font-face { (font-family: "[^"]*Stand-in[^}]*)}', css):
+        # a bold font says it is bold, or the browser thickens it again; a regular one says 500 at most, or bold text stays thin
+        weights = re.search(r"font-weight: ([\d ]+);", face)
+        assert (int(weights[1].split()[-1] if weights else 400) >= 600) == (face in bold), face
+    for stack, font in zip(stacks, ("Archivo", "IBM Plex Sans", "IBM Plex Mono"), strict=True):  # the font, its stand-ins, then any other
+        names = [name.strip(' "') for name in stack.split(",")]
+        stand_ins = [name for name in names if "Stand-in" in name]
+        assert names[:1 + len(stand_ins)] == [font, *stand_ins] and stand_ins, stack
+    for face in re.findall(r'@font-face { (font-family: "[^"]*Stand-in[^}]*)}', css):
+        assert "url(" not in face and "unicode-range: U+0000-00FF,U+2010-2026;" in face, face  # on the reader's machine; Latin alone
+    for name in ("Archivo Stand-in", "Archivo Stand-in Roboto"):  # the narrower headings, a page's title, the home page's
+        assert re.findall(rf'"{name}";[^}}]*?font-stretch: ([^;]+);', css) == ["62% 109%", "110% 113%", "114% 125%"], name
+    assert not re.search(r"\d(ch|ex)\b", css), "a width that changes when the font comes"
+    phone = "".join(re.findall(r"^@media \(max-width: 600px\) \{\n(.*?)^\}", css, re.S | re.M))
+    # the sort of the methods takes 357 px, and a phone 390 px wide leaves it 358: a chip would go to a line of its own and back
+    assert re.search(r"^  \.sortby \{[^}]*white-space: nowrap; overflow-x: auto;", phone, re.M)
+    # a row that scrolls clips what is outside its padding: the focused chip's outline has to fit in it
+    outline = re.search(r"^:focus-visible \{ outline: (\d+)px [^;]*; outline-offset: (\d+)px;", css, re.M)
+    padding = re.search(r"^  \.sortby \{[^}]*padding: (\d+)px ", phone, re.M)
+    assert int(padding[1]) >= int(outline[1]) + int(outline[2])
 
 
 def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
@@ -1377,13 +1425,8 @@ def test_the_home_page_s_title_is_painted_first(sample_site):
         assert link["href"] in served and f'url("{link["href"]}")' in style and link["type"] == "font/woff2"
     for address in ("", "#/"):
         assert {link["href"].split(".")[0]: link["fetchPriority"] for link in hinted(index, address)["links"]} == {"data": "low", "app": "low"}
-    # until Archivo is here, the title is in a local font at its measures, before any other: no line moves. It alone: the
-    # other headings are in narrower cuts, for which that font is too wide
-    assert re.search(r'\.band h1 \{ font: [^;]*? "Archivo", "Archivo Fallback", var\(--display\);', style)
-    assert style.count('"Archivo Fallback"') == 2  # its @font-face, and the title
-    fallback = re.search(r'@font-face \{ font-family: "Archivo Fallback"; ([^}]+)\}', style)[1]
-    assert "url(" not in fallback and {"size-adjust", "ascent-override", "descent-override", "line-gap-override"} <= set(re.findall(r"([\w-]+):", fallback))
-    assert "font-weight: 700;" in fallback  # it is bold already: the browser must not thicken it again
+    # until Archivo is here, the title is in its stand-in, before any other font (test_a_font_has_its_stand_in)
+    assert re.search(r"\.band h1 \{ font: [^;]*? var\(--display\);", style) and '--display: "Archivo", "Archivo Stand-in",' in style
 
 
 HEAD = r"""

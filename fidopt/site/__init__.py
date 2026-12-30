@@ -280,6 +280,8 @@ def plain(template: Template, footer: str, content: dict, route: str, page: str,
     head = (f'<link rel="canonical" href="{SITE}{route}/">\n<link rel="alternate" type="text/markdown" href="index.md">\n'
             if route in written else "") + (
         f'<script type="application/ld+json">{data}</script>\n' if ld else "")
+    if first := re.search(r'<img [^>]*?src="([^"]+)"[^>]* loading="lazy"', page):  # a list's first picture, the largest thing a screen wider than a phone's shows first
+        head += f'<link rel="preload" as="image" href="{first[1]}" media="(min-width: 600px)" fetchpriority="high">\n'
     return template.substitute(title=said(r"<h1>(.*?)</h1>", page), description=said(r'<p class="lede">(.*?)</p>', page),
                                root=root, head=head, app=f"{root}#/{route if route in written else ''}", footer=footer, main=page)
 
