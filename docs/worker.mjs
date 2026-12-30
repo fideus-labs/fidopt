@@ -92,7 +92,8 @@ async function mcp(request, env) {
   let sent;
   try { sent = await request.json(); } catch { return fail(400, -32700, "Parse error"); }
   const {jsonrpc, id, method, params} = sent ?? {};
-  if (jsonrpc !== "2.0" || typeof method !== "string" || !["undefined", "string", "number"].includes(typeof id)) return fail(400, -32600, "Invalid request: one JSON-RPC 2.0 request, with a method");
+  const known = ["string", "number"].includes(typeof id);
+  if (jsonrpc !== "2.0" || typeof method !== "string" || !(known || id === undefined)) return fail(400, -32600, "Invalid request: one JSON-RPC 2.0 request, with a method", known ? id : undefined);
   if (id === undefined) return new Response(null, {status: 202, headers: OPEN});  // a notification
 
   const header = name => request.headers.get(name), meta = Object(params?._meta), asked = header("MCP-Protocol-Version");

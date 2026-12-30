@@ -205,7 +205,8 @@ def test_the_mcp_server_refuses_what_is_no_request_of_the_protocol(built):
                   post({"jsonrpc": "1.0", "id": 1, "method": "tools/list"}), post({"method": "notifications/initialized"}),
                   rpc("ping", headers={"MCP-Protocol-Version": "1900-01-01"}), rpc("resources/list"), rpc("tools/call"))
     assert [(reply[0], json.loads(reply[3])["error"]["code"]) for reply in replies] == [(400, -32600)] * 6 + [(400, -32022), (200, -32601), (200, -32602)]
-    assert "id" not in json.loads(replies[0][3]) and json.loads(replies[7][3])["id"] == 1
+    assert [json.loads(reply[3]).get("id", "none") for reply in replies[:6]] == ["none", "none", 1, "none", 1, "none"]  # the request's, where it can be read
+    assert json.loads(replies[7][3])["id"] == 1
 
 
 def test_the_mcp_server_s_defaults(built):
