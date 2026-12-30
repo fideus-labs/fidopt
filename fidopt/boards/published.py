@@ -144,26 +144,30 @@ def remarks() -> list[dict]:
             paths = [entry.path for entry in huggingface_hub.HfApi().list_repo_tree(repository, "scout", recursive=True, revision=at, repo_type="dataset")
                      if entry.path.endswith("/report.json")]
             with ThreadPoolExecutor(8) as pool:
-                reports = list(pool.map(lambda path: json.loads(_download(repository, path, at).read_text()), paths))
-            for path, report in zip(paths, reports):
-                _, _, method, folder, case, _ = path.split("/")
-                case, _, structure = case.partition("--")
-                found += [{"dataset": folder.removesuffix(".scout"), "case": case, "method": unslug(method), "structure": structure,
-                           "date": report["created_at"][:10], "truth": o["defect"] == "reference_error", "severity": o["severity"], "confidence": o["confidence"],
-                           "defect": o["defect"], "text": o["description"], "report": f"{repository}/resolve/main/{path.removesuffix('/report.json')}", "id": o["id"],  # its pictures are beside it
-                           "box": [o["box_mm"]["min"], o["box_mm"]["max"]]}
-                          for o in report["observations"] if o["kind"] != "measured_property" and o["confidence"] >= 0.5 and o.get("box_mm")]
+                files = list(pool.map(lambda path: _download(repository, path, at), paths))
+            for path, file in zip(paths, files):
+                try:
+                    report = json.loads(file.read_text())
+                    _, _, method, folder, case, _ = path.split("/")
+                    case, _, structure = case.partition("--")
+                    found += [{"dataset": folder.removesuffix(".scout"), "case": case, "method": unslug(method), "structure": structure,
+                               "date": report["created_at"][:10], "truth": o["defect"] == "reference_error", "severity": o["severity"], "confidence": o["confidence"],
+                               "defect": o["defect"], "text": o["description"], "report": f"{repository}/resolve/main/{path.removesuffix('/report.json')}", "id": o["id"],  # its pictures are beside it
+                               "box": [o["box_mm"]["min"], o["box_mm"]["max"]]}
+                              for o in report["observations"] if o["kind"] != "measured_property" and o["confidence"] >= 0.5 and o.get("box_mm")]
+                except (AttributeError, KeyError, TypeError, ValueError) as error:  # this one alone is left out
+                    print(f"fidopt: KonfAI Scout's report {path} is not written as one ({type(error).__name__}): it is not shown", file=sys.stderr)
         except huggingface_hub.errors.EntryNotFoundError:  # no report there
             continue
         except Exception as error:  # the network, a missing token
             print(f"fidopt: KonfAI Scout's reports of {repository} could not be read ({type(error).__name__}): they are not shown", file=sys.stderr)
-    return sorted(found, key=lambda r: (-SEVERITIES.index(r["severity"]), -r["confidence"]))
+    return sorted(found, key=lambda r: (-SEVERITIES.index(r["severity"]) if r["severity"] in SEVERITIES else 1, -r["confidence"]))
 
 
 def answers() -> list[dict]:
     """What readers answered to KonfAI Scout's remarks, merged on the results repository: ``said`` is right, wrong, or
     other when something is wrong there, but in the other one of the result and the ground truth (scout.js). A reader
-    counts once a remark, by their last answer."""
+    counts once a remark, by their last answer; one not signed in is known by their browser (``reader``)."""
     at, repository = _head(REPOS["open"]), REPOS["open"]
     try:
         paths = sorted(entry.path for entry in huggingface_hub.HfApi().list_repo_tree(repository, "scout/answers", revision=at, repo_type="dataset"))
@@ -172,7 +176,7 @@ def answers() -> list[dict]:
     last = {}
     for path in paths:  # named by their date
         sent = json.loads(_download(repository, path, at).read_text())
-        last |= {(sent["by"] or path, a["report"], a["id"], a["date"]): a for a in sent["answers"]}
+        last |= {(sent["by"] or sent.get("reader") or path, a["report"], a["id"], a["date"]): a for a in sent["answers"]}
     return list(last.values())
 
 

@@ -123,15 +123,21 @@ function answersLine() {
   const n = waiting().length, who = hfSigned();
   return `<p class="answers small" data-script role="status">${n ? `${n} answer${n > 1 ? "s" : ""}, in this browser only. <button class="chip" type="button" data-answers>${!D.hf_client ? "Save them, to send" : who ? `Send as ${esc(who.name)}` : "Sign in with Hugging Face to send them"}</button> ` : ""}${sentTo}</p>`;
 }
+const SENDING = "Sending...";
+// Whoever does not sign in, known by a number of their browser's: who changes their mind is counted once.
+const reader = () => { try { return localStorage["fidopt-reader"] ??= crypto.randomUUID(); } catch { return ""; } };
 async function sendAnswers() {
   const mine = waiting(), who = hfSigned();
+  if (sentTo === SENDING) return;  // pressed twice
   if (D.hf_client && !who) return hfSignIn();
   const name = `${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}-${plainName(who?.name) || "reader"}.json`;
-  const file = new Blob([JSON.stringify({by: who?.name ?? "", answers: mine.map(({sent, ...a}) => a)}, null, 1) + "\n"], {type: "application/json"});
+  const file = new Blob([JSON.stringify({by: who?.name ?? "", ...(who ? {} : {reader: reader()}), answers: mine.map(({sent, ...a}) => a)}, null, 1) + "\n"], {type: "application/json"});
   if (!who) {
     download(file, name);
     sentTo = `Saved as ${name}: drop it on <a href="${HUB}/datasets/${ANSWERS}/upload/main/scout/answers" target="_blank" rel="noopener">this page of Hugging Face</a> and open a pull request.`;
   } else try {
+    sentTo = SENDING;
+    keepAnswers();
     const done = await (await loadHub()).uploadFiles({repo: {type: "dataset", name: ANSWERS}, accessToken: who.token, files: [{path: `scout/answers/${name}`, content: file}],
       commitTitle: `${mine.length} answers to KonfAI Scout's remarks`, commitDescription: "Whether KonfAI Scout is right, said on fidopt.io.", isPullRequest: true, useXet: false});
     sentTo = `Sent: thank you. ${String(done?.pullRequestUrl).startsWith(`${HUB}/`) ? `<a href="${esc(done.pullRequestUrl)}" rel="noopener">Its pull request</a>` : ""}`;

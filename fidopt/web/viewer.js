@@ -660,7 +660,7 @@ function openViewer(dataset, pair, method = "identity", then = show) {
   pick("look-method").value = methods.find(m => methodSlug(m) === methodSlug(method)) ?? "identity";  // named as a link or as an address names it
   if (!pick("look").open) {
     look.origin = location.hash.replace(/\/view\/.*$/, "");  // the page under the dialog, given back when it closes
-    look.pushed = look.origin === location.hash;  // from a page: Back closes the viewer on it
+    look.pushed = !look.direct && look.origin === location.hash;  // from a page: Back closes the viewer on it. A drawing has no address of its own
     if (look.pushed) history.pushState(null, "", location.hash || "#/");
     pick("look").showModal();
   }

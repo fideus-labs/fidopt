@@ -89,8 +89,8 @@ function beyond(d) {
   const key = mainMetric(d), lines = ranked(d), better = METRIC[key].better, best = Math.max(...lines.map(l => better * l[key]));
   const says = l => { const [has, of] = l.coverage ?? [1, 1]; return 2 * has < of ? "" : `<p class="answer"><b>${esc(named(l.method, d)[0])}</b> has a better ${esc(label(key, d))}, ${shown(key, l[key])}, `
     + (has < of ? `over the ${has} structures of ${of} it writes: the ranking asks for all of them.</p>` : `and is not ranked: ${why(d, l)}.</p>`); };
-  return [...new Set(SETS[d].board.filter(l => l.rank == null && l.cases === l.of && l[key] != null && better * l[key] > best && !lines.some(o => o.method === l.method))
-    .sort((a, b) => better * (b[key] - a[key])).map(says))].filter(Boolean).slice(0, 2).join("");
+  return SETS[d].board.filter(l => l.rank == null && l.cases === l.of && l[key] != null && better * l[key] > best && !lines.some(o => o.method === l.method))
+    .sort((a, b) => better * (b[key] - a[key])).filter((l, i, all) => all.findIndex(o => o.method === l.method) === i).map(says).filter(Boolean).slice(0, 2).join("");
 }
 
 const howToRead = () => `<a href="${DOCS("read", "read-a-line")}" rel="noopener">How to read a line</a>.`;
@@ -110,7 +110,7 @@ const datasetBoard = d => { const lines = ranked(d);
 const csvLink = datasets => `<button class="chip" type="button" data-script data-csv="${esc(datasets.join("+"))}">Save as CSV</button>`;
 function csvOf(datasets) {
   const cost = ["seconds", "ram_mb", "vram_mb"], measures = Object.keys(METRIC).filter(k => !cost.includes(k) && datasets.some(d => SETS[d].board.some(l => l[k] != null)));
-  const rows = datasets.flatMap(d => SETS[d].board.map(l => [d, l.method, METHODS[base(l.method)]?.version, l.machine, l.date, l.cases, l.of, place(SETS[d].board, l), ...[...measures, ...cost].map(k => l[k])]));
+  const rows = datasets.flatMap(d => SETS[d].board.map(l => [d, l.method, l.version, l.machine, l.date, l.cases, l.of, place(SETS[d].board, l), ...[...measures, ...cost].map(k => l[k])]));
   return [["dataset", "method", "version", "machine", "date", "cases", "of", "place", ...measures, ...cost], ...rows]
     .map(row => row.map(v => /[",\n]/.test(v ?? "") ? `"${String(v).replaceAll('"', '""')}"` : v ?? "").join(",")).join("\n") + "\n";
 }

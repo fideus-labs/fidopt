@@ -116,7 +116,7 @@ def data() -> dict:
     def shown_line(key: tuple[str, str], line: dict, rows: dict, dataset: str, board: str) -> dict:
         """A line of a board as the pages read it: its rows by case, each saying whether its result's image can be looked at."""
         (method, machine), at = key, f"{key[1]}/{slug(key[0])}/{board}"
-        return {"method": method, "machine": machine, **line, "notes": tables.notes(method, dataset), "rows": {
+        return {"method": method, "machine": machine, "version": " + ".join(sorted({row["version"] for row in rows.values() if row.get("version")})), **line, "notes": tables.notes(method, dataset), "rows": {
             case: {**{k: row[k] for k in ROW if k in row}, **({"image": True} if f"{at}/{case.replace('/', '__')}" in seen else {})}
             for case, row in rows.items()}}
 
@@ -138,7 +138,8 @@ def data() -> dict:
                       "saw": [m for m in shown if "trained_on" in (refusal(m, name) or "")],  # kept off it: their weights saw its cases
                       "ignore": any(k.endswith("ignore") for k in (descriptor(info["from"]["dataset"]) if "from" in info else info)["source"]["layout"])}  # a region neither map is scored in
         # a ground truth corrected since is not the one Scout read
-        read = [r for r in remarks if r["dataset"] == name and r["case"] in info["cases"] and not (r["truth"] and any(v["date"] >= r["date"] for v in truth.versions(info)))]
+        folders = {case.replace("/", "__"): case for case in info["cases"]}  # a remark names its case as its folder does
+        read = [{**r, "case": folders[r["case"]]} for r in remarks if r["dataset"] == name and r["case"] in folders and not (r["truth"] and any(v["date"] >= r["date"] for v in truth.versions(info)))]
         if read:
             sets[name]["scout"] = [{k: v for k, v in r.items() if k != "dataset"} for r in read]
         if info.get("alignment", "provider") != "provider" and (n := tables.redone(name, info["cases"])):

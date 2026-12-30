@@ -23,7 +23,7 @@ async function route(event) {
   // Back, or another address, while one is looked at: closed before the wait for the rows, during which its own close would put the former address back
   if (!looked && pick("look").open) { look.origin = location.hash; pick("look").close(); }
   if (due) {
-    const same = drawn?.startsWith(`${page}/`) && pick("filters"), sought = same && pick("find")?.value, held = same && document.activeElement?.closest("#page a")?.firstChild?.textContent;  // a filter or an order chosen: what was typed stays, and the place in the page
+    const listing = of => ["", "filter"].includes(of?.split("/")[1]), same = drawn?.startsWith(`${page}/`) && listing(drawn) && listing(key) && pick("filters"), sought = same && pick("find")?.value, held = same && document.activeElement?.closest("#page a")?.firstChild?.textContent;  // a filter or an order chosen: what was typed stays, and the place in the page
     if (page === "dataset") boardsRead(name);
     const asked = location.hash, unread = (page === "dataset" || needsRows(page, name, part)) && await rowsRead();
     if (!due || location.hash !== asked) return;  // drawn meanwhile, or the reader went elsewhere

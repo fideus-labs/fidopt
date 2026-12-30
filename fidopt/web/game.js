@@ -50,9 +50,13 @@ async function drawRepairers() {
 async function play(what) {
   if (what === "judge") return judge();
   if (what === "real") {
-    const sent = await corrections(), says = pick("repairers") ?? pick("correction-state");  // beside the button that was pressed
+    const sent = await corrections(), says = pick("look").open ? pick("look-note") : pick("repairers") ?? pick("correction-state");  // beside the button that was pressed
     const left = sent ? places().filter(([d,, r]) => !sent.unread.includes(corpusOf(d)) && !sent.some(c => c.status !== "closed" && c.dataset === d && c.slug === slug(r.case))) : [];
-    if (!left.length) return void (says.innerHTML = `<li class="small">${!sent || sent.unread.length ? "Hugging Face does not say which places are taken: try again later." : "Every place has its correction: thank you."}</li>`);
+    if (!left.length) {
+      const why = !sent || sent.unread.length ? "Hugging Face does not say which places are taken: try again later." : "Every place has its correction: thank you.";
+      if (says) { says.hidden = false; says.innerHTML = says.id === "repairers" ? `<li class="small">${why}</li>` : why; }
+      return;
+    }
     const [d, i] = left[Math.floor(Math.random() * Math.min(5, left.length))];
     return onRemark({dataset: {remark: `${d}|${i}`, correct: ""}});
   }

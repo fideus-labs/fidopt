@@ -60,7 +60,7 @@ async function retouch(kind, at = aim(), remark = null, harm = null) {
     if (!image || !truth && !synthetic) return unseen("This case is not on Hugging Face.");
     const grid = truth ?? {...image, data: new Uint8Array(image.dims.reduce((a, b) => a * b, 1)), rgb: false, components: 1}, begun = draft?.get("kind") === kind && draft.get("file");
     const made = begun?.size ? await readMade(begun, n).catch(() => null) : null, start = made && sameVoxels(made, grid) ? inOrder(grid, made) : grid.data;
-    const ids = [...new Set([0, ...Object.keys(names).map(Number), ...distinct(grid.data), ...distinct(start)])].sort((a, b) => a - b), place = new Map(ids.map((id, i) => [id, i]));
+    const seen = [...new Set([0, ...Object.keys(names).map(Number), ...distinct(grid.data), ...distinct(start)])].sort((a, b) => a - b), ids = seen.length > 1 ? seen : [0, 1], place = new Map(ids.map((id, i) => [id, i]));
     if (ids.length > 256) return unseen("This case has too many structures to draw on in a browser: take its files from the page under this window.");
     const placed = new Uint8Array(start.length);  // the pen holds 8 bits: a structure's place among them, not its id
     for (let i = 0; i < placed.length; i++) placed[i] = place.get(start[i]);
@@ -73,13 +73,14 @@ async function retouch(kind, at = aim(), remark = null, harm = null) {
     pick("look-plane").lastElementChild.value = pixel[far] > 1.5 * Math.min(...pixel) ? [2, 1, 0][far] : 0;  // the finest plane, large; the axial one when all are alike
     sliced(nv, n === 2);
     nv.setDrawingEnabled(true);
-    nv.loadDrawing(await niivue.NVImage.loadFromUrl(drawn));
-    free();
+    const painted = await niivue.NVImage.loadFromUrl(drawn).finally(free);
+    if (overtaken()) return;
+    nv.loadDrawing(painted);
     const lut = nv.colormap("nih"), shade = id => { const from = 4 * Math.round((scattered(id) - 0.5) / 255.5 * 255); return synthetic ? [224, 79, 216] : [...lut.slice(from, from + 3)]; };
     nv.drawLut = {lut: Uint8ClampedArray.from({length: 1024}, (_, i) => { const id = ids[i >> 2]; return id === undefined || !id ? 0 : [...shade(id), 255][i % 4]; }), labels: ids.map(String)};
     nv.setDrawOpacity(0.45);
     look.draw = {dataset, pair, kind, grid, ids, volume: asFile(shown, "image.nii"), remark, touched: false, helped: new Set(begun?.size ? draft.get("helped")?.split(", ").filter(Boolean) : [])};
-    for (const tool of document.querySelectorAll("#look-tools [data-model]")) tool.hidden = n === 2 || synthetic;
+    for (const tool of document.querySelectorAll("#look-tools [data-model]")) tool.hidden = n === 2 || synthetic || !pick("draw-model").options.length;
     const [brush] = document.querySelectorAll("#look-tools [name=tool]");
     if (document.querySelector("#look-tools [hidden] [name=tool]:checked")) brush.checked = true;
     nv.onDrawingChanged = () => { if (look.draw) look.draw.touched = true; };
@@ -129,11 +130,12 @@ function penned(on) {
 // What there is to repair, at the top of the tools: a round of practice (game.js), or what KonfAI Scout doubts.
 const task = (round, remark) => `<div class="eyebrow">${round ? `Practice · level ${level(practiced().points)}` : remark ? "KonfAI Scout doubts this place" : "Your correction"}</div>
   <p>${esc(remark ? uncited(remark.text) : "Draw what is missing, erase what is too much. The rest stays as it is.")}</p>${!remark ? "" : `<p class="small">${round ? "It runs through several slices. The score is the share of it you mend, less what you change elsewhere." : "The cross marks the place."}</p>`}${round ? progress() : remark ? `<p class="worth">${tag(remark.severity, GRAVE[remark.severity] ?? "")} <b>+${worth(remark.severity)} points</b> once accepted</p><button type="button" id="draw-fine">Nothing is wrong here</button>` : ""}`;
+const toolChosen = () => document.querySelector("#look-tools [name=tool]:checked").value;
 const structureDrawn = () => Number(document.querySelector("#draw-structure :checked").value);
 // The pen as its controls say.
 function pen() {
-  const {opts} = look.nv, tool = document.querySelector("#look-tools [name=tool]:checked").value;
-  opts.drawingEnabled = !/^model/.test(tool);  // a click then points, and draws nothing
+  const {opts} = look.nv, tool = toolChosen();
+  opts.drawingEnabled = !/^model/.test(tool) && !look.draw?.round?.done;  // with a model a click points, and draws nothing
   for (const label of document.querySelectorAll("#look-tools [data-tools]")) label.hidden = !label.dataset.tools.split(" ").includes(tool);
   Object.assign(opts, {penSize: Number(pick("draw-size").value), clickToSegment: tool === "grow", clickToSegmentIs2D: true, clickToSegmentAutoIntensity: true,
     clickToSegmentMaxDistanceMM: 3 * Number(pick("draw-size").value) * Math.min(...[...look.nv.back.pixDimsRAS].slice(1, 4))});  // what is grown stays about the pointer
@@ -162,7 +164,7 @@ const pens = async () => (await readMade(new File([await look.nv.saveImage({file
 // A click with a model: it draws the structure pointed at, and only the part under the click is changed (patch).
 async function point() {
   const {nv, draw} = look, note = pick("look-note"), [ref,, mask] = POINTED[pick("draw-model").value], structure = structureDrawn();
-  const adds = document.querySelector("#look-tools [name=tool]:checked").value === "model-add";
+  const adds = toolChosen() === "model-add";
   if (!draw || draw.asking) return;
   note.hidden = false;
   if (!adds && !mask) { note.textContent = "This model only adds: choose nnInteractive or IMPACT-Seg-Lesion to take a part away, or erase it."; return; }
@@ -243,7 +245,7 @@ function wireRetouch() {
   const canvas = pick("look-canvas"), dialog = pick("look");
   pick("look-tools").onchange = pick("look-tools").oninput = pen;
   pick("draw-model").innerHTML = POINTED.map(([ref, name], i) => D.edge.includes(ref) ? `<option value="${i}">${name}</option>` : "").join("");
-  canvas.addEventListener("click", () => { if (look.draw && !look.nv.opts.drawingEnabled) point(); });
+  canvas.addEventListener("click", () => { if (look.draw && !look.draw.round?.done && !pick("look-side").inert && /^model/.test(toolChosen())) point(); });
   pick("draw-undo").onclick = () => look.nv.drawUndo();
   // one key a tool; NiiVue's own keys are others
   document.addEventListener("keydown", event => {

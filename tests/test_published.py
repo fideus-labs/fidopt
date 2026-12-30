@@ -213,7 +213,7 @@ def test_rows_that_are_not_a_published_apps_run_on_the_test_cases_are_never_publ
     assert not published.scored()  # nothing reached the hub
 
 
-def test_what_scout_found_is_read_once_it_stands_behind_it_and_has_a_place(hub, monkeypatch):
+def test_what_scout_found_is_read_once_it_stands_behind_it_and_has_a_place(hub, monkeypatch, capsys):
     """remarks: of each published report, what has a place and a confidence of a half at least, the gravest first; none
     beside rows kept apart."""
     seen = {"kind": "suspected_error", "defect": "missing", "severity": "minor", "confidence": 0.9, "description": "a part is missing", "id": "o001", "box_mm": {"min": [0, 0, 0], "max": [5, 5, 5]}}
@@ -231,22 +231,33 @@ def test_what_scout_found_is_read_once_it_stands_behind_it_and_has_a_place(hub, 
     assert (blamed["dataset"], blamed["case"], blamed["structure"], blamed["truth"], blamed["severity"], blamed["date"]) == ("x", "a_1", "liver", True, "major", "2026-11-24")
     assert (missed["truth"], missed["text"], missed["box"]) == (False, "a part is missing", [[0, 0, 0], [5, 5, 5]])
     assert (missed["report"], missed["id"], missed["defect"]) == (f"{first}/resolve/main/{path.removesuffix('/report.json')}", "o001", "missing")
+    # a severity this version does not know comes last; a report cut short is left out alone, and said
+    (hub / "report.json").write_text(json.dumps(report | {"observations": [{**seen, "severity": "odd"}, *report["observations"]]}))
+    (hub / "cut.json").write_text('{"created_at"')
+    cut = "scout/m/an__App/x.scout/cut/report.json"
+    monkeypatch.setattr(published, "_download", lambda repository, path, at=None: hub / ("cut.json" if path == cut else "report.json"))
+    monkeypatch.setattr(published.huggingface_hub.HfApi, "list_repo_tree",
+                        lambda self, repository, *a, **k: [types.SimpleNamespace(path=p) for p in (cut, path)] if repository == first else [])
+    assert [(r["case"], r["severity"]) for r in published.remarks()] == [("a_1", "major"), ("a_1", "minor"), ("a_1", "odd")]
+    assert cut in capsys.readouterr().err
     monkeypatch.setenv("FIDOPT_RESULTS", str(hub))
     assert published.remarks() == []
 
 
 def test_a_reader_s_last_answer_to_scout_is_the_one_counted(hub, monkeypatch, capsys):
-    """answers, and the command that prints them: a reader who changed their mind counts once, two readers count twice."""
-    said = lambda by, *answers: {"by": by, "answers": [{"report": "r", "id": i, "date": "2026-11-24", "defect": "leak", "severity": "minor", "confidence": 0.7, "said": s} for i, s in answers]}
+    """answers, and the command that prints them: a reader who changed their mind counts once,
+    signed in or known by their browser, two readers count twice."""
+    said = lambda by, *answers, **more: {"by": by, **more, "answers": [{"report": "r", "id": i, "date": "2026-11-24", "defect": "leak", "severity": "minor", "confidence": 0.7, "said": s} for i, s in answers]}
     files = {"scout/answers/1-ana.json": said("ana", ("o001", "wrong"), ("o002", "right")), "scout/answers/2-ana.json": said("ana", ("o001", "right")),
-             "scout/answers/3-bo.json": said("bo", ("o001", "other"))}
+             "scout/answers/3-bo.json": said("bo", ("o001", "other")),
+             "scout/answers/4-reader.json": said("", ("o003", "wrong"), reader="n1"), "scout/answers/5-reader.json": said("", ("o003", "right"), reader="n1")}
     for path, sent in files.items():
         (hub / Path(path).name).write_text(json.dumps(sent))
     monkeypatch.setattr(published, "_download", lambda repository, path, at=None: hub / Path(path).name)
     monkeypatch.setattr(published, "_head", lambda repository: "sha")
     monkeypatch.setattr(published.huggingface_hub.HfApi, "list_repo_tree", lambda self, *a, **k: [types.SimpleNamespace(path=p) for p in files])
-    assert sorted((a["id"], a["said"]) for a in published.answers()) == [("o001", "other"), ("o001", "right"), ("o002", "right")]
+    assert sorted((a["id"], a["said"]) for a in published.answers()) == [("o001", "other"), ("o001", "right"), ("o002", "right"), ("o003", "right")]
     monkeypatch.setattr("sys.argv", ["fidopt", "scout"])
     cli.main()
     out = capsys.readouterr().out
-    assert "every remark" in out and "67%" in out and "70% sure" in out and "other: leak" in out and "wrong: leak" not in out
+    assert "every remark" in out and "75%" in out and "70% sure" in out and "other: leak" in out and "wrong: leak" not in out
