@@ -186,12 +186,13 @@ free Hugging Face account. `konfai-apps` is the one `fidopt setup` names at its 
 environment: the one `pip` installed with fidopt would put the app's packages among fidopt's.
 
 ```bash
+konfai PREDICTION --init -c Prediction.yml   # every default written in it: the check asks for them
 # the app as one folder: one --support-file for each Python file of yours, --checkpoint net.safetensors
 # when it has weights, and --onnx for a network that is to run in the browser
 # (it needs konfai[export], installed by the pip of that same environment)
 konfai-apps bundle MyMethod --out bundled --app-json app.json --config Prediction.yml --requirements requirements.txt \
   --support-root . --support-file model.py=model.py
-konfai-apps check bundled/MyMethod
+konfai-apps check bundled/MyMethod   # with -i CASE for an app whose input is not one gray volume
 hf auth login
 hf upload fideus-labs/fidopt-registration bundled . --exclude "**/__pycache__/*" --create-pr --commit-message "Add MyMethod"
 ```
