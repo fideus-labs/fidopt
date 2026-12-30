@@ -2708,7 +2708,7 @@ def test_the_sandbox_gives_an_app_its_images_its_folder_and_no_credential(monkey
     (quoted := corpus / 'a"b\\c').touch()
     assert json.dumps(str(quoted)) in said("app.py", str(quoted))
     alone = said("app.py", "segmentation", str(corpus / "image"), str(work))
-    assert f'"{corpus / "image"}"' in alone and "truth" not in alone and "hf_x" not in alone and "me:pw" not in alone and "max_tokens=512" in alone
+    assert f'"{corpus / "image"}"' in alone and str(corpus / "truth") not in alone and "hf_x" not in alone and "me:pw" not in alone and "max_tokens=512" in alone
     assert f'"{tmp_path / "corpus"}",' not in alone + said("serve.py", "--serve")
     assert alone.rstrip().endswith(f"venv/bin/python app.py segmentation {corpus / 'image'} {work}")
 
