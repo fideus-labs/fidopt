@@ -1513,7 +1513,7 @@ def test_a_prompted_method_s_lines_are_in_the_api_on_the_board_of_their_protocol
 
 
 def test_a_closed_pull_request_deletes_the_previews_of_the_workers_deployed():
-    """website.yml's cleanup names each Worker as cloudflare.config.ts does: under another name its preview stays online."""
+    """website.yml's cleanup names each Worker as cloudflare.config.ts does: under another name its preview is not found."""
     root = WEB.parents[1]
     named = re.findall(r'\bname: "([^"]+)"', (root / "cloudflare.config.ts").read_text())
-    assert re.findall(r"cf previews delete .* --worker (\S+)", (root / ".github/workflows/website.yml").read_text()) == named
+    assert re.findall(r"for worker in (.+); do", (root / ".github/workflows/website.yml").read_text()) == [" ".join(named)]
