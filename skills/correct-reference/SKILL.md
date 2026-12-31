@@ -20,7 +20,8 @@ test cases. Name the case, the structure, and what is wrong with it, in one sent
 What each task takes, and how to write the case's files as `.nii.gz`: "What the file must be" and "From Python" of
 [Correct a reference](https://docs.fidopt.io/review). The label ids are `fidopt.corpus.descriptor("<dataset>")["truth"]["labels"]`: a
 dataset made from another one (`from`) has them in its source's `dataset.json`. Change only what is wrong, then hold a
-label map against the one it replaces, which must say no other change than yours:
+label map against the one it replaces, which must say no other change than yours (landmarks, a mask and a target it does not read: look at them
+yourself):
 
 ```python
 from fidopt.corpus.corrections import against

@@ -43,9 +43,9 @@ second input). Output `Segmentation`.
   matches names, never ids, and scores them as [the protocol](protocol.md) says ("A segmentation is scored by
   structure, by name"). The engine returns `[1, k, j, i]`.
 
-`fidopt check <method> --on <dataset> <case>` scores the method on one case, structure by structure: OK when it
-produces at least one of the dataset's structures, named so that they match, and beats the empty map on each it
-produces.
+`fidopt check <method> --on <dataset> <case>` scores the method on one case, structure by structure: OK when its map
+overlaps the reference on each structure it writes that the case holds, FAILED when none of its structures is named as one of the
+dataset's, UNDECIDED when it misses one: its ids, its axes, or this case alone.
 
 ## Segmentation from prompts
 
@@ -67,7 +67,8 @@ the prompts itself is a `konfai.network.prompted.PromptedNet`, whose docstring s
 - **An app that stops** is started again for the next case.
 
 `fidopt check <method> --on <dataset> <case>` runs the session of each protocol on one case and prints the Dice of
-every step: OK when every step answers and the last mask overlaps the target.
+every step: OK when every step answers and the last mask overlaps the target, FAILED when a step gives no mask, UNDECIDED
+when the last one misses the target.
 
 ## Synthesis
 
@@ -80,4 +81,4 @@ for a segmentation) and `Mask` (as above). Output `Synthetic`; `app.json` names 
 - **Its score** is [the protocol](protocol.md)'s ("A synthesis is scored inside the body").
 
 `fidopt check <method> --on <dataset> <case>` scores the method on one case against an image that knows
-nothing, a constant at the real image's median: OK when its mean absolute error is at least 5 % lower.
+nothing, a constant at the real image's median: OK when its mean absolute error is at least 5 % lower, UNDECIDED otherwise.

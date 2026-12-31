@@ -56,7 +56,8 @@ it. In each, the model runs on your computer, and your images stay there:
   too, and choose the app ([how to](https://github.com/vboussot/SlicerKonfAI#-quick-start)).
 - **Terminal** and **Python**: the commands the page gives, in a Python environment of their own (on Windows,
   `env\Scripts\activate` in place of `. env/bin/activate`). They need Python 3.11 or later. Without an NVIDIA GPU, leave out
-  `--gpu 0`: it runs on the processor, more slowly. On Windows, `pip` gives a PyTorch without GPU: install
+  `--gpu 0`: it runs on the processor, more slowly. An app that takes a mask of the body too (its page on KonfAI Apps lists
+  its inputs) is given it after the image, `-i mask.nii.gz`, as the benchmark does. On Windows, `pip` gives a PyTorch without GPU: install
   [the one for your card](https://pytorch.org/get-started/locally/) first. It takes about 6 GB of disk, and the
   method's model comes on top.
   The method's page gives the time a case took on each dataset; the dataset's page, its memory too.
