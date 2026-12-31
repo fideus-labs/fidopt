@@ -19,15 +19,21 @@ HEAD = """---
 license: other
 pretty_name: fidopt corpus
 viewer: false
+task_categories:
+- image-to-image
+- image-segmentation
 tags:
 - medical-imaging
 - image-registration
 - image-segmentation
 - image-synthesis
 - benchmark
+- medical
 ---
 
 # fidopt corpus
+
+Paper: [FidOpt: A frictionless research exchange for biomedical imaging](https://huggingface.co/papers/2612.48856) | Code: [github.com/fideus-labs/fidopt](https://github.com/fideus-labs/fidopt)
 
 The test and development cases of [fidopt](https://fidopt.io), for registration, segmentation and
 synthesis, exactly as `fidopt build` writes them, with their ground truth, so that the benchmark runs without
