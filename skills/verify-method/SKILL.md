@@ -18,8 +18,8 @@ five checks, in this order; a failed check ends the review as "not admitted" wit
 2. **Training data.** List what its weights learned from, in the paper and the authors' repository, and what those
    collections are made of (a challenge's images often come from an older deposit). Every dataset of the corpus whose
    test cases may be among them is in `trained_on`; its descriptor's `origin` and notes say where its images come from. A method that cannot tell declares it.
-   The same command lists the datasets it will run on, and how many of their structures it writes: a label under the wrong
-   name, or a channel left out, shows there.
+   The same command lists the datasets it will run on, and how many of their structures it writes: a name the corpus does
+   not use, or a channel left out, shows there. Two names swapped do not: look at the labels on a development case.
 3. **Convention.** The same command then checks a registration's field on a synthetic pair; a segmentation, a
    synthesis, or a network trained on anatomy is checked `--on` a real case of the anatomy it was trained on
    (`docs/add-method.md`, "Check and run"). Only `FAILED` stops the method; how each check decides is `docs/contract.md`.
