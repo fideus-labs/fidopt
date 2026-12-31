@@ -86,7 +86,8 @@ def _download(repo: str, revision: str, files: list[str]) -> None:
 def _fetch(repo: str) -> Path:
     """The repository at its last revision, as far as knowing its datasets takes: its root's files, its tools/ and each
     dataset's descriptor, each downloaded once a revision; the rest of a dataset's folder comes when it is first used
-    (``folder``). A revision is fetched once (``.fetched`` in its folder), and the hub is asked for the revision only."""
+    (``folder``). A revision is fetched once (``.fetched`` in its folder), and the hub is asked for the revision only. One that
+    cannot be fetched whole leaves the last that was; without any, the repository is in UNREAD."""
     from concurrent.futures import ThreadPoolExecutor
     first = Path(huggingface_hub.hf_hub_download(repo, ".gitattributes", repo_type="dataset"))  # the revision, or the cached one offline
     _FETCHED[first.parent] = repo
@@ -113,7 +114,12 @@ def _fetch(repo: str) -> Path:
             list(pool.map(descriptor_of, [e.path for e in top if isinstance(e, huggingface_hub.RepoFolder) and e.path != TOOLS]))
         whole.touch()
     except Exception as error:  # offline (huggingface_hub 2 raises httpx2 errors, not OSError): what was fetched before
-        print(f"fidopt: {repo} not updated ({type(error).__name__}): its last copy is read", file=sys.stderr)
+        if last := max(first.parent.parent.glob("*/.fetched"), key=lambda p: p.stat().st_mtime, default=None):
+            print(f"fidopt: {repo} not updated ({type(error).__name__}): its last copy is read", file=sys.stderr)
+            _FETCHED[last.parent] = repo
+            return last.parent
+        print(f"fidopt: {repo} could be read in part only ({type(error).__name__})", file=sys.stderr)
+        UNREAD.add(repo)
     return first.parent
 
 
@@ -218,6 +224,8 @@ def sibling(dataset: str):
 
 def common(name: str) -> Path:
     """A survey of the maintainers (screening.json, truth_tools.json, licenses.json): the first folder's that holds it."""
+    if not folders():
+        raise SystemExit("no corpus repository could be read: offline, and none fetched before")
     return next((f / name for f in folders() if (f / name).exists()), folders()[0] / name)
 
 #: The file at the root of the corpus that lists every license a dataset or a method names: its name, its text, its use
@@ -315,7 +323,7 @@ def download(dataset: str, split: str) -> list[str]:
 def development_cases(dataset: str) -> list[str]:
     """The dataset's development cases: those brought up on this machine (``grow``), else the descriptor's."""
     grown = root() / dataset / "development.json"
-    return json.loads(grown.read_text()) if grown.exists() else descriptor(dataset).get("development", [])
+    return written(grown) if grown.exists() else descriptor(dataset).get("development", [])
 
 
 def case_folder(dataset: str, name: str) -> Path:
@@ -366,7 +374,7 @@ def flaws(kind: str, info: dict) -> list[str]:
     parts = {part for facts in said if isinstance(facts, dict) for key in ("license", "training_license")
              if isinstance(facts.get(key), str) and (key, facts[key]) != ("training_license", "NONE")  # NONE: it learned from no data, and stands alone
              for part in facts[key].split(" AND ")}
-    return ([f"{'.'.join(map(str, e.absolute_path)) or 'it'}: {e.message}"[:300] for e in contract.iter_errors(info)]
+    return ([f"{'.'.join(map(str, e.absolute_path)) or 'the file'}: {e.message}"[:300] for e in contract.iter_errors(info)]
             + [f"{part} is not in {LICENSES}, with its name and the use it leaves" for part in sorted(parts - {*licenses()})])
 
 
@@ -757,4 +765,5 @@ def warn_exposed(dataset: str) -> None:
 def keep(dataset: str, names: list[str]) -> None:
     """The cases of ``grow``, listed in $FIDOPT_DATA/<dataset>/development.json: the descriptor stays as it is."""
     (root() / dataset).mkdir(parents=True, exist_ok=True)
-    (root() / dataset / "development.json").write_text(json.dumps(names, indent=1) + "\n")
+    (part := root() / dataset / "development.json.part").write_text(json.dumps(names, indent=1) + "\n")
+    part.replace(part.with_suffix(""))

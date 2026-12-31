@@ -29,8 +29,8 @@ def stored(path) -> bool:
 
 def finite(path) -> bool:
     """Whether the values of a NIfTI file are all finite, read from the file itself: ITK gives a NaN or an infinity as 0.
-    A file that is cut short is refused: ITK gives the voxels it lacks as 0. True for a header ITK refuses."""
-    short = ValueError(f"{Path(path).name} is cut short: it does not hold all its voxels")
+    A file that is cut short, or damaged, is refused: ITK gives the voxels it lacks as 0. True for a header ITK refuses."""
+    short = ValueError(f"{Path(path).name} is cut short or damaged: its voxels cannot all be read")
     try:
         with open(path, "rb") as raw, (gzip.open(raw) if raw.peek(2)[:2] == b"\x1f\x8b" else raw) as file:
             header = file.read(348)
@@ -49,7 +49,7 @@ def finite(path) -> bool:
                 missing -= len(block)
                 if kind in (16, 64) and not np.isfinite(np.frombuffer(block, values, len(block) // values.itemsize)).all():
                     return False
-    except (EOFError, zlib.error):
+    except (EOFError, gzip.BadGzipFile, zlib.error):
         raise short from None
     except (OSError, struct.error):
         return True

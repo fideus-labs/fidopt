@@ -951,6 +951,8 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     assert ["CC BY-NC" in window for window in windows] == [False, True]  # the license of the preset it shows
     assert value(json.dumps(content), '[appOf("me/Apps:Flat").pip, appOf("me/Apps:Flat").command]') == [  # register refuses an app of 2D images only
         "konfai-apps", "konfai-apps infer me/Apps:Flat -i fixed.png -i moving.png -o out --gpu 0"]
+    content["methods"]["me/Apps:Flat"]["tta"] = 7  # its test-time copies, which konfai-apps runs only when told, as fidopt run tells it
+    assert value(json.dumps(content), '[appOf("me/Apps:Flat").command.endsWith("--gpu 0 --tta 7"), appOf("me/Apps:Flat").python.includes("tta=7,")]') == [True, True]
 
 
 def test_a_prompted_method_s_lines_are_on_its_page_and_its_dataset_s(drawn_data):

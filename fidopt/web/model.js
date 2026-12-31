@@ -182,7 +182,7 @@ function leaderboard(datasets) {
 }
 
 // A method's KonfAI app, which its name is (<repository>:<App>[#<preset>], as konfai-apps takes it): its folder on
-// Hugging Face, and what runs it on one case at the benchmark's settings ("set" in its app.json): the package to install,
+// Hugging Face, and what runs it on one case at the benchmark's settings ("set" and "tta" in its app.json): the package to install,
 // the command for a terminal and the lines for Python. A registration app runs through impact-reg-konfai, which refuses
 // one of 2-D images only.
 function appOf(method) {
@@ -196,9 +196,9 @@ function appOf(method) {
   const run = register ? `impact-reg-konfai register ${method} -f fixed.nii.gz -m moving.nii.gz${masks ? " --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz" : ""}`
     : `konfai-apps infer ${method} ${files.map(f => `-i ${f}`).join(" ")}`;
   return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`, pip: register ? "impact-reg-konfai" : "konfai-apps",
-          command: `${run} -o out${gpu ? " --gpu 0" : ""}${set.map(x => ` --set=${x}`).join("")}`,
+          command: `${run} -o out${gpu ? " --gpu 0" : ""}${info.tta ? ` --tta ${info.tta}` : ""}${set.map(x => ` --set=${x}`).join("")}`,
           python: `from pathlib import Path\nfrom konfai_apps import KonfAIApp\n\nif __name__ == "__main__":  # its workers import this file\n    app = KonfAIApp("${method}", download=False, force_update=False)\n`
-            + `    app.infer(\n        [${files.map(f => `[Path("${f}")]`).join(", ")}],\n        output=Path("out"),${gpu ? " gpu=[0]," : ""}`
+            + `    app.infer(\n        [${files.map(f => `[Path("${f}")]`).join(", ")}],\n        output=Path("out"),${gpu ? " gpu=[0]," : ""}${info.tta ? ` tta=${info.tta},` : ""}`
             + `${set.length ? `\n        config_overrides=${JSON.stringify(set)},` : ""}\n    )`};
 }
 // Methods: a KonfAI app, "<repository>:<App>", or one of its presets, "<repository>:<App>#<preset>". A line that names

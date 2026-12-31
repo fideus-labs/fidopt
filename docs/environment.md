@@ -30,8 +30,9 @@
 A method is code from Hugging Face that installs its own requirements. `fidopt run` and `fidopt check` start every one,
 the benchmark's own included, in [Fence](https://github.com/fencesandbox/fence), which `fidopt setup` brings:
 
-- **Files:** an app reads the system, its environment and the images it is given; it writes the run's folder and a cache
-  of its own (`~/.cache/fidopt/apps`). Your files, the other runs and the truth beside an image are not there.
+- **Files:** an app reads the system, the apps' environment and the images it is given; it writes the run's folder, that
+  environment and the apps' cache (`~/.cache/fidopt/apps`). All the apps share these two: one may replace a package another
+  uses, and `fidopt setup` puts KonfAI's back. Your files, the other runs and the truth beside an image are not there.
 - **Network:** Hugging Face, GitHub, PyPI, PyTorch and Google Drive, nothing else.
 - **Credentials:** none is passed on. An app of a private repository runs from a folder (`FIDOPT_APPS`).
 

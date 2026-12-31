@@ -16,7 +16,7 @@ Nothing to install, no key, no account:
 ```bash
 # what the API holds: tasks, leaderboards, datasets, methods
 curl https://fidopt.io/api/v2/index.json
-# one leaderboard, each line with its scores, their intervals, its version, machine and date
+# one leaderboard: each method's place and mean rank; the scores are in each dataset's file, /api/v2/datasets/NAME.json
 curl https://fidopt.io/api/v2/leaderboards/heart-mr-same.json
 ```
 

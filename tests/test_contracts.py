@@ -1,5 +1,6 @@
 """The contracts a change can break, without the corpus and without a GPU: `python -m pytest tests/test_contracts.py`."""
 import contextlib
+import fcntl
 import gzip
 import io
 import json
@@ -13,6 +14,7 @@ import signal
 import struct
 import subprocess
 import sys
+import time
 import types
 from pathlib import Path
 from unittest import mock
@@ -535,6 +537,12 @@ def test_a_result_computed_elsewhere_is_read_whatever_the_task(monkeypatch, tmp_
     sitk.WriteImage(labels, str(out / "pair__side.nii.gz"))
     cost, read = run.submitted(case, out, False)
     assert cost == {} and read.GetPixelID() == sitk.sitkInt32 and sitk.GetArrayViewFromImage(read).max() == 2
+    whole = (out / "pair__side.nii.gz").read_bytes()  # ITK reads what is left of a file, and 0 for the rest
+    for hurt in (whole[:len(whole) // 2], whole[:-8] + bytes([whole[-8] ^ 1]) + whole[-7:]):  # cut short; one bit of its checksum
+        (out / "pair__side.nii.gz").write_bytes(hurt)
+        assert "cut short or damaged" in run.submitted(case, out, False)[0]["error"]
+    sitk.WriteImage(sitk.Compose(labels, labels), str(out / "pair__side.nii.gz"))
+    assert "2 channels, a label map has one" in run.submitted(case, out, False)[0]["error"]
     sitk.WriteImage(labels * 0.3, str(out / "pair__side.nii.gz"))
     assert "not a label map" in run.submitted(case, out, False)[0]["error"]
     monkeypatch.setattr(run, "descriptor", lambda dataset: {"task": "synthesis"})
@@ -1189,6 +1197,17 @@ def test_a_command_stopped_leaves_no_process_of_its_app(tmp_path):
     assert not [p for p in psutil.Process().children() if p.status() != psutil.STATUS_ZOMBIE and "61.7" in p.cmdline()]
 
 
+@pytest.mark.skipif(not shutil.which("setpriv"), reason="setpriv ties the app to the command")
+def test_a_command_killed_takes_its_app_with_it(tmp_path):
+    code = f"import os, pathlib; from fidopt import run; run.measure(['sleep', '61.9'], dict(os.environ), pathlib.Path({str(tmp_path / 'log')!r}), 60)"
+    command, end = subprocess.Popen([sys.executable, "-c", code], cwd=Path(__file__).parents[1]), time.monotonic() + 60
+    while not (apps := [p for p in psutil.Process(command.pid).children() if "61.9" in p.cmdline() and p.name() == "sleep"]):
+        assert time.monotonic() < end and command.poll() is None
+        time.sleep(0.1)
+    command.kill(), command.wait()
+    assert not psutil.wait_procs(apps, timeout=10)[1]
+
+
 def test_what_a_launcher_of_the_app_takes_is_not_the_apps(tmp_path):
     """FIDOPT_APP_PYTHON may name a sandbox, which starts the app's Python after a while, stays beside it and ends after it,
     with memory of its own before the app and during it."""
@@ -1219,6 +1238,18 @@ def test_two_runs_of_a_line_at_once_keep_the_rows_of_both(tmp_path):
         run.run("m", "X", ["before", "ours"], "cpu", "box", 1.0)
     kept = {r["case"]: r for r in json.loads(rows.read_text())}
     assert set(kept) == {"before", "ours", "theirs"} and kept["before"]["again"]  # reused here, scored again by the other
+
+
+def test_a_line_that_runs_already_or_whose_rows_cannot_be_kept_is_refused_first(monkeypatch, tmp_path):
+    """Two runs of a line with one FIDOPT_WORK would each delete the other's work, and record failures that are none."""
+    (held := tmp_path / "fidopt-runs").mkdir()
+    with open(held / f"{run.work_folder('box', 'm', 'X', {})}.lock", "w") as other, faked(tmp_path) as ran:
+        fcntl.flock(other, fcntl.LOCK_EX)
+        with pytest.raises(SystemExit, match="runs on X already"):
+            run.run("m", "X", ["a"], "cpu", "box", 1.0)
+    with faked(tmp_path) as ran_too, mock.patch.object(run.os, "access", lambda path, mode: False), pytest.raises(SystemExit, match="closed to writing"):
+        run.run("m", "X", ["a"], "cpu", "box", 1.0)
+    assert ran == ran_too == []
 
 
 def test_verify_without_a_name_checks_the_datasets_on_this_machine(monkeypatch, tmp_path):
@@ -1504,8 +1535,9 @@ def test_setup_takes_torch_where_its_version_is(monkeypatch, tmp_path):
 
 
 def test_the_gpu_is_the_default_only_where_there_is_one(monkeypatch):
-    """Without an NVIDIA GPU, an app asked to run on one fails; a shell that hid its GPUs keeps them hidden."""
-    for smi, visible, default in ((None, None, "cpu"), ("nvidia-smi", None, "0"), ("nvidia-smi", "1", "0"), ("nvidia-smi", "", "cpu")):
+    """Without an NVIDIA GPU, an app asked to run on one fails; a shell that hid its GPUs keeps them hidden, and one given a
+    GPU by its scheduler runs on that one."""
+    for smi, visible, default in ((None, None, "cpu"), ("nvidia-smi", None, "0"), ("nvidia-smi", "3,1", "3"), ("nvidia-smi", "", "cpu"), ("nvidia-smi", "-1", "cpu")):
         monkeypatch.setattr(shutil, "which", lambda name, smi=smi: smi)
         monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
         if visible is not None:
@@ -1594,12 +1626,16 @@ def test_a_structure_no_case_holds_keeps_no_line_off_a_board(monkeypatch, tmp_pa
 def test_the_datasets_of_a_structure_are_found_by_its_names(monkeypatch, tmp_path, capsys):
     """``fidopt datasets --structure``: by any name the vocabulary knows it by; one nobody holds says so."""
     of = lambda task, truth: {"task": task, "cases": ["a"], "truth": truth}
-    hub(monkeypatch, tmp_path, {"Belly": of("segmentation", {"labels": {"1": "spleen", "2": "kidney_left"}}), "Skin": of("segmentation", {"labels": {"1": "lesion"}}),
+    hub(monkeypatch, tmp_path, {"Belly": of("segmentation", {"labels": {"1": "spleen", "2": "kidney_left"}}), "Skin": of("segmentation", {"labels": {"1": "lesion_core"}}),
                                 "Pairs": of("registration", {"landmarks": "points"})})
     for name in ("Left Kidney", "kidney", "spleen"):  # a name without its side finds either
         monkeypatch.setattr(sys, "argv", ["fidopt", "datasets", "--structure", name, "--json"])
         cli.main()
         assert [(d["name"], d["structures"]) for d in json.loads(capsys.readouterr().out)] == [("Belly", ["spleen", "kidney_left"])]
+    for name, found in (("kidneys", "Belly"), ("lesion", "Skin")):  # a whole by one of its parts, and what is named after it
+        monkeypatch.setattr(sys, "argv", ["fidopt", "datasets", "--structure", name, "--json"])
+        cli.main()
+        assert [d["name"] for d in json.loads(capsys.readouterr().out)] == [found]
     # what a dataset takes on the disk, as its corpus repository says; nothing where no repository holds its cases
     (corpus.folders()[0] / "partitions.json").write_text(json.dumps({"datasets": {"Belly": {"bytes": 1_260_000_000}, "Skin": {"bytes": 1_204_752}, "Pairs": {}}}))
     monkeypatch.setattr(sys, "argv", ["fidopt", "datasets"])
@@ -2503,6 +2539,9 @@ def test_a_synthesis_method_applies_from_its_source_to_its_target_only(monkeypat
     monkeypatch.setattr(run, "descriptor", sets.__getitem__)
     assert run.applies("mrct", "MRCT") and not run.applies("mrct", "MRMR") and not run.applies("mrct", "CTMR")
     assert run.applies("any", "MRMR") and run.applies("seg", "SegMR")  # no modalities: every dataset; a set for the others
+    sets["Bytes"] = sets["MRCT"] | {"truth": {"dynamic_range": 255}}  # a CT on 0 to 255: one in Hounsfield units is nothing there
+    methods["bytes"] = methods["mrct"] | {"datasets": ["Bytes"]}
+    assert "not in Hounsfield units" in run.refusal("mrct", "Bytes") and run.applies("bytes", "Bytes")
 
 
 def test_lines_a_paired_test_cannot_tell_apart_are_tied():
@@ -2813,7 +2852,11 @@ def test_a_revision_of_the_corpus_is_listed_once(tmp_path, monkeypatch):
     assert listed == [None, "D", "D/alignment"]
     (snapshot / ".fetched").unlink()
     monkeypatch.setattr(HfApi, "list_repo_tree", lambda self, repo, path=None, **_: tree(self, repo, "broken"))
-    assert corpus._fetch("me/corpus") == snapshot and not (snapshot / ".fetched").exists()
+    assert corpus._fetch("me/corpus") == snapshot and not (snapshot / ".fetched").exists() and corpus.UNREAD == {"me/corpus"}
+    (before := tmp_path / "snapshots" / "r0").mkdir()  # the revision before, fetched whole: read rather than a part of this one
+    (before / ".fetched").touch()
+    corpus.UNREAD.clear()
+    assert corpus._fetch("me/corpus") == before and not corpus.UNREAD
 
 
 def test_a_license_links_its_legal_code_and_says_what_its_terms_ask():
@@ -2971,3 +3014,18 @@ def test_a_surface_dice_a_row_has_not_is_not_made_from_its_structures():
 def test_a_full_disk_is_said_in_a_line(capsys):
     cli.stopped(OSError, OSError(28, "No space left on device", "/data/x"), None)
     assert capsys.readouterr().err == "fidopt stopped: [Errno 28] No space left on device: '/data/x'\n"
+    import httpx2
+    cli.stopped(httpx2.ConnectError, httpx2.ConnectError("no route"), None)
+    said = capsys.readouterr().err
+    assert "ConnectError: no route" in said and "Run the same command again" in said and "Traceback" not in said
+
+
+def test_a_stop_ends_a_command_that_waits_in_a_thread():
+    """What Hugging Face makes wait sleeps in a thread no exception reaches: one Ctrl-C ends the command all the same."""
+    code = ("import signal, time\nfrom concurrent.futures import ThreadPoolExecutor\nfrom fidopt import cli\n"
+            "signal.signal(signal.SIGINT, lambda *_: cli.leave(130))\nprint('up', flush=True)\n"
+            "with ThreadPoolExecutor() as pool:\n    list(pool.map(time.sleep, [60]))")
+    command = subprocess.Popen([sys.executable, "-c", code], cwd=Path(__file__).parents[1], stdout=subprocess.PIPE, text=True)
+    assert command.stdout.readline() == "up\n"
+    command.send_signal(signal.SIGINT)
+    assert command.wait(timeout=30) == 130

@@ -927,5 +927,5 @@ def verify(dataset: str, dev: bool = False) -> bool:
         if missing:
             from . import _FETCHED
             print(f"{dataset}: " + (f"fidopt build {dataset} --from OUT makes the missing cases" if not dev and folder(dataset).parent not in _FETCHED
-                                    else f"fidopt get {dataset}{'' if dev else ' --test'} brings the missing cases"), flush=True)
+                                    else f"fidopt get {dataset}{'' if dev else ' --test'} brings them back"), flush=True)
     return not set(wrong) - close

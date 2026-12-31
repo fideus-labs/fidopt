@@ -20,7 +20,7 @@ import json
 import numpy as np
 from scipy import stats
 
-from ..corpus import truth, admitted, restriction, builds, descriptor, dataset_file, development_cases, folder, results, settings, task, tracks, unslug
+from ..corpus import truth, admitted, restriction, builds, descriptor, dataset_file, development_cases, folder, results, settings, task, tracks, unslug, written
 from . import published
 
 #: metric: (column title, +1 when higher is better else -1)
@@ -46,7 +46,7 @@ def load(dataset: str, cases: list[str] | None = None, protocol: str | None = No
     out = {key: fresh(rows) for key, rows in published.rows(dataset, protocol).items() if now.keys() & rows.keys()}
     for path in sorted(results().glob(f"*/*/{published.named(dataset, protocol)}.json")):
         lines: dict[str, dict] = {}  # a method run with settings of its own (--set, development rows) is a line of its own
-        for row in json.loads(path.read_text()):
+        for row in written(path):
             lines.setdefault(settings(unslug(path.parent.name), row.get("set")), {})[row["case"]] = row
         for method, mine in lines.items():
             if now.keys() & mine.keys():

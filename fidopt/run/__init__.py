@@ -24,6 +24,7 @@ says ``"rigid": true`` is run on it.
 """
 import contextlib
 import datetime
+import fcntl
 import functools
 import hashlib
 import json
@@ -72,6 +73,12 @@ def asked(*arguments: str, environment: dict[str, str] | None = None, **how) -> 
         return subprocess.run([python(), *arguments], env={**os.environ, **(environment or {}), "FIDOPT_WORK": work}, **how)
 
 
+@functools.cache
+def starts() -> bool:
+    """Whether the apps' Python starts at all: its own error is printed when it does not."""
+    return not asked("-c", "").returncode
+
+
 def ready(arguments: list[str]) -> None:
     """Refuse a run whose Python is not there, or is fidopt setup's from before an upgrade of KonfAI, before it starts."""
     if not shutil.which(arguments[0]):
@@ -87,6 +94,8 @@ def ready(arguments: list[str]) -> None:
             if found != version(package):
                 raise SystemExit(f"the apps' environment ({RUNNER / 'venv'}) holds {package} {found}, fidopt {version(package)}: "
                                  "run fidopt setup again")
+        if arguments[0] == str(RUNNER / "sandbox") and not starts():  # no method's failure: said before any case
+            raise SystemExit("the apps' sandbox cannot start on this machine, no method runs: its error is above")
 
 
 def _fetched_at(app: str) -> Path:
@@ -169,7 +178,7 @@ def setup() -> None:
             raise SystemExit(f"fidopt setup stopped: pip could not install {' '.join(arguments)}" + (
                 "; TORCH_INDEX names another index of torch" if "torchvision" in arguments else ""))
     sandbox()
-    print("installed: check an app with 'fidopt check <repository>:<App>'")
+    print(f"installed: check an app with 'fidopt check <repository>:<App>'; the apps' konfai-apps is {RUNNER / 'venv' / 'bin' / 'konfai-apps'}")
 
 
 def sandbox() -> None:
@@ -368,6 +377,9 @@ def refusal(method: str, dataset: str) -> str | None:
         (lambda: fits, f"it takes {(' to ' if task(data) == 'synthesis' else ', ').join(info.get('modalities') or [])} and {dataset} holds {', '.join(data['modalities'])}"),
         (lambda: data.get("dimension", 3) in info.get("dimensions", [3]), f"{dataset}'s images are {data.get('dimension', 3)}D"),
         (lambda: set(data["anatomy"]) <= set(info.get("anatomy", data["anatomy"])), f"it takes {', '.join(info.get('anatomy', []))}, not {', '.join(data['anatomy'])}"),
+        # a CT made in Hounsfield units, as a method makes it unless it was configured for the dataset, is nothing on another scale
+        (lambda: task(data) != "synthesis" or data["modalities"][-1] != "ct" or data.get("truth", {}).get("dynamic_range") is None
+         or dataset in info.get("datasets", []), f"{dataset}'s CT is not in Hounsfield units, and its app.json's datasets does not name it"),
         (lambda: dataset in info.get("datasets", [dataset]), f"it was configured for {', '.join(info.get('datasets', []))} only"),
         (lambda: dataset not in info.get("trained_on", []),  # its weights saw this dataset's cases
          f"its weights were trained on {dataset} (its app.json's trained_on): it is never run there"),
@@ -584,10 +596,11 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
     app starts, and its memory, are left out (launched). A run in the container
     ``box`` is measured on the container's processes, and the container is stopped however the wait ends: it outlives
     its client."""
+    tied = ["setpriv", "--pdeathsig", "KILL"] if shutil.which("setpriv") else []  # this command killed, the app does not go on alone
     peaks, stop, shared, inside, late = {"ram_mb": 0.0, "vram_mb": 0.0}, threading.Event(), [False], [0], [0.0]
     start = time.time()
     with open(log, "w") as stream:
-        process = subprocess.Popen(arguments, env=environment, stdout=stream, stderr=subprocess.STDOUT)
+        process = subprocess.Popen(tied + arguments, env=environment, stdout=stream, stderr=subprocess.STDOUT)
 
         def sample() -> None:
             app = None
@@ -758,10 +771,12 @@ def _unfit(result: sitk.Image, case: Case, name: str, labels: bool = False) -> s
     cannot hold."""
     if error := fields.off_grid(result, store.geometry(case.image), name):
         return error
-    values = sitk.GetArrayViewFromImage(result)
+    values, channels = sitk.GetArrayViewFromImage(result), result.GetNumberOfComponentsPerPixel()
+    if labels and channels != 1:
+        return f"{name} has {channels} channels, a label map has one"
     if labels:
         return f"{name} is not a label map: {flaw}" if (flaw := label_map_flaw(values)) else None
-    if (channels := result.GetNumberOfComponentsPerPixel()) != (asked := store.channels(case.target)):
+    if channels != (asked := store.channels(case.target)):
         return f"{name} has {channels} channels for the target's {asked}"
     return None if np.isfinite(values).all() else f"{name} holds non-finite values"
 
@@ -850,8 +865,10 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         raise SystemExit(f"{method} does not apply to {dataset}: {why}")
     path = results() / machine / slug(method) / f"{published.named(dataset, protocol)}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
+    if not os.access(path.parent, os.W_OK):  # before the first case, not once they are scored
+        raise SystemExit(f"{path.parent} is closed to writing: its rows could not be kept")
     if path.exists():
-        rows = json.loads(path.read_text())
+        rows = written(path)
     else:  # a method and machine's rows carry on from what they published on the test cases: a published case is not run again
         held = published.rows(dataset, protocol).get((method, machine), {})
         rows = [held[case] for case in descriptor(dataset)["cases"] if case in held] if held else []
@@ -868,6 +885,14 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     scratch = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir()))
     kept = scratch / "fidopt-runs" / work_folder(machine, method, published.named(dataset, protocol), configuration)
     pending = [case for case in wanted if case.name not in done]
+    if through and not pending:
+        print(f"nothing to run: the {len(wanted)} cases asked for have their rows, of this version of {method}")
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    alone = open(f"{kept}.lock", "w")  # held until this run ends: two of one line would each delete the other's work
+    try:
+        fcntl.flock(alone, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise SystemExit(f"{method} runs on {dataset} already, in another command with the same FIDOPT_WORK") from None
     if source and not any((source / f"{case.slug}.nii.gz").exists() for case in wanted):
         raise SystemExit(f"no file of {dataset}'s cases in {source}: one <case>.nii.gz a case, {wanted[0].slug}.nii.gz say")
     if again:  # what an interrupted run kept of a case goes: the method may have changed since
@@ -879,6 +904,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
             print(f"{source}: {', '.join(stray[:5])}{' ...' * (len(stray) > 5)}: not the name of a case of {dataset}, left out "
                   f"(one <case>.nii.gz a case, {wanted[0].slug}.nii.gz say)", file=sys.stderr)
     costs: dict[str, dict] = {}
+    unknown = set()  # the values of label maps scored from elsewhere that the dataset does not name
     # an app's first run on a machine fetches its code, its weights and its environment: once, on a case, not timed
     app = None if source or container() or not known else through
     warm = scratch / "fidopt-warm" / hashlib.sha1(app.encode()).hexdigest()[:16] if app else None
@@ -904,6 +930,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
             if not (work / task.output).exists():  # the zero field, or a field read from elsewhere
                 sitk.WriteImage(field, str(work / task.output))
             cost["spacing"] = [round(s, 6) for s in field.GetSpacing()]
+            if source and task is TASKS["segmentation"]:
+                unknown |= {*np.unique(sitk.GetArrayViewFromImage(field)).tolist()} - {0, *map(int, descriptor(dataset)["truth"]["labels"])}
         else:
             (work / task.output).unlink(missing_ok=True)
         log = kept / f"{case.slug}.log"
@@ -919,10 +947,17 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         if again and not source and (refused or (len(errors) == 3 and None not in errors and len(set(errors)) == 1)):
             shutil.rmtree(kept, ignore_errors=True)
             raise NothingRecorded(f"{'stopped' if refused else 'the same failure on the first three cases, stopped'}, nothing recorded: {errors[0]}")
+    if unknown:
+        print(f"{source}: its maps hold {', '.join(map(str, sorted(unknown)[:5]))}{' ...' * (len(unknown) > 5)}, which {dataset} does not name: not scored. Its "
+              "label ids are " + ", ".join(f"{k} {name}" for k, name in descriptor(dataset)["truth"]["labels"].items()), file=sys.stderr)
     outputs = {case: kept / case.slug / task.output for case in pending if (kept / case.slug / task.output).exists()}
     if outputs:
         print(f"scoring {method} on {len(outputs)} case{'s' * (len(outputs) > 1)}", flush=True)
     scored, record = task.evaluate(dataset, outputs, gpu) if outputs else ({}, "")
+    # a segmentation's case may hold none of the structures, and score nothing; a registration's always holds its reference
+    if lost := [name for name, row in scored.items() if task is TASKS["registration"] and any(np.isnan(row.get(m) or 0) for m in ("dice", "tre"))]:
+        raise SystemExit(f"{dataset}/{lost[0]} gives no score, nothing recorded: its reference is empty, or a file of the case is missing or "
+                         f"damaged. fidopt verify {dataset}{' --dev' * (results() == development_results())} says which, fidopt get brings it back")
     truth_version = truth.current(descriptor(dataset))  # the truth these rows are scored against (truth.py)
     from ..boards.tables import covered, on_own  # not at the top: tables reads run's
     own = covered(method, dataset, scored) if task is TASKS["segmentation"] else None  # not a protocol's
@@ -938,7 +973,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         rows = [r for r in rows if (r["case"], r.get("set")) != (case.name, row.get("set"))] + [row]  # other settings' rows kept
         shown = [f"{k} {100 * row[k]:.4g}%" if k.startswith("folds") else f"{k} {row[k]:.4g}" for k in published.NUMBERS
                  if isinstance(row.get(k), (int, float))]  # the numbers a row holds, as the board shows them; the whole row is in its file
-        print(f"{settings(method, row.get('set'))} on {dataset}/{case.name}: " + (f"FAILED {row['error']}" if "error" in row else ", ".join(shown))
+        print(f"{settings(method, row.get('set'))} on {dataset}/{case.name}{f' ({protocol})' * bool(protocol)}: " + (f"FAILED {row['error']}" if "error" in row else ", ".join(shown))
               + (f"; {row['step_errors']} (its log: {scratch / 'fidopt-logs' / f'{slug(method)}__{dataset}.session.log'})" if "step_errors" in row else ""), flush=True)
         try:  # the site's result image, where FIDOPT_RESULT_IMAGES names a folder, a protocol's under its board's name
             previews.result(row, case, method, published.named(dataset, protocol), machine, kept / case.slug / task.output)

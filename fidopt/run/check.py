@@ -163,6 +163,8 @@ def convention(method: str, gpu: str, dimension: int) -> str:
             if why:
                 print(f"  {why}")
             verdicts.append(verdict)
+    if verdicts == ["OK", "UNDECIDED"]:
+        print("  right on the first pair, whose images share a grid: is the field written on the fixed image's grid, not the moving one's?")
     verdict = min(verdicts, key=("FAILED", "UNDECIDED", "OK").index)
     print(f"{method}, {dimension}D: {verdict}")
     return verdict

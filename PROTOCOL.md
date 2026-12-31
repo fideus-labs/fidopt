@@ -325,7 +325,7 @@ at the dataset's tolerance (`truth.tolerance_mm`), the surface Dice 0 when the D
 target enters no mean; any other's value is the mean over its targets: the first mask's Dice (`dice_first`), the areas under the Dice and surface Dice curves over
 the five corrections (`dice_auc`, `sdice_auc`: the trapezoids, at most 4), and the last step's Dice and surface Dice.
 A step that fails counts as an empty mask. The time of a step is the method's, its model loaded once for the whole
-run (`load_seconds`, recorded apart).
+run (`load_seconds`, recorded apart); a case's memory is that of its steps, the load's peak left out.
 
 **Rows and boards.** A prompted method's rows on a dataset are kept by protocol,
 `results/<machine>/<method>/<dataset>.<protocol>.json`, and published under that name (`<dataset>.<protocol>` in the
