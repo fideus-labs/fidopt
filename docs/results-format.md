@@ -1,13 +1,30 @@
-# Result images
+# Results format
 
-The site shows a method's result over the case it was run on. The corpus images are read live from the Hugging Face
-dataset of the dataset's license, `fideus-labs/fidopt` or `fideus-labs/fidopt-restrictive`; the results from the
-scores' repository of the same license, `fideus-labs/fidopt-results` or `fideus-labs/fidopt-results-restrictive`, laid
-out as below.
+What fidopt publishes of each result, on Hugging Face: a row of numbers, and the result's image for the site's viewer.
+Both are in the results repository of the dataset's license,
+[fideus-labs/fidopt-results](https://huggingface.co/datasets/fideus-labs/fidopt-results) or
+`fideus-labs/fidopt-results-restrictive`, as the dataset itself is in `fideus-labs/fidopt` or
+`fideus-labs/fidopt-restrictive`.
 
-A row without a result image still shows its case.
+## The rows
 
-## Layout
+A Parquet table per task, `scores/<task>.parquet`, one row a test case:
+
+| Columns | What they say |
+|---|---|
+| `method`, `dataset`, `case`, `machine` | what was run, and where. A prompted method's `dataset` is `<dataset>.<protocol>` |
+| the metrics, `seconds`, `ram_mb`, `vram_mb` | the scores, time and memory ([the protocol](protocol.md#3-scoring)) |
+| `date` | the day it ran |
+| `truth` | the version of the ground truth it was scored against; none, the first |
+| `built` | the digest of the case as it was built: a row whose `built` is missing or differs from the case's is stale |
+| `error` | why the case failed, when it did |
+| `row` | the whole row as JSON. It adds the method's `version`, `fidopt`'s, and, when an app ran, the commit of its Hugging Face repository (`app_revision`) and KonfAI's version (`konfai`): the oldest rows hold neither |
+
+The evaluation KonfAI ran, every value resolved, is kept with the rows it scored (`scores/evaluations.parquet`).
+
+A row without a result image still shows its case. No image is kept on a dataset too large for memory.
+
+## The images
 
 ```text
 <machine>/<method>/<dataset>/<case>/
@@ -16,10 +33,10 @@ A row without a result image still shows its case.
     image.ome.zarr     synthesis: the method's synthetic image
 ```
 
-`<machine>`, `<method>` and `<dataset>` are those of the row (the columns of `scores/<task>.parquet`, `PROTOCOL.md`),
-the `/`, `:` and `#` of the method's name written `--` (`fideus-labs--fidopt-registration--CorrField--l2r` for
-`fideus-labs/fidopt-registration:CorrField#l2r`). `<case>` is the row's case name with `/` written `__`. A case with
-an error in its row has no folder. A new run of the case replaces its folder.
+`<machine>`, `<method>` and `<dataset>` are the row's, the `/`, `:` and `#` of the method's name written `--`
+(`fideus-labs--fidopt-registration--CorrField--l2r` for `fideus-labs/fidopt-registration:CorrField#l2r`). `<case>` is
+the row's case name with `/` written `__`. A case with an error in its row has no folder. A new run of the case replaces
+its folder.
 
 ## What every store holds
 
@@ -53,10 +70,10 @@ at down to its full resolution, and scored again without running the method.
 
 ## Segmentation from prompts
 
-A prompted method's result under one of its protocols (PROTOCOL.md) is under its board's name, as its rows name it:
-`<machine>/<method>/<dataset>.<protocol>/<case>/labels.ome.zarr`, the folder of its scores' repository being that of
-the dataset. It is the mask of the method's last step, each lesion it was given at its structure's label as the truth
-holds it, the lesions it was not given at 0.
+A prompted method's result under one of its [protocols](protocol.md#segmentation-from-prompts) is under its board's
+name, as its rows name it: `<machine>/<method>/<dataset>.<protocol>/<case>/labels.ome.zarr`, the folder of its scores'
+repository being that of the dataset. It is the mask of the method's last step, each lesion it was given at its
+structure's label as the truth holds it, the lesions it was not given at 0.
 
 ## Registration: the field, as KonfAI writes one
 

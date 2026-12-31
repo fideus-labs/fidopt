@@ -14,7 +14,8 @@ prevents it: this is a rule. Every `run` and `score` of the loop takes `--dev`; 
 anything.
 
 **The shortest way, without an app:** compute your results your own way on the development cases, then `fidopt score`
-scores them ("Results computed elsewhere", in `docs/evaluate.md`). Steps 1 and 2 are the same.
+scores them ([Score your own results](https://docs.fidopt.io/evaluate.html#score-your-own-results)). Steps 1 and 2 are
+the same.
 
 ```bash
 # about 15 GB with the methods' environment; without a GPU, less: add
@@ -41,10 +42,11 @@ fidopt table --track <track> --json
 ```
 
 The dataset's `dataset.json` holds the rest (`<name>/dataset.json` on `fideus-labs/fidopt`, or
-`fideus-labs/fidopt-restrictive` when its license is not open): where the data comes from (`origin`), its truth,
-its license. A method never runs on a dataset its weights saw (`trained_on` in its `app.json`). A segmentation that writes
+`fideus-labs/fidopt-restrictive` when its license is not open): where the data comes from (`origin`), its truth, its
+license. A method never runs on a dataset its weights saw (`trained_on` in its `app.json`). A segmentation that writes
 some of a dataset's structures is scored on those, and ranked only among lines scored on the same ones: elsewhere it is
-shown under the ranking, structure by structure beside the others ([the protocol](https://docs.fidopt.io/protocol.html), "Rank").
+shown under the ranking, structure by structure beside the others ([the
+rule](https://docs.fidopt.io/protocol.html#segmentation)).
 
 ## 2. Build the development cases, and the cases to train on
 
@@ -96,8 +98,8 @@ fidopt check <method>
 fidopt check <method> --on <dataset> <case>
 ```
 
-Only FAILED stops a method ([Add a method](https://docs.fidopt.io/add-method.html), "Check and run"). It says the result is read right,
-not that a port gives its authors' result: `konfai-apps compare` holds one to the other.
+Only FAILED stops a method ([Add a method](https://docs.fidopt.io/add-method.html), "Check it"). It says the result is
+read right, not that a port gives its authors' result: `konfai-apps compare` holds one to the other.
 
 ## 4. Iterate on the development cases
 

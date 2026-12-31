@@ -296,8 +296,8 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("name", help="the name of the method on the boards")
     p.add_argument("dataset", **DATASET)
     p.add_argument("--outputs", dest="fields", type=existing, required=True,
-                   help="the folder that holds one <case>.nii.gz a case: a field in mm, a label map in the dataset's "
-                        "label ids, or a synthetic image; every case is scored again")
+                   help="the folder that holds one <case>.nii.gz a case: a field in the dataset's unit (mm, unless it "
+                        "names another), a label map in its label ids, or a synthetic image; every case is scored again")
     p.add_argument("--voxels", action="store_true",
                    help="registration: the files are Learn2Reg displacements, in voxels along the index axes")
     p.add_argument("--dev", action="store_true",
