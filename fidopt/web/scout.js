@@ -65,9 +65,9 @@ function inDialog(html) {
 }
 // The places of one dataset's ground truth that may be wrong, chosen on the Contribute page: their cards, in the dialog.
 function doubts(dataset) {
-  const list = places().filter(([d]) => d === dataset);
-  inDialog(`<div class="eyebrow">${esc(SETS[dataset].title)}</div><h2 id="report-title">${list.length} place${list.length > 1 ? "s" : ""} where the ground truth may be wrong</h2>`
-    + findings(dataset, list.map(([, ...line]) => line)) + answersLine());
+  const of = aside => places(aside).filter(([d]) => d === dataset).map(([, ...line]) => line), list = of(false), right = of(true);
+  inDialog(`<div class="eyebrow">${esc(SETS[dataset].title)}</div><h2 id="report-title">${list.length} place${list.length === 1 ? "" : "s"} where the ground truth may be wrong</h2>`
+    + findings(dataset, list) + (right.length ? fold(`${right.length} you found right as they are`, `<ul class="finds">${right.map(line => finding(dataset, ...line)).join("")}</ul>`) : "") + answersLine());
 }
 // A remark's buttons: the case opened where it is, to look at with the result Scout read or to correct; its whole report.
 function onRemark(button) {

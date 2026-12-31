@@ -99,7 +99,7 @@ async function afterDraw(page, name, part, pair) {
   const clear = document.querySelector("[data-clear]");
   if (clear && find) clear.onclick = () => { find.value = ""; find.oninput(); find.focus(); };
   const measure = pick("pair-metric");
-  if (measure) measure.onchange = () => { pick("pairs").innerHTML = pairTable(name, measure.value); };
+  if (measure) measure.onchange = () => { pick("pairs").innerHTML = pairTable(name, measure.value); fit(); };
 }
 
 // Motion, where it is welcome; and a light follows a fine pointer over the cards. One pointer listener, read once a frame.
