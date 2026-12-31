@@ -84,7 +84,9 @@ def covered(method: str, dataset: str, rows: dict[str, dict] | None = None) -> s
         return {n for r in scored for n in r["per_structure"] if n not in r["missing"]} if scored else None
     if not method_info(method).get("structures"):
         return None
-    labels = {str(k): v for k, v in descriptor(dataset)["truth"]["labels"].items()}
+    if (named := descriptor(dataset)["truth"].get("labels")) is None:  # a synthesis's truth may name no structure
+        return None
+    labels = {str(k): v for k, v in named.items()}
     found = match(labels, dict(enumerate(method_info(method)["structures"], 1)))
     return {labels[str(k)] for k, ids in found.items() if ids}
 

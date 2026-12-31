@@ -39,6 +39,9 @@ moved its landmarks.
 method that is not open to every use, as the site does. `datasets`, `catalog` and `table` exit 1 when a repository could
 not be read: what they print is then not whole.
 
+**`fidopt check` says where a method will run.** It lists the datasets its `app.json` lets it run on, and for a segmentation
+how many of each one's structures it writes.
+
 ## 0.1.2
 
 **Upgrade: `pip install -U fidopt`**. Nothing you wrote changes.

@@ -26,9 +26,10 @@ from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
 from .. import evaluation
+from ..boards.tables import covered
 from ..corpus import fields, store, RESULTS, Case, datasets, descriptor, license_name, present, restriction, slug, task
 from ..corpus.lint import method as flaws
-from . import prompted, _failed, _launch, method_info, of, refusal, takes
+from . import applies, prompted, _failed, _launch, method_info, of, refusal, takes
 
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
 #: On a real case (check_on), the lead the field as written must hold over every other reading: Dice, or mm of TRE
@@ -49,7 +50,8 @@ def license(method: str) -> bool:
 
 def declared(method: str) -> bool:
     """Does the app.json say what it must (docs/files.md): its license, its device, the datasets its weights saw, where
-    it is never run? A name the corpus does not hold is told: misspelled, it would stop no run."""
+    it is never run? A name the corpus does not hold is told: misspelled, it would stop no run. Then the datasets it runs
+    on by what it says (refusal), a segmentation's with how many of the truth's structures it writes."""
     info = method_info(method)  # a name that is no method's is refused here, before its app.json is read
     if wrong := flaws(method) or ([] if "device" in info else ["it says no device: it is not a method of the benchmark"]):
         print(f"{method}: FAILED, its app.json (docs/files.md): {'; '.join(wrong)}")
@@ -58,6 +60,9 @@ def declared(method: str) -> bool:
     unknown = sorted(set(seen) - set(datasets()))
     print(f"{method}, trained on: " + (", ".join(seen) + " (never run there)" if seen else "no test case of the corpus")
           + (f"; not a dataset of the corpus, check the spelling: {', '.join(unknown)}" if unknown else ""))
+    runs = {name: covered(method, name) for name in datasets() if applies(method, name)}
+    print(f"{method}, runs on {len(runs)} of the corpus's {len(datasets())} datasets: "
+          + ", ".join(name + (f" ({len(own)} of {len(descriptor(name)['truth']['labels'])} structures)" if own else "") for name, own in runs.items()))
     return True
 
 

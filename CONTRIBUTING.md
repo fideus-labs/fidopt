@@ -49,6 +49,16 @@ Small faults are asked for in a comment. Then `hf discussions merge <repository>
 with its `"unofficial": true`; a commit takes it out once the dataset is accepted. When a dataset joins, the methods published before it say in
 `trained_on` whether they saw its test cases.
 
+A merged app is seen by nobody until the tag of its repository moves: `konfai-apps`, fidopt and the site read an apps
+repository at the tag of the konfai-apps release they run. Once the merge is what was reviewed:
+
+```bash
+pip show konfai-apps                                   # its version: 1.9.2, the tag v1.9.2
+hf repos tag delete fideus-labs/fidopt-segmentation v1.9.2 -y
+hf repos tag create fideus-labs/fidopt-segmentation v1.9.2 --revision main
+HF_HOME=$(mktemp -d) konfai-apps show fideus-labs/fidopt-segmentation:MyMethod   # from an empty cache
+```
+
 ## A change to the code
 
 A change to fidopt's code or documentation is a pull request on this repository, from a branch of your fork, its commits
