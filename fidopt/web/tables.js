@@ -275,8 +275,8 @@ function resultsTable(name, lines = SETS[name].board) {
     + notRunYet(name)
     + (top.length ? fold("How it is ranked", `<p class="small">By the mean of a method's ranks on `
       + `${orderedOn(name).map(k => label(k, name)).join(", ")}; tied when a paired test on ${esc(label(main, name))} does not find the higher of two methods better. ${RULES}${days.length ? ` Run from ${esc(days[0])} to ${esc(days.at(-1))}.` : ""}</p>`
-      + starred.map(k => `<p class="small">* ${esc(label(k, name))}, shown and not ranked: ${!skipped.includes(k) ? SHOWN.has(k) ? "it reads again what another measure ranks" : "a method ranked here has no value for it yet"
-        : set.task === "segmentation" ? "a structure a method misses has no distance, so its HD95 leaves out its worst errors" : "on this dataset it is checked against the output of a program"}.</p>`).join("")
+      + starred.map(k => `<p class="small">* ${esc(label(k, name))}, shown and not ranked: ${SHOWN.get(k) ?? (!skipped.includes(k) ? "a method ranked here has no value for it yet"
+        : set.task === "segmentation" ? "a structure a method misses has no distance, so its HD95 leaves out its worst errors" : "on this dataset it is checked against the output of a program")}.</p>`).join("")
       + set.board.flatMap(l => l.notes.map(n => `<p class="small"><b>${esc(title(l.method))}.</b> ${esc(n.note)}</p>`)).join("")
       + `<p class="small">${legend(set.board)}</p>`) : "")
     + (tuned.length ? `<h3 style="margin-top:8px">With the settings of the challenge</h3><p class="small">Settings the challenge or the authors chose for this task: shown, not ranked.</p>${table(tuned, false)}` : "")

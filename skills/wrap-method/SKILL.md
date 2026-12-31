@@ -39,27 +39,31 @@ What an app is given and what it returns, task by task, is `docs/contract.md`: r
    The authors' settings are the arguments of the net class, each `Annotated` with one line saying what it is, their
    defaults the authors' defaults.
 4. **Write `Prediction.yml`** from `templates/<task>/Prediction.yml`: only `classpath`, the settings under the
-   net class and `train_name` change (a segmentation with more than 255 labels casts its output to `int32`).
+   net class and `train_name` change (a segmentation with more than 255 labels casts its output to `int32`). Then have KonfAI write the keys its version adds, or
+   `konfai-apps check` refuses the file: `konfai PREDICTION --init -c Prediction.yml`, the `konfai` beside the
+   `konfai-apps` that `fidopt setup` names at its end.
 5. **Write `app.json`** from `templates/<task>/app.json`: what runs, at which pin, with which settings, how to cite;
    the mask input says whether the method uses it; `"license"` is the SPDX identifiers of the authors' code and of their weights, `"training_license"` that of the data
    the weights learned from (`NONE` when from none), `"dimensions"` the images it takes (`[3]`, `[2]`, `[2, 3]`); a
    segmentation lists every label it writes in `terminology`. Write `requirements.txt` from
-   `templates/requirements.txt`: the authors' packages at the versions the pin needs, plus `SimpleITK`.
+   `templates/requirements.txt`: the authors' packages, each at its exact version, which no command checks, and `SimpleITK`, which only
+   reads and writes the images here, as the environment has it.
 6. **Bundle it** with KonfAI's command, never by hand: it validates `app.json` and records the files (while you change
    the app, `FIDOPT_APPS` may name its source folder: `docs/environment.md`). The command is in `docs/add-method.md`,
    "Propose it". Keep the source files apart from `--out`. Pass `--support-file model.py=model.py`, not `--model-py`,
    which renames it `Model.py` while the config says `classpath: model:<Task>Net`. No `--checkpoint`: a wrapped app
-   has no weights (`"models": []`).
+   has no weights (`"models": []`). Then put the authors' `LICENSE` in the bundled folder, which `fidopt check` asks for.
 7. **Run it** on a real case, with the `konfai-apps` that `fidopt setup` names at its end (it installs the app's packages where it runs):
    `konfai-apps infer bundled/<App> -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0` (registration), or
-   `konfai-apps infer bundled/<App> -i image.nii.gz -o out --gpu 0` (omit `--gpu` for a CPU tool); the result
+   `konfai-apps infer bundled/<App> -i image.nii.gz -o out --gpu 0` (omit `--gpu` for a CPU tool). It takes a
+   case's `.ome.zarr` stores as they are, and a 2D app a 2D image; the result
    is `out/**/DisplacementField.mha`, `Segmentation.mha` or `Synthetic.mha`.
 8. **Check it.** With `FIDOPT_APPS=/path/to/bundled` (`docs/environment.md`), the app runs by its name,
    `<repository>:<App>` (`fideus-labs/fidopt-<task>:<App>` for an app meant for the benchmark's own repository), its
    `app.json` saying what the benchmark must know of it (`docs/add-method.md`: what its weights saw, its device,
    source, version, paper). Run `fidopt check <repository>:<App>`, with `--on <dataset> <case>` for a segmentation, a
-   synthesis or a network trained on anatomy (`docs/add-method.md`, "Check and run"). It prints the license first,
-   and must not say FAILED; UNDECIDED means the field moved too little on this case to tell: try another.
+   synthesis or a network trained on anatomy (`docs/add-method.md`, "Check and run"). It must end on OK; UNDECIDED means that
+   this case does not tell: try another.
 9. **Compare with the authors' tool** run by hand on the same case, as step 5 of the `add-method` skill says, and
    report the numbers.
 

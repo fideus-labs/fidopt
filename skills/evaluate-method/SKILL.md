@@ -79,7 +79,8 @@ with the dataset's seed and never a test case; they are listed in `$FIDOPT_DATA/
 descriptor untouched, and every `--dev` command takes them in. The board says how many were added, since lines on
 different cases do not compare. The cases to train on are the provider's other cases: neither test nor development,
 nor held out by the draw, nor in `--avoid`, the cases that share a subject with a test or development case, which
-only a person can name (an empty file when none does).
+only a person can name (an empty file when none does). Read `notes` and `shared_subjects` in the descriptor for them: a
+network trained on a development case's subject has no development score to trust.
 
 ## 3. Make the method runnable
 
@@ -125,14 +126,24 @@ rows go; delete a method's file there to take it off the board, with the line of
 given, the line every other is read against. A rank is among the lines of the board, so a new line can move the others. To compare settings,
 run each one with `--set NAME=VALUE`, a parameter of its model or a key of its config by its dotted path
 (`konfai-apps show <app>` lists them with their defaults; an app of `FIDOPT_APPS` by its folder), then read the
-development board, where every line is ranked.
+development board.
+
+**Is the better one better?** The order of two lines is not the answer. The rank weighs every measure alike; the main one is
+the first of Dice, TRE, HD95, MAE, PSNR and SSIM that the board shows, and `=` says that the test does not find the line above better on it,
+even where the line below has the better value. With `--json`, each line has the `places` it could hold and the `ci` of its means.
+Between two settings, compare the main measure case by case (a paired Wilcoxon signed-rank test, under 5 %): the method's file of rows holds both, `set` naming
+the settings of each row. Under six cases nothing can be told, and `--count` brings more, every line then run again. Say "better" only when that test does; else keep the default ([the protocol](https://docs.fidopt.io/protocol.html), "Uncertainty").
+
+**One setting for every dataset.** The boards rank a method at one setting. One chosen for a dataset or a task is a preset marked `"tuned": true`, shown
+and never ranked: choose on the development cases of all the datasets it applies to, together.
 
 ## 5. Bring it and read where it stands
 
 Bring the method as a pull request on Hugging Face, its app folder and its `app.json` saying what the benchmark must
 know of it, on the apps repository of its task (the `add-method` skill is the order of work); once it is merged, the
 maintainers run it on the test cases. To see where it would stand before,
-run it on the test cases once, at the end, as it is (`fidopt run <method> <dataset>`): its rows stay on this machine.
+run it on the test cases once, at the end, as it is (`fidopt get <dataset> --test`, then `fidopt run <method> <dataset>`): its rows stay on this machine.
+`--set` goes with `--dev` alone: write the setting you chose into the app first, as its default or a preset.
 They are read beside the published lines:
 
 ```bash

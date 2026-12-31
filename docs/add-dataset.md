@@ -32,7 +32,7 @@ checked against. 2D images are taken as well as 3D ones.
    [fideus-labs/fidopt](https://huggingface.co/datasets/fideus-labs/fidopt/tree/main), with the reason when one was
    left out.
 2. **Read its license**, on the images and on the annotations. No account, no form to sign: if it needs one, stop there.
-3. **Read a published dataset like it**: `BUSBRA` (2D segmentation), `WAWTACE` (3D segmentation), `AMOS_CTCT`
+3. **Read a published dataset like it**: `NuInsSeg` (2D segmentation), `WAWTACE` (3D segmentation), `AMOS_CTCT`
    (registration with labels), `LiverDIRQA` (landmarks), `COph100` (2D registration), `BraTS2021` (several MR
    sequences), `SynthRAD_MRCT_Syn` (synthesis), `RibSeg_Seg` (made from another dataset). Each is a folder on Hugging Face.
 4. **Write its folder** on your machine, `<name>/dataset.json` and `<name>/prepare.py`, and set `FIDOPT_DATASETS` to
@@ -41,7 +41,8 @@ checked against. 2D images are taken as well as 3D ones.
 6. **Look at them.** Three test cases at least: the annotations on the right image, left and right where they should
    be, the values in the stated unit, no patient's name on an image or in a file, and no annotation drawn on the image
    itself: a case that has one is left out. `python skills/add-dataset/scripts/view_case.py <name>`, from a clone of
-   fidopt, opens a case; `fidopt site OUT` draws the dataset's page as fidopt.io would, without its images, which it
+   fidopt, opens a case in 3D Slicer, or writes its files where there is none. Where the provider numbers no patient, look at every case drawn on one sheet, test beside development,
+   for one subject seen twice, before the build: no command finds it. `fidopt site OUT` draws the dataset's page as fidopt.io would, without its images, which it
    reads from Hugging Face.
 7. **Measure where a result starts**: `fidopt run identity <name>` for a registration or a synthesis (the source as
    given); for a segmentation, a published method that writes one of its structures (the dataset's page names those
@@ -88,9 +89,10 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
 
 [What each file says](files.md) lists every key, those of `source.layout` and of `truth` too. What a table cannot say:
 
-- **Labels** take the names of the [vocabulary](https://huggingface.co/datasets/fideus-labs/fidopt/blob/main/structures.json)
-  (TotalSegmentator's spelling where it has the structure); one it lacks is named the same way, and added there. Each
-  structure is scored by name.
+- **Labels** take the name the corpus already gives the structure, TotalSegmentator's where it has it: `fidopt datasets
+  --structure spleen` finds the datasets that hold one. `structures.json`, at the corpus's root, holds the names that mean
+  the same and the groups (`kidneys`): add yours there when it needs either. Each structure is scored by name, so one
+  misspelled is scored against nothing.
 - **An alignment** the build gives is held against the ground truth and redone where it is off ([the
   protocol](protocol.md#alignment)). `<Name>/alignment/checked.json` keeps each pair's verdict. A start once made is
   kept: after an image changed, delete `alignment/` before the build. The rows of a redone pair no longer stand until
@@ -186,11 +188,16 @@ stays exact. Development cases taken from elsewhere grade their ground truth apa
 overrides `truth.quality` for them (`{"labels": "automatic", "mask": "automatic"}`: a network's labels and the masks a
 script makes from them, where the test cases carry the provider's).
 
+`fidopt build` refuses a file cut short, a 4D image, and landmark files whose rows do not pair. What it cannot settle it
+says after the case, on a line that starts with `look:` (a mask its own header places off its image, an empty label map, values
+that are no number): read each one before you go on. `fidopt lint` checks the folder's files, never the images. With
+`--case`, `--record` writes the checksums of the cases built and leaves the others'.
+
 A dataset is whole in its folder: nothing outside it changes when it is added. Its descriptor defines the tracks whose
 boards rank it, as the other datasets of the track do (`"tracks": {"lung-ct": {"title": "Lung CT, same patient"}}`,
 with `"apart"`, the reason a track is shown apart, `"truth"` and `"task"` when it says them; or a track of its own),
 and the family of datasets its development pairs are tuned with (`"family"`), if any.
-`python skills/add-dataset/scripts/thumbs.py <name>` draws its thumbnail, `<name>/thumb.webp`. Before the pull request, `fidopt lint --fix <name>` writes its `LICENSE.md` from the descriptor
+`python skills/add-dataset/scripts/thumbs.py <name>` draws its thumbnail, `<name>/thumb.webp`, from its first test case: again after a new draw. Before the pull request, `fidopt lint --fix <name>` writes its `LICENSE.md` from the descriptor
 (the license, its SPDX terms, the use it allows, the note on it, the source), and `fidopt lint <name>`, with
 `FIDOPT_DATASETS` naming the local copy, says what the folder lacks, or "nothing to fix".
 
@@ -233,7 +240,8 @@ cases into its folder as `test/` and `development/`, then, with a free Hugging F
 ```bash
 hf auth login
 # fideus-labs/fidopt-restrictive for a dataset whose license is not open
-hf upload fideus-labs/fidopt /path/to/<name> <name> --repo-type dataset --create-pr --commit-message "Add <name>"
+hf upload fideus-labs/fidopt /path/to/<name> <name> --repo-type dataset --create-pr --commit-message "Add <name>" \
+  --commit-description "$(cat description.md)"
 ```
 
 The description says what the dataset is, who made its ground truth and how, its license, and the track it joins. From

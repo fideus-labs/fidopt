@@ -162,8 +162,8 @@ fidopt run me/my-apps:MyMethod <dataset>
 fidopt table <dataset>
 ```
 
-`fidopt check` ends with one verdict: OK (exit 0); UNDECIDED (exit 0: the field did not tell its
-convention, check it `--on` a real case); FAILED (exit 1: a wrong reading fits better, or no result). Only FAILED stops a method.
+`fidopt check` ends with one verdict, or one a protocol for a prompted method: OK (exit 0); UNDECIDED (exit 0: this did not tell, check it `--on` another case);
+FAILED (exit 1: a wrong reading fits better, or no result). A method joins on an OK, a prompted one on an OK under each of its protocols.
 It is run once, before the method joins fidopt or when what writes its result changes.
 The datasets it lists are those your `app.json` lets it run on, a segmentation's with how many of the truth's structures
 it writes. One that is missing, or counted short, is a fact to look at again: `modalities`, `anatomy`, `channels`, or a
@@ -196,8 +196,12 @@ konfai-apps bundle MyMethod --out bundled --app-json app.json --config Predictio
   --support-root . --support-file model.py=model.py
 konfai-apps check bundled/MyMethod   # with -i CASE for an app whose input is not one gray volume
 hf auth login
-hf upload fideus-labs/fidopt-registration bundled . --exclude "**/__pycache__/*" --create-pr --commit-message "Add MyMethod"
+hf upload fideus-labs/fidopt-registration bundled . --exclude "**/__pycache__/*" --create-pr --commit-message "Add MyMethod" \
+  --commit-description "$(cat description.md)"
 ```
+
+A published method that the pull request takes off the screening list goes with it: `methods/screening.json` without its row,
+put beside the app in `bundled`.
 
 The description of the pull request gives how the app compares with the authors' code, and where you looked for the
 test cases in its training data. To change it afterwards, upload again with `--revision refs/pr/<n>` in place of

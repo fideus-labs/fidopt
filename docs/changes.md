@@ -12,6 +12,33 @@ once more. On macOS and Windows, name the apps' Python with `FIDOPT_APP_PYTHON`.
 refuses weights in a format that can run code, known by its name (`.pt`, `.pth`, `.pkl`...), in the app and in those it
 needs, and an app or a file of another repository (`needs`, `model_files`) named without its commit.
 
+**A file cut short or damaged is refused.** A NIfTI whose end is missing was read with zeros in its place, in a result to
+score as in a dataset to build.
+
+**A CT that is not in Hounsfield units** (`truth.dynamic_range`) is given only to a synthesis method whose `datasets` names
+the dataset: another's Hounsfield units were scored against it.
+
+**`fidopt run` takes the first GPU of `CUDA_VISIBLE_DEVICES`** when `--gpu` names none, not GPU 0. A line that already runs in
+another command waits for it: two of them deleted each other's work.
+
+**`fidopt check` tells one axis from another.** One component negated or two swapped passed for right. A result that does not
+settle it is UNDECIDED for a segmentation and a synthesis too, exit 0: another case may, and a method joins on an OK.
+
+**The apps' torch is 2.14.1**, whatever fidopt's own: with a newer one, the apps built on `itk-impact` did not install. An app
+no longer goes on alone when its command is killed.
+
+**A case that lacks a file is refused**, not scored without it, and `fidopt get --count` leaves the cases of `train/` to
+training.
+
+**`fidopt corrections <address> --accept`** puts a reader's correction in the case as it is built. Building the case again from it
+moved its landmarks.
+
+**`fidopt datasets --structure`** finds a structure under each of its names, and in a longer one: `tumor` finds `liver_tumour`.
+
+**A license is said everywhere.** `fidopt table --track`, `fidopt table --dev` and `fidopt catalog` name the restriction of a
+method that is not open to every use, as the site does. `datasets`, `catalog` and `table` exit 1 when a repository could
+not be read: what they print is then not whole.
+
 **`fidopt check` says where a method will run.** It lists the datasets its `app.json` lets it run on, and for a segmentation
 how many of each one's structures it writes.
 

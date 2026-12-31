@@ -8,8 +8,7 @@ license: Apache-2.0
 
 This skill covers the evaluation and its boards: `fidopt/` (except what `add-dataset` and `add-method` name), its
 evaluations, `tests/`, README, PROTOCOL, CONTRIBUTING, `docs/` and the site. It never edits the corpus repositories or
-the published scores (`fidopt/boards/published.py`, their one copy on Hugging Face): rescoring rows is the corpus's work
-(`add-dataset`).
+the published scores (`fidopt/boards/published.py`, their one copy on Hugging Face): the maintainers score those again.
 
 PROTOCOL.md section 3 (scoring) and 5 (leaderboards) are the reference; this skill is the order of work.
 
@@ -32,26 +31,31 @@ KonfAI releases it, take that version in `pyproject.toml` for `konfai` and `konf
 
 ## Add or change a metric
 
-1. The KonfAI criterion, with its tests and its row in KonfAI's `docs/source/reference/components/losses-metrics.md`. KonfAI's commits are
+1. The KonfAI criterion: one it has already (`docs/source/reference/components/losses-metrics.md` in KonfAI lists them), or
+   a new one with its tests and its row in that list. KonfAI's commits are
    Conventional, imperative, under 72 characters; its pre-commit runs ruff, mypy and bandit.
 2. `fidopt/evaluation/<task>.yml`: the criterion where it belongs, streamed when it can be cut into patches.
 3. `fidopt/evaluation/__init__.py`: its key in `_KEYS` or in the rows function of its task.
 4. `tables.METRICS` (title, +1 when higher is better); `tables.MAIN` if it can be a dataset's main measure;
    `tables.SHOWN` instead if it is shown and never ranked. `published.NUMBERS`, the measures of a row: its column in the
-   results, the API and the cases on the site. The page's twins are `METRIC` and `MEANS` (its legend) in `fidopt/web/model.js`.
-   A structure's measure is also averaged in `tables.on_own`, for a method that writes some structures only; one that a
-   structure left out does not worsen, as HD95, is never ranked (`unranked` in `corpus.descriptor`).
-5. `tests/reference_scorer.py` computes it independently with SimpleITK and NumPy, and `tests/test_contracts.py`
-   checks KonfAI's rows against it on a synthetic case.
+   results, the API and the cases on the site. The page's twins are `METRIC`, `MEANS` (its legend) and `SHOWN` (why it is
+   not ranked) in `fidopt/web/model.js`; `fidopt/site/api.py` names the measures in words.
+   A structure's measure has its place in the list `per_structure` holds for each, and is also averaged in
+   `tables.on_own`, for a method that writes some structures only; one that a structure left out does not worsen, as
+   HD95, is never ranked (`unranked` in `corpus.descriptor`).
+5. `tests/test_contracts.py` checks KonfAI's rows on a synthetic case against an independent computation with SimpleITK
+   and NumPy: `tests/reference_scorer.py` for a registration, the test's own for another task.
 6. PROTOCOL section 3: what it measures, on which voxels, its unit.
 
 ## Before changing the scorer
 
-Gate it: score the same cases before and after, the zero field and random smooth fields on several datasets of each
-task (scratch under `$FIDOPT_WORK`, GPU jobs one at a time), and compare every row value. A refactor must give
-identical values (1e-12); a deliberate change must show only the values it meant to change, and the corpus then
-rescores the stored rows. `fidopt table --parity` checks the Learn2Reg tasks against the organizers' own
-zero-field values.
+Gate it: score the same cases before and after, on several datasets of each task (scratch under `$FIDOPT_WORK`, GPU jobs
+one at a time), and compare every row value: `fidopt run identity <dataset> --dev`, and `fidopt score --dev` on random
+smooth fields, on label maps or images made from the reference (moved by a voxel, a structure left out). Both score every
+case again each time. A refactor must give identical values (1e-12); a deliberate change must show only the values it
+meant to change. The published rows keep the old rule until the maintainers score them again: the pull request says how
+many of them it touches. `fidopt table --parity` compares the published zero field of the Learn2Reg tasks with the
+organizers' own: it scores nothing.
 
 ## The boards
 
@@ -63,9 +67,11 @@ is `line["ci"]`, the paired test between two lines `tables.separated`, and the p
 
 `pixi run serve` writes `_build/site` and serves it on 127.0.0.1:8090 (without pixi: `fidopt site --help`). What it
 writes, for readers, agents and crawlers, and where each picture comes from is the docstring of `fidopt/site/__init__.py`. After
-a change to the page, open it and look (the `agent-browser` skill) at a dataset's page, a task's page and one of its
+a change to the page, open it in a browser and look at a dataset's page, a task's page and one of its
 leaderboards, in both themes and at phone width.
 
 ## Finish
 
-`pixi run python -m pytest -q tests` (each checkout has its own environment, `.pixi/`, with its own fidopt). Commits are Conventional and signed, as `AGENTS.md` says.
+`pixi run python -m pytest -q tests` (each checkout has its own environment, `.pixi/`, with its own fidopt): some ten minutes,
+`test_contracts.py` for the scores and the boards, `test_site.py` for the page and the API, `test_docs.py` for the
+documentation. Commits are Conventional and signed, as `AGENTS.md` says.

@@ -16,8 +16,8 @@ Of this skill's `scripts/`, `thumbs.py` and `leaderboard.py` write into the firs
 `hf_card.py` writes the card and the partition manifest of both corpus repositories, and `view_case.py` opens a built
 case in 3D Slicer.
 
-Before writing a dataset, read two published ones of the same task: `docs/add-dataset.md` names them, and lists every
-descriptor key.
+Before writing a dataset, read two published ones of the same task: `docs/add-dataset.md` names them. Every descriptor key is
+in `fidopt/contract.json` (the site's `files` page is made from it).
 
 ## Rules
 
@@ -44,9 +44,13 @@ descriptor key.
    cases only the maintainers build (`FIDOPT_WARP_SECRET`).
 4. **One subject, one side.** A subject is never a test case and a development case, in one dataset or across two, and
    one that another dataset holds is declared (`shared_subjects`). Search every
-   descriptor and `prepare.py` for the source collection, its DOI and its subject ids. When another task would hold
+   descriptor and `prepare.py` for the source collection, its DOI and its subject ids: this brings them all here in a minute and
+   prints where, each beside its `dataset.json`:
+   `python -c "from fidopt import corpus; [print(corpus.dataset_file(d, 'prepare.py')) for d in corpus.datasets()]"`. When another task would hold
    the same images, derive the dataset (`"from"`). Settle identity from metadata first (ids, demographics, headers).
-   An image-based duplicate check counts only after it finds a known duplicate pair: report both numbers.
+   An image-based duplicate check counts only after it finds a known duplicate pair: report both numbers. Where the
+   provider numbers no patient, make one sheet of every drawn case, test beside development, and look for one subject seen twice
+   before the build; the images of each group found go in `draw.held_out`, all but one.
 5. **Split.** The rule is PROTOCOL.md's "The split". Draw with `fidopt draw` (seed 2026, strata when the data has
    several sources), one case a subject (a provider that numbers no patient is taken, a note saying so), and name
    every case left out of the pool in `draw.held_out`, the reason in `split`.
@@ -71,12 +75,14 @@ descriptor key.
 `docs/add-dataset.md`, "The order", gives them; what an agent adds to each:
 
 1. **Screen** in the list of its task: `screening.json` (registration), `screening_segmentation.json` or
-   `screening_synthesis.json`, at the root of `fideus-labs/fidopt`.
+   `screening_synthesis.json`, at the root of `fideus-labs/fidopt`. A row has its neighbors' keys; its `status` is `in the corpus`
+   (`dataset` names it), `to build` (nothing stands in the way), `truth to make`, `needs an account`, `needs a request`,
+   `waits for a tool`, `same as` another row, or `left out`, with the `reason`.
 2. **Before downloading:** license, access, truth, duplicates (rules 1 to 4). Write down each answer; stop if one fails.
 3. **Download only the drawn cases** to a scratch folder (`FIDOPT_WORK`, not `/tmp`). Keep 60 GB free. One or two
    streams to a host at a time; never retry a 403.
 4. **Look**, further than the page asks: one grid for image, mask and truth, plausible spacing, label values against the
-   descriptor and named as in the corpus's `structures.json`, landmarks inside the images; render one overlay and look at it.
+   descriptor, named as the corpus's other datasets name them (`fidopt datasets --structure`), landmarks inside the images; render one overlay and look at it.
    A baseline worse than doing nothing is a fault to explain.
 5. **Review.** A reviewer who did not build the dataset checks it with `review.md`. Admit only READY or
    FIXED-AND-READY.

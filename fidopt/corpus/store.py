@@ -5,6 +5,7 @@ the image it was written from, voxel for voxel, with its type, its channels and 
 inverse; ``geometry`` gives the grid alone, without the voxels.
 """
 import gzip
+import math
 import shutil
 import struct
 import zlib
@@ -27,32 +28,43 @@ def stored(path) -> bool:
 
 
 def finite(path) -> bool:
-    """Whether the values of a .nii.gz are all finite, read from the file itself: ITK gives a NaN or an infinity as 0.
-    True for a file that is broken, which ITK refuses."""
+    """Whether the values of a NIfTI file are all finite, read from the file itself: ITK gives a NaN or an infinity as 0.
+    A file that is cut short, or damaged, is refused: ITK gives the voxels it lacks as 0. True for a header ITK refuses."""
+    short = ValueError(f"{Path(path).name} is cut short or damaged: its voxels cannot all be read")
     try:
         with open(path, "rb") as raw, (gzip.open(raw) if raw.peek(2)[:2] == b"\x1f\x8b" else raw) as file:
             header = file.read(348)
             order = "<" if header[:1] == b"\x5c" else ">"  # the header opens on its own size, 348
-            kind, start = struct.unpack_from(f"{order}h", header, 70)[0], struct.unpack_from(f"{order}f", header, 108)[0]
-            if kind not in (16, 64):  # whole numbers
+            if struct.unpack_from(f"{order}i", header)[0] != 348:  # not a NIfTI-1 header
                 return True
-            file.read(max(int(start) - 348, 0))  # ITK reads on from the header when the start is within it
-            values = np.dtype(order + {16: "f4", 64: "f8"}[kind])
+            kind, start = struct.unpack_from(f"{order}h", header, 70)[0], struct.unpack_from(f"{order}f", header, 108)[0]
+            n, *shape = struct.unpack_from(f"{order}8h", header, 40)
+            missing = math.prod(max(size, 1) for size in shape[:max(n, 0)]) * struct.unpack_from(f"{order}h", header, 72)[0] // 8
+            try:
+                file.read(max(int(start) - 348, 0))  # ITK reads on from the header when the start is within it
+            except (OverflowError, ValueError):  # the start itself: ITK reads the voxels all the same
+                return False
+            values = np.dtype(order + {16: "f4", 64: "f8"}.get(kind, "u1"))  # of whole numbers, the length alone
+            if file is raw and kind not in (16, 64):
+                missing += file.tell() - file.seek(0, 2)
             while block := file.read(1 << 24):
-                if not np.isfinite(np.frombuffer(block, values, len(block) // values.itemsize)).all():
+                missing -= len(block)
+                if kind in (16, 64) and not np.isfinite(np.frombuffer(block, values, len(block) // values.itemsize)).all():
                     return False
-    except (OverflowError, ValueError):  # the start itself: ITK reads the voxels all the same
-        return False
-    except (OSError, EOFError, struct.error, zlib.error):
-        pass
+    except (EOFError, gzip.BadGzipFile, zlib.error):
+        raise short from None
+    except (OSError, struct.error):
+        return True
+    if missing > 0:
+        raise short
     return True
 
 
 def read(path, pixel: int | None = None) -> sitk.Image:
     """The image at ``path``, cast to ``pixel`` (a SimpleITK pixel id), each of its channels, when one is asked for. A
-    .nii.gz whose values are not all finite is refused."""
+    NIfTI whose values are not all finite, or that is cut short, is refused."""
     if not stored(path):
-        if str(path).endswith(".nii.gz") and not finite(path):
+        if str(path).endswith((".nii", ".nii.gz")) and not finite(path):
             raise ValueError(f"{Path(path).name} holds non-finite values")
         image = sitk.ReadImage(str(path))  # not ReadImage(path, pixel), which makes one channel of several
     else:

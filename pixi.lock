@@ -1295,6 +1295,7 @@ packages:
   - dask[array]
   - ngff-zarr
   - zarr>=3
+  - numcodecs==0.17.1
   - konfai[imaging,smp]>=1.9.2
   - konfai-apps>=1.9.2
   - huggingface-hub

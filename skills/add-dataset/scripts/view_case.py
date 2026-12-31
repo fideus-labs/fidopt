@@ -56,10 +56,12 @@ def write(path: Path, out: Path) -> None:
 
 def main() -> None:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if not args:
+        raise SystemExit(__doc__)
     dataset = args[0]
     info = corpus.descriptor(dataset)
     names = info.get("development", []) if "--dev" in sys.argv else info["cases"]
-    case = corpus.cases(dataset, [args[1]] if len(args) > 1 else names[:1])[0]
+    case = corpus.present(dataset, [args[1]] if len(args) > 1 else names[:1])[0]
     first = Path(str(case.fixed if info.get("task", "registration") == "registration" else case.image))
     out = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())) / "fidopt-inspect" / dataset / first.parent.name
     out.mkdir(parents=True, exist_ok=True)
@@ -73,6 +75,8 @@ def main() -> None:
         script.write_text(SLICER_SCRIPT)
         subprocess.Popen([slicer, "--python-script", str(script), str(out)],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)  # Slicer outlives this command
+    else:
+        print("no slicer in the PATH: open them in a viewer of your own")
 
 
 if __name__ == "__main__":
