@@ -257,8 +257,8 @@
      "type": "object",
      "description": "The dataset its cases are images of (Derived datasets, in [Add a dataset](add-dataset.md)): what it does not say is that dataset's."
     },
-    "cases": {"type": "array", "description": "Its test cases.", "items": {"type": "string", "minLength": 1}},
-    "development": {"type": "array", "description": "Its development cases.", "items": {"type": "string", "minLength": 1}},
+    "cases": {"type": "array", "description": "Its test cases.", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "development": {"type": "array", "description": "Its development cases.", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
     "draw": {
      "type": "object",
      "description": "How the cases were drawn: `seed`, `count` (a tenth of the subjects, rounded, 10 to 30), `strata` (`{\"site_a\": [\"a_*\"], \"site_b\": [\"p1\", \"p2\"]}`: each source's cases, drawn in proportion), `held_out` (the names left out of the pool, the reason in `split`), and `name` when the draw was made under another dataset name."
@@ -298,7 +298,7 @@
        "type": ["number", "object"],
        "description": "How far a contour may be and still count in the surface Dice, one number or one a structure (1 by default): what two people who outline the structure differ by. In pixels where the unit is `px`."
       },
-      "dynamic_range": {"type": "number", "description": "The range PSNR and SSIM take (CT's 4095 by default)."},
+      "dynamic_range": {"type": "number", "description": "The range PSNR and SSIM take (CT's 4095 by default). A CT that gives one is not in Hounsfield units: only a method whose `datasets` names the dataset runs there."},
       "geometry": {"const": true, "description": "The organs a segmentation app finds on the synthetic and the real CT are compared too, shown and never ranked."},
       "versions": {"type": "array", "description": "The versions of it, once a correction was accepted."}
      },

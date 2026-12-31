@@ -205,7 +205,7 @@ def test_rows_that_are_not_a_published_apps_run_on_the_test_cases_are_never_publ
         with pytest.raises(SystemExit, match=said):
             published.publish(local := tree(hub / str(i), rows), drop=True)
         assert list(local.glob("*/*/*.json"))  # nothing removed
-    for variable, said in (("FIDOPT_RESULTS", "never published"), ("FIDOPT_APPS", "FIDOPT_APPS is set")):
+    for variable, said in (("FIDOPT_RESULTS", "never published"), ("FIDOPT_APPS", "FIDOPT_APPS is set"), ("FIDOPT_DATASETS", "FIDOPT_DATASETS is set")):
         with monkeypatch.context() as patch:
             patch.setenv(variable, str(hub / "elsewhere"))
             with pytest.raises(SystemExit, match=said):

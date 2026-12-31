@@ -52,7 +52,7 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    own script does (their resize, normalization, threshold, test-time augmentation), calling their functions where it
    can; anything beyond it (bringing a map back to the image's grid, a label map from overlapping outputs, a field of
    view) is said in `app.json`. Labels are named with the corpus's `structures.json` (ask for a name it lacks); a model
-   per dataset is an app or a preset restricted by `"datasets"`. Its `fidopt check` must not say FAILED, run as
+   per dataset is an app or a preset restricted by `"datasets"`. Its `fidopt check` must end on OK, run as
    `docs/add-method.md`, "Check and run", says for its task.
    Bundle a network with `--onnx`, every time you bundle it: the method's page then runs it in the reader's browser too
    (`konfai-port`, "In the browser", with what it asks of the app and how to try it). An app that does not run there is

@@ -4,7 +4,8 @@ with a known answer.
 A smooth random volume gets an oblique, axis-permuted direction, anisotropic spacing and an arbitrary origin; the moving
 image is that volume shifted by a known world translation t, so the fixed point x sits at x + t in the moving image and
 the method must return u = t: (a) with the moving image on the fixed grid, (b) with it on an axis-aligned 1 mm grid.
-The same field read with a wrong convention (sign, component order, RAS axes, direction, spacing) must miss t.
+The same field read with a wrong convention (the sign or the order of its components, RAS axes, direction, spacing)
+must miss t.
 A mask of ones is given for each image to a method that takes masks. A method whose app.json names 2D in
 ``"dimensions"`` is checked on a 2D pair too: a color image, three 8-bit components a pixel as photographs come, so
 that its app's conversion to one value a pixel runs as well.
@@ -13,6 +14,7 @@ A network trained on anatomy has no reason to register that volume: its proof is
 of the corpus, where only the field as written may beat the zero field.
 """
 import dataclasses
+import itertools
 import os
 import shutil
 import tempfile
@@ -31,8 +33,9 @@ from . import prompted, _failed, _launch, method_info, of, refusal, takes
 SHIFT = np.array([5.0, -3.0, 1.5])  # mm; distinct components, so that a swapped order shows
 #: On a real case (check_on), the lead the field as written must hold over every other reading: Dice, or mm of TRE
 LEAD = {"dice": 0.01, "tre": 0.5}
-#: The mistakes that change nothing on a grid of 1 mm along the axes: there, no field is told from them
-OF_THE_GRID = ("in voxels", "direction forgotten", "spacing forgotten", "spacing reversed")
+#: On a real case, the readings an OK leads: the others may well score the same there (the grid's on voxels of 1 mm along
+#: the axes, one component's where nothing moves along it), which the verdict then says
+LED = ("negated", "components reversed", "RAS axes", "negated and reversed", "zero field")
 
 
 def license(method: str) -> bool:
@@ -86,8 +89,8 @@ def check(method: str, gpu: str = "cpu") -> bool:
     does not tell its convention. Only FAILED stops a method."""
     license(method)  # a method shown apart for its license is checked all the same: it runs
     if task(method_info(method)) != "registration":  # no synthetic pair: a real case
-        raise SystemExit(f"its license is read; a {method_info(method)['task']} method's result is checked on a case: "
-                         f"fidopt check {method} --on <dataset> <case>")
+        print(f"UNDECIDED: a {method_info(method)['task']} method's result is checked on a case: fidopt check {method} --on <dataset> <case>")
+        return True
     verdicts = [convention(method, gpu, d) for d in method_info(method).get("dimensions", [3])]
     verdict = min(verdicts, key=("FAILED", "UNDECIDED", "OK").index, default="UNDECIDED")
     print(verdict if verdict != "UNDECIDED" else f"UNDECIDED: the field did not tell its convention; fidopt check {method} "
@@ -95,15 +98,23 @@ def check(method: str, gpu: str = "cpu") -> bool:
     return verdict != "FAILED"
 
 
-def told(errors: dict[str, float]) -> tuple[str, str]:
-    """The verdict of one synthetic pair from how far each reading of the field lands from t, and why: the reading that
-    lands twice as close as the other is the right one, however closely the method registers."""
-    written, best = errors["as written"], min((k for k in errors if k != "as written"), key=errors.get)
-    if 2 * written <= errors[best]:
+def told(errors: dict[str, float], orders: dict[str, float], nothing: float) -> tuple[str, str]:
+    """The verdict of one synthetic pair from how far each reading of the field lands from t (``errors``: as written, and
+    each usual mistake undone; ``orders``: its components in every other order and sign), and why. The reading that lands
+    twice as close as the other is the right one, however closely the method registers, once it lands closer than half of
+    ``nothing``, what no field misses t by; an order that fits t better than the field as written holds back an OK."""
+    written = errors["as written"]
+    wrong = {k: e for k, e in errors.items() if k != "as written"}
+    every = wrong | orders
+    best = min(every, key=every.get)
+    if 2 * written <= min(wrong.values()) and written <= every[best]:
         return "OK", ""
-    if 2 * errors[best] <= written:
+    if 2 * every[best] <= written and 2 * every[best] < nothing:
         return "FAILED", f"read {best}, the field lands twice as close to t as it does as written: a wrong convention"
-    return "UNDECIDED", f"the field lands about as close to t read {best} as it does as written: the method hardly registered this pair"
+    if written > nothing:
+        return "UNDECIDED", (f"the field lands farther from t than no field at all ({nothing:.2f} mm): the method does not register this "
+                             "pair, or makes two mistakes at once")
+    return "UNDECIDED", f"the field lands about as close to t read {best} as it does as written: this pair does not tell its convention"
 
 
 def readings(u: np.ndarray, spacing: np.ndarray, direction: np.ndarray) -> dict[str, np.ndarray]:
@@ -115,15 +126,26 @@ def readings(u: np.ndarray, spacing: np.ndarray, direction: np.ndarray) -> dict[
             "spacing forgotten": (along * spacing) @ direction.T, "spacing reversed": (along * spacing / spacing[::-1]) @ direction.T}
 
 
+def orders(u: np.ndarray, one: bool = False) -> dict[str, np.ndarray]:
+    """A field (its vectors last) with its components in every other order and sign, each named by what it reads; with
+    ``one``, those a single slip gives: one component negated, or two swapped."""
+    n, out = u.shape[-1], {}
+    for order, signs in itertools.product(itertools.permutations(range(n)), itertools.product((1, -1), repeat=n)):
+        slips = sum(a != i for i, a in enumerate(order)) / 2 + signs.count(-1)
+        if slips == 1 if one else slips:
+            out["as " + ", ".join("-"[s > 0:] + "xyz"[a] for a, s in zip(order, signs))] = u[..., list(order)] * np.array(signs, u.dtype)
+    return out
+
+
 def led(scores: dict[str, float], lead: float) -> str:
-    """check_on's verdict from each reading's score (higher is better): OK, FAILED or UNDECIDED, and why. A mistake of
-    the grid (OF_THE_GRID) fails a field, and holds back no OK."""
-    written = scores["as written"]
-    wrong = max((k for k in scores if k not in ("as written", "zero field")), key=scores.get)
-    if scores[wrong] > written + lead:
-        return f"FAILED: read {wrong}, the field scores better than as written"
-    if all(written > v + lead for k, v in scores.items() if k != "as written" and k not in OF_THE_GRID):
-        return "OK"
+    """check_on's verdict from each reading's score (higher is better): OK, FAILED or UNDECIDED, and why. Any wrong
+    reading fails a field; those of LED alone hold back an OK."""
+    written, wrong = scores["as written"], {k: v for k, v in scores.items() if k not in ("as written", "zero field")}
+    if (best := max(wrong.values())) > written + lead:
+        return f"FAILED: read {' or '.join(k for k, v in wrong.items() if v > best - lead)}, the field scores better than as written"
+    if all(written > scores[k] + lead for k in LED if k in scores):
+        alike = [k for k, v in wrong.items() if v >= written - lead]
+        return "OK" + (f"; this case does not tell it from the field read {', '.join(alike)}: another case may, on another grid" if alike else "")
     return (f"UNDECIDED: the field as written does not lead every other reading and the zero field by {lead}: it moved too "
             "little on this case to tell its convention; another case may")
 
@@ -156,13 +178,16 @@ def convention(method: str, gpu: str, dimension: int) -> str:
                 print(f"{method}, {dimension}D, {name}: {error}")
                 return "FAILED"
             u = np.median(sitk.GetArrayFromImage(field)[(slice(12, -12),) * dimension].reshape(-1, dimension), axis=0)
-            errors = {k: float(np.linalg.norm(r - shift)) for k, r in readings(u, np.array(fixed.GetSpacing()), direction).items()}
+            errors, others = ({k: float(np.linalg.norm(r - shift)) for k, r in read.items()}
+                              for read in (readings(u, np.array(fixed.GetSpacing()), direction), orders(u)))
             print(f"{method}, {dimension}D, {name}: median u = {u.round(2)} for t = {shift}; error in mm "
                   + ", ".join(f"{k} {e:.2f}" for k, e in errors.items()))
-            verdict, why = told(errors)
+            verdict, why = told(errors, others, float(np.linalg.norm(shift)))
             if why:
                 print(f"  {why}")
             verdicts.append(verdict)
+    if verdicts == ["OK", "UNDECIDED"]:
+        print("  right on the first pair, whose images share a grid: is the field written on the fixed image's grid, not the moving one's?")
     verdict = min(verdicts, key=("FAILED", "UNDECIDED", "OK").index)
     print(f"{method}, {dimension}D: {verdict}")
     return verdict
@@ -189,8 +214,9 @@ def produced(method: str, case: Case, tmp: str, gpu: str) -> sitk.Image | None:
 
 
 def check_segmentation_on(method: str, case: Case, gpu: str = "cpu") -> bool:
-    """The method's map on a case of the corpus, scored structure by structure: it must produce at least one of the
-    structures the dataset names, and beat the empty map (Dice 0) on what it produces."""
+    """The method's map on a case of the corpus, scored structure by structure. OK: it overlaps each structure it writes that
+    the case holds; FAILED: it writes none of the dataset's; UNDECIDED: it misses one, by its ids, its grid's axes or on
+    this case alone."""
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
         if produced(method, case, tmp, gpu) is None:
             return False
@@ -198,16 +224,17 @@ def check_segmentation_on(method: str, case: Case, gpu: str = "cpu") -> bool:
     print(f"{method} on {case.dataset}/{case.name}: {row['structures']} of {row['of']} structures, Dice "
           + ", ".join(f"{n} {v[0]:.3f}" for n, v in row["per_structure"].items() if n not in row["missing"])
           + (f"; not written: {', '.join(row['missing'])}" if row["missing"] else ""))
-    found = [n for n in row["per_structure"] if n not in row["missing"] and n not in row["spurious"]]  # of the truth's
-    passed = row["structures"] > 0 and all(row["per_structure"][n][0] > 0 for n in found)
-    print("OK" if passed else "FAILED")
-    return passed
+    missed = [n for n, v in row["per_structure"].items() if n not in row["missing"] and n not in row["spurious"] and not v[0]]
+    print("FAILED: it writes no structure of the dataset" if not row["structures"] else
+          f"UNDECIDED: nowhere on the reference's {', '.join(missed)}: its label ids, its axes, or this case; another case may tell" if missed else "OK")
+    return row["structures"] > 0
 
 
 def check_synthesis_on(method: str, case: Case, gpu: str = "cpu") -> bool:
-    """The method's synthetic image on a case of the corpus, against the real one inside the body: it must clearly beat the
+    """The method's synthetic image on a case of the corpus, against the real one inside the body. OK: it clearly beats the
     image that knows nothing, a constant at the real image's median where it is scored (the dataset's mask, else the
-    real image's body, as the evaluation takes it), on the mean absolute error. The two are cases of one run."""
+    real image's body, as the evaluation takes it), on the mean absolute error; UNDECIDED otherwise. The two are cases of
+    one run."""
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
         if (synthetic := produced(method, case, tmp, gpu)) is None:
             return False
@@ -225,13 +252,13 @@ def check_synthesis_on(method: str, case: Case, gpu: str = "cpu") -> bool:
     print(f"{method} on {case.dataset}/{case.name}: MAE {rows['mae']:.4g}, PSNR {rows['psnr']:.2f} dB, SSIM {rows['ssim']:.4f}; "
           f"a constant image: MAE {nothing['mae']:.4g}, SSIM {nothing['ssim']:.4f}")
     passed = rows["mae"] < 0.95 * nothing["mae"]  # an image in other units (0 to 1 for a CT) scores as a constant does
-    print("OK" if passed else "FAILED")
-    return passed
+    print("OK" if passed else "UNDECIDED: no better than a constant: its units, or this case; another case may tell")
+    return True
 
 
 def check_prompted_on(method: str, case: Case, gpu: str = "cpu") -> bool:
-    """A prompted method's session on a case under each of its protocols, its six steps as a run has them: each step
-    answers with a mask, and the last mask overlaps its lesions."""
+    """A prompted method's session on a case under each of its protocols, its six steps as a run has them. OK: each step
+    answers with a mask, and the last mask overlaps its lesions; FAILED: a step gives none; UNDECIDED otherwise."""
     passed = True
     for protocol in prompted.protocols(method):
         with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
@@ -242,10 +269,10 @@ def check_prompted_on(method: str, case: Case, gpu: str = "cpu") -> bool:
                 row |= prompted.evaluate(case.dataset, {case: work / "SEG.nii.gz"}, gpu)[0][case.name]
         prompted.close()
         print(f"{method} on {case.dataset}/{case.name}, {protocol}: Dice by step {row.get('dice_steps')}, {row.get('targets', 0)} lesions")
-        ok = row.get("targets", 0) > 0 and "error" not in row and "step_errors" not in row and row["dice"] > 0
-        why = row.get("error") or row.get("step_errors") or ("no mask overlaps its lesion" if row.get("targets") else "the case has no lesion to segment: check it on another")
-        print("OK" if ok else f"FAILED {why}")
-        passed &= ok
+        error = row.get("error") or row.get("step_errors")
+        print(f"FAILED: {error}" if error else "OK" if row.get("targets") and row["dice"] > 0 else "UNDECIDED: " + (
+            "no mask overlaps its lesion: its axes, or this case; another case may tell" if row.get("targets") else "the case has no lesion to segment: check it on another"))
+        passed &= not error
     return passed
 
 
@@ -275,7 +302,7 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "cpu") -> bool:
         u = sitk.GetArrayFromImage(field)
         size = u.shape[-1]
         read = {**readings(u, np.array(field.GetSpacing()), np.array(field.GetDirection()).reshape(size, size)),
-                "negated and reversed": -u[..., ::-1], "zero field": 0 * u}
+                "negated and reversed": -u[..., ::-1], **orders(u, one=True), "zero field": 0 * u}
         outputs = {}
         for i, values in enumerate(read.values()):
             image = sitk.GetImageFromArray(np.ascontiguousarray(values, np.float32), isVector=True)

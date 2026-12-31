@@ -58,6 +58,8 @@ def add(dataset: str, what: str, corrections: list[str] = ()) -> dict:
     if odd := [c for c in corrections if not re.fullmatch(r"https://huggingface\.co/datasets/[\w.-]+/[\w.-]+/discussions/\d+", c)]:
         raise SystemExit(f"{odd[0]}: not a pull request of a corpus repository, as fidopt corrections lists them "
                          "(https://huggingface.co/datasets/<repository>/discussions/<n>)")
+    if not what.strip():
+        raise SystemExit("--what says what changed, in words: the dataset's page shows them")
     path = writable(dataset) / "dataset.json"
     info = json.loads(path.read_text())
     if corrections and not versions(info):  # else the rows scored before would pass for scored against the corrected one

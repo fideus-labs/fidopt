@@ -20,6 +20,8 @@ dependencies = [
     "dask[array]",
     "ngff-zarr",
     "zarr>=3",
+    # what compresses them: the corpus's checksums are of the compressed files, and another version writes other bytes
+    "numcodecs==0.17.1",
     # the evaluator: KonfAI with the criteria of fidopt/evaluation/*.yml (HD95, JacobianLogStd and JacobianFolding within a mask),
     # and the networks of the geometry's segmenter, TotalSegmentator's KonfAI port (smp)
     "konfai[imaging,smp]>=1.9.2",

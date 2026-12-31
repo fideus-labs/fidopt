@@ -51,8 +51,9 @@ const METRIC = {
   seg_dice: {name: "Anatomy Dice", better: 1, digits: 3, unit: ""},
   seg_hd95: {name: "Anatomy HD95", better: -1, digits: 2, unit: "mm"},
 };
-// Shown, never ranked: rTRE, a TRE over a length; the anatomy of a synthetic image, against a program's reading.
-const SHOWN = new Set(["rtre", "seg_dice", "seg_hd95"]);
+// Shown, never ranked, and why.
+const SHOWN = new Map([["rtre", "it is the TRE again, over a length"],
+  ...["seg_dice", "seg_hd95"].map(k => [k, "its reference is a program's reading of the real image"])]);
 // What each measure says, for a legend of the measures a page shows.
 const MEANS = {
   dice: "<b>Dice</b>: how much the organ contours overlap, 1 is perfect.",
@@ -182,13 +183,14 @@ function leaderboard(datasets) {
 }
 
 // A method's KonfAI app, which its name is (<repository>:<App>[#<preset>], as konfai-apps takes it): its folder on
-// Hugging Face, and what runs it on one case at the benchmark's settings ("set" in its app.json): the package to install,
+// Hugging Face, and what runs it on one case at the benchmark's settings ("set" and "tta" in its app.json): the package to install,
 // the command for a terminal and the lines for Python. A registration app runs through impact-reg-konfai, which refuses
 // one of 2-D images only.
 function appOf(method) {
   const info = factsOf(method), ref = base(method), [repo, folder] = ref.split(":");
-  // a setting the benchmark fills per pair ({fixed_modality}, {registration}) is left to the app's default
-  const set = (info.set ?? []).filter(x => !x.includes("{")), gpu = info.device === "gpu";
+  // a setting the benchmark fills for each pair ({fixed_modality}, {registration}) is left to the app's default; the image's
+  // modality is written, a CT's, for a reader to change
+  const set = (info.set ?? []).map(x => x.replace("{modality}", "CT")).filter(x => !x.includes("{")), gpu = info.device === "gpu";
   const pair = (info.task ?? "registration") === "registration", masks = info.masks === "required";
   const register = pair && String(info.dimensions) !== "2";
   const prompts = info.protocols?.length ? ["points.fcsv"] : [], kind = String(info.dimensions) === "2" ? "png" : "nii.gz", files = !pair ? [`image.${kind}`, ...prompts]
@@ -196,9 +198,9 @@ function appOf(method) {
   const run = register ? `impact-reg-konfai register ${method} -f fixed.nii.gz -m moving.nii.gz${masks ? " --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz" : ""}`
     : `konfai-apps infer ${method} ${files.map(f => `-i ${f}`).join(" ")}`;
   return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`, pip: register ? "impact-reg-konfai" : "konfai-apps",
-          command: `${run} -o out${gpu ? " --gpu 0" : ""}${set.map(x => ` --set=${x}`).join("")}`,
+          command: `${run} -o out${gpu ? " --gpu 0" : ""}${info.tta ? ` --tta ${info.tta}` : ""}${set.map(x => ` --set=${x}`).join("")}`,
           python: `from pathlib import Path\nfrom konfai_apps import KonfAIApp\n\nif __name__ == "__main__":  # its workers import this file\n    app = KonfAIApp("${method}", download=False, force_update=False)\n`
-            + `    app.infer(\n        [${files.map(f => `[Path("${f}")]`).join(", ")}],\n        output=Path("out"),${gpu ? " gpu=[0]," : ""}`
+            + `    app.infer(\n        [${files.map(f => `[Path("${f}")]`).join(", ")}],\n        output=Path("out"),${gpu ? " gpu=[0]," : ""}${info.tta ? ` tta=${info.tta},` : ""}`
             + `${set.length ? `\n        config_overrides=${JSON.stringify(set)},` : ""}\n    )`};
 }
 // Methods: a KonfAI app, "<repository>:<App>", or one of its presets, "<repository>:<App>#<preset>". A line that names

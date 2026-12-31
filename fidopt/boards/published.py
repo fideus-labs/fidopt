@@ -332,6 +332,8 @@ def publish(folder: Path | None = None, drop: bool = False) -> dict[str, str]:
         raise SystemExit("FIDOPT_RESULTS is set: these rows are kept apart from the benchmark's and are never published")
     if "FIDOPT_APPS" in os.environ:  # an app of that folder would pass for the published one of its name
         raise SystemExit("FIDOPT_APPS is set: only rows of published apps are sent; unset it")
+    if "FIDOPT_DATASETS" in os.environ:  # nor a dataset, or a truth, of a local copy
+        raise SystemExit("FIDOPT_DATASETS is set: only rows on the corpus as published are sent; unset it")
     folder = folder or results()
     found, records, files = _local(folder)
     if not found:

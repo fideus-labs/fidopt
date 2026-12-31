@@ -40,7 +40,7 @@ def _afresh():
     yield
     for cached in (corpus.folders, corpus._index, corpus.tracks, run._apps_of, run._fetched, published.notes, published._table):
         cached.cache_clear()
-    corpus.UNREAD.clear(), published.UNREAD.clear()
+    corpus.UNREAD.clear(), published.UNREAD.clear(), run.UNREAD.clear()
 
 
 def local_hub(monkeypatch, root):

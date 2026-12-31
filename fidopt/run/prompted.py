@@ -206,7 +206,7 @@ class Session:
 
     def __init__(self, method: str, gpu: str, log: Path, timeout: float, modality: str, work: Path):
         work.mkdir(parents=True, exist_ok=True)
-        from . import launched, method_info, started, tree
+        from . import launched, method_info, started, tied, tree
         self.method, self.gpu, self.work = method, gpu, work
         arguments, environment = started(method, gpu)
         environment |= {"FIDOPT_MODALITY": modality, "FIDOPT_WORK": str(work)}
@@ -219,7 +219,7 @@ class Session:
         self.shared, self.busy = False, True  # loading the model, then during each step
         self.arguments = [*arguments, "--serve"]
         start = time.time()
-        self.process = subprocess.Popen(self.arguments, env=environment, stdin=subprocess.PIPE,
+        self.process = subprocess.Popen(tied(self.arguments), env=environment, stdin=subprocess.PIPE,
                                         stdout=subprocess.PIPE, stderr=self.log, text=True)
         threading.Thread(target=self._read, daemon=True).start()
         threading.Thread(target=self._sample, daemon=True).start()

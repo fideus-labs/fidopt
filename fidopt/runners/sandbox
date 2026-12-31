@@ -52,8 +52,13 @@ for name in $(compgen -e); do
   case ${name,,}=${!name} in *token*=*|*secret*=*|*password*=*|*credential*=*|*api_key*=*|*apikey*=*|*access_key*=*|ssh_auth_sock=*|*://*@*) unset "$name" ;; esac
 done
 unset HF_HOME HF_HUB_CACHE HF_XET_CACHE XDG_CACHE_HOME PIP_CACHE_DIR UV_CACHE_DIR TORCH_HOME KONFAI_DECOMPRESSED_DIRECTORY  # under HOME then
+unset PYTHONPATH PYTHONHOME  # your Python's packages, which the apps' cannot read here: pip stops on them
 cd "$FIDOPT_WORK"
-# Fence's sockets go in /tmp: in the run's folder, their path could pass the 108 characters a socket's may have. Its HTTP
-# proxy alone: huggingface_hub takes the SOCKS one first, and stops for want of a package
-TMPDIR=/tmp exec "$runners/fence/fence" --settings <(policy) "${links[@]}" -- \
+# Fence's sockets go in /tmp: in the run's folder, their path could pass the 108 characters a socket's may have. In a folder
+# of this account's: where another's holds /tmp/fence-seccomp, Fence starts without its filter of system calls and does not
+# say so. Its HTTP proxy alone: huggingface_hub takes the SOCKS one first, and stops for want of a package
+sockets=/tmp/fidopt-$UID
+mkdir -p -m 700 "$sockets"
+[ -O "$sockets" ] && [ ! -L "$sockets" ] || fail "$sockets is not this account's own folder. Remove it"
+TMPDIR=$sockets exec "$runners/fence/fence" --settings <(policy) "${links[@]}" -- \
   /usr/bin/env -u ALL_PROXY -u all_proxy HOME="$own" TMPDIR="$FIDOPT_WORK" "$venv/bin/python" "$@"

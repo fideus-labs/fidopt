@@ -56,7 +56,8 @@ it. In each, the model runs on your computer, and your images stay there:
   too, and choose the app ([how to](https://github.com/vboussot/SlicerKonfAI#-quick-start)).
 - **Terminal** and **Python**: the commands the page gives, in a Python environment of their own (on Windows,
   `env\Scripts\activate` in place of `. env/bin/activate`). They need Python 3.11 or later. Without an NVIDIA GPU, leave out
-  `--gpu 0`: it runs on the processor, more slowly. On Windows, `pip` gives a PyTorch without GPU: install
+  `--gpu 0`: it runs on the processor, more slowly. An app that takes a mask of the body too (its page on KonfAI Apps lists
+  its inputs) is given it after the image, `-i mask.nii.gz`, as the benchmark does. On Windows, `pip` gives a PyTorch without GPU: install
   [the one for your card](https://pytorch.org/get-started/locally/) first. It takes about 6 GB of disk, and the
   method's model comes on top.
   The method's page gives the time a case took on each dataset; the dataset's page, its memory too.
@@ -77,7 +78,7 @@ a folder of its own for each, or the last result replaces the others. `--output-
 `.mha`.
 
 - **A registration** through `impact-reg-konfai register` is the moving image brought onto the fixed one (`P000/Moved`) and the
-  transform that does it (`P000/Transform.h5`); through `konfai-apps`, the transform alone, a displacement field
+  transform that does it (`P000/Transform.h5`, or `P000/DisplacementField.mha`); through `konfai-apps`, the transform alone, a displacement field
   (`DisplacementField.mha`) or a `Transform.h5`. To bring another image along, in 3D Slicer, load it as a transform, put the
   image under it (module *Transforms*), then harden it. The transform gives, for a point of the fixed image, where it lies in
   the moving one: a landmark of the fixed image goes straight through it, one of the moving image through its inverse. In Python:

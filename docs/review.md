@@ -104,6 +104,8 @@ from fidopt.corpus import store, cases
 case = cases("AMOS_CTCT_Seg", ["pair_0192_0193/fixed"])[0]
 sitk.WriteImage(store.read(case.image), "image.nii.gz")
 sitk.WriteImage(store.read(case.truth_labels), "labels.nii.gz")
+# of a pair: case.fixed, case.moving, case.labels and case.landmarks (the fixed image's, then the moving one's);
+# of a synthesis: case.image, case.target
 ```
 
 The `correct-reference` [skill](skills.md) has the script that opens the pull request.
@@ -133,19 +135,23 @@ the commit its branch points at, and check it against the case and its reference
 `fidopt corrections <address of the pull request>` says what its label maps change, structure by structure, and the slices
 they empty: more than its note says is a reason to look, or to refuse.
 
-To accept it, merge the pull request, then build the case again with the corrected file and version the reference:
+To accept it, merge the pull request, then put the corrected file in its case and version the reference:
 
 ```bash
 # every test case of the dataset that holds the file, for its checksums
 fidopt get <dataset> --test
-# then a local copy of its folder on Hugging Face, which the next commands write to
+# then a local copy of its folder on Hugging Face, which the next commands write to: without one, the first of them
+# prints the line that makes it
 export FIDOPT_DATASETS=/path/to/datasets
 # once, for a reference that has no version yet: its state before the correction
 fidopt truth <dataset> --what "as released"
-# the case as prepare.py makes it, the corrected file in place of its own: only this case is scored again
-fidopt build <dataset> --from /path/to/cases --case <case> --record
+# the file as it was sent, in the case as it is built, and its checksum: only this case is scored again
+fidopt corrections <address of the pull request> --accept
 fidopt truth <dataset> --what "the stomach of pair_0192_0193" --correction <address of the pull request>
 ```
+
+Never build the case again from the corrected file: a correction is made on the case as built, and a build would apply the
+provider's units and the pair's start to it once more.
 
 Send the case, then the folder, to the corpus repository:
 
@@ -156,6 +162,6 @@ hf upload fideus-labs/fidopt $FIDOPT_DATA/<dataset>/test/<case> <dataset>/test/<
 hf upload fideus-labs/fidopt $FIDOPT_DATASETS/<dataset> <dataset> --type dataset
 ```
 
-A dataset made from another one (`"from"` in its descriptor) has no case to build: build the one it comes from, and give
-both their versions, with the two `fidopt truth` lines. [The protocol](protocol.md) says what follows for the rows and the
+A dataset made from another one (`"from"` in its descriptor) has its cases in that one, where the correction goes: copy both
+folders, and give both their versions, with the two `fidopt truth` lines. [The protocol](protocol.md) says what follows for the rows and the
 leaderboard ("The ground truth's versions", and "Leaderboards"). A correction not accepted is closed with the reason.

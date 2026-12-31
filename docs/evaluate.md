@@ -48,6 +48,8 @@ for case in present("L2R_HippocampusMR", development_cases("L2R_HippocampusMR"))
 
 For a segmentation or a synthesis, the image a method reads is `case.image`, and its result is on that image's grid;
 a synthesis's real image is `case.target`, and its mask `case.mask`.
+To check a score by hand, a case's reference is `case.truth_labels` (a segmentation's), `case.labels` and `case.landmarks` (a
+registration's: the fixed image's file, then the moving one's).
 
 ```bash
 # fields, in the dataset's unit: millimeters unless its page says otherwise
