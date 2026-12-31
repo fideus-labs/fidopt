@@ -8,7 +8,7 @@
   <b>A frictionless research exchange for biomedical imaging.</b><br>
   Tune your registration, segmentation or synthesis method, or find the very best analysis method for your datasets.<br>
   Run it yourself, or let your agent query it.<br>
-  The boards: <a href="https://fidopt.io">fidopt.io</a> · the documentation: <a href="https://docs.fidopt.io">docs.fidopt.io</a>
+  The boards: <a href="https://fidopt.io">fidopt.io</a> · the documentation: <a href="https://docs.fidopt.io">docs.fidopt.io</a> · the paper: <a href="https://arxiv.org/abs/2612.48856">arXiv:2612.48856</a>
 </p>
 
 <p align="center">
@@ -162,6 +162,22 @@ Bring a method, a dataset, a correction or a change to the code:
 [Contributing](https://docs.fidopt.io/contributing.html) says where each goes. Wrote one of these methods? Check how we
 run it in its app's `app.json` and `model.py` on Hugging Face, and tell us if you would run it otherwise: we want every
 baseline at its best.
+
+## Citation
+
+```bibtex
+@misc{boussot2026fidopt,
+  title = {{FidOpt}: A frictionless research exchange for biomedical imaging},
+  author = {Boussot, Valentin and McCormick, Matthew},
+  year = {2026},
+  eprint = {2612.48856},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2612.48856}
+}
+```
+
+Name the version and the date of the boards you read, and cite the authors of the datasets and of the methods.
 
 ## Acknowledgments
 

@@ -176,7 +176,7 @@ const pages = {
         <h1>A frictionless research exchange for biomedical imaging</h1>
         <p>A dynamic benchmark: a massive shared data corpus, code that re-runs, and continuous open leaderboards, all in one place. Tune your method, or find the very best one for your dataset.</p>
         <div class="actions"><a class="btn primary" href="#/registration">See the leaderboards</a><a class="btn" href="#/datasets">Explore the datasets</a></div>
-        <p class="meta"><a href="${LINKS.code}" rel="noopener">Code</a> · <a href="${LINKS.data}" rel="noopener">Datasets on Hugging Face</a> · <a href="${LINKS.docs}">Documentation</a> · Paper, coming</p>
+        <p class="meta"><a href="${LINKS.code}" rel="noopener">Code</a> · <a href="${LINKS.data}" rel="noopener">Datasets on Hugging Face</a> · <a href="${LINKS.docs}">Documentation</a> · <a href="${LINKS.paper}" rel="noopener">Paper</a></p>
       </div></div>
       <div class="wrap home">
       ${shown || tiles.length ? `<div class="window"><div class="bar"><i></i><i></i><i></i><span id="featured-name">${shown ? esc(boardName(shown)) : "fidopt · the corpus"}</span></div>
@@ -322,13 +322,17 @@ const pages = {
       <section><h2>Who keeps it</h2>
           <p>The benchmark is developed by Valentin Boussot and Matt McCormick at <a href="https://fideus.io" rel="noopener">Fideus Labs</a>. Some of the methods ranked are their own (IMPACT-Reg, whose lines are Elastix, ConvexAdam and FireANTs; ImpactSynth; IMPACT-Seg-Lesion): run and scored as every other.</p>
           <p>The code is released under the Apache 2.0 license; each dataset and each method keeps its own, named on its page. fidopt stands on the work of the teams who released them.</p>
-          <p><b>A preview.</b> The datasets and the results are still being consolidated: a number can change until the paper that describes the benchmark. This is fidopt ${esc(D.version)}, generated on ${esc(D.generated)}.</p>
-          <p><b>To cite it</b>, until that paper: “fidopt, https://fidopt.io, version ${esc(D.version)}, ${esc(D.generated)}”, with the authors of the dataset and of the methods you name; their pages say who.</p>
-          <pre id="cite">@misc{fidopt,
-  title = {fidopt: a frictionless research exchange for biomedical imaging},
-  howpublished = {\\url{https://fidopt.io}},
-  year = {${esc(D.generated.slice(0, 4))}},
-  note = {Version ${esc(D.version)}, ${esc(D.generated)}}
+          <p><b>A preview.</b> The datasets and the results are still being consolidated: a number can change. This is fidopt ${esc(D.version)}, generated on ${esc(D.generated)}.</p>
+          <p><b>To cite it</b>: <a href="${LINKS.paper}" rel="noopener">the paper</a>, with the version and the date of the boards you read, and the authors of the dataset and of the methods you name; their pages say who.</p>
+          <pre id="cite">@misc{boussot2026fidopt,
+  title = {{FidOpt}: A frictionless research exchange for biomedical imaging},
+  author = {Boussot, Valentin and McCormick, Matthew},
+  year = {2026},
+  eprint = {2612.48856},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {${LINKS.paper}},
+  note = {Boards of version ${esc(D.version)}, ${esc(D.generated)}}
 }</pre></section></div>`;
   },
 

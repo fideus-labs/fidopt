@@ -5,7 +5,8 @@ const D = JSON.parse(globalThis.FIDOPT_DATA);  // index.html fetched it; node ha
 const THEIRS = typeof D.leaderboards === "string" ? D.leaderboards : null;
 const SETS = D.datasets, TRACKS = D.tracks, METHODS = D.methods;
 // Where the rest of the project is: the code, the corpus, the documentation on its own host.
-const LINKS = {code: "https://github.com/fideus-labs/fidopt", data: "https://huggingface.co/datasets/fideus-labs/fidopt", docs: "https://docs.fidopt.io/"};
+const LINKS = {code: "https://github.com/fideus-labs/fidopt", data: "https://huggingface.co/datasets/fideus-labs/fidopt", docs: "https://docs.fidopt.io/",
+               paper: "https://arxiv.org/abs/2612.48856"};
 
 // The tasks, as the descriptors and the tracks name them. In every list, a dataset whose license admits it to a
 // public leaderboard comes before one shown apart.
