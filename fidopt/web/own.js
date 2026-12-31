@@ -20,10 +20,19 @@ function ownSection(dataset) {
       <p class="small" role="status"></p></fieldset>${give}</div></section>`;
 }
 
-// The development cases, whole, from Hugging Face to a folder the reader chooses; one by one to the downloads of a browser
-// that lets a page choose none.
+// Files under their names, [name, Blob] of each, as one .tar: folders, for a browser that lets a page choose none.
+function tar(files) {
+  return new Blob([...files.flatMap(([name, blob]) => {
+    const head = new Uint8Array(512), put = (at, text) => head.set(new TextEncoder().encode(text), at), octal = (n, digits) => n.toString(8).padStart(digits, "0");
+    put(0, name); put(100, "0000644"); put(108, "0000000"); put(116, "0000000"); put(124, octal(blob.size, 11)); put(136, octal(Math.floor(Date.now() / 1000), 11)); put(156, "0"); put(257, "ustar\0" + "00");
+    put(148, " ".repeat(8));  // its checksum, counted as spaces
+    put(148, `${octal(head.reduce((sum, byte) => sum + byte), 6)}\0`);
+    return [head, blob, new Uint8Array(-blob.size & 511)];
+  }), new Uint8Array(1024)]);
+}
+// The development cases, whole, from Hugging Face to a folder the reader chooses, or to one archive of the same folders.
 async function takeCases(button) {
-  const {dataset} = button.closest("#own").dataset, set = SETS[dataset], state = button.nextElementSibling, cases = set.development;
+  const {dataset} = button.closest("#own").dataset, set = SETS[dataset], state = button.nextElementSibling, cases = set.development, kept = [];
   const folder = window.showDirectoryPicker && await showDirectoryPicker({mode: "readwrite"}).catch(() => null);
   if (folder === null) return;
   const home = await folder?.getDirectoryHandle(dataset, {create: true}), failures = [];
@@ -37,13 +46,14 @@ async function takeCases(button) {
         const image = points ? await fetch(HF(dataset).corpus + caseFiles(dataset, pair)[key]) : await readWhole(dataset, pair, file, null);
         if (points ? !image.ok : !image) continue;  // a pair has labels, landmarks or both
         const blob = points ? await image.blob() : await gzipped(image);
-        if (!into) download(blob, `${slug(pair)}_${name}`);
+        if (!into) kept.push([`${dataset}/${slug(pair)}/${name}`, blob]);
         else await blob.stream().pipeTo(await (await into.getFileHandle(name, {create: true})).createWritable());
       }
     } catch (error) { failures.push(`${pair}: ${failed(error)}`); }
   }
+  if (kept.length) download(tar(kept), `${dataset}.tar`);
   button.disabled = false;
-  state.textContent = failures.length ? `Not saved: ${failures.join("; ")}.` : `Saved: ${inWords(cases.length, NOUN[set.task])}${folder ? ` in ${folder.name}/${dataset}` : ""}.`;
+  state.textContent = failures.length ? `Not saved: ${failures.join("; ")}.` : `Saved: ${inWords(cases.length, NOUN[set.task])} in ${folder ? `${folder.name}/${dataset}` : `${dataset}.tar`}.`;
 }
 
 // The dataset's evaluation (fidopt/evaluation/segmentation.yml, whose twin this is) as one KonfAI configuration, with the
@@ -75,7 +85,8 @@ function ownRows(set, report, cases) {
   const written = new Set(read.flatMap(({made, extra}) => [...made, ...extra]));
   return Object.fromEntries(read.map(({per, held, made, extra}, at) => {
     const over = key => mean([...held.filter(id => written.has(id)).map(id => per[id][key]), ...extra.map(() => 0)]);
-    return [cases[at], {dice: over("Dice"), sdice: over("SurfaceDice"), hd95: mean(made.map(id => per[id].HD95))}];
+    return [cases[at], {dice: over("Dice"), sdice: over("SurfaceDice"), hd95: mean(made.map(id => per[id].HD95)),
+      structures: Object.fromEntries(held.filter(id => written.has(id)).map(id => [id, {dice: per[id].Dice, sdice: per[id].SurfaceDice, hd95: made.includes(id) ? per[id].HD95 : null}]))}];
   }));
 }
 
@@ -103,32 +114,59 @@ async function scoreOwn(input) {
     const rows = ownRows(set, report, cases), measures = ["dice", "sdice", "hd95"];
     if (Object.values(rows).every(row => row.dice === null)) throw new Error("no map holds a structure of this dataset, under the labels above");
     const line = (name, row) => `<tr><th scope="row">${name}</th>${measures.map(k => `<td>${row[k] === null ? "" : shown(k, row[k])}</td>`).join("")}</tr>`;
-    const all = Object.fromEntries(measures.map(k => [k, mean(Object.values(rows).map(row => row[k]).filter(Number.isFinite))]));
-    table.innerHTML = `<table><thead><tr><th></th>${measures.map(k => `<th scope="col">${esc(label(k, dataset))}</th>`).join("")}</tr></thead><tbody>${line("<b>Your method</b>", all)}${cases.map(pair => line(esc(pair), rows[pair])).join("")}</tbody></table>`;
+    const average = of => Object.fromEntries(measures.map(k => [k, mean(of.map(row => row[k]).filter(Number.isFinite))])), each = Object.values(rows);
+    const written = Object.entries(set.truth.labels).filter(([id]) => each.some(row => row.structures[id])), head = measures.map(k => label(k, dataset));
+    const csv = csvText([["case", "structure", ...head], ...cases.flatMap(pair => [["mean", rows[pair]], ...written.map(([id, text]) => [text, rows[pair].structures[id]])]
+      .filter(([, row]) => row).map(([text, row]) => [pair, text, ...measures.map(k => row[k] === null ? null : +row[k].toFixed(5))]))]);
+    table.innerHTML = `<table><thead><tr><th></th>${head.map(text => `<th scope="col">${esc(text)}</th>`).join("")}</tr></thead><tbody>${line("<b>Your method</b>", average(each))}${written.length < 2 ? "" : written.map(([id, text]) =>
+      line(esc(text.replaceAll("_", " ")), average(each.map(row => row.structures[id]).filter(Boolean)))).join("")}${cases.map(pair => line(esc(pair), rows[pair])).join("")}</tbody></table>`;
     const lacking = set.development.length - cases.length;
     state.textContent = [`Scored on ${inWords(cases.length, "development case")}: the leaderboard is on the test cases.`, lacking ? `${inWords(lacking, "case")} without a result.` : "", strange.length ? `Not read: ${strange.join(", ")}.` : ""].filter(Boolean).join(" ");
+    state.insertAdjacentHTML("beforeend", ` <a download="${esc(dataset)}.csv" href="${URL.createObjectURL(new Blob([csv], {type: "text/csv"}))}">Save the scores, .csv</a>`);
   } catch (error) { state.textContent = `Not scored: ${failed(error)}.`; }
   input.disabled = false;
 }
 
 // A dataset's own case given to a method at work in the page (the run window): the datasets it applies to, and of the one
-// chosen the development and the test cases.
-const casesFor = dataset => `<option value="">Choose a ${NOUN[SETS[dataset].task]}</option>` + [["Development", SETS[dataset].development], ["Test", SETS[dataset].cases]].map(([text, cases]) => cases?.length
+// chosen the test and the development cases.
+const casesFor = dataset => !dataset ? "" : `<option value="">Choose a ${NOUN[SETS[dataset].task]}</option>` + [["Test", SETS[dataset].cases], ["Development", SETS[dataset].development]].map(([text, cases]) => cases?.length
   ? `<optgroup label="${text}">${cases.map(pair => `<option value="${esc(pair)}">${esc(pair)}</option>`).join("")}</optgroup>` : "").join("");
 const runsOn = (dataset, method) => RUNS && D.edge.includes(base(method)) && (SETS[dataset].applicable.includes(method) || linesOf(SETS[dataset]).some(line => line.method === method));
 function caseChoice(method) {
   const on = ORDER.filter(d => runsOn(d, method));
-  return on.length ? `<div class="try"><b>A case of the benchmark</b><select data-try="dataset" aria-label="Dataset">${on.map(d => `<option value="${esc(d)}">${esc(SETS[d].title)}</option>`).join("")}</select>
-    <select data-try="case" aria-label="Case">${casesFor(on[0])}</select><small role="status"></small></div>` : "";
+  return on.length ? `<div class="try"><b>A case of the benchmark</b><select data-try="dataset" aria-label="Dataset">${on.length > 1 ? `<option value="">Choose a dataset</option>` : ""}${on.map(d => `<option value="${esc(d)}">${esc(SETS[d].title)}</option>`).join("")}</select>
+    <select data-try="case" aria-label="Case">${casesFor(on.length > 1 ? "" : on[0])}</select><small role="status"></small></div>` : "";
 }
 // The run window on a case and a method the viewer shows.
 function runOn(dataset, pair, method) {
   inWindow(known(method), method);
   const [sets, cases] = pick("over").querySelectorAll(".run:not([hidden]) [data-try]");
+  sets.disabled = cases.disabled = true;  // the viewer under it chooses
   sets.value = dataset;
   cases.innerHTML = casesFor(dataset);
   cases.value = pair;
   cases.dispatchEvent(new Event("change", {bubbles: true}));
+}
+// Landmarks of the corpus (x,y,z a line, LPS) as the fiducial file KonfAI reads; a 2D point has z = 0.
+const fiducials = (text, name) => new File([`# Markups fiducial file version = 4.6\n# CoordinateSystem = LPS\n# columns = id,x,y,z\n${text.trim().split("\n").map((line, i) => {
+  const [x, y, z = 0] = line.split(","); return `F-${i + 1},${x},${y},${z}`; }).join("\n")}\n`], name);
+// A case's truth in the order an app's evaluation takes it: the labels under the app's own values, then the region scored.
+async function truthOf(dataset, pair, method) {
+  const set = SETS[dataset], {corpus} = HF(dataset), files = caseFiles(dataset, pair), region = path => path && readStore(corpus, path, [], WHOLE);
+  if (set.task === "registration") return Promise.all(Object.entries(CASE_FILES.registration).slice(2).map(async ([file, key]) => {
+    if (!hasFile(dataset, file)) return null;
+    if (key.startsWith("points")) return fetch(corpus + files[key]).then(async reply => reply.ok ? fiducials(await reply.text(), `${file}.fcsv`) : null);
+    const image = await readWhole(dataset, pair, file);
+    return image && asFile(image, `${file}.nii`);
+  }));
+  if (set.task === "synthesis") {
+    const [target, mask] = await Promise.all([readWhole(dataset, pair, "target", null), region(files.mask)]);
+    return [asFile(target, "target.nii"), mask && asFile(mask, "mask.nii")];
+  }
+  const to = set.matched?.[base(method)] ?? {};
+  if (!Object.keys(to).length) return null;  // the app names none of its structures as the dataset does
+  const [labels, ignored] = await Promise.all([readWhole(dataset, pair, "labels"), region(files.ignore)]);
+  return [asFile({...labels, data: Int32Array.from(labels.data, v => to[v] ?? 0)}, "labels.nii"), ignored && asFile({...ignored, data: ignored.data.map(v => v ? 0 : 1)}, "scored.nii")];
 }
 // The case chosen, whole, its images in the order the app takes them, of its channels those the method reads.
 async function tryCase(select) {
@@ -136,12 +174,18 @@ async function tryCase(select) {
   if (!pair) return;
   const set = SETS[dataset], have = set.channels, want = have && factsOf(box.dataset.config).channels, current = () => box.querySelector("[data-try=case]").value === pair;
   state.textContent = `Reading ${pair} from Hugging Face…`;
-  const [images] = await Promise.all([Promise.all((set.task === "registration" ? ["fixed", "moving"] : ["image"]).map(file => readWhole(dataset, pair, file, null))), loaded()]);
+  const app = box.querySelector("konfai-app"), scored = set.development?.includes(pair) && !app.hasAttribute("prompts");
+  const [images, truth] = await Promise.all([Promise.all((set.task === "registration" ? ["fixed", "moving"] : ["image"]).map(file => readWhole(dataset, pair, file, null))), scored && truthOf(dataset, pair, box.dataset.config), loaded()]);
   if (!current()) return;  // another was chosen meanwhile
   if (images.some(image => !image)) throw new Error("this case is not on Hugging Face");
   const read = image => { const size = image.data.length / image.components, of = want.map(name => have.indexOf(name) * size), data = new image.data.constructor(size * of.length);
     of.forEach((from, at) => data.set(image.data.subarray(from, from + size), at * size));
     return {...image, data, components: of.length}; };
-  box.querySelector("konfai-app").case = {inputs: images.map((image, i) => asFile(want ? read(image) : image, ["image.nii", "moving.nii"][i])), name: `${set.title}, ${pair}`};
+  // an image given after it is not this case: its truth goes, and its name
+  box.given?.abort();
+  const {signal} = box.given = new AbortController();
+  app.addEventListener("case", () => app.inference.addEventListener("inputs", () => { scoring(app, false); app.references = {}; box.querySelector("[data-try=case]").value = ""; }, {once: true, signal}), {once: true, signal});
+  scoring(app, truth);
+  app.case = {inputs: images.map((image, i) => asFile(want ? read(image) : image, ["image.nii", "moving.nii"][i])), references: truth || [], name: `${set.title}, ${pair}`};
   state.textContent = "";
 }

@@ -141,8 +141,7 @@ const runBox = (name, config, over = false) => {
   const configs = configurations(name), [, method] = configs.find(([, m]) => m === config) ?? configs[0];
   const info = about(name), app = appOf(method), said = factsOf(method), asked = said.protocols ?? [], [repo, folder] = app.ref.split(":");
   const here = D.edge.includes(app.ref), box = body => `<section class="run"${over ? "" : ` id="run"`} data-method="${esc(name)}" data-config="${esc(method)}">${body}</section>`;
-  if (over) return box(`<header class="who"><h2 tabindex="-1" autofocus>${esc(named(appAt(name))[0])}</h2>${asked.length ? "" : `<div class="uses" role="group" aria-label="Task">${
-    [["inference", "Inference"], ["evaluation", "Evaluation"]].map(([use, text], i) => `<button type="button" data-use="${use}" aria-pressed="${!i}">${text}</button>`).join("")}</div>`}</header>${inBrowser(name, method)}`);
+  if (over) return box(`<header class="who"><h2 tabindex="-1" autofocus>${esc(named(appAt(name))[0])}</h2></header>${inBrowser(name, method)}`);
   // the presets its app.json offers: ways to run the app, each a list of settings it applies
   const presets = configs.length > 1 ? `<select class="which" aria-label="Preset" data-script>${configs.map(([text, m]) => `<option value="${esc(m)}"${m === method ? " selected" : ""}>${esc(text)}</option>`).join("")}</select>` : "";
   const processor = text => app.command.includes("--gpu") ? `<p class="small">Without an NVIDIA GPU, leave out <code>${text}</code>.</p>` : "";

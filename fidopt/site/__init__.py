@@ -47,7 +47,7 @@ import huggingface_hub
 
 from .. import __version__
 from ..boards import published, tables
-from ..corpus import truth, LEADERBOARDS, admitted, archived, common, dataset_file, datasets, descriptor, licenses, restriction, slug, task, tracks
+from ..corpus import structures, truth, LEADERBOARDS, admitted, archived, common, dataset_file, datasets, descriptor, licenses, restriction, slug, task, tracks
 from ..run import applies, method_info, methods, refusal, split
 from ..run.prompted import PROTOCOLS, protocols
 from . import api, as_markdown
@@ -146,6 +146,11 @@ def data() -> dict:
         read = [{**r, "case": folders[r["case"]]} for r in remarks if r["dataset"] == name and r["case"] in folders and not (r["truth"] and any(v["date"] >= r["date"] for v in truth.versions(info)))]
         if read:
             sets[name]["scout"] = [{k: v for k, v in r.items() if k != "dataset"} for r in read]
+        if task(info) == "segmentation" and (labels := info.get("truth", {}).get("labels")):
+            # each truth id under the id the app gives that structure, for a case's truth given to it in the page: a
+            # structure the app writes as several ids is left out, the truth holds it as one
+            sets[name]["matched"] = {app: {i: ids[0] for i, ids in structures.match(labels, terms).items() if len(ids) == 1}
+                                     for app in {split(m)[0] for m in sets[name]["applicable"]} if (terms := method_info(app).get("labels"))}
         if info.get("alignment", "provider") != "provider" and (n := tables.redone(name, info["cases"])):
             sets[name]["redone"] = n
         # the board of each protocol prompted methods ran under on it (prompted.py): their lines, never the board's

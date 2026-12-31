@@ -66,10 +66,13 @@ const narrowed = (datasets, words) => { const holding = say => datasets.filter(d
   return [d => wordsOf(d, SETS[d].task === "segmentation"), wordsOf, d => wordsOf(d) + toldOf(d)].reduce((found, say) => found.length ? found : holding(say), []); };
 // The challenges a gallery shows: those its filter keeps (held by the search's box) that hold every word typed.
 const shownBy = input => narrowed(input.dataset.list.split("+").filter(Boolean), typed(input.value));
+// The datasets a search would have found on the research board, said beside the official one's.
+const besides = (task, words) => { const kept = RESEARCH || !words.length ? [] : narrowed(Object.keys(SETS).filter(d => SETS[d].task === task && SETS[d].cases.length && !SETS[d].admitted), words);
+  return !kept.length ? "" : `<p class="small">Not on this board, for their license or until they are accepted: ${series([...kept.slice(0, 6).map(d => setLink(d)), ...kept.length > 6 ? [`${kept.length - 6} more`] : []])}.</p>`; };
 // How many challenges a gallery shows, and the link that ranks them together where a filter
 // leaves a few.
-const shownLine = (task, list, filtered, on = list.filter(d => ranked(d).some(l => l.method !== "identity")).length) => `<div class="shown" id="shown"><p><b>${list.length}</b> challenge${list.length === 1 ? "" : "s"} shown${on < list.length ? `, <b>${on}</b> with a method ranked` : ""}</p>`
-  + (filtered && compared(unmixed(list)) && list.length <= TOGETHER ? `<a class="btn" href="#/${task}/together/${esc(unmixed(list).join("+"))}">Rank ${list.length > unmixed(list).length ? `${unmixed(list).length} of them` : `these ${list.length} datasets`} together</a>${list.length > unmixed(list).length ? ` <span class="small">Left out: ${series(list.filter(apartOf).map(d => esc(SETS[d].title)))}, ranked apart.</span>` : ""}` : "") + `</div>`;
+const shownLine = (task, list, filtered, words, on = list.filter(d => ranked(d).some(l => l.method !== "identity")).length) => `<div class="shown" id="shown"><p><b>${list.length}</b> challenge${list.length === 1 ? "" : "s"} shown${on < list.length ? `, <b>${on}</b> with a method ranked` : ""}</p>`
+  + (filtered && compared(unmixed(list)) && list.length <= TOGETHER ? `<a class="btn" href="#/${task}/together/${esc(unmixed(list).join("+"))}">Rank ${list.length > unmixed(list).length ? `${unmixed(list).length} of them` : `these ${list.length} datasets`} together</a>${list.length > unmixed(list).length ? ` <span class="small">Left out: ${series(list.filter(apartOf).map(d => esc(SETS[d].title)))}, ranked apart.</span>` : ""}` : "") + besides(task, words) + `</div>`;
 // The bar of the challenges ticked (PICKED), fixed at the bottom of the screen while there is one: how many, the way to
 // rank them together from two of them, and Clear. app.js draws it again at each tick.
 const tray = task => { const picked = [...PICKED].filter(d => SETS[d]?.task === task), n = picked.length, ok = n >= 2 && n <= TOGETHER;
@@ -97,7 +100,7 @@ function taskPage(task, name, encoded, said) {
   return banner("", `${TASKS[task]} leaderboards${onBoard()}`, `${esc(ASKS[task])} One leaderboard a dataset.`,
       taskTabs(task, undefined, t => matching(t, {}).length))
     + `<div class="wrap">${browse("challenges", named, choice, facets, link, next => matching(task, next).length,
-        shownLine(task, list, filtered) + gallery(task, all, words), `<p class="small">${PICTURED[task]}</p><p class="small" data-script>Tick two or more challenges to rank the methods over them together. ${howToRead()}</p>${boardLink(link(choice))}`)}</div>`
+        shownLine(task, list, filtered, words) + gallery(task, all, words), `<p class="small">${PICTURED[task]}</p><p class="small" data-script>Tick two or more challenges to rank the methods over them together. ${howToRead()}</p>${boardLink(link(choice))}`)}</div>`
     + tray(task);
 }
 

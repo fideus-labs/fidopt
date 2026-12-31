@@ -725,7 +725,7 @@ function saveAs(app) {
   row.onclick = async ({target}) => {
     const {ext} = target.dataset;
     if ("score" in target.dataset) {
-      useAs(box, "evaluation");
+      scoring(app, true);
       target.hidden = true;
       return app.evaluation.scrollIntoView({block: "center", behavior: "smooth"});
     }
@@ -737,7 +737,7 @@ function saveAs(app) {
   app.saving.after(row);
   app.saving.textContent = "All files";
   row.lastChild.before(app.saving);
-  new MutationObserver(() => { row.hidden = !app.ran; row.firstChild.hidden = !box.querySelector("[data-use=inference][aria-pressed=true]"); }).observe(app.saving, {attributes: true});  // set with each result
+  new MutationObserver(() => { row.hidden = !app.ran; row.firstChild.hidden = app.hasAttribute("prompts") || app.getAttribute("chain") !== "inference"; }).observe(app.saving, {attributes: true});  // set with each result
 }
 // What the page downloads to run the app, said before an image is given: its graph and its models.
 async function weigh(box) {

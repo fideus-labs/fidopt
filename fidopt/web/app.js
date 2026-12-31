@@ -209,7 +209,7 @@ document.addEventListener("input", event => {
   for (const card of document.querySelectorAll("#page .challenge")) card.hidden = !list.includes(card.dataset.dataset);
   const at = (path, board) => galleryLink(task, path.split("/")[3]?.split("+") ?? [], words) + (board ? `?${board}` : "");
   for (const a of document.querySelectorAll("#filters a, #page .browse .under a")) a.setAttribute("href", at(...a.getAttribute("href").split("?")));
-  pick("shown").outerHTML = shownLine(task, list, words.length > 0 || values.split("+").some(v => v !== "all"));
+  pick("shown").outerHTML = shownLine(task, list, words.length > 0 || values.split("+").some(v => v !== "all"), words);
   history.replaceState(null, "", at(`#/${task}/filter/${values}`, location.hash.split("?")[1]));
   drawn = "";  // the address moved without the router: the next one draws its page
 });
@@ -244,6 +244,7 @@ function inWindow(name, config) {
     other.remove();
   }
   box.hidden = false;
+  for (const select of box.querySelectorAll("[data-try]")) select.disabled = false;
   if (!box.isConnected) {
     over.append(box);
     edge(box.querySelector(".edge")).catch(error => { box.querySelector("[data-edge-line]").textContent = failed(error); });
@@ -261,19 +262,13 @@ document.addEventListener("change", event => {
   box.replaceWith(next);
   next.querySelector(".which").focus();
 });
-const useAs = (box, use) => {
-  const app = box.querySelector("konfai-app"), buttons = box.querySelectorAll("[data-use]");
-  if (!app || app.running || !buttons.length) return;
-  for (const button of buttons) button.setAttribute("aria-pressed", button.dataset.use === use);
-  app.setAttribute("chain", use === "evaluation" ? "inference evaluation" : "inference");
-};
+const scoring = (app, on) => app.setAttribute("chain", on ? "inference evaluation" : "inference");  // is what it writes scored too
 document.addEventListener("click", event => { const {to} = event.target.closest?.("a[data-to]")?.dataset ?? {}; if (to) LINKED[known(to)] = to; }, true);  // from a ranking: its line's preset
 document.addEventListener("click", event => {
-  const pressed = event.target.closest("[data-here], .run [data-use]"), box = pressed && (pressed.closest(".run") ?? pick("run"));
+  const pressed = event.target.closest("[data-here]"), box = pressed && (pressed.closest(".run") ?? pick("run"));
   if (!box || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
-  if (pressed.dataset.use) useAs(box, pressed.dataset.use);
-  else inWindow(box.dataset.method, box.dataset.config);
+  inWindow(box.dataset.method, box.dataset.config);
 });
 document.addEventListener("change", event => {  // a case of the benchmark, in the run window
   const {target} = event, box = target.dataset?.try && target.closest(".try");

@@ -66,10 +66,10 @@ const why = (d, l) => { const other = SETS[d].board.find(o => o !== l && o.metho
   return cause(d, l) || (other?.rank != null ? "another run of it is ranked" : other && cause(d, other)) || "no score on the measure ranked"; };
 const notRanked = (items, open = false) => !items.length ? "" : fold(`${items.length} method${items.length > 1 ? "s" : ""} not ranked here`, list(items), open);
 
-// The methods that apply to a dataset and have no line on it, an app's settings under its one name.
+// The methods that apply to a dataset and have no line on it, an app's settings under its one name; of one that ran, the setting left.
 function notRunYet(name) {
   const {board, applicable} = SETS[name], apps = Map.groupBy(applicable.filter(m => !board.some(l => l.method.replace(/@[^:]*:/, ":") === m)), base);
-  return !apps.size ? "" : `<p class="small">No result here yet: ${series([...apps].map(([app, runs]) => methodLink(app, name, false) + (runs.length > 1 ? ` (${runs.length} settings)` : "")))}.</p>`;
+  return !apps.size ? "" : `<p class="small">No result here yet: ${series([...apps].map(([app, runs]) => methodLink(app, name, false) + (runs.length > 1 ? ` (${runs.length} settings)` : board.some(l => base(l.method) === app) ? ` (${esc(runs[0].split("#")[1] ?? "default")})` : "")))}.</p>`;
 }
 
 // Who leads a ranking, in a sentence: the lines in first place and, on one dataset, those the test does not tell from
@@ -117,9 +117,9 @@ const csvLink = datasets => `<button class="chip" type="button" data-script data
 function csvOf(datasets) {
   const cost = Object.keys(COSTS), measures = Object.keys(METRIC).filter(k => !cost.includes(k) && datasets.some(d => SETS[d].board.some(l => l[k] != null)));
   const rows = datasets.flatMap(d => SETS[d].board.map(l => [d, l.method, l.version, l.machine, l.date, l.cases, l.of, place(SETS[d].board, l), ...[...measures, ...cost].map(k => l[k])]));
-  return [["dataset", "method", "version", "machine", "date", "cases", "of", "place", ...measures, ...cost], ...rows]
-    .map(row => row.map(v => /[",\n]/.test(v ?? "") ? `"${String(v).replaceAll('"', '""')}"` : v ?? "").join(",")).join("\n") + "\n";
+  return csvText([["dataset", "method", "version", "machine", "date", "cases", "of", "place", ...measures, ...cost], ...rows]);
 }
+const csvText = rows => rows.map(row => row.map(v => /[",\n]/.test(v ?? "") ? `"${String(v).replaceAll('"', '""')}"` : v ?? "").join(",")).join("\n") + "\n";
 
 // A problem on several datasets: each method's mean rank and its score on each; while no method has run on every
 // dataset, a provisional order: the methods that cover the most datasets first, then by their mean place on those.
@@ -361,7 +361,7 @@ function pairTable(name, key) {
   const got = pair => { const all = rows.map(l => l.rows[pair]?.[key]).filter(v => v != null); return all.length ? better * all.reduce((a, b) => a + b, 0) / all.length : Infinity; };
   const hardest = set.cases.map((pair, i) => [pair, i + 1, got(pair)]).sort((a, b) => a[2] - b[2] || a[1] - b[1]);
   return scroll(`<thead><tr><th>${esc(label(key, name))}</th>${hardest.map(([pair, n]) => `<th class="n" title="${esc(pair)}">${n}</th>`).join("")}</tr></thead><tbody>`
-    + rows.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method, name)}${unopen(l.restriction)}</td>${hardest.map(([pair]) => cell(l, pair)).join("")}</tr>`).join("")
+    + rows.map(l => `<tr class="${l.method === "identity" ? "ref" : ""}"><td class="name">${methodLink(l.method, name)}${unopen(l.restriction)}${l.rank == null && l.method !== "identity" ? tag("not ranked", "", why(name, l)) : ""}</td>${hardest.map(([pair]) => cell(l, pair)).join("")}</tr>`).join("")
     + `</tbody>`, "heat");
 }
 
