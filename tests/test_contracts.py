@@ -425,6 +425,11 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         cli.main()  # the method may have changed: its development cases run again
         zero = {row["case"]: row["dice"] for row in rows}
         assert {row["case"]: row["dice"] for row in json.loads(own.read_text())} == zero
+        kept = dev / "results" / "none" / "identity" / "Reg.json"  # nor is the zero field's own run a score kept from an older scorer
+        kept.write_text(json.dumps([{**row, "dice": -1.0} for row in rows]))
+        monkeypatch.setattr(sys, "argv", ["fidopt", "run", "identity", "Reg", "--dev", "--gpu", "cpu"])
+        cli.main()
+        assert {row["case"]: row["dice"] for row in json.loads(kept.read_text())} == zero
         # refused: a dataset with no development case, a test case run as a development one, and settings, which are
         # an app's, on development cases
         for argv in (["zero", "Empty", "--dev", "--machine", "m"], ["zero", "Reg", "--case", "t1", "--dev", "--machine", "m"],

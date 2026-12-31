@@ -40,11 +40,11 @@ def gpu_name(text: str) -> str:
     raise argparse.ArgumentTypeError(f"{text!r}: a GPU's index (0, 1, ...; nvidia-smi -L numbers them) or cpu")
 
 
-def on_development(dataset: str, wanted: list[str] | None = None, gpu: str = "cpu") -> list[str]:
+def on_development(dataset: str, wanted: list[str] | None = None, gpu: str = "cpu", zero: bool = True) -> list[str]:
     """Point the corpus and the results at the dataset's development cases and return them, or those of them
     ``wanted``: scored apart from the benchmark's rows, no result image sent to the site, and
     ``identity``, the reference a registration's or a synthesis's lines are ranked against, scored first (on ``gpu``)
-    where this version of fidopt has not."""
+    where this version of fidopt has not (unless ``zero`` is false: it is what is about to run)."""
     from .run import run
     os.environ["FIDOPT_RESULTS"] = str(corpus.development_results())
     os.environ.pop("FIDOPT_RESULT_IMAGES", None)
@@ -54,7 +54,7 @@ def on_development(dataset: str, wanted: list[str] | None = None, gpu: str = "cp
     if outside := sorted(set(wanted or []) - set(cases)):
         raise SystemExit(f"not development cases of {dataset}: {', '.join(outside)}; its own are {', '.join(cases[:3])}{' ...' * (len(cases) > 3)}")
     cases = wanted or cases
-    if corpus.task(corpus.descriptor(dataset)) != "segmentation":  # scored again by another version of fidopt only, a case at a time
+    if zero and corpus.task(corpus.descriptor(dataset)) != "segmentation":  # scored again by another version of fidopt only, a case at a time
         kept = corpus.results() / "none" / "identity" / f"{dataset}.json"
         fresh = kept.exists() and all(r.get("fidopt") == __version__ for r in corpus.written(kept) if r["case"] in cases)
         run("identity", dataset, cases, gpu, "none", 0, again=not fresh)  # it launches nothing: no timeout
@@ -497,7 +497,7 @@ def main() -> None:
             raise SystemExit(f"{a.method} does not apply to {a.dataset}: {why}")
         if a.dev and a.method != "identity" and not container():  # before the zero field is scored
             ready(command(a.method)[0])
-        cases = on_development(a.dataset, a.case, a.gpu) if a.dev else a.case
+        cases = on_development(a.dataset, a.case, a.gpu, a.method != "identity") if a.dev else a.case
         if not a.dev:
             corpus.warn_exposed(a.dataset)
         from .run import NothingRecorded
@@ -507,7 +507,7 @@ def main() -> None:
             under = f"{protocol}: " if protocol else ""
             try:  # a development run scores the method as it is now
                 rows, lost = run(a.method, a.dataset, cases, a.gpu, "none" if a.method == "identity" else a.machine, a.timeout,
-                                 again=a.dev and a.method != "identity", protocol=protocol)  # identity: on_development ran it
+                                 again=a.dev, protocol=protocol)
                 if lost:
                     stops.append(under + lost)
                 if not a.dev:

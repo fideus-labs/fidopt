@@ -432,6 +432,10 @@ def test_what_scout_found_is_on_the_truth_it_blames_and_on_the_method_it_blames(
     assert f'href="#/dataset/{name}/truth"' in pages["contribute"]
 
 
+def test_the_page_never_says_a_shown_measure_is_ranked():
+    assert set(re.findall(r'"([a-z_0-9]+)"', (WEB / "model.js").read_text().split("const SHOWN")[1].split(";")[0])) == set(tables.SHOWN)
+
+
 def test_no_script_takes_the_name_of_another_s_function():
     """The scripts are joined in one: a function defined twice would silently replace the first."""
     names = re.findall(r"^(?:async )?function (\w+)", "\n".join((WEB / name).read_text() for name in SCRIPTS), re.M)

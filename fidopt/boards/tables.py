@@ -30,8 +30,7 @@ METRICS = {"dice": ("Dice", 1), "sdice": ("Surface Dice", 1),
            "mae": ("MAE", -1), "psnr": ("PSNR dB", 1), "ssim": ("SSIM", 1)}
 #: Shown on the boards, never ranked: rTRE, the TRE over a length; the anatomy segmented on a synthetic image, against a
 #: program's reading of the real one.
-ORGANS = {"seg_dice": ("Anatomy Dice", 1), "seg_hd95": ("Anatomy HD95 mm", -1)}
-SHOWN = {"rtre", *ORGANS}
+SHOWN = {"rtre": ("rTRE", -1), "seg_dice": ("Anatomy Dice", 1), "seg_hd95": ("Anatomy HD95 mm", -1)}
 #: The measure a dataset is read by, as the site takes it: the first of these its board ranks
 MAIN = ("dice_auc", "dice", "tre", "hd95", "mae", "psnr", "ssim")
 
@@ -362,7 +361,7 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     if not lines:  # a header with nothing under it says nothing
         print(f"\n{dataset}: no {'development ' if dev else ''}rows yet: fidopt run <method> {dataset}{' --dev' if dev else ''}")
         return
-    shown = METRICS | ORGANS
+    shown = METRICS | SHOWN
     columns = [m for m in shown if any(m in v for _, v in lines)]
     unit = info.get("unit", "mm")
     cases = development_cases(dataset) if dev else info["cases"]

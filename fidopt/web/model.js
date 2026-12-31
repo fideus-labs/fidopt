@@ -51,8 +51,9 @@ const METRIC = {
   seg_dice: {name: "Anatomy Dice", better: 1, digits: 3, unit: ""},
   seg_hd95: {name: "Anatomy HD95", better: -1, digits: 2, unit: "mm"},
 };
-// Shown, never ranked: rTRE, a TRE over a length; the anatomy of a synthetic image, against a program's reading.
-const SHOWN = new Set(["rtre", "seg_dice", "seg_hd95"]);
+// Shown, never ranked, and why.
+const SHOWN = new Map([["rtre", "it is the TRE again, over a length"],
+  ...["seg_dice", "seg_hd95"].map(k => [k, "its reference is a program's reading of the real image"])]);
 // What each measure says, for a legend of the measures a page shows.
 const MEANS = {
   dice: "<b>Dice</b>: how much the organ contours overlap, 1 is perfect.",
