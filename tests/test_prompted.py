@@ -301,7 +301,7 @@ def test_a_session_that_puts_a_link_in_place_of_its_folder_reads_and_deletes_not
     assert row["error"].startswith("step 0: no mask at step0.nii") and (elsewhere / "step0.nii").exists()
 
 
-def test_a_step_that_times_out_stops_the_session_and_fails_its_case_steps_not_the_next_case(stand_in):
+def test_a_step_that_times_out_stops_the_session_and_fails_its_case_steps_not_the_next_case(stand_in, monkeypatch):
     case, scratch = stand_in
     script = scratch.parent / "stand_in" / "stand_in.py"
     script.write_text(script.read_text().replace("for line in sys.stdin:\n", "import time\nfor line in sys.stdin:\n    time.sleep(3)\n"))
@@ -310,6 +310,10 @@ def test_a_step_that_times_out_stops_the_session_and_fails_its_case_steps_not_th
     prompted._started("stand_in", case.dataset, "cpu", 60, scratch / ".session")  # its start has its own limit, which a busy machine would pass
     row, final = scored("stand_in", case, work, 1, "box")
     assert row["error"].startswith("step 0: no answer after") and row["dice_steps"] == [0.0] * (prompted.CORRECTIONS + 1)
+    # a limit of the method only once it had the hour of a case
+    monkeypatch.setattr(prompted, "TIMEOUT", 1)
+    (scratch / "late").mkdir()
+    assert scored("stand_in", case, scratch / "late", 1, "box")[0]["error"].startswith("out of time: step 0: no answer after")
     assert not sitk.GetArrayFromImage(final).any()  # the map of a case that stopped is empty
 
 

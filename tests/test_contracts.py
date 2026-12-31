@@ -1464,7 +1464,8 @@ def test_a_download_stopped_before_its_end_gives_no_case(monkeypatch, tmp_path):
 def test_a_killed_run_is_not_said_to_be_out_of_time(tmp_path):
     log = tmp_path / "log"
     why = lambda code: run._failed({}, code, log, 0.2, "field", "DVF.mha")[0]["error"]  # noqa: E731
-    assert why(run.measure(["sleep", "5"], {}, log, 0.2)[0]).startswith("no field after")
+    assert why(run.measure(["sleep", "5"], {}, log, 0.2)[0]).startswith("no field after")  # not the hour a case has
+    assert run._failed({}, run.OVERTIME, log, run.TIMEOUT, "field", "DVF.mha")[0]["error"] == "out of time: no field after 3600 s"
     assert why(run.measure(["sh", "-c", "kill -9 $$"], {}, log, 5)[0]).startswith("killed, most likely for lack of memory")
     (tmp_path / "konfai-apps").write_text("#!/bin/sh\nkill -9 $$\n")  # killed under the runner, which says it as a shell does
     (tmp_path / "konfai-apps").chmod(0o755)

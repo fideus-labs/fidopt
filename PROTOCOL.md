@@ -303,8 +303,9 @@ missing submission:
 
 A run with no result on any case it was asked for records nothing: it says what failed, and the rows it had stay.
 
-A case the machine cannot hold, in GPU memory or in RAM, is a limit of the method, not an accident of the run. It is
-recorded, published and shown as failed, even when every case is one.
+A case the machine cannot hold, in GPU memory or in RAM, or that is not done in an hour (3,600 s, model loading
+included) is a limit of the method, not an accident of the run. It is recorded, published and shown as failed, even when
+every case is one.
 
 ### Time and memory
 
@@ -331,8 +332,8 @@ rows are published on Hugging Face, in the results repository of the dataset's l
 revision.
 
 - **A run's rows stay on its machine**, in `results/<machine>/<method>/<dataset>.json`, read over the published ones. A
-  maintainer's `fidopt publish` sends each whole line: no case missing, and none failed but those the
-  machine could not hold.
+  maintainer's `fidopt publish` sends each whole line: no case missing, and none failed but at a
+  [limit of the method](#a-failed-case).
 - **A row is stale** when its case was rebuilt since: it is on no board, `fidopt publish` refuses it, and the next
   `fidopt run` runs the case again.
 - **A row of an earlier version of its app** stays on the board until its case runs again.
@@ -484,7 +485,7 @@ Shown and not ranked:
 | Line | Why |
 |---|---|
 | that misses cases, or has a failed case with nothing to stand in for it | it is not whole |
-| that failed on every case | it has no result, and the site leaves it out, unless the machine could not hold them |
+| that failed on every case | it has no result, and the site leaves it out, unless each is past a [limit of the method](#a-failed-case) |
 | the zero field | it is the reference: its perfect smoothness would put it above methods that register |
 | whose main measure is the zero field's on every case | it is the zero field under another name |
 | whose mean main measure does not beat the zero field's (its Dice, or its TRE on a dataset without labels) | it would rank on the smoothness of a field that barely moves |

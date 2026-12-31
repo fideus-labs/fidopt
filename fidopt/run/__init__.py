@@ -14,7 +14,8 @@ comes as the provider delivers it, a color photograph one vector a pixel: a meth
 it itself, and one whose app.json does not name 2D in ``"dimensions"`` is not run on it.
 ``identity`` is the zero field, the "no registration" row.
 A large dataset (large.py) is given as any other, at full resolution, and its field may be on a coarser grid that covers
-the fixed image. An app the machine cannot hold, in GPU memory or in RAM, fails the case (published.LIMITS).
+the fixed image. An app the machine cannot hold, in GPU memory or in RAM, or still running after TIMEOUT, fails the case
+(published.LIMITS).
 
 Every pair of the corpus is rigidly aligned, by its provider or by the corpus itself (build.py): a method runs its
 deformable stage from there, and no linear stage is put in front of it. A dataset scored as a rigid registration
@@ -48,7 +49,7 @@ import psutil
 import SimpleITK as sitk
 from konfai.utils.errors import EXIT_OUT_OF_MEMORY, KonfAIError
 
-from .. import __version__, evaluation
+from .. import TIMEOUT, __version__, evaluation
 from ..boards import published
 from ..corpus import fields, large, store, truth, RESULTS, Case, builds, dataset_file, descriptor, development_results, label_map_flaw, present, results, settings, slug, task, written
 from . import previews, prompted
@@ -688,6 +689,16 @@ def _launch(method: str, inputs: list[str], work: Path, gpu: str, timeout: float
     return code, cost, log
 
 
+def limited(why: str, late: bool) -> str:
+    """An error, after the limit of the method it tells of (published.LIMITS), if any: its time once ``late``, the RAM or
+    the GPU's memory by its words."""
+    from konfai.utils.vram import device_out_of_memory  # torch with it
+    for limit, passed in ((published.TOO_LONG, late), (published.NO_RAM, REFUSED.search(why)), (published.TOO_LARGE, device_out_of_memory(why))):
+        if passed:
+            return f"{limit}: {why}"
+    return why
+
+
 def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output: str) -> tuple[dict, None]:
     """The cost of a run that returned nothing usable, and why: the timeout, or its log's first exception (the cause,
     which a wrapper's own error follows) and its last line."""
@@ -697,7 +708,7 @@ def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output:
     lines = lines[:next((i for i, line in enumerate(lines) if i and "its own error is printed above" in line), None)]
     raised = [line.strip() for line in lines if re.match(r"\s*[\w.]*(Error|Exception)\b", line)]
     tail = " | ".join(line[:200] for line in dict.fromkeys(raised[:1] + lines[-1:] if raised else lines[-3:]))  # each said from its start
-    reason = f"no {what} after {timeout:.0f} s" if code == OVERTIME else tail or f"exit {code}, no {output}"
+    reason = limited(f"no {what} after {timeout:.0f} s", timeout >= TIMEOUT) if code == OVERTIME else tail or f"exit {code}, no {output}"
     said = [line[line.index(published.TOO_LARGE):] for line in lines if f"{published.TOO_LARGE}: " in line]
     last = [line.strip() for line in lines[-20:]] if code not in (0, OVERTIME) else []  # its last words
     refused, full = ([line for line in last if found(line)] for found in (REFUSED.search, device_out_of_memory))

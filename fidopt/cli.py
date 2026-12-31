@@ -13,7 +13,7 @@ import sys
 import threading
 from pathlib import Path
 
-from . import __version__, corpus
+from . import TIMEOUT, __version__, corpus
 
 # --gpu defaults to the first GPU of CUDA_VISIBLE_DEVICES (a scheduler's), and to the CPU on a machine without an NVIDIA GPU
 # or in a shell that hid them (the variable set and empty, or -1)
@@ -284,7 +284,7 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--gpu", **ON_GPU)
     p.add_argument("--machine", default=os.environ.get("FIDOPT_MACHINE") or socket.gethostname(),  # a reference machine sets its card's name
                    help="results/<machine>/ (default: $FIDOPT_MACHINE, else this computer's hostname)")
-    p.add_argument("--timeout", type=seconds, default=3600, help="seconds a case may take (default: 3600)")
+    p.add_argument("--timeout", type=seconds, default=TIMEOUT, help=f"seconds a case may take (default: {TIMEOUT}, the protocol's)")
     p.add_argument("--dev", action="store_true",
                    help="the development cases instead, as often as needed: the rows go to $FIDOPT_DATA/results/, "
                         "never among the benchmark's, and the development board is printed")

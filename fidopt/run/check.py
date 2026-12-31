@@ -25,7 +25,7 @@ import SimpleITK as sitk
 from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 
-from .. import evaluation
+from .. import TIMEOUT, evaluation
 from ..boards.tables import covered
 from ..corpus import fields, store, RESULTS, Case, datasets, descriptor, license_name, present, restriction, slug, task
 from ..corpus.lint import method as flaws
@@ -173,9 +173,9 @@ def convention(method: str, gpu: str, dimension: int) -> str:
             shutil.rmtree(work, ignore_errors=True)
             work.mkdir()
             code, cost, log = _launch(method, [f"{tmp}/fixed.nii.gz", f"{tmp}/moving.nii.gz", str(work), "mr", "mr", *masks],
-                                      work, gpu, 3600)
+                                      work, gpu, TIMEOUT)
             if code or not (work / "DVF.mha").exists():
-                print(f"{method}, {dimension}D, {name}: {_failed(cost, code, log, 3600, 'field', 'DVF.mha')[0]['error']}{kept_log(tmp, method)}")
+                print(f"{method}, {dimension}D, {name}: {_failed(cost, code, log, TIMEOUT, 'field', 'DVF.mha')[0]['error']}{kept_log(tmp, method)}")
                 return "FAILED"
             try:
                 field = fields.read(work / "DVF.mha", fixed)
@@ -212,7 +212,7 @@ def produced(method: str, case: Case, tmp: str, gpu: str) -> sitk.Image | None:
     """The method's result on a case, as a run makes it; when it gives none, why and where its log is, and None."""
     info = descriptor(case.dataset)
     os.mkdir(f"{tmp}/out")
-    cost, result = of(info).produce(method, case, Path(tmp) / "out", gpu, 3600)
+    cost, result = of(info).produce(method, case, Path(tmp) / "out", gpu, TIMEOUT)
     if result is None:
         print(f"{method} gave no {RESULTS[task(info)]}: {cost['error']}{kept_log(tmp, method)}\nFAILED")
     return result
@@ -269,7 +269,7 @@ def check_prompted_on(method: str, case: Case, gpu: str = "cpu") -> bool:
         with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
             work = Path(tmp) / "work"
             work.mkdir()
-            row, _ = prompted.produce(method, case, work, gpu, 3600, protocol)
+            row, _ = prompted.produce(method, case, work, gpu, TIMEOUT, protocol)
             if (work / "SEG.nii.gz").exists():
                 row |= prompted.evaluate(case.dataset, {case: work / "SEG.nii.gz"}, gpu)[0][case.name]
         prompted.close()
