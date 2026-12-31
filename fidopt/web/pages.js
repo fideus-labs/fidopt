@@ -278,10 +278,10 @@ const pages = {
     const standing = lines.map(([d, l]) => [d, l, ranked(d)]).sort((a, b) => (place(a[2], a[1]) ?? Infinity) - (place(b[2], b[1]) ?? Infinity));
     // a line's row: its dataset (and preset), then these cells, then the time and the day it ran
     const lineRow = (d, l, cells) => `<tr class="${l.rank == null ? "off" : ""}"><td class="name">${setLink(d)}${l.cases < l.of ? tag(`${l.cases}/${noun(d, l.of)}`, "warn") : ""}</td>`
-      + `${several ? `<td>${esc(l.method.split("#")[1] ?? "Default")}</td>` : ""}${cells}<td class="n">${num(l.seconds, 0)}</td><td class="small">${esc(l.date)}</td></tr>`;
-    const lineHead = cells => `<thead><tr><th>Dataset</th>${several ? `<th>Preset</th>` : ""}${cells}<th class="n">Time s</th><th>Date</th></tr></thead>`;
+      + `${several ? `<td>${esc(l.method.split("#")[1] ?? "Default")}</td>` : ""}${cells}${costCells(l)}<td class="small">${esc(l.date)}</td></tr>`;
+    const lineHead = cells => `<thead><tr><th>Dataset</th>${several ? `<th>Preset</th>` : ""}${cells}${costHead}<th>Date</th></tr></thead>`;
     const row = ([d, l, ranks]) => { const key = mainMetric(d); return lineRow(d, l, ""
-      + `<td class="c">${heldPlace(ranks, l)}</td><td class="n">${l.rank == null ? `not ranked<small class="ci">${esc(why(d, l))}</small>` : `of ${ranks.length}`}</td>`
+      + `<td class="c">${heldPlace(ranks, l)}</td><td class="n">${l.rank == null ? `not ranked<small class="ci why">${esc(why(d, l))}</small>` : `of ${ranks.length}`}</td>`
       + `<td class="n">${shown(key, l[key])}</td><td class="small">${esc(label(key, d))} ${arrow(METRIC[key].better)}</td>`
       + (reg ? `<td class="n">${change(d, key, l[key])}</td><td class="n">${num(l.sdlogj, 3)}</td>` : "")); };
     // its lines on the boards of the prompted protocols: its place on each, among the lines ranked there

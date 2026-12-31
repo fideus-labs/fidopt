@@ -115,7 +115,7 @@ const datasetBoard = d => { const lines = ranked(d);
 // Every result of these datasets' boards as a table to keep: each number with its method's version, its machine and its date.
 const csvLink = datasets => `<button class="chip" type="button" data-script data-csv="${esc(datasets.join("+"))}">Save as CSV</button>`;
 function csvOf(datasets) {
-  const cost = ["seconds", "ram_mb", "vram_mb"], measures = Object.keys(METRIC).filter(k => !cost.includes(k) && datasets.some(d => SETS[d].board.some(l => l[k] != null)));
+  const cost = Object.keys(COSTS), measures = Object.keys(METRIC).filter(k => !cost.includes(k) && datasets.some(d => SETS[d].board.some(l => l[k] != null)));
   const rows = datasets.flatMap(d => SETS[d].board.map(l => [d, l.method, l.version, l.machine, l.date, l.cases, l.of, place(SETS[d].board, l), ...[...measures, ...cost].map(k => l[k])]));
   return [["dataset", "method", "version", "machine", "date", "cases", "of", "place", ...measures, ...cost], ...rows]
     .map(row => row.map(v => /[",\n]/.test(v ?? "") ? `"${String(v).replaceAll('"', '""')}"` : v ?? "").join(",")).join("\n") + "\n";
@@ -215,6 +215,10 @@ const FORMAT = {folds: v => num(100 * v, 2), seconds: v => num(v, 0), ram_mb: v 
 const formatted = (k, v) => v == null ? "" : (FORMAT[k] ?? (x => shown(k, x)))(v);
 // A value as a table's cell says it: a memory measured at none is left empty.
 const cellText = (k, v) => k.endsWith("_mb") && !v ? "" : formatted(k, v);
+// What a method took on its largest case, the same three columns on every table.
+const COSTS = {seconds: ["Time s"], ram_mb: ["RAM GB", "Peak RAM of the method's processes on its largest case"], vram_mb: ["GPU GB", "Peak GPU memory of the method's processes on its largest case"]};
+const costHead = Object.entries(COSTS).map(([k, [name, title]]) => `<th data-key="${k}" class="n"${title ? ` title="${title}"` : ""}>${name}</th>`).join("");
+const costCells = l => Object.keys(COSTS).map(k => `<td class="n">${cellText(k, l[k])}</td>`).join("");
 function bestOf(lines, keys) {  // a measure fidopt does not rank (folds, time, memory): lower is better
   return Object.fromEntries(keys.map(k => {
     const values = lines.map(l => l[k]).filter(v => v != null && (k !== "vram_mb" || v > 0));
@@ -238,15 +242,15 @@ function resultsTable(name, lines = SETS[name].board) {
   const machines = [...new Set(top.map(l => l.machine))], short = m => (D.machines[m]?.title ?? m).split(", ").slice(0, 2).join(", ");
   const days = top.map(l => l.date).filter(Boolean).sort();
   const smooth = reg ? ["sdlogj", "folds"] : [];  // a registration's regularity; a label map or an image has none
-  const top3 = bestOf(top, [main, ...others, ...smooth, ...(machines.length > 1 ? [] : ["seconds", "ram_mb", "vram_mb"])]);  // a cost compares on one machine
+  const top3 = bestOf(top, [main, ...others, ...smooth, ...(machines.length > 1 ? [] : Object.keys(COSTS))]);  // a cost compares on one machine
   const mark = (l, k) => top.includes(l) && isBest(top3, k, l) ? " best" : "";
 
   const head = byMachine => `<thead><tr class="grp"><th colspan="3"></th><th colspan="${1 + (reference ? 1 : 0) + others.length}">Accuracy</th>${reg ? `<th colspan="2">Smoothness</th>` : ""}`
     + `<th colspan="3">Cost</th>${byMachine ? `<th></th>` : ""}</tr><tr><th class="c" title="Place by the mean of the method's ranks">#</th><th>Images</th>`
     + `<th data-key="method">Method</th><th data-key="${main}" class="n">${esc(label(main, name))} ${arrow(METRIC[main].better)}</th>${reference ? `<th class="n" title="Against ${esc(title("identity", name).toLowerCase())}">Change</th>` : ""}`
     + others.map(k => `<th data-key="${k}" class="n">${esc(label(k, name))} ${arrow(METRIC[k].better)}${starred.includes(k) ? " *" : ""}</th>`).join("")
-    + (reg ? `<th data-key="sdlogj" class="n">SDlogJ ${arrow(-1)}</th><th data-key="folds" class="n">Folds %</th>` : "") + `<th data-key="seconds" class="n">Time s</th>`
-    + `<th data-key="ram_mb" class="n" title="Peak RAM of the method's processes on its largest case">RAM GB</th><th data-key="vram_mb" class="n" title="Peak GPU memory of the method's processes on its largest case">GPU GB</th>${byMachine ? `<th data-key="machine">Machine</th>` : ""}</tr></thead>`;
+    + (reg ? `<th data-key="sdlogj" class="n">SDlogJ ${arrow(-1)}</th><th data-key="folds" class="n">Folds %</th>` : "")
+    + `${costHead}${byMachine ? `<th data-key="machine">Machine</th>` : ""}</tr></thead>`;
   const tags = l => [
     l.cases < l.of && tag(`${l.cases}/${noun(name, l.of)}`, "warn"),
     l.tuned && tag("challenge settings", "", presetOf(l.method)?.summary),
@@ -263,7 +267,7 @@ function resultsTable(name, lines = SETS[name].board) {
       + `<td class="name">${methodLink(l.method, name, false)}${tags(l)}</td>`
       + `<td class="n${mark(l, main)}">${shown(main, l[main])}${ci(l, main)}</td>${reference ? `<td class="n">${identity ? "" : change(name, main, l[main])}</td>` : ""}`
       + others.map(k => `<td class="n${mark(l, k)}">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
-      + [...smooth, "seconds", "ram_mb", "vram_mb"].map(k => `<td class="n${mark(l, k)}">${cellText(k, l[k])}</td>`).join("")
+      + [...smooth, ...Object.keys(COSTS)].map(k => `<td class="n${mark(l, k)}">${cellText(k, l[k])}</td>`).join("")
       + (byMachine ? `<td class="small" title="${esc(D.machines[l.machine]?.title ?? "")}">${identity ? "" : esc(short(l.machine))}</td>` : "") + `</tr>`;
   };
   const table = (rows, byMachine) => scroll(head(byMachine) + `<tbody>${rows.map(row(byMachine)).join("")}</tbody>`, "sortable").replace("<table", `<table data-set="${esc(name)}"`);
@@ -292,13 +296,13 @@ function promptedTables(name) {
   return Object.entries(boards).map(([protocol, lines]) => {
     const columns = keys.filter(k => lines.some(l => l[k] != null));
     const head = `<thead><tr><th class="c">#</th><th>Method</th>${columns.map(k => `<th class="n">${esc(label(k, name))} ${arrow(METRIC[k].better)}</th>`).join("")}`
-      + `<th class="n">Time s</th><th class="n">RAM GB</th><th class="n">GPU GB</th></tr></thead>`;
+      + `${costHead}</tr></thead>`;
     const row = l => `<tr class="${l.rank == null ? "off" : ""}"><td class="c">${pos(place(lines, l))}${spread(l)}</td>`
       + `<td class="name">${methodLink(l.method, name, false)}${l.cases < l.of ? tag(`${l.cases}/${noun(name, l.of)}`, "warn") : ""}`
       + `${factsOf(l.method)?.corrections === false ? tag("no corrective click", "", "It takes the first prompt alone: its first mask is scored at every step.") : ""}`
       + `${unopen(l.restriction)}${l.failed ? tag(`${l.failed} failed`, "bad") : ""}</td>`
       + columns.map(k => `<td class="n">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
-      + ["seconds", "ram_mb", "vram_mb"].map(k => `<td class="n">${cellText(k, l[k])}</td>`).join("") + `</tr>`;
+      + costCells(l) + `</tr>`;
     return `<h3 style="margin-top:8px">${esc(PROMPTS[protocol] ?? protocol)}</h3><p class="small">Each lesion segmented from its own `
       + `${protocol === "box" ? "box" : "click"}, then five corrective clicks where the last mask is most wrong; the measures are the means over the lesions of a case, then over the cases that have one. A place is by the mean of the ranks over the measures, not by the first column alone. `
       + `${legend(lines)}</p>${scroll(head + `<tbody>${lines.map(row).join("")}</tbody>`)}${tieLine(lines.filter(l => l.rank != null), name)}`;
