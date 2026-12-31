@@ -733,7 +733,6 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 .scene { --tint: var(--orange); --beam: var(--spark); display: grid; place-items: center; padding: 28px; min-height: 320px; background: var(--scope);
   background-image: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--tint) 20%, transparent), transparent 70%); }
 /* the color of a task, KonfAI's own for it */
-.scene[data-task=registration] { --tint: #8b7cf6; --beam: #c4bbff; }
 .scene[data-task=segmentation] { --tint: #38b3cc; --beam: #8fe2f2; }
 .scene[data-task=synthesis] { --tint: #ee7f72; --beam: #ffb4aa; }
 .scene span { position: relative; display: inline-grid; }
