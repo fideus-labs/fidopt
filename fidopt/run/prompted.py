@@ -485,7 +485,7 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
            **{k: round(v) for k, v in session.peaks.items()}}
     if errors:  # a step that failed scored as an empty mask; the case failed when none produced one
         said = "; ".join(errors)
-        row |= {"step_errors": said[:300]} if produced else {"error": limited(said, timeout >= TIMEOUT and time.monotonic() >= deadline)[:300]}
+        row |= {"step_errors": said[:300]} if produced else {"error": limited(said, timeout >= TIMEOUT and "no answer after" in said)[:300]}
     return row, shown
 
 

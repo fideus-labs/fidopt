@@ -313,6 +313,7 @@ def test_a_step_that_times_out_stops_the_session_and_fails_its_case_steps_not_th
     # a limit of the method only once it had the hour of a case
     monkeypatch.setattr(prompted, "TIMEOUT", 1)
     (scratch / "late").mkdir()
+    prompted._started("stand_in", case.dataset, "cpu", 60, scratch / ".session")
     assert scored("stand_in", case, scratch / "late", 1, "box")[0]["error"].startswith("out of time: step 0: no answer after")
     assert not sitk.GetArrayFromImage(final).any()  # the map of a case that stopped is empty
 
