@@ -288,7 +288,7 @@ const pages = {
     const fromPrompts = prompted.length ? `<section><h2>From prompts <span class="dim">Its place on each protocol's board.</span></h2>${scroll(lineHead(`<th>Prompt</th><th class="c">Place</th><th class="n">Ranked</th>`
       + ["dice_auc", "dice_first", "dice"].map(k => `<th class="n">${esc(label(k))} ${arrow(METRIC[k].better)}</th>`).join("")) + `<tbody>${prompted.map(promptedRow).join("")}</tbody>`)}</section>` : "";
     return banner(`<a href="#/methods">Methods</a>`, esc(called), esc(m.summary),
-        `${longer(m)}<div class="chips"><span>${esc(TASKS[task])}</span><span>${esc([m.modalities?.join(", ").toUpperCase(), [...new Set(m.anatomy?.flatMap(part => part.split(", ")))].join(", ")].filter(Boolean).join(" · ") || "any region, any kind of image")}</span>`
+        `${credit(m)}${longer(m)}<div class="chips"><span>${esc(TASKS[task])}</span><span>${esc([m.modalities?.join(", ").toUpperCase(), [...new Set(m.anatomy?.flatMap(part => part.split(", ")))].join(", ")].filter(Boolean).join(" · ") || "any region, any kind of image")}</span>`
         + `<span>${esc(m.device.toUpperCase())}</span>${how ? `<span>${esc(how)}</span>` : ""}</div>`
         + `<div class="actions">${RUNS && D.edge.includes(appOf(appAt(name)).ref) ? `<button class="btn primary" type="button" data-here data-script>Run it in this page</button>` : ""}<a class="btn" href="${esc(appOf(appAt(name)).url)}" rel="noopener">Its files on Hugging Face</a></div>`)
       + `<div class="wrap">
@@ -298,7 +298,7 @@ const pages = {
       ${fromPrompts}
       ${scoutOn(name)}
       ${facts([["Beside its authors' own tool", m.original && ["result", "time", "memory"].filter(k => m.original[k]).map(k => esc(m.original[k])).join("<br>")],
-        ["Version", esc(m.version)], ["Source", links([m.source])], ["Reference", esc(m.paper).replace(/arXiv[:\s]+(\d{4}\.\d{4,5})/g, `<a href="https://arxiv.org/abs/$1" rel="noopener">$&</a>`)],
+        ["Version", esc(m.version)], ["Source", links([m.source])], ["Reference", m.paper && reference(m)],
         ["Related publications", m.related?.map(r => (web(r.url) ? `<a href="${esc(r.url)}" rel="noopener">${esc(r.title)}</a>` : esc(r.title)) + (r.note ? `: ${esc(r.note)}` : "")).join("<br>")],
         ["Structures", m.labels && `<details><summary>${Object.keys(m.labels).length}, each with its number in the result</summary>${Object.entries(m.labels).map(([k, n]) => `${esc(k)} ${esc(n.replaceAll("_", " "))}`).join(", ")}</details>`], ["Training data", [trainedOn(m), ![undefined, "NONE"].includes(m.training_license) && `Its license: ${licenseOf({license: m.training_license})}`].filter(Boolean).join("<br>")],
         ["License", `${licenseOf(m)}${m.restriction ? ` ${tag(m.restriction.startsWith("trained on") ? "restricted data" : "not an open license", "warn", `Not open: ${m.restriction}.`)}` : ": commercial use allowed, on its terms"}${m.license_note ? `<br>${esc(m.license_note)}` : ""}`], ["Use", "Research software: not a medical device, not for care."]])}

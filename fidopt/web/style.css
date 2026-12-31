@@ -711,6 +711,7 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 .run .who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } #over header.who { justify-content: flex-start; padding: 18px 76px 16px 24px; }
 button.link { width: fit-content; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-align: left; cursor: pointer; } button.link:hover { text-decoration: underline; }
 #over header.who p { flex-basis: 100%; max-width: none; margin: 0; font-size: 16px; color: var(--ink); }
+#over header.who .by { font-size: 13.5px; color: var(--faint); } .by:empty { display: none; }
 .which { max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); color: var(--ink); font: 500 14.5px/1.3 var(--sans); }
 .uses { display: flex; gap: 2px; margin-left: auto; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
 .uses button { padding: 7px 16px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: 500 15px/1.3 var(--sans); cursor: pointer; }

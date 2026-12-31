@@ -143,7 +143,7 @@ const runBox = (name, config, over = false) => {
   const here = D.edge.includes(app.ref), edge = over && here, [called, how] = named(appAt(name));
   // the presets its app.json offers: ways to run the app, each a list of settings it applies
   const presets = configs.length > 1 ? `<select class="which" aria-label="Preset" data-script>${configs.map(([text, m]) => `<option value="${esc(m)}"${m === method ? " selected" : ""}>${esc(text)}</option>`).join("")}</select>` : "";
-  const summary = `<p>${esc(method.includes("#") ? presetOf(method).summary : info.summary)}</p>${over ? longer(info) : ""}`;
+  const summary = `<p>${esc(method.includes("#") ? presetOf(method).summary : info.summary)}</p>${over ? credit(info) + longer(info) : ""}`;
   const processor = text => app.command.includes("--gpu") ? `<p class="small">Without an NVIDIA GPU, leave out <code>${text}</code>.</p>` : "";
   const ways = {
     Terminal: copyable(`${venv(app.pip)}\n${app.command}`, esc(venv(app.pip)) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")) + processor("--gpu 0"),
@@ -152,7 +152,7 @@ const runBox = (name, config, over = false) => {
       + `<a class="btn" href="https://github.com/vboussot/SlicerKonfAI#-quick-start" rel="noopener">How to install it</a></div>`};
   const elsewhere = `<div class="ways">${Object.entries(ways).map(([text, body], i) => `<details name="${over ? "over" : "way"}"${i ? "" : " open"}><summary>${text}</summary>${body}</details>`).join("")}</div>`
     + `<p class="small">${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}${asked.length ? `<b>points.fcsv</b> says where the structure is: points of 3D Slicer, each named ${[asked.includes("click") && "<code>positive</code> (on it) or <code>negative</code> (off it)", asked.includes("box") && "<code>box</code> (two opposite corners around it)"].filter(Boolean).join(", or ")}. ` : ""}${said.set?.some(x => x.includes("{modality}")) ? "The command reads a CT: for another image, write its modality in place of <code>CT</code>, <code>MR</code> say. " : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p>`;
-  const more = `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Where it is ranked: ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${APPS}${esc(app.ref)}" rel="noopener">This app on KonfAI Apps</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a><span class="small">License: ${licenseOf(said)}${said.restriction?.startsWith("trained on") ? ` ${unopen(said.restriction)}` : ""}</span></p>`;
+  const more = `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Where it is ranked: ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${APPS}${esc(app.ref)}" rel="noopener">This app on KonfAI Apps</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a>${info.paper ? `<span class="small">To cite: ${reference(info)}</span>` : ""}<span class="small">License: ${licenseOf(said)}${said.restriction?.startsWith("trained on") ? ` ${unopen(said.restriction)}` : ""}</span></p>`;
   const box = body => `<section class="run"${over ? "" : ` id="run"`} data-method="${esc(name)}" data-config="${esc(method)}"${edge ? " data-edge" : ""}>${body}</section>`;
   if (!over) return box(`${scene(name)}<div class="how"><div class="who"><h2>Run it</h2>${presets}</div>${method.includes("#") ? summary : ""}`
     + `${here && !RUNS ? REFUSAL : ""}${elsewhere}</div>`);
@@ -176,6 +176,11 @@ const banner = (eyebrow, heading, lede, extra = "", beside = "") => `<div class=
 // https links are kept, any other markup shows as it is written.
 const rich = html => esc(html).replace(/&lt;(\/?(?:b|i|cite|code)|br) ?\/?&gt;/g, "<$1>")
   .replace(/&lt;a href=(&quot;|')(https:\/\/[^\s'<>]+?)\1&gt;(.*?)&lt;\/a&gt;/gis, `<a href="$2" rel="noopener">$3</a>`).replace(/&amp;(#?\w+;)/g, "&$1");
+// Whose method it is and what to cite, as its app.json says; an arXiv number or a DOI in it is a link.
+const reference = m => m.paper.split(/(arXiv[:\s]+(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z]{2})?\/\d{7})(?:v\d+)?|(?:doi[:\s]+|https:\/\/doi\.org\/)?10\.\d{4,}\/\S*[^\s.,;)])/i).map((text, i) => { if (!(i % 2)) return esc(text);
+  const id = encodeURIComponent(text.replace(/^(?:arXiv|doi)[:\s]+/i, "")).replaceAll("%2F", "/"), at = /^arXiv/i.test(text) ? "arxiv.org/abs" : "doi.org";
+  return `<a href="${/^https:/i.test(text) ? esc(text) : `https://${at}/${id}`}" rel="noopener">${esc(text)}</a>`; }).join("");
+const credit = m => `<p class="by">${[m.paper && `By ${reference(m)}`, web(m.source) && `<a href="${esc(m.source)}" rel="noopener">Their code ↗</a>`].filter(Boolean).join(" · ")}</p>`;
 const longer = ({about, summary}) => about && about !== summary ? `<details class="longer"><summary>Read more</summary><div>${rich(about)}</div></details>` : "";
 
 // A page's sections, one under the other.
