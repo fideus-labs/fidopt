@@ -99,7 +99,7 @@ async function afterDraw(page, name, part, pair) {
   const clear = document.querySelector("[data-clear]");
   if (clear && find) clear.onclick = () => { find.value = ""; find.oninput(); find.focus(); };
   const measure = pick("pair-metric");
-  if (measure) measure.onchange = () => { pick("pairs").innerHTML = pairTable(name, measure.value); };
+  if (measure) measure.onchange = () => { pick("pairs").innerHTML = pairTable(name, measure.value); fit(); };
 }
 
 // Motion, where it is welcome; and a light follows a fine pointer over the cards. One pointer listener, read once a frame.
@@ -317,7 +317,7 @@ document.addEventListener("click", async event => {  // a command's Copy button
   const plain = text => text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replaceAll("tumour", "tumor");  // IMPACT-Reg, impact_reg and ImpactReg are one name
   const input = pick("search"), list = pick("search-list"), items = [
     ...KNOWN.map(k => ["Method", title(appAt(k)), k, `#/method/${k}`]),
-    ...Object.entries(SETS).map(([k, x]) => [TASKS[x.task], x.title, k, `#/dataset/${k}`, [...structuresOf(k), x.scout?.length ? "scout" : ""], `${x.modalities.map(m => MODALITY[m] ?? m).join(" ")} ${x.anatomy.join(" ")}`]),
+    ...Object.entries(SETS).map(([k, x]) => [TASKS[x.task], x.title, k, `#/dataset/${k}`, structuresOf(k), `${x.modalities.map(m => MODALITY[m] ?? m).join(" ")} ${x.anatomy.join(" ")}`]),
     ...Object.entries(TRACKS).map(([k, t]) => ["Leaderboard", t.title, k, trackLink(k)]),
   ].map(([kind, text, key, href, holds = [], what = ""]) => ({kind, text, href, holds: plain(holds.join(" ")),
     words: ` ${plain(`${key} ${text} ${key.replace(/[_-]|(?<=[a-z])(?=[A-Z])/g, " ")} ${what}`)}`}));  // LungCT is Lung CT too
@@ -365,6 +365,7 @@ function boardsRead(dataset) {
     for (const [name, each] of Object.entries(rows)) SETS[name].leaderboards.forEach((board, i) => board.rows = each[i]);
     const box = document.getElementById("challenge");  // only that section: the rest of the page, the reader's input in it, stays
     if (box && SETS[box.dataset.set]) box.innerHTML = challengeTables(box.dataset.set);
+    fit();
   }).catch(() => {});
 }
 // A tab left open: the next deployment takes these files away. Their text is fetched once the page has loaded and the browser
@@ -392,7 +393,7 @@ document.addEventListener("click", event => {
   if (event.target.id === "report" || event.target.matches?.("#report .shut")) return pick("report").close();
   if (event.target.matches?.("[data-say]")) return onSay(event.target);
   if (event.target.matches?.("[data-answers]")) return sendAnswers();
-  if (event.target.matches?.("[data-play]")) return play(event.target.dataset.play);
+  if (event.target.closest?.("[data-play]")) return play(event.target.closest("[data-play]").dataset.play);
   if (event.target.matches?.("[data-retouch]")) {
     const {dataset, case: pair} = event.target.form.dataset;
     return openViewer(dataset, pair, "identity", () => retouch(event.target.dataset.retouch));

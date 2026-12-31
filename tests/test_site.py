@@ -412,9 +412,9 @@ def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     assert not [page for page, drawn in pages.items() if "scout" in drawn.lower()]
 
 
-def test_what_scout_found_is_on_the_truth_it_blames_and_on_the_method_it_blames(drawn_data):
-    """A remark on a ground truth is on its dataset's page, once however many results it was seen on, with the way to
-    correct it; one on a result is on its method's page."""
+def test_what_scout_found_is_on_the_contribute_page_alone(drawn_data):
+    """A dataset's page and a method's say nothing of it. The Contribute page counts the places of a ground truth, each
+    once however many results it was seen on, and opens their cards, with the way to correct each."""
     content = json.loads(drawn_data)
     name, entry = next((k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and len(s["cases"]) > 1)
     of, info = next((k, m) for k, m in content["methods"].items() if m.get("task") == "segmentation")
@@ -423,13 +423,16 @@ def test_what_scout_found_is_on_the_truth_it_blames_and_on_the_method_it_blames(
     remark = {"case": case, "method": method, "structure": "liver_tip", "date": "2026-11-24", "truth": True, "severity": "moderate", "confidence": 0.7, "defect": "reference_error", "text": "The top is cut <flat> (m001, v02; 12 mm). It goes on for three slices (l04).",
               "report": "fideus-labs/fidopt-results/resolve/main/scout/m/a method/x.scout/c--liver_tip", "id": "o002", "box": [[0, 0, 0], [10, 10, 10]]}
     entry["scout"] = [remark, {**remark, "box": [[1, 1, 1], [12, 12, 12]], "text": "the same again"}, {**remark, "truth": False, "defect": "under_segmentation", "text": "the result misses a part"}]
-    pages = site.drawn(json.dumps(content), [f"dataset/{name}", f"method/{slug(of)}", "contribute"])
-    truth, result = pages[f"dataset/{name}"].split('<section id="truth">')[1], pages[f"method/{slug(of)}"]
+    pages = site.drawn(json.dumps(content), [f"dataset/{name}", f"dataset/{name}/truth/{slug(case)}", f"method/{slug(of)}", "contribute"])
+    assert [page for page, drawn in pages.items() if "scout" in drawn.lower()] == ["contribute"]
+    assert re.search(rf'data-play="{name}">[^<]*<small>1</small>', pages["contribute"])
+    draw = site.DRAW.split("process.stdout")[0] + "process.stdout.write(vm.runInThisContext('n => JSON.stringify([findings(n, places().map(([, ...line]) => line)), findings(n, [[2, SETS[n].scout[2]]])])')(routes[0]));"
+    done = subprocess.run(["node", "-e", draw, "--", *(str(WEB / n) for n in site.SCRIPTS if n != "app.js")], input=json.dumps({"data": json.dumps(content), "routes": [name]}), capture_output=True, text=True, check=True)
+    truth, result = json.loads(done.stdout)
     assert "<h4>The top is cut &lt;flat&gt; (12 mm)</h4>" in truth and "<p>It goes on for three slices.</p>" in truth and "seen on 2 results" in truth and "liver tip" in truth and "the same again" not in truth and "misses a part" not in truth
     assert truth.count("data-correct") == 1 and "The result misses a part" in result and "data-correct" not in result and "liver tip · a part is missed" in result
-    assert "/datasets/fideus-labs/fidopt-results/resolve/main/scout/m/a%20method/x.scout/c--liver_tip/judge/o002-contours.png" in truth and truth.count("data-report") == 1
+    assert "/datasets/fideus-labs/fidopt-results/resolve/main/scout/m/a%20method/x.scout/c--liver_tip/judge/o002-contours.png" in truth and truth.count("data-report") == 1 and 'data-shot="whole"' in truth
     assert "Is the ground truth wrong here?" in truth and "Is the result wrong here?" in result and truth.count("data-say") == 3
-    assert f'href="#/dataset/{name}/truth"' in pages["contribute"]
 
 
 def test_the_page_never_says_a_shown_measure_is_ranked():
@@ -472,12 +475,16 @@ def test_a_model_s_click_changes_only_the_part_pointed_at():
     """patch (retouch.js): what a model's answer adds to a structure, or takes from it, where the reader clicked."""
     source = (site.WEB / "retouch.js").read_text()
     patch = source[source.index("function patch("):source.index("// What is drawn, as the corrected file of")]
-    said = """const row = s => Uint8Array.from(s, c => +c), on = (drawn, said, x, adds) => { const d = row(drawn), n = patch(d, [10, 1, 1], row(said), [x, 0, 0], 1, adds); return d.join("") + " " + n; };
+    said = """const row = s => Uint8Array.from(s, c => +c), on = (drawn, said, x, adds) => { const d = row(drawn), n = patch(d, [10, 1, 1], row(said), [x, 0, 0], 1, adds, [1, 1, 1]); return d.join("") + " " + n; };
       const cube = new Uint8Array(27);
+      // a structure of 60 x 60 with a square of 9 too many on its side; the model leaves out the square and the structure's whole edge
+      const w = 80, inside = (i, x, y, side) => i % w >= x && i % w < x + side && Math.floor(i / w) >= y && Math.floor(i / w) < y + side, all = f => Uint8Array.from({length: w * w}, (_, i) => +f(i));
+      const drawn = all(i => inside(i, 5, 5, 60) || inside(i, 65, 30, 9)), model = all(i => inside(i, 6, 6, 58)), square = d => d.reduce((n, v, i) => n + (v && inside(i, 65, 30, 9)), 0);
+      const taken = [[69, 34], [66, 31]].map(at => { const d = drawn.slice(), n = patch(d, [w, w, 1], model, [...at, 0], 1, false, [1, 1, 5]); return [square(d), n - 81 + square(d)]; });
       console.log(JSON.stringify([on("0011002200", "0011110110", 4, true), on("1111000011", "1100000000", 3, false), on("0000000000", "0011100000", 8, true),
-                                  on("0022200000", "0011110000", 3, true), patch(cube, [3, 3, 3], new Uint8Array(27).fill(1), [1, 1, 1], 7, true)]))"""
+                                  on("0022200000", "0011110000", 3, true), patch(cube, [3, 3, 3], new Uint8Array(27).fill(1), [1, 1, 1], 7, true), taken]))"""
     ran = subprocess.run(["node", "-e", patch + said], capture_output=True, text=True, check=True)
-    assert json.loads(ran.stdout) == ["0011112200 2", "1100000011 2", "0000000000 0", "0011110000 4", 27]
+    assert json.loads(ran.stdout) == ["0011112200 2", "1100000011 2", "0000000000 0", "0011110000 4", 27, [[0, 29], [0, 29]]]  # 29 of the 236 voxels of its edge
 
 
 def test_a_truth_s_versions_are_shown_and_the_one_ranked_is_said(drawn_data):
@@ -875,11 +882,7 @@ def test_a_font_has_its_stand_in():
     assert not re.search(r"\d(ch|ex)\b", css), "a width that changes when the font comes"
     phone = "".join(re.findall(r"^@media \(max-width: 600px\) \{\n(.*?)^\}", css, re.S | re.M))
     # the sort of the methods takes 357 px, and a phone 390 px wide leaves it 358: a chip would go to a line of its own and back
-    assert re.search(r"^  \.sortby \{[^}]*white-space: nowrap; overflow-x: auto;", phone, re.M)
-    # a row that scrolls clips what is outside its padding: the focused chip's outline has to fit in it
-    outline = re.search(r"^:focus-visible \{ outline: (\d+)px [^;]*; outline-offset: (\d+)px;", css, re.M)
-    padding = re.search(r"^  \.sortby \{[^}]*padding: (\d+)px ", phone, re.M)
-    assert int(padding[1]) >= int(outline[1]) + int(outline[2])
+    assert re.search(r"^  \.sortby > span:last-child \{ display: block;", phone, re.M)
 
 
 def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
