@@ -177,7 +177,7 @@ SCHEMAS = {
         "of": {**_nullable(_int), "description": "The cases the dataset scores."},
         "failed": {**_nullable(_int), "description": "The cases it failed."},
         "coverage": {"type": ["array", "null"], "items": _int, "description": "The number of structures a segmentation is scored on, those it writes, and the number the dataset has."},
-        "place": {"type": ["integer", "null"], "description": "Its place on the board: 1 for the lowest `rank`; null when it is not ranked on every dataset, the order then being provisional."},
+        "place": {"type": ["integer", "null"], "description": "Its place on the board: 1 for the lowest `rank`; null when this line is not ranked."},
         "rank": {"type": ["number", "null"], "description": "What `place` orders by, not a place: the mean of its ranks on the measures every ranked line has; null when not ranked: a case is missing, it is "
                                                             "tuned or below_zero, another machine's run of it is ranked, or the lines ranked are of other structures (coverage)."},
         "places": {"type": ["array", "null"], "items": _int, "description": "The best and worst place it could hold: its own and those of every line it is tied with: of the two, the test does not find the higher better on the main measure."},

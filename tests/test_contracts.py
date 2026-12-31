@@ -3030,8 +3030,8 @@ def test_a_full_disk_is_said_in_a_line(capsys):
 def test_a_stop_ends_a_command_that_waits_in_a_thread():
     """What Hugging Face makes wait sleeps in a thread no exception reaches: one Ctrl-C ends the command all the same."""
     code = ("import signal, time\nfrom concurrent.futures import ThreadPoolExecutor\nfrom fidopt import cli\n"
-            "signal.signal(signal.SIGINT, lambda *_: cli.leave(130))\nprint('up', flush=True)\n"
-            "with ThreadPoolExecutor() as pool:\n    list(pool.map(time.sleep, [60]))")
+            "signal.signal(signal.SIGINT, lambda *_: cli.leave(130))\n"
+            "with ThreadPoolExecutor() as pool:\n    list(pool.map(lambda s: print('up', flush=True) or time.sleep(s), [60]))")
     command = subprocess.Popen([sys.executable, "-c", code], cwd=Path(__file__).parents[1], stdout=subprocess.PIPE, text=True)
     assert command.stdout.readline() == "up\n"
     command.send_signal(signal.SIGINT)

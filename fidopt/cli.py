@@ -37,7 +37,7 @@ def gpu_name(text: str) -> str:
     """A GPU's index, or cpu: refused here, not by the runner on every case."""
     if text == "cpu" or text.isdigit():
         return text
-    raise argparse.ArgumentTypeError(f"{text!r}: a GPU's index (0, 1, ...) or cpu")
+    raise argparse.ArgumentTypeError(f"{text!r}: a GPU's index (0, 1, ...; nvidia-smi -L numbers them) or cpu")
 
 
 def on_development(dataset: str, wanted: list[str] | None = None, gpu: str = "cpu") -> list[str]:

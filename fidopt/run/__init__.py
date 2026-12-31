@@ -870,15 +870,16 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     With ``again``, every case asked for runs again, its row and what an interrupted run kept of it dropped: the method
     may have changed since. A prompted method runs under one ``protocol`` of its own (prompted.py), its rows in
     ``<dataset>.<protocol>.json``. Returns where the rows are, and which cases asked for failed, in words ("" when none did)."""
+    configuration = configured(method)
     kept = (Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())) / "fidopt-runs"
-            / work_folder(machine, method, published.named(dataset, protocol), configured(method)))
+            / work_folder(machine, method, published.named(dataset, protocol), configuration))
     with alone(kept):
-        return _run(method, dataset, names, gpu, machine, timeout, source, voxels, again, protocol, kept)
+        return _run(method, dataset, names, gpu, machine, timeout, source, voxels, again, protocol, configuration, kept)
 
 
 def _run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float, source: Path | None,
-         voxels: bool, again: bool, protocol: str | None, kept: Path) -> tuple[Path, str]:
-    """``run``, its work in ``kept``."""
+         voxels: bool, again: bool, protocol: str | None, configuration: dict, kept: Path) -> tuple[Path, str]:
+    """``run`` under ``configuration``, its work in ``kept``."""
     if protocol not in ([None] if source or not described(method) else prompted.protocols(method) or [None]):
         raise SystemExit(f"{method} runs under {', '.join(prompted.protocols(method)) or 'no protocol'}, not {protocol}")
     if protocol and container():
@@ -898,7 +899,7 @@ def _run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: 
     if (stray := [c.name for c in wanted if c.folder.parent.name in ("development", "train")]) and results() != development_results():
         raise SystemExit(f"{', '.join(stray[:5])}: not test cases of {dataset}, whose rows are the benchmark's; a development "
                          "case runs with --dev, its rows apart")
-    now, configuration = {case.name: built(case) for case in wanted}, configured(method)
+    now = {case.name: built(case) for case in wanted}
     known = described(method)
     version = method_info(method).get("version") if known else None
     through = command(method)[1].get("FIDOPT_APP") if known else None  # the app that produces the rows, if one does

@@ -45,6 +45,8 @@ def finite(path) -> bool:
             except (OverflowError, ValueError):  # the start itself: ITK reads the voxels all the same
                 return False
             values = np.dtype(order + {16: "f4", 64: "f8"}.get(kind, "u1"))  # of whole numbers, the length alone
+            if file is raw and kind not in (16, 64):
+                missing += file.tell() - file.seek(0, 2)
             while block := file.read(1 << 24):
                 missing -= len(block)
                 if kind in (16, 64) and not np.isfinite(np.frombuffer(block, values, len(block) // values.itemsize)).all():
