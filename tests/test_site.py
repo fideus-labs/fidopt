@@ -475,12 +475,16 @@ def test_a_model_s_click_changes_only_the_part_pointed_at():
     """patch (retouch.js): what a model's answer adds to a structure, or takes from it, where the reader clicked."""
     source = (site.WEB / "retouch.js").read_text()
     patch = source[source.index("function patch("):source.index("// What is drawn, as the corrected file of")]
-    said = """const row = s => Uint8Array.from(s, c => +c), on = (drawn, said, x, adds) => { const d = row(drawn), n = patch(d, [10, 1, 1], row(said), [x, 0, 0], 1, adds); return d.join("") + " " + n; };
+    said = """const row = s => Uint8Array.from(s, c => +c), on = (drawn, said, x, adds) => { const d = row(drawn), n = patch(d, [10, 1, 1], row(said), [x, 0, 0], 1, adds, [1, 1, 1]); return d.join("") + " " + n; };
       const cube = new Uint8Array(27);
+      // a structure of 60 x 60 with a square of 9 too many on its side; the model leaves out the square and the structure's whole edge
+      const w = 80, inside = (i, x, y, side) => i % w >= x && i % w < x + side && Math.floor(i / w) >= y && Math.floor(i / w) < y + side, all = f => Uint8Array.from({length: w * w}, (_, i) => +f(i));
+      const drawn = all(i => inside(i, 5, 5, 60) || inside(i, 65, 30, 9)), model = all(i => inside(i, 6, 6, 58)), square = d => d.reduce((n, v, i) => n + (v && inside(i, 65, 30, 9)), 0);
+      const taken = [[69, 34], [66, 31]].map(at => { const d = drawn.slice(), n = patch(d, [w, w, 1], model, [...at, 0], 1, false, [1, 1, 5]); return [square(d), n - 81 + square(d)]; });
       console.log(JSON.stringify([on("0011002200", "0011110110", 4, true), on("1111000011", "1100000000", 3, false), on("0000000000", "0011100000", 8, true),
-                                  on("0022200000", "0011110000", 3, true), patch(cube, [3, 3, 3], new Uint8Array(27).fill(1), [1, 1, 1], 7, true)]))"""
+                                  on("0022200000", "0011110000", 3, true), patch(cube, [3, 3, 3], new Uint8Array(27).fill(1), [1, 1, 1], 7, true), taken]))"""
     ran = subprocess.run(["node", "-e", patch + said], capture_output=True, text=True, check=True)
-    assert json.loads(ran.stdout) == ["0011112200 2", "1100000011 2", "0000000000 0", "0011110000 4", 27]
+    assert json.loads(ran.stdout) == ["0011112200 2", "1100000011 2", "0000000000 0", "0011110000 4", 27, [[0, 29], [0, 29]]]  # 29 of the 236 voxels of its edge
 
 
 def test_a_truth_s_versions_are_shown_and_the_one_ranked_is_said(drawn_data):

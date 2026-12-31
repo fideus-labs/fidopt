@@ -215,21 +215,22 @@ async function point() {
     const {files} = await draw.model.run(), [name, file] = Object.entries(files).find(([path]) => /\.(mha|nii|nii\.gz)$/.test(path));
     const said = (await niivue.NVImage.loadFromFile({file, name: name.split("/").pop()})).img2RAS();
     if (look.draw !== draw) return;  // read meanwhile: the case may have changed
-    const [nx, ny] = nv.back.dimsRAS.slice(1), over = nv.drawBitmap[at[0] + nx * (at[1] + ny * at[2])], n = patch(nv.drawBitmap, nv.back.dimsRAS.slice(1, 4), said, at, structure, adds);
+    const size = [...nv.back.dimsRAS].slice(1, 4), over = nv.drawBitmap[at[0] + size[0] * (at[1] + size[1] * at[2])], n = patch(nv.drawBitmap, size, said, at, structure, adds, [...nv.back.pixDimsRAS].slice(1, 4));
     if (n) { nv.drawAddUndoBitmap(); nv.refreshDrawing(true); draw.touched = true; draw.helped.add(called); }
     const former = adds && over && over !== structure && document.querySelector(`#draw-structure [value="${over}"] ~ span`)?.textContent;
     note.textContent = n ? `${adds ? "Added" : "Taken away"}: ${n.toLocaleString("en")} pixels${former ? `, in place of ${former}` : ""}. Undo takes it back.`
-      : adds ? "The model adds nothing here: it finds another structure, or this one has it already." : "The model takes nothing away here.";
+      : adds ? "The model adds nothing here: it finds another structure, or this one has it already." : "The model keeps this part: erase it by hand.";
   } catch (error) { note.textContent = `The model did not run: ${failed(error)}.`; } finally { draw.asking = false; }
 }
 // The part of a model's answer (`said`) that touches the voxel pointed at, given to a structure or taken from it: what
 // else it would change is left, and so is every other structure, but the one pointed at. How many voxels changed.
-function patch(drawn, [nx, ny, nz], said, [x, y, z], structure, adds) {
-  const from = x + nx * (y + ny * z), over = drawn[from], left = [from], seen = new Uint8Array(drawn.length), turned = adds ? structure : 0;
+function patch(drawn, size, said, at, structure, adds, mm) {
+  const [nx, ny, nz] = size, from = at[0] + nx * (at[1] + ny * at[2]), over = drawn[from], left = [from], seen = new Uint8Array(drawn.length), turned = adds ? structure : 0;
+  const near = adds ? () => true : around(i => drawn[i] === structure && !said[i], size, at, mm);
   let n = 0;
   while (left.length) {
     const i = left.pop(), own = drawn[i] === structure, a = i % nx, b = Math.floor(i / nx) % ny, c = Math.floor(i / nx / ny);
-    if (seen[i]++ || (adds ? !said[i] || !own && drawn[i] && drawn[i] !== over : said[i] || !own)) continue;
+    if (seen[i]++ || (adds ? !said[i] || !own && drawn[i] && drawn[i] !== over : said[i] || !own) || !near([a, b, c])) continue;
     if (drawn[i] !== turned) { drawn[i] = turned; n++; }
     if (a) left.push(i - 1);
     if (a < nx - 1) left.push(i + 1);
@@ -239,6 +240,28 @@ function patch(drawn, [nx, ny, nz], said, [x, y, z], structure, adds) {
     if (c < nz - 1) left.push(i + nx * ny);
   }
   return n;
+}
+// Whether a voxel belongs to the piece pointed at, of what a model leaves out (`gone`): the model draws the whole
+// structure anew, so the piece touches a thin skin of it all around. The piece is what lies within three times its half
+// width of its middle, both taken in the sharpest slice: over 42 pieces added to a spleen and a liver, as much of the
+// piece goes (93 %) as without a limit, and six times less of what was right.
+function around(gone, size, at, mm) {
+  const [u, v] = [0, 1, 2].filter(axis => axis !== mm.indexOf(Math.max(...mm))), step = [1, size[0], size[0] * size[1]], w = size[u] + 2, slant = Math.hypot(mm[u], mm[v]);
+  const start = at.reduce((sum, x, axis) => sum + (axis === u || axis === v ? 0 : x * step[axis]), 0), deep = new Float64Array(w * (size[v] + 2));  // a border of 0 around
+  for (let q = 0; q < size[v]; q++) for (let p = 0; p < size[u]; p++) if (gone(start + p * step[u] + q * step[v])) deep[p + 1 + w * (q + 1)] = Infinity;
+  for (const to of [-1, 1]) for (let k = w; k < deep.length - w; k++) {  // the distance to what stays, from one corner then from the other
+    const i = to < 0 ? k : deep.length - 1 - k;
+    if (deep[i]) deep[i] = Math.min(deep[i], deep[i + to] + mm[u], deep[i + to * w] + mm[v], deep[i + to * (w + 1)] + slant, deep[i + to * (w - 1)] + slant);
+  }
+  let [p, q] = [at[u] + 1, at[v] + 1], most = -1;
+  while (deep[p + w * q] > most) {  // up to the middle
+    const [x, y] = [p, q], reach = (most = deep[p + w * q]) + mm[u], [far, high] = [Math.ceil(reach / mm[u]), Math.ceil(reach / mm[v])];
+    for (let j = Math.max(1, y - high); j <= Math.min(size[v], y + high); j++) for (let i = Math.max(1, x - far); i <= Math.min(size[u], x + far); i++)
+      if (deep[i + w * j] > deep[p + w * q] && Math.hypot((i - x) * mm[u], (j - y) * mm[v]) <= reach) [p, q] = [i, j];
+  }
+  const middle = at.slice();
+  [middle[u], middle[v]] = [p - 1, q - 1];
+  return voxel => voxel.every((x, axis) => x === at[axis]) || Math.hypot(...voxel.map((x, axis) => (x - middle[axis]) * mm[axis])) <= 3 * most;
 }
 
 // What is drawn, as the corrected file of the case's form, on the page it goes back to.
