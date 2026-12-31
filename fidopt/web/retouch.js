@@ -159,10 +159,11 @@ function penAt(event = look.over) {
   if (!event || event.pointerType === "touch" || !look.draw || !nv?.opts.drawingEnabled || tool === "grow") return;
   const {left, top} = canvas.getBoundingClientRect(), {dpr} = nv.uiData, at = [event.clientX - left, event.clientY - top], tile = nv.tileIndex(at[0] * dpr, at[1] * dpr);
   if (tile < 0) return;
-  const seen = (x, y) => nv.screenXY2TextureFrac((at[0] + x) * dpr, (at[1] + y) * dpr, tile, false), here = seen(0, 0);
+  const seen = (x, y) => nv.screenXY2TextureFrac((at[0] + x) * dpr, (at[1] + y) * dpr, tile, false), here = seen(0, 0), bounds = nv.screenSlices[tile].leftTopWidthHeight.map(v => v / dpr);
   if ([0, 1, 2].some(axis => !(here[axis] >= 0 && here[axis] <= 1))) return;  // beside the slice
-  const [x, y] = [seen(100, 0), seen(0, 100)].map((there, k) => { const axis = [0, 1, 2].reduce((a, b) => Math.abs(there[b] - here[b]) > Math.abs(there[a] - here[a]) ? b : a), n = nv.back.dimsRAS[axis + 1];
-    const voxel = 100 / ((there[axis] - here[axis]) * n), side = Math.abs(voxel) * (2 * Math.floor(nv.opts.penSize / 2) + 1);  // on the screen
+  const steps = at.map((v, k) => bounds[k + 2] / (v - bounds[k] < bounds[k + 2] / 2 ? 4 : -4));  // towards the middle: beside the slice there is no answer
+  const [x, y] = [seen(steps[0], 0), seen(0, steps[1])].map((there, k) => { const axis = [0, 1, 2].reduce((a, b) => Math.abs(there[b] - here[b]) > Math.abs(there[a] - here[a]) ? b : a), n = nv.back.dimsRAS[axis + 1];
+    const voxel = steps[k] / ((there[axis] - here[axis]) * n), side = Math.abs(voxel) * (2 * Math.floor(nv.opts.penSize / 2) + 1);  // on the screen
     return [at[k] - (here[axis] * n % 1 - 0.5) * voxel - side / 2, side]; });
   Object.assign(mark.style, {left: `${x[0]}px`, top: `${y[0]}px`, width: `${x[1]}px`, height: `${y[1]}px`, color: tool === "erase" ? "#fff" : document.querySelector("#draw-structure label:has(:checked) i").style.backgroundColor});
   mark.className = tool;

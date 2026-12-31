@@ -49,7 +49,8 @@ const fitted = globalThis.ResizeObserver && new ResizeObserver(boxes => { for (c
   for (const cell of box.querySelectorAll("tbody td")) cell.dataset.label = names[cell.cellIndex] ?? "";
   box.classList.add("stacked");
 } });
-const fit = () => document.querySelectorAll("#page .scroll").forEach(box => fitted.observe(box));
+const fit = () => document.querySelectorAll("#page .scroll").forEach(box => { delete box.dataset.width; fitted.unobserve(box); fitted.observe(box); });
+globalThis.document?.fonts?.addEventListener("loadingdone", fit);  // a table is as wide as its font
 // Names in a sentence: "A", "A and B", "A, B and C".
 const series = items => new Intl.ListFormat("en-GB").format(items);
 const list = items => `<ul class="plain">${items.map(item => `<li>${item}</li>`).join("")}</ul>`;

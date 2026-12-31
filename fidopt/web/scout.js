@@ -53,13 +53,21 @@ function finding(dataset, i, r, times = 1) {
 }
 const CONTOURS = `<p class="key contours"><span><i class="truth"></i> ground truth</span><span><i class="result"></i> result</span><span><i class="place"></i> the place</span></p>`;
 const findings = (dataset, lines) => `${SHOTS[SETS[dataset].task] ? "" : CONTOURS}<ul class="finds">${lines.map(line => finding(dataset, ...line)).join("")}</ul>`;
-// The places of one dataset's ground truth that may be wrong, chosen on the Contribute page: their cards, in the dialog.
-function doubts(dataset) {
-  const box = pick("report"), list = places().filter(([d]) => d === dataset);
-  box.querySelector("div").innerHTML = `<div class="eyebrow">${esc(SETS[dataset].title)}</div><h2 id="report-title">${list.length} place${list.length > 1 ? "s" : ""} where the ground truth may be wrong</h2>`
-    + findings(dataset, list.map(([, ...line]) => line)) + answersLine();
+// The dialog of the reports and of the remarks, with this in it. Its body is a new one each time: a report read late finds
+// another there.
+function inDialog(html) {
+  const box = pick("report"), body = document.createElement("div");
+  body.innerHTML = html;
+  box.querySelector("div").replaceWith(body);
   if (!box.open) box.showModal();
   box.scrollTop = 0;
+  return body;
+}
+// The places of one dataset's ground truth that may be wrong, chosen on the Contribute page: their cards, in the dialog.
+function doubts(dataset) {
+  const list = places().filter(([d]) => d === dataset);
+  inDialog(`<div class="eyebrow">${esc(SETS[dataset].title)}</div><h2 id="report-title">${list.length} place${list.length > 1 ? "s" : ""} where the ground truth may be wrong</h2>`
+    + findings(dataset, list.map(([, ...line]) => line)) + answersLine());
 }
 // A remark's buttons: the case opened where it is, to look at with the result Scout read or to correct; its whole report.
 function onRemark(button) {
@@ -76,10 +84,7 @@ function onShot(button) {
 
 // The report a remark comes from, whole, in a dialog: what Scout concludes, everything it saw, and how it read.
 async function readReport(dataset, r) {
-  const box = pick("report"), body = document.createElement("div"), folder = reportAt(r);  // its own: a report read late finds another in the dialog
-  box.querySelector("div").replaceWith(body);
-  body.innerHTML = `<p class="small">Reading the report from Hugging Face...</p>`;
-  box.showModal();
+  const folder = reportAt(r), body = inDialog(`<p class="small">Reading the report from Hugging Face...</p>`);
   try {
     const reply = await fetch(`${folder}/report.json`);
     if (!reply.ok) throw Error(reply.status);
@@ -106,11 +111,9 @@ function onSay(button) {
 // which ones readers like. Neither the method nor how sure Scout is are shown: they would answer for the reader.
 const unanswered = () => ORDER.flatMap(d => Object.entries(SETS[d].scout ?? []).filter(([, r]) => !saidOf(r)).map(([i, r]) => [d, i, r]));
 function judge() {
-  const box = pick("report"), left = unanswered(), [d, i, r] = left[Math.floor(Math.random() * left.length)] ?? [];
-  box.querySelector("div").innerHTML = `<div class="judging"><div class="eyebrow">${d ? `${esc(SETS[d].title)} · ${left.length.toLocaleString("en")} to go` : "Done"}</div><h2 id="report-title">Is KonfAI Scout right?</h2>`
-    + (d ? findings(d, [[i, r]]) + `<p class="actions"><button class="btn" type="button" data-play="judge">Skip</button></p>` : `<p>You answered every one of its remarks: thank you.</p>`) + answersLine() + `</div>`;
-  if (!box.open) box.showModal();
-  box.scrollTop = 0;
+  const left = unanswered(), [d, i, r] = left[Math.floor(Math.random() * left.length)] ?? [];
+  inDialog(`<div class="judging"><div class="eyebrow">${d ? `${esc(SETS[d].title)} · ${left.length.toLocaleString("en")} to go` : "Done"}</div><h2 id="report-title">Is KonfAI Scout right?</h2>`
+    + (d ? findings(d, [[i, r]]) + `<p class="actions"><button class="btn" type="button" data-play="judge">Skip</button></p>` : `<p>You answered every one of its remarks: thank you.</p>`) + answersLine() + `</div>`);
 }
 
 // What is not sent yet, and the way to send it: a pull request with one file, under the reader's name.
