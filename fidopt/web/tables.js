@@ -221,14 +221,16 @@ const costHead = Object.entries(COSTS).map(([k, [name, title]]) => `<th data-key
 const costCells = l => Object.keys(COSTS).map(k => `<td class="n">${cellText(k, l[k])}</td>`).join("");
 // What a method takes beside its authors' own program, on one image and one computer: the `cost` of its app.json.
 const SIDES = {authors: "The authors' program", konfai: "KonfAI", edge: "KonfAI Edge", page: "KonfAI Edge, in this page"};
-const TAKEN = {seconds: ["Time s", "faster", "slower"], ram_gb: ["RAM GB", "less", "more"], vram_gb: ["GPU GB", "less", "more"]};
+const TAKEN = {seconds: ["One image s", "faster", "slower"], seconds_next: ["Each next s", "faster", "slower"], ram_gb: ["RAM GB", "less", "more"], vram_gb: ["GPU GB", "less", "more"]};
 const against = (theirs, ours, better, worse) => !theirs || !ours ? "" : Math.abs(Math.log(theirs / ours)) < 0.05 ? "the same"
   : theirs > ours ? `${num(theirs / ours, 1)}× ${better}` : `${num(ours / theirs, 1)}× ${worse}`;
-const besideAuthors = cost => !cost ? "" : `<section><h2>Beside its authors' program <span class="dim">${esc(cost.case)}, on the same computer: ${esc(cost.machine)}.</span></h2>`
-  + scroll(`<thead><tr><th></th>${Object.values(TAKEN).map(([name]) => `<th class="n">${name}</th>`).join("")}</tr></thead><tbody>`
+const besideAuthors = cost => { if (!cost) return "";
+  const taken = Object.entries(TAKEN).filter(([k]) => cost.runs.authors[k]);
+  return `<section><h2>Beside its authors' program <span class="dim">${esc(cost.case)}, on the same computer: ${esc(cost.machine)}.</span></h2>`
+  + scroll(`<thead><tr><th></th>${taken.map(([, [name]]) => `<th class="n">${name}</th>`).join("")}</tr></thead><tbody>`
     + Object.keys(SIDES).filter(side => cost.runs[side]).map(side => `<tr><td class="name">${SIDES[side]}<small class="ci">${cost.runs[side].device === "gpu" ? "graphics card" : "processor"}</small></td>`
-      + Object.entries(TAKEN).map(([k, [, better, worse]]) => { const ours = cost.runs[side][k];
-        return `<td class="n${side !== "authors" && ours < cost.runs.authors[k] ? " best" : ""}">${num(ours, 1)}${side === "authors" ? "" : `<small class="ci">${against(cost.runs.authors[k], ours, better, worse)}</small>`}</td>`; }).join("") + `</tr>`).join("") + `</tbody>`) + `</section>`;
+      + taken.map(([k, [, better, worse]]) => { const ours = cost.runs[side][k];
+        return `<td class="n${side !== "authors" && ours < cost.runs.authors[k] ? " best" : ""}">${num(ours, 1)}${side === "authors" ? "" : `<small class="ci">${against(cost.runs.authors[k], ours, better, worse)}</small>`}</td>`; }).join("") + `</tr>`).join("") + `</tbody>`) + `</section>`; };
 function bestOf(lines, keys) {  // a measure fidopt does not rank (folds, time, memory): lower is better
   return Object.fromEntries(keys.map(k => {
     const values = lines.map(l => l[k]).filter(v => v != null && (k !== "vram_mb" || v > 0));

@@ -320,6 +320,7 @@ td.n .d { margin-left: 6px; }
 /* a dot in a cell: some of the method's cases failed there */
 td .fail { position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--bad); }
 
+.about { max-width: none; margin-bottom: 18px; overflow-wrap: anywhere; } .about cite { font-style: normal; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); background: var(--surface); border: 1px solid var(--line);
   border-radius: var(--radius); overflow: hidden; margin: 0; box-shadow: var(--lift); }
 .facts div { padding: 13px 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; }
@@ -759,7 +760,7 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 #over h2 { padding-right: 40px; font: 640 30px/1.15 var(--display); font-stretch: 106%; letter-spacing: -0.015em; outline: none; }
 .method h3 small, #over h2 small { color: var(--muted); font: 500 13px var(--sans); letter-spacing: 0; }
 #over .shut { position: absolute; z-index: 3; top: 14px; right: 14px; width: 36px; height: 36px; padding: 0; border-radius: 50%; font: 20px/1 var(--display); }
-@media (max-width: 820px) { .run { grid-template-columns: minmax(0, 1fr); } .scene, #over .scene { min-height: 0; padding: 20px; } .scene img { max-height: 300px; } .run .how { padding: 22px 20px; } }
+@media (max-width: 820px) { .run { grid-template-columns: minmax(0, 1fr); } .run > .how { order: -1; } .scene, #over .scene { min-height: 0; padding: 20px; } .scene img { max-height: 300px; } .run .how { padding: 22px 20px; } }
 /* the start page's closing call: a dark pane in the band's colors */
 .closing { position: relative; overflow: hidden; isolation: isolate; align-items: center; text-align: center; gap: 22px; padding: 56px 24px; border-radius: 20px;
   background: var(--band); color: var(--band-ink); border: 1px solid var(--band-line); }

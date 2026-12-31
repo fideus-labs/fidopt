@@ -96,7 +96,7 @@
     },
     "cost": {
      "type": "object",
-     "description": "What the method takes beside its authors' own program, on one image and one computer, the mean of the runs, a table on its page. A side or a number not measured is left out.",
+     "description": "What the method takes beside its authors' own program, on one computer, the mean of the runs, a table on its page. A side or a number not measured is left out.",
      "required": ["machine", "case", "runs"],
      "properties": {
       "machine": {"type": "string", "minLength": 1, "description": "the computer: `RTX 5090 Laptop, 24 cores`"},
@@ -112,7 +112,8 @@
         "required": ["device", "seconds"],
         "properties": {
          "device": {"enum": ["cpu", "gpu"], "description": "what it ran on"},
-         "seconds": {"type": "number", "exclusiveMinimum": 0, "description": "from its start to its result, the start of the program included"},
+         "seconds": {"type": "number", "exclusiveMinimum": 0, "description": "one image, from the program's start to its result"},
+         "seconds_next": {"type": "number", "exclusiveMinimum": 0, "description": "each next image of a series"},
          "ram_gb": {"type": "number", "exclusiveMinimum": 0, "description": "the peak RAM of its processes"},
          "vram_gb": {"type": "number", "exclusiveMinimum": 0, "description": "their peak GPU memory"}
         },

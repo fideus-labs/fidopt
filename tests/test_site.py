@@ -789,7 +789,7 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     assert "pip install impact-reg-konfai\nimpact-reg-konfai register me/Apps:Reg <span>-f fixed.nii.gz</span> <span>-m moving.nii.gz</span> <span>-o out</span>" in page
     assert "pip install konfai-apps\nkonfai-apps infer me/Apps:Seg <span>-i image.nii.gz</span>" in (out / "method/me--Apps--Seg/index.html").read_text()
     # a plain page has no script: it gives the commands, and links to the app at work where KonfAI Edge runs the method
-    assert '<details name="way" open><summary>Browser</summary>' in page and page.count('href="../../#/method/me--Apps--Reg/run"') == 2 and "data-script" not in page
+    assert '<details name="way" open><summary>Browser</summary>' in page and page.count('href="../../#/method/me--Apps--Reg/run"') == 1 and "data-script" not in page
     seg = (out / "method/me--Apps--Seg/index.html").read_text()
     assert '<details name="way" open><summary>Terminal</summary>' in seg and "Run it in your browser" not in seg
     cards = json.loads(next(out.glob("data.*.json")).read_text())["known"]
@@ -914,7 +914,7 @@ def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
 def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     sample_hub(monkeypatch, tmp_path)
     hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "javascript:alert(1)", "version": "1", "paper": "Someone (doi:10.1002/(SICI)1097<1::A&B>3;2-2), arXiv:2612.48856v1, 10.5555/a, https://doi.org/10.5555/b%23c, arXiv:hep-th/9901001v3.", "license": "MIT", "original": {"result": "The same labels."}, "cost": {"machine": "A <GPU>", "case": "A chest CT", "runs": {
-                                                            "authors": {"device": "gpu", "seconds": 30, "ram_gb": 4, "vram_gb": 2}, "konfai": {"device": "gpu", "seconds": 10, "ram_gb": 6, "vram_gb": 2}}},
+                                                            "authors": {"device": "gpu", "seconds": 30, "seconds_next": 12, "ram_gb": 4, "vram_gb": 2}, "konfai": {"device": "gpu", "seconds": 10, "seconds_next": 4, "ram_gb": 6, "vram_gb": 2}}},
                                                         "trained_on": [], "presets": {"a": {}, "b": {"trained_on": ["Seg"]}},
                                                         "related": [{"title": "Before <two>", "url": "https://doi.org/1", "note": "the network it starts from"}, {"title": "Odd", "url": "javascript:alert(1)"}]}})
     pages = site.drawn(json.dumps(site.data()), ["method/me--Apps--Reg", "method/me--Apps--Seg", "method/me--Apps--Two"])
@@ -928,7 +928,7 @@ def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     assert '<a href="https://doi.org/10.5555/a" rel="noopener">10.5555/a</a>, <a href="https://doi.org/10.5555/b%23c" rel="noopener">https://doi.org/10.5555/b%23c</a>, <a href="https://arxiv.org/abs/hep-th/9901001v3" rel="noopener">arXiv:hep-th/9901001v3</a>.' in two
     assert "The same labels" not in two and "Beside its authors" not in pages["method/me--Apps--Reg"]  # a port's trace stays with its files
     beside = re.sub(r"<[^>]+>", " ", two[two.index("Beside its authors"):]).split("On each dataset")[0]
-    assert "A &lt;GPU&gt;" in beside and re.search(r"KonfAI\s+graphics card\s+10.0\s+3.0× faster\s+6.0\s+1.5× more\s+2.0\s+the same", beside), beside
+    assert "A &lt;GPU&gt;" in beside and re.search(r"KonfAI\s+graphics card\s+10.0\s+3.0× faster\s+4.0\s+3.0× faster\s+6.0\s+1.5× more\s+2.0\s+the same", beside), beside
     assert "no test case of the corpus" in two and "b: saw" in two and "a: " not in two and "not declared" not in two
 
 
@@ -944,7 +944,7 @@ def test_a_page_says_what_its_app_needs_and_which_starts_were_redone(monkeypatch
     monkeypatch.setattr(tables, "dataset_file", lambda name, file: checked if (name, file) == ("RegOpen", "alignment/checked.json") else read(name, file))
     pages = site.drawn(json.dumps(site.data()), ["method/me--Apps--Reg", "dataset/RegOpen"])
     assert ('Needs <b>make</b><br>&plusmn;1 <a href="HTTPS://a.b/?c&amp;d" rel="noopener">it\nis</a> &lt;a href=\'javascript:x\'&gt;no&lt;/a&gt; '
-            "&lt;img src=x onerror=y&gt; &lt;b onclick=z&gt;</dd>") in pages["method/me--Apps--Reg"]
+            "&lt;img src=x onerror=y&gt; &lt;b onclick=z&gt;</p>") in pages["method/me--Apps--Reg"]
     assert "; 1 of 2 redone from the ground truth" in pages["dataset/RegOpen"]
 
 

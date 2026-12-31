@@ -293,8 +293,7 @@ const pages = {
       + ["dice_auc", "dice_first", "dice"].map(k => `<th class="n">${esc(label(k))} ${arrow(METRIC[k].better)}</th>`).join("")) + `<tbody>${prompted.map(promptedRow).join("")}</tbody>`)}</section>` : "";
     return banner(`<a href="#/methods">Methods</a>`, esc(called), esc(m.summary),
         `${credit(m)}<div class="chips"><span>${esc(TASKS[task])}</span><span>${esc([m.modalities?.join(", ").toUpperCase(), [...new Set(m.anatomy?.flatMap(part => part.split(", ")))].join(", ")].filter(Boolean).join(" · ") || "any region, any kind of image")}</span>`
-        + `<span>${esc(m.device.toUpperCase())}</span>${how ? `<span>${esc(how)}</span>` : ""}</div>`
-        + `<div class="actions">${RUNS && D.edge.includes(appOf(appAt(name)).ref) ? runHere(name) : ""}<a class="btn" href="${esc(appOf(appAt(name)).url)}" rel="noopener">Its files on Hugging Face</a></div>`)
+        + `<span>${esc(m.device.toUpperCase())}</span>${how ? `<span>${esc(how)}</span>` : ""}</div>`)
       + `<div class="wrap">
       ${runBox(name, LINKED[name])}
       ${besideAuthors(m.cost)}
@@ -302,10 +301,10 @@ const pages = {
         + `<th>Measure</th>${reg ? `<th class="n">Change</th><th class="n">SDlogJ</th>` : ""}`) + `<tbody>${standing.map(row).join("")}</tbody>`) : `<p class="small">No result yet.</p>`}</section>` : ""}
       ${fromPrompts}
       ${scoutOn(name)}
-      ${facts([["About", m.about && m.about !== m.summary && rich(m.about)], ["Version", esc(m.version)], ["Source", `${links([m.source])}<br><a href="${APPS}${esc(appAt(name))}" rel="noopener">This app on KonfAI Apps</a>`], ["Reference", m.paper && reference(m)],
+      <section><h2>About</h2>${m.about && m.about !== m.summary ? `<p class="about">${rich(m.about)}</p>` : ""}${facts([["Version", esc(m.version)], ["Source", `${links([m.source])}<br><a href="${APPS}${esc(appAt(name))}" rel="noopener">This app on KonfAI Apps</a><br><a href="${esc(appOf(appAt(name)).url)}" rel="noopener">Its files on Hugging Face</a>`], ["Reference", m.paper && reference(m)],
         ["Related publications", m.related?.map(r => (web(r.url) ? `<a href="${esc(r.url)}" rel="noopener">${esc(r.title)}</a>` : esc(r.title)) + (r.note ? `: ${esc(r.note)}` : "")).join("<br>")],
         ["Structures", m.labels && `<details><summary>${Object.keys(m.labels).length}, each with its number in the result</summary>${Object.entries(m.labels).map(([k, n]) => `${esc(k)} ${esc(n.replaceAll("_", " "))}`).join(", ")}</details>`], ["Training data", [trainedOn(m), ![undefined, "NONE"].includes(m.training_license) && `Its license: ${licenseOf({license: m.training_license})}`].filter(Boolean).join("<br>")],
-        ["License", `${licenseOf(m)}${m.restriction ? ` ${tag(m.restriction.startsWith("trained on") ? "restricted data" : "not an open license", "warn", `Not open: ${m.restriction}.`)}` : ": commercial use allowed, on its terms"}${m.license_note ? `<br>${esc(m.license_note)}` : ""}`], ["Use", "Research software: not a medical device, not for care."]])}
+        ["License", `${licenseOf(m)}${m.restriction ? ` ${tag(m.restriction.startsWith("trained on") ? "restricted data" : "not an open license", "warn", `Not open: ${m.restriction}.`)}` : ": commercial use allowed, on its terms"}${m.license_note ? `<br>${esc(m.license_note)}` : ""}`], ["Use", "Research software: not a medical device, not for care."]])}</section>
       <p class="small">Is it yours, and run otherwise than you would? <a href="${LINKS.code}/issues" rel="noopener">Open an issue</a>: its settings and its results are checked again.</p></div>`;
   },
 
