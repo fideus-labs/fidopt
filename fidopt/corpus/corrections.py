@@ -136,8 +136,12 @@ def _sent(address: str) -> list[tuple[dict, Callable[[str], Path]]]:
         raise SystemExit(f"{address} could not be read: {error}") from None
     if not added:
         raise SystemExit(f"{address} adds no correction")
-    return [(json.loads(fetch(f"{folder}/correction.json").read_text()), lambda name, folder=folder: fetch(f"{folder}/{PurePosixPath(name).name}"))
+    sent = [(json.loads(fetch(f"{folder}/correction.json").read_text()), lambda name, folder=folder: fetch(f"{folder}/{PurePosixPath(name).name}"))
             for folder in added]
+    for said, _ in sent:  # the names are a reader's: they lead to no folder but a case's own
+        if {"..", "/"} & {*PurePosixPath(said["dataset"]).parts, *PurePosixPath(said["case"]).parts}:
+            raise SystemExit(f"{address}: {said['dataset']}/{said['case']} is not the name of a case")
+    return sent
 
 
 def compare(address: str) -> list[str]:
@@ -180,7 +184,10 @@ def accept(address: str) -> list[str]:
                     raise ValueError(f"{file.name}: {flaw}")
                 if what == "mask":  # the region not to score, taken out of the one scored
                     new = old * sitk.Cast(new == 0, old.GetPixelID())
-                build._write(sitk.Cast(new, old.GetPixelID()), there)
+                kept = sitk.Cast(new, old.GetPixelID())  # the type of the file it replaces, unless a value is lost in it
+                if not np.array_equal(*map(sitk.GetArrayViewFromImage, (kept, new))):
+                    kept = new if what == "target" else sitk.Cast(new, sitk.sitkInt32)
+                build._write(kept, there)
             told = build.doubts(here, descriptor(holder))
         except (RuntimeError, ValueError) as error:
             shutil.rmtree(here)

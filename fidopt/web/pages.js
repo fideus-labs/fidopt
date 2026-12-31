@@ -137,7 +137,7 @@ function gallery(task, datasets, words) {
   return !datasets.length ? `<section><p class="small">No dataset matches this choice.</p></section>`
     : (favorites.length ? `<section><h2>Your favorites</h2>${cards(favorites)}</section>` : "")
     + (main.length ? `<section><h2>Ranked challenges</h2><p class="small">A card shows the main measure, ↓ when lower is better; its order averages the ranks on every measure. ${CLOSE}</p>${cards(main)}</section>` : "")
-    + (apart.length ? `<section><h2>Ranked apart</h2><p class="small">Annotations a program made or nobody is said to have checked, a known deformation, an alignment its provider estimated, or too little of the body annotated: never mixed with the others.</p>${cards(apart)}</section>` : "")
+    + (apart.length ? `<section><h2>Ranked apart</h2><p class="small">Annotations a program made or nobody is said to have checked, a simulated answer, an alignment its provider estimated, or too little of the body annotated: never mixed with the others.</p>${cards(apart)}</section>` : "")
     + (waiting.length ? `<section><h2>Waiting for a first method</h2><p class="small"><a href="#/contribute">Bring a method</a>.</p>${cards(waiting, " waiting")}</section>` : "")
     + (kinds.length ? `<section><h2>Leaderboards over several datasets</h2><p class="small">Datasets that pose the same problem, ranked together. A method enters once it has a result on each.</p><ul class="kinds">${kinds.map(kind).join("")}</ul></section>` : "");
 }
@@ -213,7 +213,7 @@ const pages = {
             ${named.length ? `<a href="#/datasets">Clear the filters</a>` : ""}</div>
           <p class="small">${casesOf(list)} test cases in ${list.length} dataset${list.length === 1 ? "" : "s"}. Each picture is a slice of the first test case, its annotations in blue.</p>
           ${list.length ? `<div class="gallery" id="sets">${list.map(setCard).join("")}</div>` : `<p class="small">No dataset matches this choice.</p>`}</section>`)}
-      <section>${fold("What results are checked against", `<p class="small"><span class="gt expert">by people</span> drawn or placed by hand. <span class="gt semi-automatic">by a program, verified by people</span> found by a program, then checked. <span class="gt automatic">by a program</span> the output of a program: a weaker check, and unfair to a method that relies on the same program. <span class="gt synthetic">a known deformation</span> two images aligned by construction, one of them deformed by a known smooth transform: exact, but on a deformation no body made. <span class="gt provider">as released</span> by a challenge, origin not documented.</p>`)}</section>
+      <section>${fold("What results are checked against", `<p class="small"><span class="gt expert">by people</span> drawn or placed by hand. <span class="gt semi-automatic">by a program, verified by people</span> found by a program, then checked. <span class="gt automatic">by a program</span> the output of a program: a weaker check, and unfair to a method that relies on the same program. <span class="gt synthetic">simulated, so known</span> an image deformed by a known smooth transform, a rendered scene, a simulated scan: exact, but neither a body nor a scanner made it. <span class="gt provider">as released</span> by a challenge, origin not documented.</p>`)}</section>
       <p class="small">The public datasets looked at, each with why it is in or out: <a href="${HUB}/datasets/fideus-labs/fidopt/tree/main" rel="noopener">the screening lists</a>, on Hugging Face.</p></div>`;
   },
 

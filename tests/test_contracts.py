@@ -2831,6 +2831,10 @@ def test_an_accepted_correction_is_the_case_s_truth_as_it_was_sent(monkeypatch, 
     sitk.WriteImage(sitk.DICOMOrient(corrected, "RAS"), str(sent / "labels.nii.gz"))  # its tool turned the axes
     accepted("moving_labels", "labels.nii.gz")
     assert store.same(store.read(truth / "moving_labels.ome.zarr"), corrected) and build.verify("Pairs")
+    corrected = sitk.Cast(corrected, sitk.sitkInt16)
+    corrected[1, 0, 0] = 300  # more than the reference's type holds
+    sitk.WriteImage(corrected, str(sent / "labels.nii.gz")), accepted("moving_labels", "labels.nii.gz")
+    assert store.read(truth / "moving_labels.ome.zarr")[1, 0, 0] == 300 and build.verify("Pairs")
     sitk.WriteImage(sitk.Compose([corrected] * 3), str(sent / "color.nii.gz"))
     assert "3 values a pixel" in corrections.against(sent / "color.nii.gz", "Pairs", "c", "moving_labels")[0]
     for what, files in (("moving_labels", ["color.nii.gz"]), ("landmarks", ["moving_landmarks.csv"]), ("mask", ["labels.nii.gz"])):

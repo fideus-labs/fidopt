@@ -160,8 +160,8 @@ fidopt run me/my-apps:MyMethod <dataset>
 fidopt table <dataset>
 ```
 
-`fidopt check` ends with one verdict: OK (exit 0); UNDECIDED (exit 0: this did not tell, check it `--on` another case);
-FAILED (exit 1: a wrong reading fits better, or no result). A method joins on an OK.
+`fidopt check` ends with one verdict, or one a protocol for a prompted method: OK (exit 0); UNDECIDED (exit 0: this did not tell, check it `--on` another case);
+FAILED (exit 1: a wrong reading fits better, or no result). A method joins on an OK, a prompted one on an OK under each of its protocols.
 It is run once, before the method joins fidopt or when what writes its result changes.
 It says the result is read right, not that a port gives its authors' result: `konfai-apps compare` holds one to the other.
 [The run contract](contract.md) says how each check decides, task by task. `konfai-apps show <app>` lists the
