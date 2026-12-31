@@ -82,7 +82,7 @@
     <label id="look-windowing" hidden>Contrast <select id="look-window"><option value="-175,275">soft tissue</option><option value="-1000,250">lung</option><option value="-400,1600">bone</option><option value="">automatic</option><option value="whole">whole range</option></select></label>
     <label id="look-pick" data-looking hidden>structure <select id="look-structure"><option value="all">all</option></select></label>
     <label id="look-plane">View <select><option value="3">three planes</option><option value="0">axial</option><option value="1">coronal</option><option value="2">sagittal</option></select></label>
-    <span class="zooms"><button type="button" data-zoom-by="0.67" aria-label="Zoom out">−</button> <button type="button" data-zoom-by="1.5" aria-label="Zoom in">+</button></span>
+    <span class="zooms"><button type="button" data-zoom-by="0">Whole slice</button> <button type="button" data-zoom-by="0.67" aria-label="Zoom out">−</button> <button type="button" data-zoom-by="1.5" aria-label="Zoom in">+</button></span>
     <button id="look-save" type="button" data-looking>Save the view</button>
   </div>
   <aside id="look-side" aria-label="The correction">
@@ -97,7 +97,7 @@
     </div>
   </aside>
   <p id="look-note" role="status" hidden></p>
-  <div class="viewer"><canvas id="look-canvas" tabindex="0" aria-label="The images: scroll, or press the up and down arrows, to move through the slices"></canvas></div>
+  <div class="viewer"><i id="draw-pen" hidden></i><canvas id="look-canvas" tabindex="0" aria-label="The images: scroll, or press the up and down arrows, to move through the slices"></canvas></div>
   <div class="key" id="look-key"></div>
   <p id="look-row" data-looking></p>
   <p class="small" data-looking><span id="look-slice" role="status"></span> <span id="look-how">Scroll, or press ↑ ↓, to move through the slices.</span> <a id="look-correct">Is the ground truth wrong here? Correct it</a></p>

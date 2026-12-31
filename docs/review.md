@@ -57,14 +57,15 @@ For a synthesis, you mark where the target must not be scored. Landmarks are not
 
 ### Where to look
 
-Some datasets show places where the reference may be wrong. KonfAI Scout, a vision model, found them as it read the methods'
-results. Each one has a picture: the reference in orange, the result in cyan, the place in yellow. It can be mistaken.
+The [Contribute](https://fidopt.io/#/contribute) page lists places where a reference may be wrong. KonfAI Scout, a vision
+model, found them as it read the methods' results. Each one has a picture: the reference in orange, the result in cyan, the
+place in yellow. *Whole slice* shows where it is in the body. It can be mistaken.
 
 - *Repair* opens the case there, to be drawn on. *Look* only shows it.
 - *Report* shows what KonfAI Scout concluded on that result, and everything it saw.
 
 Under each remark, say whether it is right: *Yes*, *No*, or that the other one is wrong, the result rather than the
-reference. The [Contribute](https://fidopt.io/#/contribute) page asks about one remark at a time, which suits a phone. Your
+reference. *Judge its remarks* asks about one at a time, which suits a phone. Your
 answers stay in your browser until you send them, as one pull request on the results repository. KonfAI Scout's
 instructions and thresholds are improved from them; `fidopt scout` prints how often it was right, and where it was wrong.
 

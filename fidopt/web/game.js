@@ -11,8 +11,8 @@ const practiced = () => { if (!played) { try { played = JSON.parse(localStorage.
 // too much); from the fifth, nor is where.
 const level = points => Math.floor(Math.sqrt(points / 100)) + 1;
 
-// The places left to repair, on every dataset: [dataset, index, remark], the gravest first.
-const places = () => ORDER.filter(d => drawable(d).length).flatMap(d => gathered(Object.entries(SETS[d].scout ?? []).filter(([, r]) => r.truth)).filter(([, r]) => !setAside(r)).map(([i, r]) => [d, i, r]))
+// The places left to repair, on every dataset: [dataset, index, remark, results], the gravest first.
+const places = () => ORDER.filter(d => drawable(d).length).flatMap(d => gathered(Object.entries(SETS[d].scout ?? []).filter(([, r]) => r.truth)).filter(([, r]) => !setAside(r)).map(line => [d, ...line]))
   .sort(([,, a], [,, b]) => worth(b.severity) - worth(a.severity));
 // Who repaired what, from the corrections proposed: {name: {points, accepted, waiting}}, the most points first.
 const repairers = list => Object.entries(Object.groupBy(list.filter(c => c.by), c => c.by)).map(([by, mine]) => { const of = state => mine.filter(c => (c.status === "draft" ? "open" : c.status) === state);
@@ -28,7 +28,7 @@ function gameSection() {
         <span id="practiced">${progress()}</span><p class="actions" data-script><button class="btn" type="button" data-play="practice">Practice</button></p></div>
       ${left.length ? `<div><b>For real</b><h3>${left.length} places may be wrong</h3><p>KonfAI Scout, a vision model, doubts them. A repair earns ${WORTH.minor} to ${WORTH.critical} points, by how grave the error is, once the maintainers accept it.</p>
         <ul class="next">${left.slice(0, 3).map(([d, i, r]) => `<li><img src="${esc(shotAt(r, shots(d)[0][0]))}" alt="" loading="lazy"><span><b>${esc(structureOf(r) || "image")}</b> ${esc(SETS[d].title)}</span><button class="chip" type="button" data-remark="${esc(`${d}|${i}`)}" data-correct aria-label="Repair ${esc(r.case)}">+${worth(r.severity)}</button></li>`).join("")}</ul>
-        <p class="actions" data-script><button class="btn primary" type="button" data-play="real">Take one</button></p>${fold("Or choose a dataset", `<p class="small">${ORDER.filter(d => left.some(([of]) => of === d)).map(d => `<a href="#/dataset/${esc(d)}/truth">${esc(SETS[d].title)}</a>&nbsp;${left.filter(([of]) => of === d).length}`).join(" · ")}</p>`)}</div>` : ""}
+        <p class="actions" data-script><button class="btn primary" type="button" data-play="real">Take one</button></p>${fold("Or choose a dataset", `<p class="chips" data-script>${ORDER.filter(d => left.some(([of]) => of === d)).map(d => `<button class="chip" type="button" data-play="${esc(d)}">${esc(SETS[d].title)}<small>${left.filter(([of]) => of === d).length}</small></button>`).join("")}</p>`)}</div>` : ""}
       <div><b>Accepted</b><h3>Who repaired the most</h3><ol id="repairers"><li class="small">Read from Hugging Face.</li></ol></div></div>
       ${unanswered().length ? `<div class="judge" data-script><div><h3>Is KonfAI Scout right?</h3><p>A picture, a question, one tap: your answers are what it is improved with.</p></div><button class="btn" type="button" data-play="judge">Judge its remarks</button></div>` : ""}</section>`;
 }
@@ -49,6 +49,7 @@ async function drawRepairers() {
 // light case, damaged.
 async function play(what) {
   if (what === "judge") return judge();
+  if (SETS[what]) return doubts(what);
   if (what === "real") {
     const sent = await corrections(), says = pick("look").open ? pick("look-note") : pick("repairers") ?? pick("correction-state");  // beside the button that was pressed
     const left = sent ? places().filter(([d,, r]) => !sent.unread.includes(corpusOf(d)) && !sent.some(c => c.status !== "closed" && c.dataset === d && c.slug === slug(r.case))) : [];

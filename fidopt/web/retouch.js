@@ -114,7 +114,7 @@ async function retouch(kind, at = aim(), remark = null, harm = null) {
     pick("look-shown").textContent = source ? "source image" : "";
     windows(set, source ? 2 : 1);
     pen();
-    nv.setCrosshairColor([0.55, 0.75, 1, 0.9]);  // red says what is wrong
+    nv.setCrosshairColor([0.55, 0.75, 1, 0.45]);  // red says what is wrong; faint, over what is drawn
     goTo(nv, at);
     note.hidden = true;
     pick("look-key").innerHTML = `<span id="draw-slice"></span>` + [["Drag", "draw"], ...(n === 3 ? [["Scroll", "through the slices"]] : []), ["Ctrl scroll", "zoom"], ["Right drag", "move"], ["[ ]", "size"]].map(([key, what]) => `<span><kbd>${key}</kbd> ${what}</span>`).join("");
@@ -148,6 +148,26 @@ function pen() {
     clickToSegmentMaxDistanceMM: 3 * Number(pick("draw-size").value) * Math.min(...[...look.nv.back.pixDimsRAS].slice(1, 4))});  // what is grown stays about the pointer
   pick("draw-wide").textContent = pick("draw-size").value;
   look.nv.setPenValue(tool === "erase" ? 0 : structureDrawn(), tool === "outline");
+  penAt();
+}
+// What the pen would paint, in place of the arrow: the very square of voxels under it, in its structure's color.
+function penAt(event = look.over) {
+  const {nv} = look, mark = pick("draw-pen"), canvas = pick("look-canvas"), tool = toolChosen();
+  look.over = event;
+  mark.hidden = true;
+  canvas.style.cursor = "";
+  if (!event || event.pointerType === "touch" || !look.draw || !nv?.opts.drawingEnabled || tool === "grow") return;
+  const {left, top} = canvas.getBoundingClientRect(), {dpr} = nv.uiData, at = [event.clientX - left, event.clientY - top], tile = nv.tileIndex(at[0] * dpr, at[1] * dpr);
+  if (tile < 0) return;
+  const seen = (x, y) => nv.screenXY2TextureFrac((at[0] + x) * dpr, (at[1] + y) * dpr, tile, false), here = seen(0, 0);
+  if ([0, 1, 2].some(axis => !(here[axis] >= 0 && here[axis] <= 1))) return;  // beside the slice
+  const [x, y] = [seen(100, 0), seen(0, 100)].map((there, k) => { const axis = [0, 1, 2].reduce((a, b) => Math.abs(there[b] - here[b]) > Math.abs(there[a] - here[a]) ? b : a), n = nv.back.dimsRAS[axis + 1];
+    const voxel = 100 / ((there[axis] - here[axis]) * n), side = Math.abs(voxel) * (2 * Math.floor(nv.opts.penSize / 2) + 1);  // on the screen
+    return [at[k] - (here[axis] * n % 1 - 0.5) * voxel - side / 2, side]; });
+  Object.assign(mark.style, {left: `${x[0]}px`, top: `${y[0]}px`, width: `${x[1]}px`, height: `${y[1]}px`, color: tool === "erase" ? "#fff" : document.querySelector("#draw-structure label:has(:checked) i").style.backgroundColor});
+  mark.className = tool;
+  mark.hidden = false;
+  canvas.style.cursor = "none";
 }
 // The point the crosshair marks and the zoom, in the world; the view brought there.
 const aim = () => look.nv?.volumes.length ? {mm: [...look.nv.frac2mm(look.nv.scene.crosshairPos)].slice(0, 3), zoom: look.nv.scene.pan2Dxyzmm[3]} : null;
@@ -163,6 +183,7 @@ function zoom(nv, by) {
   const pan = [...nv.scene.pan2Dxyzmm], to = Math.min(Math.max(pan[3] * by, 1), 32), mm = nv.frac2mm(nv.scene.crosshairPos);
   nv.opts.crosshairWidth = 0.5 / to;  // as thin on the screen
   nv.setPan2Dxyzmm([...pan.slice(0, 3).map((p, i) => to === 1 ? 0 : p + (pan[3] - to) * mm[i]), to]);
+  penAt();
 }
 
 // What is under the pen, in the order the case's file has it: each structure's place in look.draw.ids.
@@ -246,6 +267,7 @@ const lose = () => !look.draw?.touched || confirm("Leave what you drew on this c
 function leaveTo(hash) {
   look.origin = hash;
   pick("look").close();
+  pick("report").close();  // drawn from one of its cards
   location.hash = hash;
 }
 
@@ -253,6 +275,8 @@ function wireRetouch() {
   const canvas = pick("look-canvas"), dialog = pick("look");
   pick("look-tools").onchange = pick("look-tools").oninput = pen;
   canvas.addEventListener("click", () => { if (look.draw && !look.draw.round?.done && !pick("look-side").inert && /^model/.test(toolChosen())) point(); });
+  canvas.addEventListener("pointermove", penAt);
+  canvas.addEventListener("pointerleave", () => penAt(null));
   pick("draw-undo").onclick = () => look.nv.drawUndo();
   // one key a tool; NiiVue's own keys are others
   document.addEventListener("keydown", event => {
@@ -267,7 +291,6 @@ function wireRetouch() {
   pick("draw-task").onclick = event => {
     if (event.target.id !== "draw-fine" || look.draw.touched && !confirm("Leave what you drew on this case?")) return;
     say(look.draw.remark, "wrong");
-    if (pick("scouted")) pick("scouted").outerHTML = scouted(look.draw.dataset);
     play("real");
   };
   pick("draw-keep").onclick = () => look.draw?.round ? look.draw.round.done ? play("practice") : scoreRound() : look.draw && keepDrawing().catch(error => {

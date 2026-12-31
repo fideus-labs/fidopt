@@ -39,6 +39,17 @@ const apart = dataset => SETS[dataset].admitted ? "" : isOpen(dataset) ? tag("un
   : tag(restricted(SETS[dataset].restriction), "warn", `Not an open license (${SETS[dataset].restriction}): ranked on the research board only.`);
 const copyable = (text, shown = esc(text)) => `<div class="copyable"><pre>${shown}</pre><button class="chip copy" type="button" data-script>Copy</button></div>`;
 const scroll = (table, cls = "") => `<div class="scroll"><table${attrs({class: cls || null})}>${table}</table></div>`;
+// A table wider than its box shows each line as a block, every value under its column's name: nothing is read sideways.
+const fitted = globalThis.ResizeObserver && new ResizeObserver(boxes => { for (const {target: box} of boxes) {
+  if (box.dataset.width === String(box.offsetWidth)) continue;  // its height alone changed
+  box.dataset.width = box.offsetWidth;
+  box.classList.remove("stacked");
+  if (box.scrollWidth <= box.clientWidth) continue;
+  const names = [...box.querySelectorAll("thead tr:last-child th")].map(th => th.innerText.replace(/\s+/g, " ").trim());
+  for (const cell of box.querySelectorAll("tbody td")) cell.dataset.label = names[cell.cellIndex] ?? "";
+  box.classList.add("stacked");
+} });
+const fit = () => document.querySelectorAll("#page .scroll").forEach(box => fitted.observe(box));
 // Names in a sentence: "A", "A and B", "A, B and C".
 const series = items => new Intl.ListFormat("en-GB").format(items);
 const list = items => `<ul class="plain">${items.map(item => `<li>${item}</li>`).join("")}</ul>`;
