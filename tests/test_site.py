@@ -910,7 +910,8 @@ def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
 
 def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     sample_hub(monkeypatch, tmp_path)
-    hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "javascript:alert(1)", "version": "1", "paper": "Someone (doi:10.1002/(SICI)1097<1::A&B>3;2-2), arXiv:2612.48856v1, 10.5555/a, https://doi.org/10.5555/b%23c, arXiv:hep-th/9901001v3.", "license": "MIT", "original": {"memory": "3 GB, <b>10 GB</b> with theirs.", "result": "The same labels."},
+    hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "javascript:alert(1)", "version": "1", "paper": "Someone (doi:10.1002/(SICI)1097<1::A&B>3;2-2), arXiv:2612.48856v1, 10.5555/a, https://doi.org/10.5555/b%23c, arXiv:hep-th/9901001v3.", "license": "MIT", "original": {"result": "The same labels."}, "cost": {"machine": "A <GPU>", "case": "A chest CT", "runs": {
+                                                            "authors": {"device": "gpu", "seconds": 30, "ram_gb": 4, "vram_gb": 2}, "konfai": {"device": "gpu", "seconds": 10, "ram_gb": 6, "vram_gb": 2}}},
                                                         "trained_on": [], "presets": {"a": {}, "b": {"trained_on": ["Seg"]}},
                                                         "related": [{"title": "Before <two>", "url": "https://doi.org/1", "note": "the network it starts from"}, {"title": "Odd", "url": "javascript:alert(1)"}]}})
     pages = site.drawn(json.dumps(site.data()), ["method/me--Apps--Reg", "method/me--Apps--Seg", "method/me--Apps--Two"])
@@ -922,7 +923,9 @@ def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     assert "Related publications" not in pages["method/me--Apps--Reg"]
     assert 'href="https://doi.org/10.1002/(SICI)1097%3C1%3A%3AA%26B%3E3%3B2-2" rel="noopener">doi:10.1002/(SICI)1097&lt;1::A&amp;B&gt;3;2-2</a>), <a href="https://arxiv.org/abs/2612.48856v1"' in two
     assert '<a href="https://doi.org/10.5555/a" rel="noopener">10.5555/a</a>, <a href="https://doi.org/10.5555/b%23c" rel="noopener">https://doi.org/10.5555/b%23c</a>, <a href="https://arxiv.org/abs/hep-th/9901001v3" rel="noopener">arXiv:hep-th/9901001v3</a>.' in two
-    assert "<dd>The same labels.<br>3 GB, &lt;b&gt;10 GB&lt;/b&gt; with theirs.</dd>" in two and "authors' own tool" not in pages["method/me--Apps--Reg"].replace("&#39;", "'")
+    assert "The same labels" not in two and "Beside its authors" not in pages["method/me--Apps--Reg"]  # a port's trace stays with its files
+    beside = re.sub(r"<[^>]+>", " ", two[two.index("Beside its authors"):]).split("On each dataset")[0]
+    assert "A &lt;GPU&gt;" in beside and re.search(r"KonfAI\s+graphics card\s+10.0\s+3.0× faster\s+6.0\s+1.5× more\s+2.0\s+the same", beside), beside
     assert "no test case of the corpus" in two and "b: saw" in two and "a: " not in two and "not declared" not in two
 
 

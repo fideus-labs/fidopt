@@ -281,7 +281,7 @@ document.addEventListener("click", event => { const {to} = event.target.closest?
 document.addEventListener("click", event => {
   const pressed = event.target.closest("[data-here], .run :is([data-use], [data-elsewhere])"), box = pressed && (pressed.closest(".run") ?? pick("run"));
   if (!box) return;
-  if ("elsewhere" in pressed.dataset) { const ways = box.querySelector(".foot details"); ways.open = true; return ways.scrollIntoView({behavior: "smooth"}); }
+  if ("elsewhere" in pressed.dataset) return box.querySelector(".foot").scrollIntoView({behavior: "smooth"});
   if (pressed.dataset.use) useAs(box, pressed.dataset.use);
   else inWindow(box.dataset.method, box.dataset.config);
 });

@@ -94,9 +94,37 @@
      "description": "The datasets on whose test cases it cannot be judged, its weights having seen them: it is never run there. `[]` when they saw none. Without the key, `fidopt run` takes development cases only. Required of a method.",
      "items": {"type": "string", "minLength": 1}
     },
+    "cost": {
+     "type": "object",
+     "description": "What the method takes beside its authors' own program, on one image and one computer, the mean of the runs, a table on its page. A side or a number not measured is left out.",
+     "required": ["machine", "case", "runs"],
+     "properties": {
+      "machine": {"type": "string", "minLength": 1, "description": "the computer: `RTX 5090 Laptop, 24 cores`"},
+      "case": {"type": "string", "minLength": 1, "description": "the image: `A chest CT, 512 × 512 × 300`"},
+      "runs": {
+       "type": "object",
+       "description": "one entry a program: `authors`, theirs; `konfai`; `edge`, KonfAI Edge in a terminal; `page`, KonfAI Edge in the browser",
+       "required": ["authors"],
+       "propertyNames": {"enum": ["authors", "konfai", "edge", "page"]},
+       "additionalProperties": {
+        "type": "object",
+        "description": "",
+        "required": ["device", "seconds"],
+        "properties": {
+         "device": {"enum": ["cpu", "gpu"], "description": "what it ran on"},
+         "seconds": {"type": "number", "exclusiveMinimum": 0, "description": "from its start to its result, the start of the program included"},
+         "ram_gb": {"type": "number", "exclusiveMinimum": 0, "description": "the peak RAM of its processes"},
+         "vram_gb": {"type": "number", "exclusiveMinimum": 0, "description": "their peak GPU memory"}
+        },
+        "additionalProperties": false
+       }
+      }
+     },
+     "additionalProperties": false
+    },
     "original": {
      "type": "object",
-     "description": "What `konfai-apps compare` found beside the authors' own tool, on the same cases and the same machine, a sentence each: `\"time\": \"44 s a case, 61 s with the authors' code, on the CPU.\"`. One not measured is left out.",
+     "description": "What `konfai-apps compare` found beside the authors' own tool, a sentence each: the trace of a port, kept with its files and not shown on the site. Its `REPORT.md` is the place for it.",
      "properties": {
       "result": {"type": "string", "minLength": 1, "description": "result"},
       "time": {"type": "string", "minLength": 1, "description": "time"},
