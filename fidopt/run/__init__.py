@@ -67,7 +67,7 @@ TORCH = "2.14.1"
 
 
 def python() -> str:
-    """The Python the apps run in, with KonfAI and konfai-apps: fidopt setup's in the sandbox, or FIDOPT_APP_PYTHON."""
+    """The Python the apps run in, with KonfAI, konfai-apps and impact-reg-konfai: fidopt setup's in the sandbox, or FIDOPT_APP_PYTHON."""
     return os.environ.get("FIDOPT_APP_PYTHON") or str(RUNNER / "sandbox")
 
 
@@ -93,10 +93,10 @@ def ready(arguments: list[str]) -> None:
             raise SystemExit("the apps' environment is not installed: run fidopt setup (or name a Python with FIDOPT_APP_PYTHON)")
         from importlib.metadata import distributions, version
         there = [str(p) for p in (RUNNER / "venv").glob("lib/python*/site-packages")]
-        for package in ("konfai", "konfai-apps"):
+        for package, wanted in (("konfai", version("konfai")), *((p, version("konfai-apps")) for p in ("konfai-apps", "impact-reg-konfai"))):
             found = next((d.version for d in distributions(name=package, path=there)), "none")
-            if found != version(package):
-                raise SystemExit(f"the apps' environment ({RUNNER / 'venv'}) holds {package} {found}, fidopt {version(package)}: "
+            if found != wanted:
+                raise SystemExit(f"the apps' environment ({RUNNER / 'venv'}) holds {package} {found}, fidopt {wanted}: "
                                  "run fidopt setup again")
         if arguments[0] == str(RUNNER / "sandbox") and not starts():  # no method's failure: said before any case
             raise SystemExit("the apps' sandbox cannot start on this machine, no method runs: its error is above")
@@ -165,7 +165,8 @@ def setup() -> None:
     """The environment of the apps (runners/venv), apart from fidopt's: konfai-apps installs an app's requirements
     there on its first run, so an app's pins never change fidopt's own packages. TORCH, whatever fidopt's own, from PyPI (its
     CUDA build) on a machine with an NVIDIA GPU and PyTorch's CPU index elsewhere (TORCH_INDEX names another), with the
-    torchvision built for it; KonfAI and konfai-apps at fidopt's versions. Then the sandbox the apps run in."""
+    torchvision built for it; KonfAI and konfai-apps at fidopt's versions, impact-reg-konfai at konfai-apps' (they are
+    released together). Then the sandbox the apps run in."""
     import venv
     from importlib.metadata import version
     home = RUNNER / "venv"
@@ -175,8 +176,8 @@ def setup() -> None:
     venv.create(home, clear=True, with_pip=True)
     pip = [str(home / "bin" / "python"), "-m", "pip", "install"]
     for said, arguments in ((f"1/2 torch {TORCH} from {index or 'PyPI'} into {home}", [f"torch=={TORCH}", "torchvision", *(["--index-url", index] if index else [])]),
-                            (f"2/2 KonfAI {version('konfai')} and konfai-apps {version('konfai-apps')}",
-                             [f"konfai[imaging,smp]=={version('konfai')}", f"konfai-apps=={version('konfai-apps')}"])):
+                            (f"2/2 KonfAI {version('konfai')}, konfai-apps and impact-reg-konfai {version('konfai-apps')}",
+                             [f"konfai[imaging,smp]=={version('konfai')}", *(f"{p}=={version('konfai-apps')}" for p in ("konfai-apps", "impact-reg-konfai"))])):
         print(said, flush=True)
         if subprocess.run([*pip, *arguments]).returncode:
             raise SystemExit(f"fidopt setup stopped: pip could not install {' '.join(arguments)}" + (
@@ -678,10 +679,12 @@ def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output:
     """The cost of a run that returned nothing usable, and why: the timeout, or its log's first exception (the cause,
     which a wrapper's own error follows) and its last line."""
     lines = log.read_text(errors="replace").strip().splitlines()
+    # impact-reg-konfai's own words after the app's error, which it does not repeat: where a work folder now gone was
+    lines = lines[:next((i for i, line in enumerate(lines) if i and "its own error is printed above" in line), None)]
     raised = [line.strip() for line in lines if re.match(r"\s*[\w.]*(Error|Exception)\b", line)]
     tail = " | ".join(line[:200] for line in dict.fromkeys(raised[:1] + lines[-1:] if raised else lines[-3:]))  # each said from its start
     reason = f"no {what} after {timeout:.0f} s" if code == OVERTIME else tail or f"exit {code}, no {output}"
-    said = [line[line.index(published.TOO_LARGE):] for line in lines if published.TOO_LARGE in line]
+    said = [line[line.index(published.TOO_LARGE):] for line in lines if f"{published.TOO_LARGE}: " in line]
     if code == EXIT_OUT_OF_MEMORY and said:  # both are KonfAI's: another program may leave with this code for its own reason
         reason = said[-1].strip()[:300]
     if code in (-9, 137):  # SIGKILL, from the system or in a container

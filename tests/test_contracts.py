@@ -3,6 +3,7 @@ import argparse
 import contextlib
 import fcntl
 import gzip
+import importlib.util
 import io
 import json
 import os
@@ -1102,6 +1103,32 @@ def _app_run(tmp_path, arguments, outputs):
     return out
 
 
+def test_an_app_of_a_pair_of_volumes_registers_it_whole_and_impact_regs_own_presets_out_of_core(tmp_path, monkeypatch):
+    """PROTOCOL.md, "The command that runs it": the route is the method's, whatever the pair; no other app is given the
+    out-of-core one."""
+    spec = importlib.util.spec_from_file_location("app_runner", run.RUNNER / "app.py")
+    app = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(app)
+    monkeypatch.setitem(sys.modules, "impact_reg_konfai", types.SimpleNamespace(PRESETS_REPO="us/Presets"))
+    monkeypatch.setattr(app.shutil, "which", lambda path: path)
+    monkeypatch.delenv("FIDOPT_APP_RUNNER", raising=False)
+    volume, slide = str(tmp_path / "volume.nii.gz"), str(tmp_path / "slide.nii.gz")
+    sitk.WriteImage(sitk.Image(8, 9, 10, sitk.sitkFloat32), volume), sitk.WriteImage(sitk.Image(8, 9, sitk.sitkFloat32), slide)
+    bin = str(Path(sys.executable).parent)
+    whole = ["--fields-only", "--out-of-core", "whole"]
+    pair = ["--fixed-images", volume, "--moving-images", volume]
+    assert app.command("me/Apps:X", [volume] * 2, True) == [f"{bin}/impact-reg-konfai", "register", "me/Apps:X", *pair, *whole]
+    assert app.command("me/Apps@1f:X#p", [volume] * 4, True)[3:] == [*pair, "--fixed-mask", volume, "--moving-mask", volume, *whole]
+    assert app.command("/apps/us/Presets/X", [volume] * 2, True)[-1] == app.command("me/us/Presets:X", [volume] * 2, True)[-1] == "whole"
+    for name in ("us/Presets:X", "us/Presets@1f:X#p"):
+        assert app.command(name, [volume] * 2, True)[-2:] == ["--out-of-core", "sampled"]
+    for images, two in (([slide] * 2, True), ([volume], False)):  # a pair of 2D images, an image to segment
+        assert app.command("me/Apps:X", images, two) == [
+            f"{bin}/konfai-apps", "infer", "me/Apps:X", *(x for i in images for x in ("-i", i)), "--no-downsample"]
+    monkeypatch.setenv("FIDOPT_APP_RUNNER", "edge --fast")
+    assert app.command("me/Apps:X", [volume] * 2, True)[:3] == ["edge", "--fast", "infer"]
+
+
 def _grid(image):
     return image.GetSize(), image.GetOrigin(), image.GetSpacing(), image.GetDirection()
 
@@ -1440,10 +1467,13 @@ def test_a_killed_run_is_not_said_to_be_out_of_time(tmp_path):
     found = {"FIDOPT_APP_RUNNER": str(tmp_path / "konfai-apps"), "FIDOPT_APP": "me/Apps:Mine"}
     runs = lambda: why(run.measure([sys.executable, str(run.RUNNER / "app.py"), "segmentation", "i", str(tmp_path)], found, log, 30)[0])  # noqa: E731
     assert runs().startswith("killed, most")
-    (tmp_path / "konfai-apps").write_text("#!/bin/sh\necho 'ValueError: said on the way'\necho '[KonfAI] out of GPU memory: it needs 40 GiB'\necho 'more of it'\nexit 75\n")
+    (tmp_path / "konfai-apps").write_text("#!/bin/sh\necho 'ValueError: said on the way'\necho '[KonfAI] out of GPU memory: it needs 40 GiB'\necho 'more of it'\n"
+                                          "echo \"[ImpactReg] the preset 'X' ran out of GPU memory.\"\nexit 75\n")
     assert runs() == "out of GPU memory: it needs 40 GiB"
     (tmp_path / "konfai-apps").write_text("#!/bin/sh\necho 'the server is busy'\nexit 75\n")  # the code alone says nothing
     assert published.broken({"error": runs()})
+    log.write_text("ValueError: the app's own\n[ImpactReg] the preset 'X' failed (exit 1); its own error is printed above.\n→\tIts logs are kept in /gone\n")
+    assert why(1) == "ValueError: the app's own"  # not what impact-reg-konfai says after it
 
 
 def test_a_run_another_process_interrupts_is_run_again_once_the_gpu_is_free(monkeypatch, tmp_path):
@@ -1602,7 +1632,7 @@ def test_an_environment_of_the_apps_from_before_an_upgrade_is_refused(monkeypatc
     python, site = tmp_path / "venv" / "bin" / "python", tmp_path / "venv" / "lib" / "python3.12" / "site-packages"
     python.parent.mkdir(parents=True)
     python.symlink_to(sys.executable)
-    for package, held in (("konfai", version("konfai")), ("konfai_apps", "1.0")):
+    for package, held in (("konfai", version("konfai")), ("konfai_apps", "1.0"), ("impact_reg_konfai", version("konfai-apps"))):
         (site / f"{package}-{held}.dist-info").mkdir(parents=True)
         (site / f"{package}-{held}.dist-info" / "METADATA").write_text(f"Name: {package.replace('_', '-')}\nVersion: {held}\n")
     with pytest.raises(SystemExit, match="konfai-apps 1.0, fidopt .*fidopt setup again"):
