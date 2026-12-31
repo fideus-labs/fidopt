@@ -1,5 +1,7 @@
 // What the page knows: the data the generator wrote beside it (index.html fetches it), and the few values every part derives from it.
 const D = JSON.parse(globalThis.FIDOPT_DATA);  // index.html fetched it; node hands it over
+// Hugging Face sends a reader who signs in back to the site's own address: a preview or a copy says how to do it by hand
+if (globalThis.location?.origin && !D.hf_client?.startsWith(`${location.origin}/`)) D.hf_client = "";
 // the rows of the challenges' own leaderboards, which a dataset's page alone shows, come after the rest, their file named in
 // their place (app.js fetches it): a board without its rows waits
 const THEIRS = typeof D.leaderboards === "string" ? D.leaderboards : null;
