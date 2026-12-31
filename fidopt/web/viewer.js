@@ -78,14 +78,14 @@ const hfRoot = async base => (live.zarr ??= await import(ZARRITA)).root(new HFSt
 
 // The case's files on Hugging Face: a derived dataset reads its source's pair, one side of it.
 function caseFiles(dataset, pair) {
-  const set = SETS[dataset], from = set.from, task = set.task;
+  const set = SETS[dataset], from = set.from, task = set.task, split = set.development?.includes(pair) ? "development" : "test";
   if (from) {
     const [name, side] = from.images ? [pair.slice(0, pair.lastIndexOf("/")), pair.slice(pair.lastIndexOf("/") + 1)] : [pair, from.source];
-    const root = `${from.dataset}/test/${name}/`, extra = from.labels ? `_${from.labels}` : "";
+    const root = `${from.dataset}/${split}/${name}/`, extra = from.labels ? `_${from.labels}` : "";
     return from.images ? {base: `${root}${side}.ome.zarr`, labels_fixed: `${root}truth/${side}_labels${extra}.ome.zarr`, ignore: set.ignore && `${root}truth/${side}_ignore.ome.zarr`}
                        : {base: `${root}${from.target}.ome.zarr`, moving: `${root}${from.source}.ome.zarr`, mask: `${root}${from.source}_mask.ome.zarr`};
   }
-  const root = `${dataset}/test/${pair}/`;
+  const root = `${dataset}/${split}/${pair}/`;
   if (task === "segmentation") return {base: `${root}image.ome.zarr`, labels_fixed: `${root}truth/labels.ome.zarr`, ignore: set.ignore && `${root}truth/ignore.ome.zarr`};
   if (task === "synthesis") return {base: `${root}truth/target.ome.zarr`, moving: `${root}image.ome.zarr`, mask: `${root}mask.ome.zarr`};
   return {base: `${root}fixed.ome.zarr`, moving: `${root}moving.ome.zarr`, labels_fixed: `${root}truth/fixed_labels.ome.zarr`,
@@ -436,6 +436,7 @@ async function show() {
   pick("look-next").disabled = look.index === set.cases.length - 1 && at === ORDER.length - 1;
   pick("look-base").textContent = words.base;
   pick("look-correct").href = `#/dataset/${dataset}/truth/${slug(pair)}`;
+  pick("look-run").hidden = !runsOn(dataset, chosen(wanted).method);
   history.replaceState(null, "", viewLink(dataset, pair, wanted));
   // the case read live from Hugging Face, and a method's field from fidopt-results when that row has one
   const before = wanted === "identity", on = pick("look-truth").checked;
@@ -655,9 +656,11 @@ function openViewer(dataset, pair, method = "identity", then = show, at = null) 
   if (changed) pick("look-window").value = /\b(ears?|labyrinth|temporal bone|tooth|teeth|dental|implants?)\b/.test(about) ? "-400,1600" : /\b(lungs?|thorax|chest)\b/.test(about) ? "-1000,250" : "-175,275";
   const methods = [...new Set(set.board.map(l => l.method))].filter(m => m !== "identity")
     .concat(Object.entries(set.prompted ?? {}).flatMap(([protocol, lines]) => [...new Set(lines.map(l => `${l.method}~${protocol}`))]));
+  const others = set.applicable.filter(m => !methods.includes(m) && runsOn(dataset, m));  // nothing kept of them: run in the page
   pick("look-method").innerHTML = `<option value="identity">${esc(title("identity", dataset))}</option>`
-    + methods.map(m => `<option value="${esc(m)}">${esc(choiceTitle(m))}${Object.values(lineIn(dataset, m)?.rows ?? {}).some(row => row.image) ? "" : " (scores only)"}</option>`).join("");
-  pick("look-method").value = methods.find(m => methodSlug(m) === methodSlug(method)) ?? "identity";  // named as a link or as an address names it
+    + methods.map(m => `<option value="${esc(m)}">${esc(choiceTitle(m))}${Object.values(lineIn(dataset, m)?.rows ?? {}).some(row => row.image) ? "" : " (scores only)"}</option>`).join("")
+    + (others.length ? `<optgroup label="Not on this leaderboard">${others.map(m => `<option value="${esc(m)}">${esc(title(m))}</option>`).join("")}</optgroup>` : "");
+  pick("look-method").value = [...methods, ...others].find(m => methodSlug(m) === methodSlug(method)) ?? "identity";  // named as a link or as an address names it
   if (!pick("look").open) {
     look.origin = under;
     look.pushed = !look.direct && look.origin === location.hash;  // from a page: Back closes the viewer on it. A drawing has no address of its own
@@ -766,6 +769,7 @@ function wireViewer() {
   pick("look-window").onchange = () => windowed();
   pick("look-plane").onchange = () => { if (look.nv) { sliced(look.nv, false); slices(); } };
   pick("look-save").onclick = saveView;
+  pick("look-run").onclick = () => runOn(look.dataset, SETS[look.dataset].cases[look.index], chosen(pick("look-method").value).method);
   pick("look-correct").onclick = event => {  // drawn on here, or its page's form for what is not drawn (landmarks)
     const [kind] = drawable(look.dataset);
     event.preventDefault();

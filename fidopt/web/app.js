@@ -275,6 +275,14 @@ document.addEventListener("click", event => {
   if (pressed.dataset.use) useAs(box, pressed.dataset.use);
   else inWindow(box.dataset.method, box.dataset.config);
 });
+document.addEventListener("change", event => {  // a case of the benchmark, in the run window
+  const {target} = event, box = target.dataset?.try && target.closest(".try");
+  if (!box) return;
+  if (target.dataset.try === "dataset") box.querySelector("[data-try=case]").innerHTML = casesFor(target.value);
+  const state = box.querySelector("small");
+  state.textContent = "";
+  tryCase(target).catch(error => { state.textContent = `Not read: ${failed(error)}.`; });
+});
 document.addEventListener("input", event => { if (event.target.matches(".scene input")) event.target.parentElement.style.setProperty("--x", `${event.target.value}%`); });
 document.addEventListener("click", event => { if (event.target.id === "over" || event.target.closest("#over .shut, #over a[href^='#/']")) pick("over").close(); });  // its ground, the cross, or a link to the page under it
 window.addEventListener("hashchange", () => pick("over").close());
@@ -367,6 +375,7 @@ document.addEventListener("click", event => {
     return;
   }
   if (event.target.matches?.("[data-save]")) return saveCaseFile(event.target);
+  if (event.target.matches?.("[data-take]")) return takeCases(event.target);
   if (event.target.matches?.("[data-csv]")) { const {csv} = event.target.dataset; return download(new Blob([csvOf(csv.split("+"))], {type: "text/csv"}), `fidopt-${csv.includes("+") ? "together" : csv}.csv`); }
   if (event.target.closest?.("[data-remark]")) return onRemark(event.target.closest("[data-remark]"));
   if (event.target.matches?.("[data-shot]")) return onShot(event.target);
@@ -386,6 +395,7 @@ document.addEventListener("change", event => {
   if (event.target.form?.id === "correction" && event.target.type === "file") event.target.form.elements.helped.value = "";  // a file of the reader's own
   if (event.target.form?.id === "correction") keepForm(event.target.form);
   if (event.target.matches('#correction :is([name="file"], [name="kind"])')) return checkCorrection(event.target.form);
+  if (event.target.matches("[data-own]")) return scoreOwn(event.target);
   if (event.target.id !== "truth-case") return;  // the form follows in place, and the address with it
   const {dataset} = event.target.dataset, part = event.target.value;
   pick("correcting").innerHTML = correcting(dataset, part);

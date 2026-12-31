@@ -10,6 +10,9 @@ Face account.
 There are two ways: score results you computed your own way, or [run your method as an app](#run-your-method-as-an-app),
 which measures its time and memory too.
 
+Without a terminal, a dataset's page saves its development cases and scores a segmentation's label maps, under "Try your
+own method", with the same numbers.
+
 (results-computed-elsewhere)=
 ## Score your own results
 

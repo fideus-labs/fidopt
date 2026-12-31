@@ -54,7 +54,7 @@ from . import api, as_markdown
 
 ROW = (*api.SCORES, "error", "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
 WEB = Path(__file__).parents[1] / "web"
-SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "contribute.js", "scout.js", "retouch.js", "game.js", "app.js")
+SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "contribute.js", "own.js", "scout.js", "retouch.js", "game.js", "app.js")
 # The libraries the app loads and the fonts the pages are set in, served by the site itself, so that reading them tells no
 # other host of a reader, and no script of another host runs where a reader's Hugging Face token is kept, but that of
 # Cloudflare, which serves the site (CSP): {their path on cdn.jsdelivr.net: their sha256}. Each is served at its path
@@ -81,7 +81,7 @@ PARTS = ("truth",)  # the parts of a page an address can name: #/dataset/NAME/tr
 # What no page, the API nor this file reads, left out of the data: of a dataset's descriptor (its family stays: FidLab
 # reads it), of an app's facts or a preset's.
 UNREAD = {"descriptor": {"source", "draw", "shared_subjects", "large", "warp", "development_source"},
-          "app": {"monomodal", "rigid", "max_side", "datasets", "box", "channels", "tuned"}}
+          "app": {"monomodal", "rigid", "max_side", "datasets", "box", "tuned"}}
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
 const fs = require("fs"), vm = require("vm"), {data, routes} = JSON.parse(fs.readFileSync(0, "utf8"));
@@ -274,7 +274,7 @@ def rooted(page: str, root: str, written: set) -> str:
     page = re.sub(r'href="#/([^"]*)"', address, page)
     page = page.replace('src="thumbs/', f'src="{root}thumbs/')
     # a favorite, a challenge ticked to compare and a search by name are kept by the app's script, which a plain page has not
-    return re.sub(r'<button class="star".*?</button>|<(button|label|p|aside)\b[^>]*\bdata-script\b.*?</\1>', "", page, flags=re.S)
+    return re.sub(r'<button class="star".*?</button>|<(button|label|p|aside|section)\b[^>]*\bdata-script\b.*?</\1>', "", page, flags=re.S)
 
 
 def plain(template: Template, footer: str, content: dict, route: str, page: str, root: str, written: set) -> str:

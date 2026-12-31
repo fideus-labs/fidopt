@@ -260,10 +260,10 @@ function download(blob, name) {
 }
 // A file of the case, whole, from its store on Hugging Face to a .nii.gz.
 const BROWSER_MOST = 2 ** 29;  // voxels: past it, a tab has not the memory
-async function readWhole(dataset, pair, file) {
+async function readWhole(dataset, pair, file, channels = SETS[dataset].channels) {
   const {corpus} = HF(dataset), path = caseFiles(dataset, pair)[CASE_FILES[SETS[dataset].task][file]], found = await pyramid(corpus, path);
   if (found?.voxels > BROWSER_MOST) throw new Error("the image is too large for a browser: fidopt.corpus.store.read reads it in Python (docs.fidopt.io/review)");
-  return readStore(corpus, path, /labels/.test(file) ? [] : SETS[dataset].channels, WHOLE);
+  return readStore(corpus, path, /labels/.test(file) ? [] : channels, WHOLE);
 }
 const gzipped = image => new Response(nifti(image).stream().pipeThrough(new CompressionStream("gzip"))).blob();
 async function saveCaseFile(button) {

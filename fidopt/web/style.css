@@ -348,7 +348,7 @@ dialog .controls { padding: 0 20px 12px; }
 .edge konfai-app { display: contents; --konfai-frame: transparent; --konfai-pad: 12px 0 4px; --konfai-title: none; --konfai-height: calc(var(--tall) - 180px); }
 .edge konfai-app::part(inference), .edge konfai-app::part(evaluation) { font-size: 15px; } .edge konfai-app::part(inference)::before, .edge konfai-app::part(evaluation)::before { content: "Images"; display: block; font-weight: 600; } .edge konfai-app::part(evaluation)::before { content: "Evaluation"; }
 .edge konfai-app::part(evaluation), .edge konfai-app::part(runs), .edge konfai-app::part(files), .edge konfai-app::part(stored) { padding-top: 12px; border-top: 1px solid var(--line); } .edge konfai-app::part(runs), .edge konfai-app::part(files), .edge konfai-app::part(stored) { --konfai-pad: 0px; order: 1; font-size: 14px; }
-.edge .try { display: grid; gap: 8px; overflow-wrap: anywhere; } .edge .try .btn { justify-content: center; white-space: normal; text-align: center; } .edge .try small { font-size: 13.5px; } .edge .try:not(:has(.btn, small:not(:empty))), .edge .try small:empty { display: none; }
+.edge .try { display: grid; gap: 8px; overflow-wrap: anywhere; font-size: 15px; } .edge .try select { min-width: 0; width: 100%; } .edge .try small { font-size: 13.5px; } .edge .try small:empty { display: none; }
 .edge konfai-app::part(tuning) { display: none; }  /* on KonfAI Apps */
 .edge .scene, .edge konfai-app::part(result) { grid-column: 2; grid-row: 1 / span 12; margin: -16px 0; } .edge .scene, #over .edge .scene { grid-template-rows: calc(var(--tall) - 56px); align-content: start; min-height: var(--tall); border-radius: 0; }
 .run .edge .scene img { max-height: calc(var(--tall) - 56px); } .edge .scene b { inset-block: 0 auto; }

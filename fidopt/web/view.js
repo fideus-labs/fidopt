@@ -132,8 +132,8 @@ const marksOf = ({protocols, corrections}) => !protocols?.length ? "" : ` prompt
 const RUNS = typeof document === "undefined" || "Suspending" in WebAssembly;
 const runHere = name => `<a class="btn primary" href="#/method/${esc(name)}/run" data-here>Run it in your browser</a>`;
 const REFUSAL = `<p class="needs" data-script><b>KonfAI Edge cannot run here</b> It needs a computer, with a recent Chrome, Edge or Firefox. Elsewhere, use 3D Slicer, a terminal or Python, below.</p>`;
-const inBrowser = (name, method) => `<div class="edge"><konfai-app ref="${esc(method)}" data-title="${esc(named(appAt(name))[0])}" chain="inference"${marksOf(factsOf(method))}></konfai-app>${scene(name)}`
-    + `<p class="small" data-edge-line role="status"></p></div>`;
+const inBrowser = (name, method) => { const cases = caseChoice(method); return `<div class="edge">${cases}<konfai-app${cases && " no-example"} ref="${esc(method)}" data-title="${esc(named(appAt(name))[0])}" chain="inference"${marksOf(factsOf(method))}></konfai-app>${scene(name)}`
+    + `<p class="small" data-edge-line role="status"></p></div>`; };
 // An environment of its own: a system's Python refuses pip.
 const venv = pip => `python3 -m venv env && . env/bin/activate\npip install ${pip}`;
 // A method's run box: on its page, its picture and what runs it; in the window `over` the page, the app at work alone.

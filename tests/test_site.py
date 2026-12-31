@@ -18,7 +18,7 @@ import referencing.jsonschema
 
 from conftest import SAMPLE, boarded, described, hub, sample_hub
 from fidopt.boards import published, tables
-from fidopt import run, site
+from fidopt import evaluation, run, site
 from fidopt.corpus import slug
 from fidopt.site import SCRIPTS, WEB
 
@@ -548,6 +548,28 @@ const bytes = async commit => ({...commit, files: await Promise.all(commit.files
 })();
 }
 """
+
+
+def test_a_result_scored_in_the_page_has_the_rows_of_fidopt_score():
+    """own.js's ownRows is the twin of rows_segmentation and on_own: a structure missed on a case counts 0 and has no
+    distance, one written where the truth has none counts 0, one no result holds is left out."""
+    labels = {"1": "a", "2": "b", "3": "c"}
+    case = {"Result:Truth:Dice:1": [0.8, 0.0], "Result:Truth:Dice:2": [0.6, None], "Result:Truth:Dice:3": [0.0, 0.0],
+            "Result:Truth:HD95:1": [2.0, 99.0], "Result:Truth:HD95:2": [4.0, None], "Result:Truth:HD95:3": [99.0, 99.0],
+            "Result:Truth:SurfaceDice:1": [0.5, 0.0], "Result:Truth:SurfaceDice#2:2": [0.7, None], "Result:Truth:SurfaceDice:3": [0.0, 0.0],
+            "Result:Truth:MissingLabels": [0, 1], "Result:Truth:MissingLabels#2": [0, 0], "Result:Truth:MissingLabels#3": [1, 1],
+            "Truth:Result:MissingLabels": [0, 0], "Truth:Result:MissingLabels#2": [0, 1], "Truth:Result:MissingLabels#3": [0, 0]}
+    report = {"case": {key: dict(zip(("P000", "P001"), values)) for key, values in case.items()}}
+    script = (WEB / "own.js").read_text() + f"\nconsole.log(JSON.stringify(ownRows({json.dumps({'truth': {'labels': labels}})}, {json.dumps(report)}, ['x', 'y'])))"
+    rows = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    present, written = {"P000": [1, 2, 3], "P001": [1, 3]}, {"P000": [1, 2], "P001": [2]}
+    with pytest.MonkeyPatch.context() as patched:
+        patched.setattr(evaluation, "descriptor", lambda _: {"truth": {"labels": labels}})
+        scored = evaluation.rows_segmentation("Set", report, {c: {"present": present[c], "written": written[c]} for c in present})
+    own = {n for row in scored.values() for n in row["per_structure"] if n not in row["missing"]}
+    assert own == {"a", "b"}
+    for page, row in zip(rows.values(), (tables.on_own(row, own) for row in scored.values())):
+        assert page == {k: row[k] if row[k] is None else pytest.approx(row[k]) for k in ("dice", "sdice", "hd95")}
 
 
 def correction_pr(num: int, status: str, by: str, dataset: str, case: str, note: str) -> tuple[dict, list]:
