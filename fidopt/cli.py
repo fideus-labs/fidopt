@@ -298,7 +298,7 @@ def arguments() -> argparse.ArgumentParser:
                    help="the development cases instead, scored apart from the benchmark's rows, then their board")
 
     setup = ("Make the environment the methods run in, apart from fidopt's (fidopt/runners/venv): torch, KonfAI and konfai-apps, "
-             "each method's own packages installed there on its first run. torch is the CPU build on a machine without an NVIDIA GPU. "
+             "each method's own packages installed there on its first run. pip uninstall leaves it: about 6 GB, in fidopt/runners. torch is the CPU build on a machine without an NVIDIA GPU. "
              "Run it again after upgrading fidopt.")
     add("setup", help=setup)
 

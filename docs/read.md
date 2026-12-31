@@ -77,7 +77,7 @@ a folder of its own for each, or the last result replaces the others. `--output-
 `.mha`.
 
 - **A registration** through `impact-reg-konfai register` is the moving image brought onto the fixed one (`P000/Moved`) and the
-  transform that does it (`P000/Transform.h5`); through `konfai-apps`, the transform alone, a displacement field
+  transform that does it (`P000/Transform.h5`, or `P000/DisplacementField.mha`); through `konfai-apps`, the transform alone, a displacement field
   (`DisplacementField.mha`) or a `Transform.h5`. To bring another image along, in 3D Slicer, load it as a transform, put the
   image under it (module *Transforms*), then harden it. The transform gives, for a point of the fixed image, where it lies in
   the moving one: a landmark of the fixed image goes straight through it, one of the moving image through its inverse. In Python:

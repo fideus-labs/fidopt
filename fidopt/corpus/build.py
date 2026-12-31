@@ -851,7 +851,7 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
         return
     if split not in SPLITS or (record and split == "train"):
         raise SystemExit(f"a case is built into one of {', '.join(SPLITS)}, and only the test and development cases have checksums")
-    if why := [flaw for flaw in flaws("dataset", info) if re.match(r"(it: ')?(development_source|source|alignment)\b", flaw)]:  # what a build reads, wrong or missing
+    if why := [flaw for flaw in flaws("dataset", info) if re.match(r"(the file: ')?(development_source|source|alignment)\b", flaw)]:  # what a build reads, wrong or missing
         raise SystemExit(f"{dataset}'s descriptor (docs/files.md): {'; '.join(why)}")
     if record:  # the checksums go beside a local copy's descriptor: refused before the build, not after it
         writable(dataset)
@@ -924,8 +924,8 @@ def verify(dataset: str, dev: bool = False) -> bool:
     else:  # how many, and of which kind: the cases not built yet show as missing
         counts = collections.Counter(said.values())
         print(f"{dataset}: of {len(expected)} files, " + ", ".join(f"{n} {kind}" for kind, n in counts.items()), flush=True)
-        if missing:
+        if counts["missing"] or counts["differs"]:
             from . import _FETCHED
-            print(f"{dataset}: " + (f"fidopt build {dataset} --from OUT makes the missing cases" if not dev and folder(dataset).parent not in _FETCHED
+            print(f"{dataset}: " + (f"fidopt build {dataset} --from OUT makes them again" if not dev and folder(dataset).parent not in _FETCHED
                                     else f"fidopt get {dataset}{'' if dev else ' --test'} brings them back"), flush=True)
     return not set(wrong) - close

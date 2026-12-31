@@ -496,7 +496,7 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         with pytest.raises(SystemExit, match=f"named {left[0]},"):  # a slip, not a case left in
             cli.main()
         sys.argv = ["fidopt", "get", "Reg", "--avoid", str(root / "avoid.txt")]
-        with pytest.raises(SystemExit, match="--avoid says which cases --train or --count leaves out"):
+        with pytest.raises(SystemExit, match="which cases --train or --count leaves out"):
             cli.main()
     board = json.loads(printed)
     assert sorted((line["method"], line["cases"], line["of"]) for line in board["Reg"]) == \
@@ -988,11 +988,11 @@ def test_automatic_labels_verify_within_a_tolerance_and_everything_else_exactly(
                                     "D/p/truth/fixed_landmarks.csv: within tolerance (automatic labels)\n"
                                     "D: 3 files as recorded\n")
         made(many)
-        assert verified() == (False, "D/p/truth/fixed_labels.ome.zarr: differs\nD: of 3 files, 1 differs\n")
+        assert verified() == (False, "D/p/truth/fixed_labels.ome.zarr: differs\nD: of 3 files, 1 differs\nD: fidopt get D brings them back\n")
         made(landmarks=points + [0, 0, 2])
         assert not verified()[0]
         made(values=image)
-        assert verified() == (False, "D/p/fixed.ome.zarr: differs\nD: of 3 files, 1 differs\n")
+        assert verified() == (False, "D/p/fixed.ome.zarr: differs\nD: of 3 files, 1 differs\nD: fidopt get D brings them back\n")
 
 
 def test_a_rigid_registration_goes_to_methods_that_run_their_rigid_stage_alone(monkeypatch, tmp_path):
@@ -1163,14 +1163,15 @@ def test_training_takes_no_test_development_held_out_or_avoided_case(monkeypatch
 
 
 def test_a_run_interrupted_resumes_only_what_this_method_computed(tmp_path):
-    """A case an interrupted run computed is taken up again only for the build and the method it was computed for."""
+    """A case an interrupted run computed is taken up again only for the build and the method it was computed for, and a
+    failure never: what made it may be repaired."""
     with faked(tmp_path) as ran:
         kept = tmp_path / "fidopt-runs" / run.work_folder("box", "m", "X", {})
-        for name, defined in (("same", {}), ("other", {"version": "1"})):  # "other": of the method as it was before
+        for name, defined, cost in (("same", {}, {}), ("other", {"version": "1"}, {}), ("failed", {}, {"error": "x"})):  # "other": of the method before
             (kept / name).mkdir(parents=True)
-            (kept / name / "cost.json").write_text(json.dumps({"seconds": 1, "_built": "b", "_defined": defined}))
-        run.run("m", "X", ["same", "other"], "cpu", "box", 1.0)
-    assert ran == ["other"]
+            (kept / name / "cost.json").write_text(json.dumps({"seconds": 1, "_built": "b", "_defined": defined, **cost}))
+        run.run("m", "X", ["same", "other", "failed"], "cpu", "box", 1.0)
+    assert ran == ["other", "failed"]
 
 
 def test_a_new_truth_runs_the_cases_it_changed_and_carries_the_others(tmp_path):

@@ -846,6 +846,22 @@ def work_folder(machine: str, method: str, dataset: str, configuration: dict) ->
     return f"{machine}__{slug(method)}__{dataset}{tag}"
 
 
+_ALONE = {}  # the locks this command holds, until it ends
+
+
+def alone(kept: Path) -> bool:
+    """Whether no other command runs the line whose work is kept there: two of them would each delete the other's."""
+    if kept not in _ALONE:
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        lock = open(f"{kept}.lock", "w")
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return False
+        _ALONE[kept] = lock
+    return True
+
+
 def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float,
         source: Path | None = None, voxels: bool = False, again: bool = False, protocol: str | None = None) -> tuple[Path, str]:
     """Append the missing cases to results/<machine>/<method>/<dataset>.json (the method by its folder's name,
@@ -887,12 +903,8 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     pending = [case for case in wanted if case.name not in done]
     if through and not pending:
         print(f"nothing to run: the {len(wanted)} cases asked for have their rows, of this version of {method}")
-    kept.parent.mkdir(parents=True, exist_ok=True)
-    alone = open(f"{kept}.lock", "w")  # held until this run ends: two of one line would each delete the other's work
-    try:
-        fcntl.flock(alone, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        raise SystemExit(f"{method} runs on {dataset} already, in another command with the same FIDOPT_WORK") from None
+    if not alone(kept):
+        raise SystemExit(f"{method} runs on {dataset} already, in another command with the same FIDOPT_WORK")
     if source and not any((source / f"{case.slug}.nii.gz").exists() for case in wanted):
         raise SystemExit(f"no file of {dataset}'s cases in {source}: one <case>.nii.gz a case, {wanted[0].slug}.nii.gz say")
     if again:  # what an interrupted run kept of a case goes: the method may have changed since
@@ -912,7 +924,7 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
         work = kept / case.slug
         if (work / "cost.json").exists():  # computed by a run interrupted before its evaluation: of this build and method?
             cost = json.loads((work / "cost.json").read_text())
-            if (cost.pop("_built", None), cost.pop("_defined", None)) == (now[case.name], defined):
+            if (cost.pop("_built", None), cost.pop("_defined", None)) == (now[case.name], defined) and "error" not in cost:  # a failure is tried again
                 costs[case.name] = cost
                 continue
         shutil.rmtree(work, ignore_errors=True)
