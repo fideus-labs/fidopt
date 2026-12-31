@@ -120,8 +120,8 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     # its picture on top, its title the link that covers the card, its star a button of its own
     assert card("SetA").startswith('<img class="face" src="thumbs/SetA.webp" width="512" height="512" loading="lazy" alt="SetA: the fixed image of its first test pair">')
     assert '<a class="card-link" href="#/dataset/SetA">SetA</a>' in card("SetA")
-    unstarred = '<button class="star" type="button" data-star="{}" aria-pressed="false" aria-label="Favorite" title="Favorite">'
-    assert card("SetA").endswith(unstarred.format("SetA") + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>')
+    unstarred = '<button class="star" type="button" data-star="{0}" aria-pressed="false" aria-label="Favorite: {0}" title="Favorite">'
+    assert ">" + (unstarred.format("SetA") + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>') + "<div>" in card("SetA")  # its star comes before its link, for who goes through by the keyboard
     podium = lambda d: re.findall(r'<li><span class="pos[^>]*>([^<]+)</span><span class="who">([^<]+)</span><b( class="best")?>([^<]+)</b></li>', card(d))
     assert f'<span class="of"><span>3 ranked</span><span>TRE mm {lower}</span></span>' in card("SetA")
     assert podium("SetA") == [("1–2", "alpha", ' class="best"', "2.00"), ("1–2", "beta", "", "2.10"), ("3", "gamma", "", "3.00")]
@@ -236,7 +236,7 @@ def test_a_reader_keeps_favorites_in_their_browser(drawn_data, monkeypatch):
     first = gallery.split("<section>", 1)[1].split("</section>")[0]  # how many are shown, then the favorites' row
     assert first.startswith("<h2>Your favorites</h2>") and cards(first) == ["registration0", "registration1"]
     assert sorted(cards(gallery.split(first)[1])) == sorted(cards(none["registration"])) and "Rank these" not in gallery
-    pressed = '<button class="star" type="button" data-star="registration0" aria-pressed="true" aria-label="Favorite"'  # its name stays, its state is pressed
+    pressed = '<button class="star" type="button" data-star="registration0" aria-pressed="true" aria-label="Favorite: registration0"'  # its name stays, its state is pressed
     assert pressed in first and pressed in kept["dataset/registration0"]
 
 
@@ -374,7 +374,7 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
     assert 'onmouseover="' not in evil and 'style="position' not in evil and '"style=' not in evil
     # a Compare box a card, distinct from its star; the bar at the bottom hidden while nothing is ticked
     card = every.split('data-dataset="registration0">')[1].split("</article>")[0]
-    assert '<label class="compare" data-script><input type="checkbox" name="compare" value="registration0">Compare</label>' in card and '<button class="star"' in card
+    assert '<label class="compare" data-script><input type="checkbox" name="compare" aria-label="Compare registration0" value="registration0">Compare</label>' in card and '<button class="star"' in card
     assert '<aside class="tray" id="tray" aria-label="Challenges ticked" data-script hidden>' in every
     # ticked, the bar says how many and ranks them together from two
     drawn = value(text, '{one, ticked: pages.registration()}',
@@ -1155,7 +1155,7 @@ globalThis.draw = async () => {  // a label map of one voxel, its only structure
       location.hash = address;
       if (i) for (const hears of heard.hashchange) if (hears.name === "route") hears();
     }
-    await new Promise(done => setTimeout(done, 20));
+    for (let turn = 0; turn < 10; turn++) await new Promise(done => setTimeout(done, 2));  // ten turns, not 20 ms: a busy computer may skip them all
     seen.push({page: parts.page.innerHTML, address: location.hash, tops, asked: [...asked], priority: {...priority}, parsed: [...parsed], under: {...under}, routing, challenge: box?.innerHTML ?? null,
                viewer: {open: !!parts.look.open, scores: parts["look-row"]?.innerHTML ?? "", note: parts["look-note"]?.hidden ? "" : parts["look-note"]?.textContent ?? "",
                                                          words: parts["look-mode"]?.innerHTML ?? "", images: [...images], uploads}});

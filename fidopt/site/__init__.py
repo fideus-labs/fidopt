@@ -47,7 +47,7 @@ import huggingface_hub
 
 from .. import __version__
 from ..boards import published, tables
-from ..corpus import truth, LEADERBOARDS, admitted, common, dataset_file, datasets, descriptor, licenses, restriction, slug, task, tracks
+from ..corpus import truth, LEADERBOARDS, admitted, archived, common, dataset_file, datasets, descriptor, licenses, restriction, slug, task, tracks
 from ..run import applies, method_info, methods, refusal, split
 from ..run.prompted import PROTOCOLS, protocols
 from . import api, as_markdown
@@ -137,6 +137,7 @@ def data() -> dict:
                 entry["challenge_measures"] = tables.challenge_measures(name, method, rows)
             board.append(entry)
         sets[name] = {**kept(info, "descriptor"), "task": task(info), "admitted": admitted(name), "restriction": restriction(info),
+                      "terms": [archive["terms"] for archive in archived(info)],
                       "board": board, "applicable": [m for m in shown if applies(m, name) and not protocols(m)],
                       "saw": [m for m in shown if "trained_on" in (refusal(m, name) or "")],  # kept off it: their weights saw its cases
                       "ignore": any(k.endswith("ignore") for k in (descriptor(info["from"]["dataset"]) if "from" in info else info)["source"]["layout"])}  # a region neither map is scored in

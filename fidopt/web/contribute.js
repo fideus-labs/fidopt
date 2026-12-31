@@ -3,7 +3,7 @@
 //   #/dataset/NAME/truth[/CASE]      the ground truth's versions, and a correction of a case as a pull request on the
 //                                    corpus on Hugging Face
 const DOCS = (page, part = "") => `${LINKS.docs}${page}.html${part && `#${part}`}`;
-const WAYS = [["Bring a method", "Its port to a KonfAI app at a fixed version, giving what its authors' code gives: a pull request on the apps repository of its task on Hugging Face, with its license and its paper. See first how it does on the development cases, on your machine: nothing is sent.",
+const WAYS = [["Bring a method", "Its port to a KonfAI app at a fixed version, giving what its authors' code gives: a pull request on the apps repository of its task on Hugging Face, with its license and its paper. It stays yours, under that license. See first how it does on the development cases, on your machine: nothing is sent, and results computed your own way are scored too, with no app.",
     `<div class="actions"><a class="btn primary" href="${DOCS("add-method")}" rel="noopener">How to bring a method</a><a class="btn" href="${DOCS("evaluate")}" rel="noopener">Evaluate it first</a></div>`],
   ["Bring a dataset", "Images anyone can get, with what checks a result and a license that lets others use it: a pull request on the corpus on Hugging Face.",
     `<a class="btn primary" href="${DOCS("add-dataset")}" rel="noopener">How to bring a dataset</a>`]];
@@ -13,7 +13,7 @@ pages.contribute = () => banner("", "Contribute", "Bring a method or a dataset, 
     <section><h2>From a pull request to the leaderboards <span class="dim">Everything is decided on Hugging Face, by its maintainers, at Fideus Labs.</span></h2><div class="steps">
         <div><b>1 · Brought</b><h3>The pull request is open</h3><p>Nothing runs yet. The maintainers read what was brought: the license of the code and the weights, what it was trained on, the annotations of a dataset.</p></div>
         <div><b>2 · Checked</b><h3>Read, then run</h3><p>A method is checked to run as every method is, without network and without the annotations. A dataset is built and shown tagged unofficial, on the research board only.</p></div>
-        <div><b>3 · Accepted</b><h3>Ranked as every other</h3><p>The method is ranked; the dataset joins the official board when its license is open, such as CC BY 4.0; under another, it stays on the research board. A pull request closed unmerged says why.</p></div></div></section>
+        <div><b>3 · Accepted</b><h3>Ranked as every other</h3><p>The method is ranked; the dataset joins the official board when its license is open, such as CC BY 4.0; under another, it stays on the research board. A pull request closed unmerged says why. To have yours changed or taken out later, <a href="mailto:info@fideus.io">write to us</a>.</p></div></div></section>
     ${gameSection()}
     <p class="small">Every dataset's page ends with its ground truth, which anyone can correct. An accepted correction makes a new version of it.</p>
     <p class="small">In the documentation: <a href="${DOCS("review")}" rel="noopener">what a correction holds</a>, <a href="${DOCS("protocol")}" rel="noopener">the protocol</a> and <a href="${DOCS("results-format")}" rel="noopener">the results' format</a>.</p></div>`;
