@@ -23,7 +23,7 @@ const links = urls => (urls || []).map(url => web(url)
 const facts = pairs => `<dl class="facts">${pairs.filter(([, value]) => value)
   .map(([key, value]) => `<div><dt>${esc(key)}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
 // A text whose addresses are links.
-const linked = text => esc(text).replace(/https?:\/\/[^\s),]+/g, url => `<a href="${url}" rel="noopener">${url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</a>`);
+const linked = text => text.split(/(https?:\/\/[^\s),"'<>]+)/).map((part, i) => i % 2 ? `<a href="${esc(part)}" rel="noopener">${esc(part.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a>` : esc(part)).join("");
 const tag = (text, tone = "", tip) => `<span class="tag ${tone}"${attrs({title: tip})}>${esc(text)}</span>`;
 // What is marked beside a method: its license, or that of the data it learned from, when it is not an open one.
 const unopen = why => why ? tag(restricted(why), "warn", `Not open: ${why}.`) : "";
@@ -139,7 +139,7 @@ const venv = pip => `python3 -m venv env && . env/bin/activate\npip install ${pi
 // the app at work in this browser, the rest folded under it.
 const runBox = (name, config, over = false) => {
   const configs = configurations(name), [, method] = configs.find(([, m]) => m === config) ?? configs[0];
-  const info = about(name), app = appOf(method), asked = factsOf(method).protocols ?? [], [repo, folder] = app.ref.split(":"), n = rankedSets()[name];
+  const info = about(name), app = appOf(method), said = factsOf(method), asked = said.protocols ?? [], [repo, folder] = app.ref.split(":"), n = rankedSets()[name];
   const here = D.edge.includes(app.ref), edge = over && here, [called, how] = named(appAt(name));
   // the presets its app.json offers: ways to run the app, each a list of settings it applies
   const presets = configs.length > 1 ? `<select class="which" aria-label="Preset" data-script>${configs.map(([text, m]) => `<option value="${esc(m)}"${m === method ? " selected" : ""}>${esc(text)}</option>`).join("")}</select>` : "";
@@ -152,7 +152,7 @@ const runBox = (name, config, over = false) => {
       + `<a class="btn" href="https://github.com/vboussot/SlicerKonfAI#-quick-start" rel="noopener">How to install it</a></div>`};
   const elsewhere = `<div class="ways">${Object.entries(ways).map(([text, body], i) => `<details name="${over ? "over" : "way"}"${i ? "" : " open"}><summary>${text}</summary>${body}</details>`).join("")}</div>`
     + `<p class="small">${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}${asked.length ? `<b>points.fcsv</b> says where the structure is: points of 3D Slicer, each named ${[asked.includes("click") && "<code>positive</code> (on it) or <code>negative</code> (off it)", asked.includes("box") && "<code>box</code> (two opposite corners around it)"].filter(Boolean).join(", or ")}. ` : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p>`;
-  const more = `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Where it is ranked: ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${APPS}${esc(app.ref)}" rel="noopener">This app on KonfAI Apps</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a><span class="small">License: ${licenseOf(info)}${info.restriction?.startsWith("trained on") ? ` ${unopen(info.restriction)}` : ""}</span></p>`;
+  const more = `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Where it is ranked: ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${APPS}${esc(app.ref)}" rel="noopener">This app on KonfAI Apps</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a><span class="small">License: ${licenseOf(said)}${said.restriction?.startsWith("trained on") ? ` ${unopen(said.restriction)}` : ""}</span></p>`;
   const box = body => `<section class="run"${over ? "" : ` id="run"`} data-method="${esc(name)}" data-config="${esc(method)}"${edge ? " data-edge" : ""}>${body}</section>`;
   if (!over) return box(`${scene(name)}<div class="how"><div class="who"><h2>Run it</h2>${presets}</div>${method.includes("#") ? summary : ""}`
     + `${here && !RUNS ? REFUSAL : ""}${elsewhere}</div>`);

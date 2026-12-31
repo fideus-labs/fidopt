@@ -16,8 +16,8 @@ LICENSES = {k: {"name": k.replace("-", " ").replace("CC BY NC", "CC BY-NC"), "ur
     "open": ("CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0", "BSD-3-Clause"), "restricted": ("CC-BY-NC-4.0", "GPL-3.0"),
     "ask": ("LicenseRef-no-redistribution",)}.items() for k in ids}
 corpus.licenses = lambda: LICENSES
-corpus.archives = lambda: [{"name": "The Archive", "doi": r"10\.5555/[\w./-]*\w", "page": r"archive\.example/(collection/[\w-]+)",
-                            "terms": "Images of The Archive, under its policy (https://archive.example/policy/): cite their collection."}]
+corpus.archives = lambda: [{"name": "The Archive", "doi": r"10\.5555/[\w./-]*\w", "page": r"(www\.)?archive\.example/(collection/[\w-]+)",
+                            "terms": "Images of The Archive, under its policy (\"https://archive.example/policy/\"): cite their collection."}]
 
 from fidopt import run  # noqa: E402
 from fidopt.boards import published, tables  # noqa: E402

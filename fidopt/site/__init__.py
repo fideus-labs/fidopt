@@ -164,14 +164,16 @@ def data() -> dict:
     boards = {name: dict(track) for name, track in tracks().items()}
     for name, track in boards.items():
         track["board"] = [{"method": method, **line} for method, line in tables.track(name)]
+    def told(method: str) -> dict:
+        facts = method_info(method)
+        return {**kept(facts, "app"), "restriction": restriction(facts)}
     described = {}  # an app, with what each of its presets says where it is run through one
     for method in shown:
         app, _, preset = split(method)
         if app not in described:
-            facts = method_info(app)
-            described[app] = {**kept(facts, "app"), "restriction": restriction(facts), "presets": {}}
+            described[app] = {**told(app), "presets": {}}
         if preset:
-            described[app]["presets"][preset] = kept(method_info(method), "app")
+            described[app]["presets"][preset] = told(method)
     return finite({
         "version": __version__, "generated": datetime.date.today().isoformat(), "datasets": sets, "tracks": boards,
         "methods": described, "known": known(described),

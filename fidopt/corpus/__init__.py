@@ -235,7 +235,7 @@ def licenses() -> dict[str, dict]:
 def archives() -> list[dict]:
     """The archives that set terms on all they give, whatever its license: {name, doi, page, terms}, ``doi`` and ``page``
     the patterns of one dataset of theirs."""
-    return json.loads(common(LICENSES).read_text()).get("archives", [])
+    return json.loads(common(LICENSES).read_text())["archives"]
 
 
 def archived(info: dict) -> list[dict]:

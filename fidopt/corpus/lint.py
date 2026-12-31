@@ -58,7 +58,7 @@ def dataset(name: str) -> list[str]:
         found.append("its LICENSE.md is missing or not the one its descriptor writes (fidopt lint --fix)")
     for archive in corpus.archived(info):
         def named(key: str, *text: str, by=archive) -> set[str]:
-            return {x.upper() for x in re.findall(by[key], " ".join(text), re.I)}
+            return {m[m.lastindex or 0].upper() for m in re.finditer(by[key], " ".join(text), re.I)}
         given = named("doi", *info.get("origin", []))
         if len(named("page", *info.get("origin", []))) > len(given):
             found.append(f"its origin names a dataset of {archive['name']} by its page alone: with its DOI, or not at all when no image comes from it")

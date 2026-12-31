@@ -303,6 +303,11 @@ def test_a_dataset_shows_its_challenges_own_leaderboards(drawn_data):
     assert "Phase &lt;one&gt;" not in site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"]
 
 
+def test_an_address_in_quotes_is_a_link_that_leaves_them(drawn_data):
+    assert value(drawn_data, """linked('Read "https://a.example/p/?x=1&y=2" & cite.')""") == (
+        'Read &quot;<a href="https://a.example/p/?x=1&amp;y=2" rel="noopener">a.example/p/?x=1&amp;y=2</a>&quot; &amp; cite.')
+
+
 def test_a_license_that_is_not_open_is_marked_wherever_its_method_is_ranked(drawn_data):
     """The license a method's line is marked with is beside its name in its dataset's table, in the first lines of a
     card and in a ranking over several datasets; the days its lines ran are on its page; what lines measured on two
@@ -922,7 +927,7 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     facts = {"device": "gpu", "source": "", "version": "1", "paper": "", "license": "MIT", "trained_on": []}
     hub(monkeypatch, tmp_path / "hub", methods={
         "me/Apps:Lungs": {**facts, "title": "Lung mask, KonfAI port", "summary": "The lungs.", "masks": "required",
-                          "presets": {"fast": {"description": "A coarser grid.", "set": ["grid=4"], "tuned": True}}},
+                          "presets": {"fast": {"description": "A coarser grid.", "set": ["grid=4"], "tuned": True, "license": "CC-BY-NC-4.0"}}},
         "me/Apps:Prompted": {**facts, "title": "Prompted", "summary": "A structure by its name.", "presets_only": True,
                              "presets": {"eye": {"description": "The eye.", "set": ["structure=eye"]}}},
         "me/Apps:Flat": {**facts, "title": "Flat", "summary": "Pairs of photographs.", "dimensions": [2]}})
@@ -942,6 +947,8 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     assert value(json.dumps(content), '[appOf("me/Apps:Lungs#fast").command, title("me/Apps:Lungs#fast"), known("me/Apps@abc:Lungs#fast")]') == [
         "impact-reg-konfai register me/Apps:Lungs#fast -f fixed.nii.gz -m moving.nii.gz --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz -o out --gpu 0",
         "Lung mask · fast", "me--Apps--Lungs"]
+    windows = value(json.dumps(content), '["", "#fast"].map(preset => runBox("me--Apps--Lungs", "me/Apps:Lungs" + preset, true))')
+    assert ["CC BY-NC" in window for window in windows] == [False, True]  # the license of the preset it shows
     assert value(json.dumps(content), '[appOf("me/Apps:Flat").pip, appOf("me/Apps:Flat").command]') == [  # register refuses an app of 2D images only
         "konfai-apps", "konfai-apps infer me/Apps:Flat -i fixed.png -i moving.png -o out --gpu 0"]
 
