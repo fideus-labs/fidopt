@@ -985,7 +985,7 @@ def _run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: 
         raise SystemExit(f"{dataset}/{lost[0]} gives no score, nothing recorded: its reference is empty, or a file of the case is missing or "
                          f"damaged. fidopt verify {dataset}{' --dev' * (results() == development_results())} says which, fidopt get brings it back")
     truth_version = truth.current(descriptor(dataset))  # the truth these rows are scored against (truth.py)
-    from ..boards.tables import covered, on_own  # not at the top: tables reads run's
+    from ..boards.tables import annotated, covered, on_own  # not at the top: tables reads run's
     own = covered(method, dataset, scored) if task is TASKS["segmentation"] else None  # not a protocol's
     if source and own is not None and not own:  # scored on no structure, the line would stand beside the others with a Dice of 0
         shutil.rmtree(kept, ignore_errors=True)
@@ -995,6 +995,7 @@ def _run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: 
         row = {"case": case.name, **costs[case.name], **scored.get(case.name, {}), **({"built": now[case.name]} if now[case.name] else {}), **configuration}
         row.update(**defined, **({"truth": truth_version} if truth_version else {}),
                    fidopt=__version__, date=datetime.date.today().isoformat())
+        row = annotated(row, descriptor(dataset))
         row = on_own(row, own) if own is not None else row  # scored on the structures the method writes, as its board line
         rows = [r for r in rows if (r["case"], r.get("set")) != (case.name, row.get("set"))] + [row]  # other settings' rows kept
         shown = [f"{k} {100 * row[k]:.4g}%" if k.startswith("folds") else f"{k} {row[k]:.4g}" for k in published.NUMBERS

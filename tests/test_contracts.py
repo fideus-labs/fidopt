@@ -1914,6 +1914,9 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), **split}):
         said = " ".join(lint.dataset("Good"))
         assert "c2: both a test and a development case" in said and "d1: held out of the draw" in said and "checksums_development.json does not hold" in said
+    for left, known in (({"c1": ["spleen"]}, True), ({"c1": ["splene"]}, False), ({"c9": ["spleen"]}, False)):
+        with mock.patch.object(lint, "descriptor", lambda name, left=left: {**descriptor(name), "truth": {**descriptor(name)["truth"], "labels": {"1": "spleen"}, "not_annotated": left}}):
+            assert any("a structure it does not have" in p for p in lint.dataset("Good")) == (not known)
     odd = " ".join(lint.dataset("Odd"))  # a key outside the contract, and a license licenses.json does not list
     assert "'spdx' was unexpected" in odd and "CC-BY-9.0 is not in licenses.json" in odd
     assert any("'origin' is a required property" in p for p in lint.dataset("Bare"))
@@ -2400,6 +2403,10 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
     assert row["spurious"] == ["liver"] and row["per_structure"]["liver"][0] == 0.0 and row["absent"] == ["liver"]  # written where the truth has none
     assert abs(row["dice"] - 1 / 3) < 1e-6 and abs(row["sdice"] - 1 / 3) < 1e-6  # spleen 0, kidneys 1, the spurious liver 0
     assert abs(board["dice"] - 1 / 3) < 1e-6 and board["cases"] == 1
+    # the liver the case shows and its truth does not annotate: no false positive; the spleen it holds is scored whatever the list says
+    shown = tables.annotated(row, {"truth": {"not_annotated": {"p1/fixed": ["liver", "spleen"]}}})
+    assert shown["dice"] == shown["sdice"] == 0.5 and shown["spurious"] == [] and set(shown["per_structure"]) == {"kidneys", "spleen"}
+    assert tables.annotated(row, {"truth": {}}) is row
     # the check on that case: every structure it writes is where the reference has it; one that is elsewhere is said; none, refused
     written = script.read_text()
     for drawn, passed, said in (("out[a == 200] = 7", True, "OK"), ("out[0, 1, 1] = 7", True, "UNDECIDED: nowhere on the reference's kidneys"),

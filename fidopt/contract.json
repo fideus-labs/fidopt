@@ -298,6 +298,11 @@
        "type": ["number", "object"],
        "description": "How far a contour may be and still count in the surface Dice, one number or one a structure (1 by default): what two people who outline the structure differ by. In pixels where the unit is `px`."
       },
+      "not_annotated": {
+       "type": "object",
+       "description": "The structures a case shows and its label map leaves out, under any name, by case: `{\"case_7\": [\"vertebrae_T12\"]}`. A method that writes one there is not counted wrong. Seen on the image, never taken from what the methods write.",
+       "additionalProperties": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "description": ""}
+      },
       "dynamic_range": {"type": "number", "description": "The range PSNR and SSIM take (CT's 4095 by default). A CT that gives one is not in Hounsfield units: only a method whose `datasets` names the dataset runs there."},
       "geometry": {"const": true, "description": "The organs a segmentation app finds on the synthetic and the real CT are compared too, shown and never ranked."},
       "versions": {"type": "array", "description": "The versions of it, once a correction was accepted."}
