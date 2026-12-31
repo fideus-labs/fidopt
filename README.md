@@ -8,7 +8,7 @@
   <b>A frictionless research exchange for biomedical imaging.</b><br>
   Tune your registration, segmentation or synthesis method, or find the very best analysis method for your datasets.<br>
   Run it yourself, or let your agent query it.<br>
-  The boards: <a href="https://fidopt.io">fidopt.io</a> · the documentation: <a href="https://docs.fidopt.io">docs.fidopt.io</a>
+  The boards: <a href="https://fidopt.io">fidopt.io</a> · the documentation: <a href="https://docs.fidopt.io">docs.fidopt.io</a> · the paper: <a href="https://arxiv.org/abs/2612.48856">arXiv:2612.48856</a>
 </p>
 
 <p align="center">
@@ -18,159 +18,121 @@
 
 ---
 
-## The problem
-
-To compare a new method with the state of the art, a researcher downloads a dozen datasets, writes the preprocessing,
-picks the splits, reimplements the metrics, and runs the baselines, usually with less care than the new method gets.
-Every paper does this again, and every paper does it a little differently. The result is well documented: in
-registration, baselines are under-reported by several Dice points and conclusions flip with the evaluation set
-([Jena et al., NeurIPS 2024](https://arxiv.org/abs/2408.05839)); in segmentation, most claimed improvements over
-U-Net vanish once the baseline is configured properly
-([Isensee et al., MICCAI 2024](https://arxiv.org/abs/2404.09556)); in synthesis, voxel-wise scores against a
-registered reference reward the registration convention, and registration alone produces errors the size of a
-winning challenge entry ([Boussot et al., 2026](https://arxiv.org/abs/2609.29387)). Challenges fix this for one task
-and one round, on one dataset, then close, and what wins them is tuned to that dataset.
-
-David Donoho calls this in-principle reproducibility: after careful reading, and past the steps a paper leaves out,
-someone can eventually get roughly the same result, so results are doubted more often than they are built on
-([Donoho, Harvard Data Science Review 2024](https://doi.org/10.1162/99608f92.b91339ef)). He credits the pace of
-empirical machine learning to something stronger, frictionless reproducibility: three practices that come together as
-open services, each artifact a line of code away. Data is shared. Code is shared, and the whole workflow re-executes.
-Challenges fix a task and a metric, with a public leaderboard. Take one away and the effect is blocked: no common data,
-no code to build on, or no defined task to improve on. Where a community adopts all three, a frictionless research
-exchange forms: people bring code, data and results, take code, data and ideas, and the leaderboard tells everyone what
-works. Biomedical imaging has all three practices, but rarely together, and rarely without friction.
-
-This matters more now that experiments are run by agents. When reproducing a result takes no human effort, a script
-can do all of it. An agent that develops a method should be able to ask a trusted service how good it is, and iterate,
-the way a person submits to a challenge, but in a loop.
-
-## What fidopt does
-
-fidopt is a dynamic benchmark built to be that exchange for biomedical image registration, segmentation and synthesis. It puts the three
-practices in one place: a corpus built once, every method ported to a KonfAI app (a folder of its code, settings and
-weights that `konfai-apps` runs by name) that gives its authors' results and that anyone can run again, and
-challenges that do not close, with one scorer and public leaderboards. It takes the whole evaluation off your hands and
-keeps it the same for everyone.
-
-- **One corpus, built once.** Datasets for registration, segmentation and synthesis, counted on
-  [fidopt.io](https://fidopt.io/#/datasets), with official splits where they exist and a seeded draw elsewhere, a checksum for every file, no subject tested in one dataset and tuned on in another, and every pair aligned the same way for every
-  method. You fetch cases; you do not prepare data.
-- **Ground truth made by people.** Every main track (a group of datasets ranked together) is scored on labels or landmarks that experts drew, placed or
-  checked. Labels produced by a network, and deformations we made ourselves, are ranked apart and say so.
-- **One evaluation.** The same scorer for every method, computing the Learn2Reg metrics like the organizers' code
-  (PROTOCOL.md says where it differs) and checked against their zero-displacement submission (the zero field: no
-  registration, the reference every line must beat). You never reimplement a
-  metric.
-- **Baselines at their best.** Each baseline is a KonfAI app at a pinned version, held to its authors' own results and
-  compared line by line with its official configuration. Authors are invited to check how their method runs.
-- **A test apart, an open development set.** Development cases come with their ground truth, to iterate on as often as you
-  like. The test cases and their ground truth are published with the corpus, as most providers publish theirs: keeping a
-  method off the test cases is, as on any public dataset, its authors' part.
-- **Every number traceable, everything in the open.** A result records the method version, the corpus checksums,
-  the machine and the date; the protocol and the evaluation code are in this repository, each dataset's recipe beside
-  its data on Hugging Face. Anything on a leaderboard can be questioned, and reproduced.
-- **A dynamic benchmark.** A benchmark that never changes is a fixed target. Here datasets and methods keep joining,
-  ground truths are corrected, and every result names the version it was scored on.
-- **Tuning in plain sight.** Defaults compete with defaults; settings chosen for a task are a separate line, shown
-  next to the board and never ranked with it. Across the datasets, how much a method owes to one dataset shows.
-
-Not all the friction is gone: each dataset keeps its provider's license and access terms.
-
-## Three tasks, one set of contracts
-
-| Task | A method receives | It returns | Scored against |
-|---|---|---|---|
-| Registration | a fixed and a moving image, their modalities, masks | a displacement field | landmarks and labels: TRE, Dice, HD95, folding |
-| Segmentation | an image and its modality | a label map | labels drawn by people: Dice, surface distance |
-| Synthesis | an image of one modality (MR, CBCT) | the image of another (CT) | the real image, inside the body: MAE, PSNR, SSIM; for a CT, where the dataset asks for it, the organs segmented on both, shown and never ranked |
-
-## For agents
-
-Everything an agent needs is a command, and `--json` gives its answer as data. The skills of `skills/` walk it through
-each kind of work, `evaluate-method` from the problem to a line on the boards: [what each does, and how to install
-them](https://docs.fidopt.io/skills.html). Without fidopt, the [scores'](https://huggingface.co/datasets/fideus-labs/fidopt-results)
-Parquet tables read with pandas or DuckDB.
-
-## The corpus
-
-Every dataset is rebuilt from its provider's files and checked file by file (`fidopt verify`). Its test and
-development case names are public in the partition manifests, of the
-[open datasets](https://huggingface.co/datasets/fideus-labs/fidopt/blob/main/partitions.json) and of the
-[others](https://huggingface.co/datasets/fideus-labs/fidopt-restrictive/blob/main/partitions.json): leave
-them out of training, along with the same subjects' other scans and their copies in other collections. Development cases are for tuning,
-test cases for the final evaluation ([how they are drawn](https://docs.fidopt.io/protocol.html)). Images stay on their
-native grids: nothing is resampled.
-
-The corpus lives on Hugging Face, one repository a license: the datasets open to commercial use in
-[fideus-labs/fidopt](https://huggingface.co/datasets/fideus-labs/fidopt), the others in
-`fideus-labs/fidopt-restrictive`. Each dataset is a folder there, its built cases and their ground truth included, to
-download or to build again from the provider's files ([what the folder holds](https://docs.fidopt.io/add-dataset.html#on-hugging-face)).
-The datasets, track by track,
-are listed on [fidopt.io](https://fidopt.io) and in the card of each repository.
-
-## The baselines
-
-Every baseline is a [KonfAI app](https://huggingface.co/fideus-labs/fidopt-registration), and the app is all there is:
-what the benchmark runs is what you run, with the same command, from the command line, in 3D Slicer through
-SlicerKonfAI or in the browser on WebGPU through KonfAI's Rust engine. The network weights are checked against their
-hash; why a port, and how close to its authors' results it must come, is in
-[the protocol](https://docs.fidopt.io/protocol.html) ("How methods run"). An app's settings are in its
-`Prediction.yml`, what runs and how to cite it in its `app.json`. A method brought to the official board is published
-next to its line, where its license and its authors allow: the exchange is also where methods are found and used.
-
-The apps are in one repository a task, for [segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation), whose
-labels are matched with each dataset's structures by name, and
-[synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis) too. Every baseline, with its license and its line on
-the boards, is listed on [fidopt.io](https://fidopt.io/#/methods).
-
-A method is named as `konfai-apps` names its app, on the boards and in every command. Each method's page there gives the
-command that runs it on your images.
+fidopt compares methods of biomedical image registration, segmentation and synthesis on the same images, with the same
+scorer. The leaderboards are at [fidopt.io](https://fidopt.io), and every method on them can be run on your own images
+with one command.
 
 ## Quick start
 
 ```bash
-# Python 3.11 or later. fidopt brings torch with CUDA (with the apps' environment, about 15 GB); on a machine without a GPU, take the CPU build:
-#   pip install fidopt --extra-index-url https://download.pytorch.org/whl/cpu
+# Python 3.11 or later. About 15 GB, the apps' environment included
+# without a GPU, add: --extra-index-url https://download.pytorch.org/whl/cpu
 pip install fidopt
-# the environment the methods run in, apart from fidopt's (fidopt setup --help)
+# the environment the methods run in, apart from fidopt's
 fidopt setup
 export FIDOPT_DATA=$PWD/corpus
-# the datasets, and a leaderboard with the published rows
+# the datasets, and the leaderboard of one
 fidopt datasets --task registration
 fidopt table L2R_HippocampusMR
-# a method on the development cases, as often as needed, then their board (Demons: seconds a pair on a CPU)
+# a method on the development cases, then their board (seconds a pair on a CPU)
 fidopt get L2R_HippocampusMR
 fidopt run fideus-labs/fidopt-registration:Demons L2R_HippocampusMR --dev
 fidopt table L2R_HippocampusMR --dev
-# once, on the test cases, as the corpus keeps them built: the line the boards score
+# once, on the test cases: the line the leaderboards score
 fidopt get L2R_HippocampusMR --test
 fidopt run fideus-labs/fidopt-registration:Demons L2R_HippocampusMR
 ```
 
-To work on fidopt itself, a clone and `pixi install` (pixi 0.87 or later) give the environment `pixi.lock` holds; `pixi run serve` serves the
-leaderboards on :8090 (without pixi, `fidopt site --help` says how).
+Already have results? `fidopt score my_method L2R_HippocampusMR --dev --outputs /path/to/fields` scores them, one file a
+case: [Evaluate your method](https://docs.fidopt.io/evaluate.html).
 
-Already have results? `fidopt score my_method L2R_HippocampusMR --dev --outputs /path/to/fields` scores them on the
-development cases: fields, label maps or synthetic images, one file a case
-([Evaluate your method](https://docs.fidopt.io/evaluate.html)). The rules behind every number are in
-[the protocol](https://docs.fidopt.io/protocol.html).
+## What fidopt does
+
+Every paper rebuilds the data, the splits, the metrics and the baselines, each a little differently, and conclusions
+change with them
+([registration](https://arxiv.org/abs/2408.05839), [segmentation](https://arxiv.org/abs/2404.09556),
+[synthesis](https://arxiv.org/abs/2609.29387)). fidopt does it once, for everyone:
+
+- **One corpus.** Datasets with official splits where they exist, a random draw elsewhere, and a checksum for every
+  file.
+- **Two sets of cases.** Development cases to tune a method on, as often as you like, and test cases to rank it on,
+  once.
+- **Ground truth made or checked by people** on the main leaderboards. The others are ranked apart.
+- **One scorer**, the same for every method.
+- **Methods at their best.** Each one runs as its authors run it, at a fixed version, and is held to their own results.
+  Settings tuned for a dataset are shown, never ranked.
+- **Results that can be traced.** Each one names its method's version, its data, its machine and its date, and can be
+  run again.
+
+The leaderboards stay open: methods and datasets keep joining, and ground truths are corrected. The rules behind every
+number are in [the protocol](https://docs.fidopt.io/protocol.html).
+
+## Three tasks
+
+| Task | A method receives | It returns | Scored against |
+|---|---|---|---|
+| Registration | a fixed image, a moving one to bring onto it, their modalities, masks | a displacement field | landmarks and labels: TRE, Dice, HD95, folding |
+| Segmentation | an image and its modality | a label map | labels drawn by people: Dice, surface distance |
+| Synthesis | an image of one modality (MR, CBCT) | the image of another (CT) | the real image, inside the body: MAE, PSNR, SSIM |
+
+## The corpus
+
+The [datasets](https://fidopt.io/#/datasets) are on Hugging Face, one repository a license:
+[fideus-labs/fidopt](https://huggingface.co/datasets/fideus-labs/fidopt) for those open to commercial use,
+[fideus-labs/fidopt-restrictive](https://huggingface.co/datasets/fideus-labs/fidopt-restrictive) for the others. Each
+dataset keeps its provider's license and access terms. Images stay on their native grids: nothing is resampled.
+
+**Training a method?** Leave out the test and development cases, the same subjects' other scans, and their copies in
+other collections. The names are public, for the [open
+datasets](https://huggingface.co/datasets/fideus-labs/fidopt/blob/main/partitions.json) and the
+[others](https://huggingface.co/datasets/fideus-labs/fidopt-restrictive/blob/main/partitions.json).
+
+## The methods
+
+Every [method](https://fidopt.io/#/methods) is a KonfAI app: a folder with its code, its settings and its weights, which
+`konfai-apps` runs by name. What the benchmark runs is what you run, from the command line, in 3D Slicer or, for some,
+in the browser. They are on Hugging Face, one repository a task:
+[registration](https://huggingface.co/fideus-labs/fidopt-registration),
+[segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation) and
+[synthesis](https://huggingface.co/fideus-labs/fidopt-synthesis). [Use a method on your
+images](https://docs.fidopt.io/read.html#using-a-method).
+
+## For agents
+
+Everything an agent needs is a command, and `--json` gives its answer as data. The skills of this repository walk it
+through each kind of work: [what each does, and how to install them](https://docs.fidopt.io/skills.html). Without
+fidopt, the [scores'](https://huggingface.co/datasets/fideus-labs/fidopt-results) Parquet tables read with pandas or
+DuckDB.
 
 ## Get involved
 
 Bring a method, a dataset, a correction or a change to the code:
 [Contributing](https://docs.fidopt.io/contributing.html) says where each goes. Wrote one of these methods? Check how we
-run it in its app's `app.json` and `model.py` on Hugging Face, and tell us if you would run it otherwise: we want every
-baseline at its best.
+run it in its app's `app.json` and `model.py` on Hugging Face, and tell us if you would run it otherwise.
 
-## Acknowledgments
+To work on fidopt itself, a clone and `pixi install` (pixi 0.87 or later) give the environment `pixi.lock` holds. `pixi
+run serve` serves the leaderboards on :8090 (without pixi, `fidopt site --help` says how).
+
+## Citation
+
+```bibtex
+@misc{boussot2026fidopt,
+  title = {{FidOpt}: A frictionless research exchange for biomedical imaging},
+  author = {Boussot, Valentin and McCormick, Matthew},
+  year = {2026},
+  eprint = {2612.48856},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2612.48856}
+}
+```
+
+Name the version and the date of the boards you read, and cite the authors of the datasets and of the methods.
+
+## Acknowledgments and license
 
 This benchmark stands on the work of the teams who released the datasets and the methods it uses, credited in each
-dataset's `dataset.json` and each method's `app.json` on Hugging Face, and on the Learn2Reg organizers' evaluation
-code.
+dataset's `dataset.json` and each method's `app.json` on Hugging Face, and on the Learn2Reg organizers' evaluation code.
 
-## Status and license
-
-The code is released under the
-[Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) license; each dataset keeps its own. fidopt is developed by
-[Fideus Labs](https://fideus.io), whose own methods compete under the same rules.
+The code is released under the [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) license; each dataset keeps its
+own. fidopt is developed by [Fideus Labs](https://fideus.io), whose own methods compete under the same rules.

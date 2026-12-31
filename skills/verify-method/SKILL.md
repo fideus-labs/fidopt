@@ -25,7 +25,7 @@ five checks, in this order; a failed check ends the review as "not admitted" wit
    hold `channels` to the images the authors' network reads.
 3. **Convention.** The same command then checks a registration's field on a synthetic pair; a segmentation, a
    synthesis, or a network trained on anatomy is checked `--on` a real case of the anatomy it was trained on
-   (`docs/add-method.md`, "Check and run"). How each check decides is `docs/contract.md`, a field's PROTOCOL.md, section 2.
+   (`docs/add-method.md`, "Check it"). How each check decides is `docs/contract.md`.
    An OK is what a method joins on. After an UNDECIDED, take other cases, three at least: one FAILED stops the method, and one that never
    gets an OK does not join: check 5, the authors' own output, and reading how `model.py` writes its result say why, and replace no OK.
 4. **Pins.** The code runs at a pinned version (a commit, a release archive by hash, an exact version of each of the authors' packages in `requirements.txt`, which no command checks),

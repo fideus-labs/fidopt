@@ -13,10 +13,11 @@ Hugging Face (`fideus-labs/fidopt-registration`, `-segmentation`, `-synthesis`),
 ported to a whole KonfAI app, the only form a method takes), `wrap-method` (the templates, and the stopgap for a tool
 nothing else can carry) and `verify-method` (the review before admission).
 
-`docs/add-method.md` is the reference for what `app.json` says to the benchmark, `docs/contract.md` for the app contract
-per task, and PROTOCOL.md, section 4, for the rule that the app is the method: fidopt runs the app and nothing else.
-This skill is the order of work and its rules. Read the published app closest to your method first
-(`docs/add-method.md` lists them).
+`docs/files.md` is the reference for what `app.json` says to the benchmark, `docs/app-folder.md` for what the folder
+holds, `docs/contract.md` for the app contract per task, and PROTOCOL.md, section 4, for the rule that the app is the
+method: fidopt runs the app and nothing else. This skill is the order of work and its rules. Read the published app
+closest to your method first
+(`docs/app-folder.md` lists them).
 
 fidopt scores methods **as their authors run them**, published or not yet, through their port: the authors' weights, their settings, their preprocessing, giving what their code gives. It never
 trains a method, tunes it on test cases, or gives it any ground truth (no box, click or first-frame mask taken from
@@ -51,13 +52,10 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    app's, `<repository>:<App>`. It does what the authors'
    own script does (their resize, normalization, threshold, test-time augmentation), calling their functions where it
    can; anything beyond it (bringing a map back to the image's grid, a label map from overlapping outputs, a field of
-   view) is said in `app.json`. Labels are named with the corpus's `structures.json` (ask for a name it
-   lacks), each by what it covers on a development case, not by the authors' word: an "enhancing tumor" that takes in the
-   necrosis is `brain_tumour`. When the authors' tool picks its model by the images it is given, bring the one it picks
-   for what each dataset holds, an app each; a model per dataset is an app or a preset restricted by `"datasets"`, and so
-   is one whose authors require images prepared in a way some datasets are not (a brain without its skull): their
-   descriptors say it. Its `fidopt check` must end on OK, run as `docs/add-method.md`, "Check and run", says for its
-   task, and the datasets it lists are those you meant.
+   view) is said in `app.json`. Labels are named with the corpus's `structures.json` (ask for a name it lacks); a model
+   per dataset, or one whose images must be prepared first (skull-stripped, say), is an app or a preset restricted by
+   `"datasets"`. Its `fidopt check` must end on OK, run as
+   `docs/add-method.md`, "Check it", says for its task, and the datasets it lists are those you meant.
    Bundle a network with `--onnx`, every time you bundle it: the method's page then runs it in the reader's browser too
    (`konfai-port`, "In the browser", with what it asks of the app and how to try it). An app that does not run there is
    taken all the same: the pull request says which of its classes keep it out.
@@ -77,4 +75,4 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
 
 ## Finish
 
-Open the pull request as `docs/add-method.md`, "Propose it", says.
+Open the pull request as `docs/add-method.md`, "Open the pull request", says.
