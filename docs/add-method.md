@@ -132,8 +132,8 @@ fidopt get MSD_Spleen
 fidopt check me/my-apps:MyMethod --on MSD_Spleen spleen_46
 ```
 
-`fidopt check` ends with one verdict, or one a protocol for a prompted method. A method joins on an OK, and a prompted one
-on an OK under every protocol:
+`fidopt check` ends with one verdict, or one per protocol for a prompted method. A method joins on an OK, and a prompted
+one on an OK under every protocol:
 
 | Verdict | Exit | What it means |
 |---|---|---|

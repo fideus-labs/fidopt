@@ -55,7 +55,7 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    view) is said in `app.json`. Labels are named with the corpus's `structures.json` (ask for a name it lacks); a model
    per dataset, or one whose images must be prepared first (skull-stripped, say), is an app or a preset restricted by
    `"datasets"`. Its `fidopt check` must end on OK, run as
-   `docs/add-method.md`, "Check it", says for its task.
+   `docs/add-method.md`, "Check it", says for its task, and the datasets it lists are those you meant.
    Bundle a network with `--onnx`, every time you bundle it: the method's page then runs it in the reader's browser too
    (`konfai-port`, "In the browser", with what it asks of the app and how to try it). An app that does not run there is
    taken all the same: the pull request says which of its classes keep it out.
