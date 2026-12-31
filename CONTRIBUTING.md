@@ -1,7 +1,6 @@
 # Contributing
 
-fidopt takes four kinds of contribution, each with its own place and its own guide in the
-[documentation](https://docs.fidopt.io).
+fidopt takes four kinds of contribution, each with its own place and its own guide.
 
 | You bring | It is | Guide |
 |---|---|---|
@@ -28,7 +27,20 @@ Everything is decided on Hugging Face, by who maintains the repository: the site
    official board when its license admits it.
    A pull request closed unmerged is **rejected**, and says why.
 
-## For the maintainers: answer a pull request
+## A change to the code
+
+A change to fidopt's code or documentation is a pull request on this repository, from a branch of your fork, its commits
+[Conventional](https://www.conventionalcommits.org). What two parts rely on (a descriptor's field, a row's key, the layout of
+a case) is changed in `docs/` or `PROTOCOL.md` first. Before opening it, with pixi 0.87 or later:
+
+```bash
+pixi run test   # the tests; the first run downloads elastix
+pixi run docs   # the documentation, built as docs.fidopt.io serves it
+```
+
+## For the maintainers
+
+### Answer a pull request
 
 ```bash
 # what waits, on each repository: fideus-labs/fidopt and fidopt-restrictive (--type dataset), and the three apps repositories
@@ -41,7 +53,7 @@ hf download fideus-labs/fidopt --type dataset --revision refs/pr/<n> --include "
 |---|---|
 | a method | [`verify-method`](https://github.com/fideus-labs/fidopt/blob/main/skills/verify-method/SKILL.md) |
 | a dataset | the [review of a dataset](https://github.com/fideus-labs/fidopt/blob/main/skills/add-dataset/review.md); `FIDOPT_DATASETS` names the folder it was downloaded to |
-| a correction | `fidopt corrections <its address>`, then [Correct a reference](docs/review.md), "accept one" |
+| a correction | `fidopt corrections <its address>`, then [accept it](#accept-a-correction) |
 | results | nothing: it is closed, and its author is asked for the method |
 
 Small faults are asked for in a comment. Then `hf discussions merge <repository> <n>` or
@@ -59,18 +71,49 @@ hf repos tag create fideus-labs/fidopt-segmentation v1.9.2 --revision main
 HF_HOME=$(mktemp -d) konfai-apps show fideus-labs/fidopt-segmentation:MyMethod   # from an empty cache
 ```
 
-## A change to the code
+### Accept a correction
 
-A change to fidopt's code or documentation is a pull request on this repository, from a branch of your fork, its commits
-[Conventional](https://www.conventionalcommits.org). What two parts rely on (a descriptor's field, a row's key, the layout of
-a case) is changed in `docs/` or `PROTOCOL.md` first. Before opening it, with pixi 0.87 or later:
+`fidopt corrections` lists the open ones, without a Hugging Face login. `fidopt corrections <address of the pull
+request>` says what its label maps change, structure by structure, and the slices they empty. A pull request is a
+reader's data: read every file at the commit its branch points at, and check it against the case and its reference
+before using it. More than its note says is a reason to look, or to refuse. One that is not accepted is closed with the
+reason.
+
+To accept it, merge the pull request, then put the corrected file in its case and version the reference:
 
 ```bash
-pixi run test   # the tests; the first run downloads elastix
-pixi run docs   # the documentation, built as docs.fidopt.io serves it
+# every test case of the dataset that holds the file, for its checksums
+fidopt get <dataset> --test
+# then a local copy of its folder on Hugging Face, which the next commands write to: without one, the first of them
+# prints the line that makes it
+export FIDOPT_DATASETS=/path/to/datasets
+# once, for a reference that has no version yet: its state before the correction
+fidopt truth <dataset> --what "as released"
+# the file as it was sent, in the case as it is built, and its checksum: only this case is scored again
+fidopt corrections <address of the pull request> --accept
+fidopt truth <dataset> --what "the stomach of pair_0192_0193" --correction <address of the pull request>
 ```
 
-### With fidfab
+Never build the case again from the corrected file: a correction is made on the case as built, and a build would apply
+the provider's units and the pair's start to it once more.
+
+`fidopt truth` adds a version to the descriptor's `truth.versions`: a UUIDv7 (RFC 9562), the date, what changed and the
+corrections it takes, the last one the current. It goes in the commit that records the new checksums. Send the case,
+then the folder, to the corpus repository:
+
+```bash
+# fideus-labs/fidopt-restrictive for a dataset whose license is not open; one that is not redistributed
+# (`ask` in licenses.json) sends its folder alone, never a case
+hf upload fideus-labs/fidopt $FIDOPT_DATA/<dataset>/test/<case> <dataset>/test/<case> --type dataset
+hf upload fideus-labs/fidopt $FIDOPT_DATASETS/<dataset> <dataset> --type dataset
+```
+
+A dataset made from another one (`"from"` in its descriptor) has its cases in that one, where the correction goes: copy
+both folders, and give both their versions, with the two `fidopt truth` lines. The protocol says what follows for [the
+rows](https://docs.fidopt.io/protocol.html#the-ground-truth-s-versions) and for [the
+leaderboard](https://docs.fidopt.io/protocol.html#rank).
+
+## Work with fidfab
 
 [fidfab](https://github.com/fideus-labs/fidfab) turns a goal into a verified and reviewed pull request: its agents work
 in a Docker sandbox on your workstation, through [Fabro](https://fabro.sh), on your own subscriptions. This repository

@@ -1,84 +1,140 @@
 # The run contract
 
 What a method's app is given and what it returns, task by task. `fidopt check` holds an app to it before any run
-([Add a method](add-method.md)). An error, a missing or invalid output or a timeout is recorded, and scored as no
-registration, an empty map or an empty mask; a synthesis has nothing to stand in for it.
+([Add a method](add-method.md)).
+
+| Task | Inputs | Output |
+|---|---|---|
+| [Registration](#registration) | `Fixed`, `Moving`, and `FixedMask`, `MovingMask` | `DisplacementField` |
+| [Segmentation](#segmentation) | `Volume`, and `Mask` | `Segmentation` |
+| [Synthesis](#synthesis) | `Volume`, and `Mask` | `Synthetic` |
+| [Segmentation from prompts](#segmentation-from-prompts) | `Volume`, `Prompt`, and `Previous` | `Segmentation` |
+
+- **Images** are the corpus's OME-Zarr stores, as they are. Of a dataset too large for memory, they are a reduced level,
+  as NIfTI ([the protocol](protocol.md#images-too-large-for-memory)).
+- **Masks** are given when the dataset has them and `app.json` declares the input. An app never sees the ground truth.
+- **A failure** is an error, a missing or invalid output, or a timeout: it is recorded, and
+  [scored](protocol.md#a-failed-case).
 
 ## Registration
 
-Inputs `Fixed`, `Moving` and, when the dataset gives them, `FixedMask`, `MovingMask` (KonfAI gives
-a mask of ones when none is given, which `ExternalNet` hands on as `None`). Output `DisplacementField`.
+**Given.** The pair is already [aligned](protocol.md#alignment): run only your deformable stage. There are two
+exceptions:
 
-- **Input.** The two images (the corpus's OME-Zarr stores; of a large case, a level of them as NIfTI) and, when the app
-  declares inputs for them, the dataset's masks; their modalities (`ct`, `cbct`, `fluorescence`, `fundus`, `microct`, `mr`, `pet`, `spect`, `us`, `xray`,
-  `photo`, `dermoscopy`, `endoscopy`, `microscopy`, `histology`, `brightfield`, `shg`, `em`, `chlorophyll`, `optical`, `sar`), if the tool needs them, are read off the
-  intensities or given as settings. The pair is already aligned ([the protocol](protocol.md#alignment)), so run only
-  your deformable stage. Two exceptions: a network keeps the affine stage its authors run by default; and a dataset scored as a rigid registration (`"rigid": true` in its
-  descriptor) has its images left where their provider put them, and it is run only by a method whose `app.json` says `"rigid": true`, a preset that runs its rigid stage alone and writes that
-  transform as the field. A method never sees the ground truth. On a 2D dataset the images are 2D, as the provider
-  delivers them, a color or multiband image one vector a pixel: the app converts it or passes the components on as
-  [the protocol](protocol.md) says ("Same inputs").
-- **Output.** The field in the convention of [the protocol](protocol.md#2-the-field-and-its-convention), which
-  `sitk.DisplacementFieldTransform` and ANTs read. The engine returns it as a float32 array `[D, k, j, i]`
-  (components first, then the array axes in NumPy order); an app that writes a transform (`Transform.h5`) has it
-  sampled on the fixed grid.
-- **Images too large for memory.** On a large dataset (whole slides, light-sheet volumes) the app is given each image
-  and mask at a reduced level and returns its field on that level's grid, as
-  [the protocol](protocol.md#2-the-field-and-its-convention) says.
+- a network keeps the affine stage its authors run by default;
+- a dataset scored as a rigid registration (`"rigid": true` in its descriptor) has its images left where their provider
+  put them. It is run only by a method whose `app.json` says `"rigid": true`: a preset that runs its rigid stage alone,
+  and writes that transform as the field.
 
-`fidopt check <method>` holds the field's convention before any run, on a synthetic pair; for a network that only
-works on real anatomy, `fidopt check <method> --on <dataset> <case>` does, on a real case. How each decides is
-[the protocol](protocol.md#2-the-field-and-its-convention)'s.
+Without a mask, KonfAI gives one of ones, which `ExternalNet` hands on as `None`. On a 2D dataset the images are 2D, a
+color or multiband one a vector a pixel: the app converts it or passes the components on ([the
+protocol](protocol.md#same-inputs)).
+
+The modalities, if the tool needs them, are read off the intensities or given as settings: `ct`, `cbct`, `fluorescence`,
+`fundus`, `microct`, `mr`, `pet`, `spect`, `us`, `xray`, `photo`, `dermoscopy`, `endoscopy`, `microscopy`, `histology`,
+`brightfield`, `shg`, `em`, `chlorophyll`, `optical`, `sar`.
+
+**Returned.** The field in [the benchmark's convention](protocol.md#2-the-field-and-its-convention), the one
+`sitk.DisplacementFieldTransform` and ANTs read. The engine returns it as a float32 array `[D, k, j, i]`: components
+first, then the array axes in NumPy order. An app that writes a transform (`Transform.h5`) has it sampled on the fixed
+grid.
+
+### How a field's convention is checked
+
+`fidopt check` reads the field as written, then under each usual mistake: a wrong sign, component order, frame,
+direction or spacing, or a field in pixels.
+
+| Verdict | `fidopt check <method>`, on a synthetic pair | `--on <dataset> <case>`, on a real case |
+|---|---|---|
+| OK | as written, the field lands at least twice as close to the known translation as under a mistake, and no other order or signs of its components lands closer | as written, it beats the zero field (no registration) and the field negated, reversed or in another frame, by more than 0.01 of Dice or 0.5 mm of landmark error |
+| FAILED | under a mistake, it lands at least twice as close as it does as written, and closer than half the translation | a mistake beats the field as written by as much |
+| UNDECIDED | anything else: the method hardly recovered the translation | anything else: the field moved too little to tell, and another case may |
+
+- **The synthetic pair** is a volume shifted by a known translation, on an oblique, axis-permuted, anisotropic grid,
+  with the moving image once on the fixed grid and once on another. A method that takes 2D is also checked on a 2D color
+  image, three 8-bit components a pixel, on a grid of 0.7 by 2.5 mm whose axes are turned by 215 degrees: its conversion
+  to one value a pixel, where it makes one, is checked with it.
+- **The real case** goes through the real scorer. It is the check for networks trained on anatomy. Some mistakes may
+  change nothing on one case: a field in pixels, a direction or a spacing forgotten, one component negated, two swapped.
+  They can fail a field, and hold back no OK, which then names them: another case may tell.
 
 ## Segmentation
 
-Inputs `Volume` (one image; on a dataset with `"channels"`, a vector image, one component per
-channel the method names in its `app.json`, in the method's order) and `Mask` (the mask a dataset gives, when it gives one and `app.json` declares a
-second input). Output `Segmentation`.
+**Given.** One image. On a dataset with `"channels"`, it is a vector image, one component per channel the method names
+in its `app.json`, in the method's order.
 
-- **Output.** The label map on the image's grid, in the method's own label ids, each named in `app.json`'s
-  `terminology` (`{"1": {"name": "spleen", "color": "#4B79EA"}}`) as the
-  [vocabulary](https://huggingface.co/datasets/fideus-labs/fidopt/blob/main/structures.json) names it,
-  TotalSegmentator's spelling where it has the structure (`kidney_right`, `lung_upper_lobe_left`). The benchmark
-  matches names, never ids, and scores them as [the protocol](protocol.md) says ("A segmentation is scored by
-  structure, by name"). The engine returns `[1, k, j, i]`.
+**Returned.** The label map on the image's grid, in the method's own label ids. `app.json` names each one in
+`terminology`:
 
-`fidopt check <method> --on <dataset> <case>` scores the method on one case, structure by structure: OK when its map
-overlaps the reference on each structure it writes that the case holds, FAILED when none of its structures is named as one of the
-dataset's, UNDECIDED when it misses one: its ids, its axes, or this case alone.
+```json
+"terminology": {"1": {"name": "spleen", "color": "#4B79EA"}}
+```
 
-## Segmentation from prompts
+The names are the [vocabulary](https://huggingface.co/datasets/fideus-labs/fidopt/blob/main/structures.json)'s,
+TotalSegmentator's spelling where it has the structure (`kidney_right`, `lung_upper_lobe_left`). The benchmark matches
+names, never ids, and scores them [structure by structure](protocol.md#segmentation). The engine returns `[1, k, j, i]`.
 
-A prompted app (`PROTOCOL.md`, "Segmentation from prompts") names the protocols it takes in its `app.json`
-(`"protocols": ["box", "click"]`). Inputs `Volume` (`VOLUME`, the image), then `Prompt` (`FIDUCIALS`), and, for an app
-that corrects its last mask, `Previous` (`SEGMENTATION`, not required), which it reads from the session
-(`from_output` in its `Prediction.yml`). Output `Segmentation`: one target's mask on the image's grid. `MedSAM2`, in
-[fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation), is one to start from; a network that takes
-the prompts itself is a `konfai.network.prompted.PromptedNet`, whose docstring says how.
-
-- **One session a run.** The runner (`fidopt/runners/serve.py`) keeps the app open from one step to the next
-  (`KonfAIApp.session`): its model loaded once, the case's image held once, each target a case of its own from one
-  step to the next, and each output written where a click changed it. What the network makes of the image alone, it
-  keeps with `konfai.network.prompted.of_image`.
-- **The prompts** are points in mm on the LPS axes, as ITK reads an image, each labeled with its kind: `box` for each of the box's two opposite corners,
-  then `positive` or `negative` for each click, in their order. Which box the app is given, and whether it is given
-  corrective clicks, its `app.json` says (`"box"`, `"corrections"`: [Add a method](add-method.md)).
-- **Settings** may take the case's `{modality}` (`CT`, `MR`, `PET`).
-- **An app that stops** is started again for the next case.
-
-`fidopt check <method> --on <dataset> <case>` runs the session of each protocol on one case and prints the Dice of
-every step: OK when every step answers and the last mask overlaps the target, FAILED when a step gives no mask, UNDECIDED
-when the last one misses the target.
+**Checked** on one case, `fidopt check <method> --on <dataset> <case>`. OK when its map overlaps the
+reference on each structure it writes that the case holds. FAILED when none of its structures is named as one of the
+dataset's. UNDECIDED when it misses one: its ids, its axes, or this case alone.
 
 ## Synthesis
 
-Inputs `Volume` (the image of the source modality; a source of several channels is a vector image, as
-for a segmentation) and `Mask` (as above). Output `Synthetic`; `app.json` names the two modalities
-(`"modalities": ["mr", "ct"]`).
+**Given.** The image of the source modality, a vector image when the source has several channels. `app.json` names the
+two modalities (`"modalities": ["mr", "ct"]`).
 
-- **Output.** The synthetic image of the target modality on the input's grid, in that modality's units (Hounsfield
-  units for a CT), finite everywhere. The engine returns `[1, k, j, i]`.
-- **Its score** is [the protocol](protocol.md)'s ("A synthesis is scored inside the body").
+**Returned.** The synthetic image of the target modality on the input's grid, in that modality's units (Hounsfield units
+for a CT), finite everywhere. It is scored [inside the body](protocol.md#synthesis). The engine returns `[1, k, j, i]`.
 
-`fidopt check <method> --on <dataset> <case>` scores the method on one case against an image that knows
-nothing, a constant at the real image's median: OK when its mean absolute error is at least 5 % lower, UNDECIDED otherwise.
+**Checked** on one case, `fidopt check <method> --on <dataset> <case>`, against a constant image at the real image's
+median. OK when its mean absolute error is at least 5% lower, UNDECIDED otherwise.
+
+## Segmentation from prompts
+
+A prompted app segments one lesion at a time, from a box or a click, then corrects its mask. Its `app.json` names the
+protocols it takes (`"protocols": ["box", "click"]`).
+
+| Input | What it is |
+|---|---|
+| `Volume` (`VOLUME`) | the image |
+| `Prompt` (`FIDUCIALS`) | the points |
+| `Previous` (`SEGMENTATION`, not required) | the app's last mask, for an app that corrects it, read from the session (`from_output` in its `Prediction.yml`) |
+
+It returns `Segmentation`, one lesion's mask on the image's grid. `MedSAM2`, in
+[fidopt-segmentation](https://huggingface.co/fideus-labs/fidopt-segmentation), is one to start from. A network that
+takes the prompts itself is a `konfai.network.prompted.PromptedNet`, whose docstring says how.
+
+### The prompts
+
+They are those of the CVPR 2025 challenge on interactive 3D segmentation, as its organizers' code draws them
+([JunMa11/CVPR-MedSegFMCompetition](https://github.com/JunMa11/CVPR-MedSegFMCompetition) at 748e862, `get_boxes.py` and
+`CVPR25_iter_eval.py`). `fidopt/run/prompted.py` draws them, and `tests/test_prompted.py` holds them to that code.
+
+| Prompt | How it is drawn |
+|---|---|
+| the box | on the lesion's middle slice along the image's third axis (the median of the slices it lies on), widened by 0 to 5 pixels at the scale of a 256-pixel slice, with the lesion's first and last slice. Its margin has a seed of its own for each lesion |
+| the first click | on the pixel of the lesion farthest from its edge |
+| five corrective clicks, one a step | in the largest 26-connected component of the pixels the last mask of that lesion gets wrong, on the one farthest from its edge, in pixels (ties drawn with seed 42). Positive where the lesion was missed, negative where the mask spills over, none when the mask is right |
+
+- **How they are given.** Points in mm on the LPS axes, as ITK reads an image, each labeled with its kind: `box` for
+  each of the box's two opposite corners, then `positive` or `negative` for each click, in their order.
+- **What your app takes.** Its `app.json` says whether it takes the box over the lesion's slices or on the middle slice
+  alone
+  (`"box"`), and whether it takes corrective clicks (`"corrections"`).
+- **One board.** The methods given the box are ranked together, though they do not start from the same information.
+
+A lesion prompted is a 26-connected component of one of the dataset's lesion structures, of at least 0.1 mL: two that
+touch are one. A case gives ten at most, drawn from its own seed, so that one patient does not outweigh the others. Each
+is segmented from its own prompts alone. Not prompted: a lesion split into sub-regions (the BraTS sets, where a person
+prompts the whole tumor), and multiple sclerosis lesions, too many a patient to prompt one by one.
+
+### The session
+
+The runner (`fidopt/runners/serve.py`) keeps the app open from one step to the next (`KonfAIApp.session`): its model is
+loaded once, the case's image held once, each lesion is a case of its own, and each output is written where a click
+changed it. What the network makes of the image alone, it keeps with `konfai.network.prompted.of_image`. Settings may
+take the case's `{modality}` (`CT`, `MR`, `PET`). An app that stops is started again for the next case.
+
+**Checked** on one case, `fidopt check <method> --on <dataset> <case>`: the session of each protocol is run, and the
+Dice of every step printed. OK when every step answers and the last mask overlaps the lesion, FAILED when a step
+gives no mask, UNDECIDED when the last one misses the lesion.

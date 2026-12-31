@@ -15,9 +15,9 @@ hand it the benchmark's contract. Say which features the app lacks (`konfai-apps
 The app is the method (PROTOCOL.md, section 4): it is held to the results of the authors' own code (step 9).
 
 You produce one folder, the app, named like the method (`ANTs_SyN`, `TotalSegmentator`, `MyMethod`), with the files
-`docs/add-method.md`, "The app", lists; a wrapped app has no weights. Its templates are under `templates/<task>/`
+`docs/app-folder.md` lists; a wrapped app has no weights. Its templates are under `templates/<task>/`
 (`model.py`, `Prediction.yml`, `app.json`), beside `templates/requirements.txt`. Read the
-published app closest to your method (`docs/add-method.md` names them) before writing.
+published app closest to your method (`docs/app-folder.md` names them) before writing.
 
 What an app is given and what it returns, task by task, is `docs/contract.md`: read your task's section first.
 
@@ -50,9 +50,10 @@ What an app is given and what it returns, task by task, is `docs/contract.md`: r
    reads and writes the images here, as the environment has it.
 6. **Bundle it** with KonfAI's command, never by hand: it validates `app.json` and records the files (while you change
    the app, `FIDOPT_APPS` may name its source folder: `docs/environment.md`). The command is in `docs/add-method.md`,
-   "Propose it". Keep the source files apart from `--out`. Pass `--support-file model.py=model.py`, not `--model-py`,
-   which renames it `Model.py` while the config says `classpath: model:<Task>Net`. No `--checkpoint`: a wrapped app
-   has no weights (`"models": []`). Then put the authors' `LICENSE` in the bundled folder, which `fidopt check` asks for.
+   "Describe it and bundle it". Keep the source files apart from `--out`. Pass `--support-file model.py=model.py`, not
+   `--model-py`, which renames it `Model.py` while the config says `classpath: model:<Task>Net`. No `--checkpoint`: a
+   wrapped app has no weights (`"models": []`). Then put the authors' `LICENSE` in the bundled folder, which
+   `fidopt check` asks for.
 7. **Run it** on a real case, with the `konfai-apps` that `fidopt setup` names at its end (it installs the app's packages where it runs):
    `konfai-apps infer bundled/<App> -i fixed.nii.gz -i moving.nii.gz -o out --gpu 0` (registration), or
    `konfai-apps infer bundled/<App> -i image.nii.gz -o out --gpu 0` (omit `--gpu` for a CPU tool). It takes a
@@ -60,10 +61,10 @@ What an app is given and what it returns, task by task, is `docs/contract.md`: r
    is `out/**/DisplacementField.mha`, `Segmentation.mha` or `Synthetic.mha`.
 8. **Check it.** With `FIDOPT_APPS=/path/to/bundled` (`docs/environment.md`), the app runs by its name,
    `<repository>:<App>` (`fideus-labs/fidopt-<task>:<App>` for an app meant for the benchmark's own repository), its
-   `app.json` saying what the benchmark must know of it (`docs/add-method.md`: what its weights saw, its device,
+   `app.json` saying what the benchmark must know of it (`docs/files.md`: what its weights saw, its device,
    source, version, paper). Run `fidopt check <repository>:<App>`, with `--on <dataset> <case>` for a segmentation, a
-   synthesis or a network trained on anatomy (`docs/add-method.md`, "Check and run"). It must end on OK; UNDECIDED means that
-   this case does not tell: try another.
+   synthesis or a network trained on anatomy (`docs/add-method.md`, "Check it"). It prints the license first,
+   and must end on OK; UNDECIDED means that this case does not tell: try another.
 9. **Compare with the authors' tool** run by hand on the same case, as step 5 of the `add-method` skill says, and
    report the numbers.
 

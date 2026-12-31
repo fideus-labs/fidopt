@@ -1,87 +1,132 @@
 # Choose a method and use it
 
-For a reader of [fidopt.io](https://fidopt.io) with images and a question. Nothing to install to read; no code to run a
-method in a browser or in 3D Slicer.
+For a reader of [fidopt.io](https://fidopt.io) with images and a question. Nothing to install to read, and no code to
+run a method in a browser or in 3D Slicer. Already chosen? [Use it on your images](#using-a-method).
 
 ## Find the leaderboard that looks like your problem
 
-Open the task (align two images, outline structures, make one kind of image from another), then filter by kind of image and
-by region. Each dataset has its own leaderboard. Prefer one whose images look like yours (same kind of image,
-same region, same kind of patient) to a ranking over many.
+Open the task: [align two images](https://fidopt.io/#/registration), [outline
+structures](https://fidopt.io/#/segmentation) or [make one kind of image from another](https://fidopt.io/#/synthesis).
+Then filter by kind of image and by region.
+
+Each dataset has its own leaderboard. Prefer one whose images look like yours (same kind of image, same region, same
+kind of patient) to a ranking over many.
 
 Datasets of the same kind of problem are also ranked together, and you can tick several to rank them yourself. A method
-is ranked there only if it has a result on every one of them; the methods left out are named under the table.
-Until one has, the order is provisional, and the page says so.
+is ranked there only if it has a result on every one of them: the others are named under the table.
 
 ## Read a line
 
-- **The place.** `1`, and under it `1–4`: the places the method could hold. Of two methods, the test does not find
-  the higher one better on the main measure on these cases, so a method with `1–4` is not known to be better than the fourth. The test compares case by case: a tiny
-  gap seen on every case is sure, a large one that a single case makes is not.
-- **The score, and ±.** The mean over the test cases, and the 95% interval of that mean. Ten cases say less than a
-  hundred. *How it is ranked*, under the table, says what each measure is: **Dice**, the first for organs, is how much two
-  outlines overlap, from 0 to 1.
-- **\*** A measure shown and not ranked: the page says why.
+### Read a score
+
+A score is the mean over the test cases. The number after `±` is its 95% interval: ten cases say less than a hundred.
+
+| Measure | What it says | Perfect |
+|---|---|---|
+| Dice | how much two outlines overlap | 1 |
+| Surface Dice | the share of the two contours that lie within a tolerance of each other, 1 mm unless the dataset's page says otherwise | 1 |
+| HD95 | how far apart the contours are: 95% of their points are closer than this, in mm on most datasets | 0 |
+| TRE | the distance between matching points once the images are aligned, in mm on most datasets | 0 |
+| MAE, PSNR, SSIM | how close a synthetic image is to the real one | 0 for the MAE, 1 for the SSIM; a higher PSNR is better |
+
+### Read a place
+
+- **The order** averages a method's ranks on every measure ranked. So the first may have a lower Dice than the second:
+  it did better on the others.
+- **`1–4` is a tie.** On these cases, a statistical test cannot tell the method from others placed between 1 and 4: its
+  true place could be any of those. The test compares case by case: a tiny gap seen on every case is sure, a large one
+  that a single case makes is not.
+- **Not ranked.** The method lacks a case, was set for this very challenge, does no better than no registration, or does
+  not outline the structures the others do. Its line says which.
+
+### Read the marks
+
 - **`1 of 2 structures`.** The method outlines one of the dataset's two structures, and its score is on that one.
-- **Case by case, structure by structure.** The tables under the ranking. A good mean can hide one failed case: look
-  at the worst ones.
-- **Not ranked.** The method lacks a case, was set for this very challenge, does no better than no registration, or
-  does not outline the structures the others do. Its line says which. A method is never run on images its model has seen.
-
-*Read before comparing*, at the top of a dataset's page, says where its ground truth falls short.
-
-The **official board** ranks the datasets whose license is open, commercial use included, once the maintainers have accepted
-them. The **research board** ranks every dataset, and marks those whose
-license is not open, with that license, and those not accepted yet (`unofficial`). The two hold the same scores.
+- **\*** A measure shown and not ranked: the page says why.
+- **Provisional.** No method has a result on every dataset of the group yet.
+- **Official or research.** The official board ranks the datasets whose license is open, commercial use included, once
+  the maintainers have accepted them. The research board ranks every dataset, and marks the others with their license,
+  or `unofficial`. The scores are the same.
 
 fidopt is a **preview**: methods and datasets are still being added, so a board can change from one week to the next. To
 quote a result, give the date and the page's address.
 
-## Look at a result
+## Look before you trust
 
-*Look at the images* opens the cases of a dataset with their ground truth, and a score of *Case by case* opens its case. The images are
-read from Hugging Face; a method's own result is shown where its image was kept, and the page says where it was not.
-Choose one structure to compare: white where the method and the ground truth agree, green what only the ground truth
-has, magenta what only the method has. If the ground truth is the one that is wrong, [say so](review.md).
+- **Look at the worst cases.** A good mean can hide a failed one: *Case by case*, under the ranking, shows them all.
+- **Look at the images.** *Look at the images* opens the cases with their ground truth. Choose one structure: white
+  where the method and the ground truth agree, green what only the ground truth has, magenta what only the method has. A
+  method's own result is shown where its image was kept.
+- **Read the limits.** *Read before comparing*, at the top of a dataset's page, says where its ground truth falls short.
+  If it is the ground truth that is wrong, [say so](review.md).
+- **Try it on your own images**, a few whose answer you know. Put the result over the image and go through the slices: a
+  method can fail without saying so. For a registration, look at the organs, not only at the skin.
+- **Check its license.** Some do not allow commercial use.
+
+These methods are research software, not medical devices: do not use them for a patient's care.
 
 (using-a-method)=
 ## Use a method on your images
 
-A method is a **KonfAI app**: the authors' model with what runs it, at a fixed version. Its page on fidopt.io has the ways to run
-it. In each, the model runs on your computer, and your images stay there:
+A method is a **KonfAI app**: the authors' model with what runs it, at a fixed version. Its page on fidopt.io, under
+*Run it*, has the ways to run it. In each, the model runs on your computer, and your images stay there.
 
-- **Browser**, for the methods that have it (*Runs on: A browser too*, on the methods page): choose your image, press Run, look
-  at the result and save it as `.mha`, `.nii.gz` or OME-Zarr. A large image needs a graphics card, and may not fit.
-- **3D Slicer**: from Slicer's Extensions Manager, install **PyTorch** and **KonfAI**, then load your image, a DICOM series
-  too, and choose the app ([how to](https://github.com/vboussot/SlicerKonfAI#-quick-start)).
-- **Terminal** and **Python**: the commands the page gives, in a Python environment of their own (on Windows,
-  `env\Scripts\activate` in place of `. env/bin/activate`). They need Python 3.11 or later. Without an NVIDIA GPU, leave out
-  `--gpu 0`: it runs on the processor, more slowly. An app that takes a mask of the body too (its page on KonfAI Apps lists
-  its inputs) is given it after the image, `-i mask.nii.gz`, as the benchmark does. On Windows, `pip` gives a PyTorch without GPU: install
-  [the one for your card](https://pytorch.org/get-started/locally/) first. It takes about 6 GB of disk, and the
-  method's model comes on top.
-  The method's page gives the time a case took on each dataset; the dataset's page, its memory too.
+| Way | What to do |
+|---|---|
+| **Browser**, for the methods that have it (*Runs on: A browser too*) | choose your image, press Run, look at the result and save it as `.mha`, `.nii.gz` or OME-Zarr. A large image needs a graphics card, and may not fit |
+| **3D Slicer** | from the Extensions Manager, install **PyTorch** and **KonfAI**, load your image, a DICOM series too, and choose the app ([how to](https://github.com/vboussot/SlicerKonfAI#-quick-start)) |
+| **Terminal** or **Python** | copy the commands of the method's page |
 
-The browser and the terminal read an image as one file, `.nii.gz`, `.nii`, `.mha` or `.nrrd`; the terminal a photograph too
-(`.png`, `.jpg`, `.tif`), 8 bits a color for a method made for photographs or radiographs. A DICOM series: open it in 3D Slicer,
-then save it as `.nii.gz`. A CT keeps its Hounsfield units: an export made for the screen, 0 to 255, gives wrong outlines.
+### In a terminal
+
+The method's page gives its own commands. To outline 104 structures on a CT, say:
+
+```bash
+python3 -m venv env && . env/bin/activate
+pip install konfai-apps
+konfai-apps infer fideus-labs/fidopt-segmentation:MONAI_WholeBody -i image.nii.gz -o out --gpu 0
+```
+
+- It needs Python 3.11 or later, and about 6 GB of disk, the method's model on top.
+- Without an NVIDIA GPU, leave out `--gpu 0`: it runs on the processor, more slowly.
+- An app that takes a mask of the body too (its page on KonfAI Apps lists its inputs) is given it after the image,
+  `-i mask.nii.gz`, as the benchmark does.
+- On Windows, write `env\Scripts\activate` in place of `. env/bin/activate`. `pip` gives a PyTorch without GPU there:
+  install [the one for your card](https://pytorch.org/get-started/locally/) first.
+- The method's page gives the time a case took on each dataset, and the dataset's page its memory too.
+
+### Your images
+
+- **One file an image**: `.nii.gz`, `.nii`, `.mha` or `.nrrd`. The terminal also takes a photograph (`.png`, `.jpg`,
+  `.tif`), 8 bits a color, for a method made for photographs or radiographs.
+- **A DICOM series**: open it in 3D Slicer, then save it as `.nii.gz`.
+- **A CT keeps its Hounsfield units.** An export made for the screen, 0 to 255, gives wrong outlines.
+- **Several patients**: give all their images in one run (`-i a.nii.gz b.nii.gz`, or a folder). With one run a patient,
+  give each a folder of its own, or the last result replaces the others.
+
+(two-images-to-align-must-overlap-first)=
+**Two images to align must overlap first.** Two scans of two days may lie many centimeters apart in their files, and a
+method then ends without an error and with a wrong result. Open both in 3D Slicer: if they do not overlap, move one with
+*Transforms* and harden it before you run the method. The benchmark gives every pair such a start.
 
 ### What comes out
 
-- **A segmentation** is one image of numbers, on your image's grid. The method's page says which structure each number is
-  (*Structures*).
-- **A synthesis** is the image, on your image's grid.
+The result is in the folder `-o` names, under the app's name and `P000`: `P001` for the second patient, and so on in the
+order given.
 
-The result is in the folder `-o` names, under the app's name and `P000`. **Several patients:** give all their images in one
-run (`-i a.nii.gz b.nii.gz`, or a folder), and their results are `P000`, `P001`... in that order; one run a patient needs
-a folder of its own for each, or the last result replaces the others. `--output-format nii.gz` writes NIfTI in place of
-`.mha`.
+| Task | The result |
+|---|---|
+| Segmentation | one image of numbers, on your image's grid. The method's page says which structure each number is (*Structures*) |
+| Synthesis | the image, on your image's grid |
+| Registration, through `impact-reg-konfai register` | the moving image brought onto the fixed one (`Moved`), and the transform that does it (`Transform.h5`, or `DisplacementField.mha`) |
+| Registration, through `konfai-apps` | the transform alone |
 
-- **A registration** through `impact-reg-konfai register` is the moving image brought onto the fixed one (`P000/Moved`) and the
-  transform that does it (`P000/Transform.h5`, or `P000/DisplacementField.mha`); through `konfai-apps`, the transform alone, a displacement field
-  (`DisplacementField.mha`) or a `Transform.h5`. To bring another image along, in 3D Slicer, load it as a transform, put the
-  image under it (module *Transforms*), then harden it. The transform gives, for a point of the fixed image, where it lies in
-  the moving one: a landmark of the fixed image goes straight through it, one of the moving image through its inverse. In Python:
+`--output-format nii.gz` writes NIfTI in place of `.mha`.
+
+### Bring another image along
+
+Once two images are aligned, the transform also moves a label map or another image that lies on the moving one. In 3D
+Slicer, load it as a transform, put the image under it (module *Transforms*), then harden it. In Python:
 
 ```python
 import SimpleITK as sitk
@@ -93,16 +138,5 @@ transform = sitk.ReadTransform("Transform.h5")
 sitk.WriteImage(sitk.Resample(moving, fixed, transform, sitk.sitkLinear, -1000), "aligned.nii.gz")
 ```
 
-### Two images to align must overlap first
-
-The benchmark gives every pair a start: the two images already lie roughly on each other. Two scans of two days may lie many
-centimeters apart in their files, and a method then ends without an error and with a wrong result. Open both in 3D Slicer:
-if they do not overlap, move one with *Transforms* and harden it before you run the method.
-
-### Look before you trust
-
-Put the result over your image and go through the slices: a method can fail without saying so. For a registration, look at the
-organs, not only at the skin.
-
-Check its **license** too (some do not allow commercial use), and try it on a few images whose answer you know.
-These methods are research software, not medical devices: do not use them for a patient's care.
+The transform gives, for a point of the fixed image, where it lies in the moving one: a landmark of the fixed image goes
+straight through it, one of the moving image through its inverse.
