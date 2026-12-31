@@ -60,6 +60,9 @@ REPOSITORIES = {task: f"fideus-labs/fidopt-{task}" for task in ("registration", 
 RUNNER = Path(__file__).resolve().parents[1] / "runners"
 #: Fence, the sandbox's program: its release and the archive's SHA-256
 FENCE = "0.1.70", "a9bc952cad6d4298e05816a220560284554c3d56e8f45e996a51fde659f2807e"
+#: The torch of the apps' environment, the one pyproject.toml pins for the benchmark's own: some apps' compiled code
+#: (itk-impact) loads with this version only
+TORCH = "2.14.1"
 
 
 def python() -> str:
@@ -159,18 +162,19 @@ def fetch(app: str) -> str:
 
 def setup() -> None:
     """The environment of the apps (runners/venv), apart from fidopt's: konfai-apps installs an app's requirements
-    there on its first run, so an app's pins never change fidopt's own packages. torch at fidopt's version, from PyPI
+    there on its first run, so an app's pins never change fidopt's own packages. torch at the version the apps are built
+    for (TORCH), whatever fidopt's own, from PyPI
     (its CUDA build) on a machine with an NVIDIA GPU and PyTorch's CPU index elsewhere (TORCH_INDEX names another), with
     the torchvision built for it; KonfAI and konfai-apps at fidopt's versions. Then the sandbox the apps run in."""
     import venv
     from importlib.metadata import version
-    home, torch = RUNNER / "venv", version("torch").split("+")[0]
+    home = RUNNER / "venv"
     index = os.environ.get("TORCH_INDEX") or ("" if shutil.which("nvidia-smi") else "https://download.pytorch.org/whl/cpu")
     if home.is_symlink():  # a link to another environment: replaced, its target left as it is
         home.unlink()
     venv.create(home, clear=True, with_pip=True)
     pip = [str(home / "bin" / "python"), "-m", "pip", "install"]
-    for said, arguments in ((f"1/2 torch {torch} from {index or 'PyPI'} into {home}", [f"torch=={torch}", "torchvision", *(["--index-url", index] if index else [])]),
+    for said, arguments in ((f"1/2 torch {TORCH} from {index or 'PyPI'} into {home}", [f"torch=={TORCH}", "torchvision", *(["--index-url", index] if index else [])]),
                             (f"2/2 KonfAI {version('konfai')} and konfai-apps {version('konfai-apps')}",
                              [f"konfai[imaging,smp]=={version('konfai')}", f"konfai-apps=={version('konfai-apps')}"])):
         print(said, flush=True)
@@ -520,6 +524,12 @@ def foreign(apps: dict[int, float], roots: list[int], gpu: str = "") -> list[int
     return sorted({*found} - drawing(gpu)) if found else []
 
 
+def tied(arguments: list[str]) -> list[str]:
+    """The app's command, tied to this one: killed, it does not leave the app going alone. TERM, which Fence passes on to what
+    it runs; KILL would end Fence and leave the app."""
+    return ["setpriv", "--pdeathsig", "TERM", *arguments] if shutil.which("setpriv") else arguments
+
+
 def tree(pid: int) -> list[psutil.Process]:
     """A process and every process it started; psutil.Error when it is gone."""
     root = psutil.Process(pid)
@@ -596,11 +606,10 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
     app starts, and its memory, are left out (launched). A run in the container
     ``box`` is measured on the container's processes, and the container is stopped however the wait ends: it outlives
     its client."""
-    tied = ["setpriv", "--pdeathsig", "KILL"] if shutil.which("setpriv") else []  # this command killed, the app does not go on alone
     peaks, stop, shared, inside, late = {"ram_mb": 0.0, "vram_mb": 0.0}, threading.Event(), [False], [0], [0.0]
     start = time.time()
     with open(log, "w") as stream:
-        process = subprocess.Popen(tied + arguments, env=environment, stdout=stream, stderr=subprocess.STDOUT)
+        process = subprocess.Popen(tied(arguments), env=environment, stdout=stream, stderr=subprocess.STDOUT)
 
         def sample() -> None:
             app = None
@@ -747,8 +756,10 @@ def segment(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tu
     cost, prediction = _on_image(method, case, work, gpu, timeout, descriptor(case.dataset)["modalities"][:1], "segmentation", "SEG.nii.gz")
     if prediction is None:
         return cost, None
-    matches = structures.match(descriptor(case.dataset)["truth"]["labels"], terminology)
-    remapped = sitk.GetImageFromArray(structures.remap(sitk.GetArrayFromImage(prediction).astype(np.int64), matches).astype(np.int32))
+    values, matches = sitk.GetArrayFromImage(prediction).astype(np.int64), structures.match(descriptor(case.dataset)["truth"]["labels"], terminology)
+    if unnamed := sorted({*np.unique(values).tolist()} - {0, *map(int, terminology)}):
+        print(f"{method}: its map holds {', '.join(map(str, unnamed[:5]))}{' ...' * (len(unnamed) > 5)}, which its terminology does not name: not scored", file=sys.stderr)
+    remapped = sitk.GetImageFromArray(structures.remap(values, matches).astype(np.int32))
     remapped.CopyInformation(prediction)
     sitk.WriteImage(remapped, str(work / "SEG.nii.gz"))  # kept in the dataset's ids
     return cost, remapped

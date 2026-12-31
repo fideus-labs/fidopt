@@ -1,4 +1,5 @@
 """The contracts a change can break, without the corpus and without a GPU: `python -m pytest tests/test_contracts.py`."""
+import argparse
 import contextlib
 import fcntl
 import gzip
@@ -16,6 +17,7 @@ import subprocess
 import sys
 import threading
 import time
+import tomllib
 import types
 from pathlib import Path
 from unittest import mock
@@ -358,6 +360,10 @@ def test_more_development_cases_leave_the_test_cases_as_drawn(monkeypatch):
     spec["draw"]["held_out"] = [other]
     spec["cases"] = corpus.draw("x", pool)
     assert other not in corpus.development("x", pool, 99)           # nor a case the draw holds out
+    kept = spec["development"][0]                                    # nor one held out since it was drawn
+    spec["draw"]["held_out"] = [other, kept]
+    assert kept not in corpus.development("x", training, 3)
+    spec["draw"]["held_out"] = [other]
     whole = {"draw": {"seed": 1, "count": 3}, "cases": ["s1", "s2", "s3"], "development": []}
     monkeypatch.setattr(corpus, "descriptor", lambda dataset: whole)  # a provider's test split taken whole, no strata
     assert corpus.test_split("w", ["s1", "t1", "s2", "s3", "t2"]) == ["s1", "s2", "s3"]
@@ -677,6 +683,16 @@ def test_development_pairs_grow_beside_the_cases_and_the_descriptor_stays(monkey
     assert corpus.development_cases("x") == ["a", "b"]
     corpus.keep("x", ["a", "c"])  # brought up before, the descriptor's order aside: kept, never redrawn nor cut
     assert corpus.grow("x", source, 1) == ["a", "c"] and corpus.grow("x", source, 3) == ["a", "c", "b"]
+
+
+def test_a_case_kept_to_train_on_never_becomes_a_development_case(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(corpus, "descriptor", lambda dataset: {"cases": ["t"], "development": ["a"]})
+    monkeypatch.setenv("FIDOPT_DATA", str(tmp_path))
+    for name in "abc":
+        (tmp_path / "source" / name).mkdir(parents=True)
+    (tmp_path / "x" / "train" / "b").mkdir(parents=True)
+    assert corpus.grow("x", tmp_path / "source", 3) == ["a", "c"]
+    assert "2 development cases, the most" in (said := capsys.readouterr().out) and "the 1 in" in said and "left to training" in said
 
 
 def color_image(size=(64, 48)) -> sitk.Image:
@@ -1377,6 +1393,7 @@ def test_a_download_stopped_before_its_end_gives_no_case(monkeypatch, tmp_path):
     monkeypatch.setitem(corpus._FETCHED, here, "me/corpus")
     monkeypatch.setattr(corpus, "folder", lambda name: here / name)
     monkeypatch.setattr(corpus, "descriptor", lambda name: {"cases": ["a"]})
+    monkeypatch.setattr(corpus, "recorded", lambda name: {"a/image": "1", "a/truth": "2"})
     monkeypatch.setattr(HfApi, "list_repo_tree", lambda *_, **__: [RepoFile(path="D/test/a/image", size=1, oid="0"), RepoFile(path="D/test/a/truth", size=1, oid="0")])
 
     def got(repo, path, local_dir, **_):
@@ -1539,6 +1556,8 @@ def test_setup_takes_torch_where_its_version_is(monkeypatch, tmp_path):
         monkeypatch.setattr(run.shutil, "which", lambda name, smi=smi: smi)
         run.setup()
         assert (asked[-2][-1] if "--index-url" in asked[-2] else None) == index
+    pinned = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text())["tool"]["pixi"]["pypi-dependencies"]["torch"]["version"]
+    assert f"torch{pinned}" == f"torch=={run.TORCH}" in asked[-2]  # the version the benchmark's rows are measured with
     monkeypatch.setenv("TORCH_INDEX", "https://mine")
     codes[:] = [1]
     with pytest.raises(SystemExit, match="TORCH_INDEX"):
@@ -1555,6 +1574,11 @@ def test_the_gpu_is_the_default_only_where_there_is_one(monkeypatch):
         if visible is not None:
             monkeypatch.setenv("CUDA_VISIBLE_DEVICES", visible)
         assert runpy.run_module("fidopt.cli")["GPU"] == default
+    # a scheduler may name it by its UUID: nvidia-smi gives its index, or nothing of a GPU that is not there
+    monkeypatch.setattr(cli.subprocess, "run", lambda command, **how: types.SimpleNamespace(stdout={"GPU-12ab": "2\n"}.get(command[2], "No devices were found\n")))
+    assert cli.gpu_name("GPU-12ab") == cli.gpu_name("2") == "2" and cli.gpu_name("cpu") == "cpu"
+    with pytest.raises(argparse.ArgumentTypeError, match="GPU-ffff"):
+        cli.gpu_name("GPU-ffff")
 
 
 def test_an_environment_of_the_apps_from_before_an_upgrade_is_refused(monkeypatch, tmp_path):
@@ -1653,9 +1677,19 @@ def test_the_datasets_of_a_structure_are_found_by_its_names(monkeypatch, tmp_pat
     monkeypatch.setattr(sys, "argv", ["fidopt", "datasets"])
     cli.main()
     assert [re.findall(r" dev +(.*?) {2}", line) for line in capsys.readouterr().out.splitlines()] == [["1.3 GB"], [""], ["1 MB"]]
-    monkeypatch.setattr(sys, "argv", ["fidopt", "datasets", "--structure", "tail"])
-    with pytest.raises(SystemExit, match="no dataset holds tail"):
-        cli.main()
+    for asked, said in ((["tail"], "no dataset names tail among its labels"), (["spleen", "--task", "synthesis"], "no synthesis dataset names spleen")):
+        monkeypatch.setattr(sys, "argv", ["fidopt", "datasets", "--structure", *asked])
+        with pytest.raises(SystemExit, match=said):
+            cli.main()
+
+
+def test_a_structure_is_looked_for_under_each_of_its_names(monkeypatch, tmp_path, capsys):
+    """One list for a name and its synonym, and a word finds what it is a part of the name of: tumor, liver_tumour."""
+    monkeypatch.setattr(structures, "vocabulary", lambda: {"aliases": {"liver_tumour": ["liver tumor"], "kidneys": ["kidney"], "esophagus": ["oesophagus"]}, "merges": {}})
+    hub(monkeypatch, tmp_path, {name: {"task": "segmentation", "cases": ["a"], "truth": {"labels": {"1": label}}} for name, label in
+                                (("Liver", "liver_tumour"), ("Kidney", "kidney_cyst"), ("Gullet", "oesophagus_tumour"), ("Livery", "delivery"))})
+    for asked, found in (("tumor", ["Liver"]), ("tumour", ["Gullet", "Liver"]), ("kidneys", ["Kidney"]), ("kidney", ["Kidney"]), ("esophagus", ["Gullet"]), ("liver", ["Liver"])):
+        assert [d["name"] for d in cli.listing(None, asked)] == found, asked
 
 
 def test_the_catalog_is_the_datasets_the_methods_and_the_corpus_built_here(monkeypatch, tmp_path, capsys):
@@ -1685,6 +1719,12 @@ def test_the_catalog_is_the_datasets_the_methods_and_the_corpus_built_here(monke
     monkeypatch.setattr(run, "UNREAD", {"me/Apps"})  # printed all the same, and never passed for whole
     with pytest.raises(SystemExit, match="1"):
         catalog()
+    monkeypatch.setattr(sys, "argv", ["fidopt", "table", "--track"])
+    for unread, code in ((set(), 0), ({"me/corpus"}, 1)):  # the tracks of a repository that could not be read are not there
+        monkeypatch.setattr(corpus, "UNREAD", unread)
+        with pytest.raises(SystemExit) as end:
+            cli.main()
+        assert end.value.code == code
 
 
 def test_the_ranking_is_the_mean_rank_over_the_shared_metrics():
@@ -1841,7 +1881,7 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
     usage = '"""\n    python prepare.py RAW OUT [CASE ...]\n    python prepare.py --pool OUT\n"""\n'
     for name in ("Good", "Twice", "OneWay"):
         (tmp_path / "datasets" / name / "checksums.json").write_text(json.dumps({"c1/fixed.ome.zarr": "x", "c2/fixed.ome.zarr": "x"}))
-        (tmp_path / "datasets" / name / "prepare.py").write_text(usage)
+        (tmp_path / "datasets" / name / "prepare.py").write_text(usage), (tmp_path / "datasets" / name / "thumb.webp").touch()
     assert corpus.standard_prepare(tmp_path / "datasets" / "Good" / "prepare.py"), "the usage lines changed: write them here"
     assert any("LICENSE.md" in p for p in lint.dataset("Good"))
     lint.lint(["Good"], fix=True)
@@ -1864,6 +1904,12 @@ def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_pat
         assert any("'credit' is a required property" in p for p in lint.dataset("Good"))  # every dataset names its creators
     with mock.patch.object(corpus, "held_by", lambda name: "fideus-labs/fidopt-restrictive"):
         assert any("its license puts it in fideus-labs/fidopt" in p for p in lint.dataset("Good"))  # open: not the restrictive repository's
+    (tmp_path / "datasets" / "Good" / "thumb.webp").unlink()
+    for name in ("c1", "of_a_former_draw"):
+        (tmp_path / "datasets" / "Good" / "test" / name).mkdir(parents=True)
+    said = " ".join(lint.dataset("Good"))
+    assert "no thumb.webp" in said and "test/ holds of_a_former_draw, no test case" in said
+    (tmp_path / "datasets" / "Good" / "test" / "of_a_former_draw").rmdir(), (tmp_path / "datasets" / "Good" / "thumb.webp").touch()
     split = {"cases": ["c1", "c2"], "development": ["c2", "d1"], "draw": {"held_out": ["d1"]}}
     with mock.patch.object(lint, "descriptor", lambda name: {**descriptor(name), **split}):
         said = " ".join(lint.dataset("Good"))
@@ -2301,7 +2347,7 @@ def test_structures_meet_by_name_through_aliases_and_merges():
             assert found.tolist() == remapped, (listed, method)
 
 
-def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_zero(monkeypatch, tmp_path):
+def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_zero(monkeypatch, tmp_path, capsys):
     """A segmentation case holds one image and a label map named in the descriptor; a method writes its own labels
     and names; the row scores every structure by name through the merges, a structure the method lacks at 0, and
     says how many it produced of how many the dataset names."""
@@ -2332,7 +2378,7 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
     script.write_text(f"#!/bin/bash\nexec '{sys.executable}' - \"$@\" <<'PY'\n"
                       "import json, sys\nimport numpy as np, SimpleITK as sitk\n"
                       "from fidopt.corpus import store; image = store.read(sys.argv[1]); a = sitk.GetArrayFromImage(image)\n"
-                      "out = np.zeros(a.shape, np.int32); out[a == 200] = 7; out[0, 0, 0] = 10\n"  # one voxel of liver where there is none
+                      "out = np.zeros(a.shape, np.int32); out[a == 200] = 7; out[0, 0, 0] = 10; out[0, 0, 1] = 9\n"  # one voxel of liver where there is none, one of an id app.json does not name
                       "seg = sitk.GetImageFromArray(out); seg.CopyInformation(image); sitk.WriteImage(seg, sys.argv[2] + '/SEG.nii.gz')\nPY\n")
     script.chmod(0o755)
     methods_in(monkeypatch, methods)
@@ -2344,6 +2390,7 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
     cost, _ = run.segment("unnamed", corpus.present("SegTest")[0], root / "unnamed", "cpu", 120)
     assert "names no terminology" in cost["error"] and not (root / "unnamed" / "SEG.nii.gz").exists()
     row = json.loads(run.run("blobs", "SegTest", None, "cpu", "test", 120)[0].read_text())[0]
+    assert "blobs: its map holds 9, which its terminology does not name: not scored" in capsys.readouterr().err
     board = tables.line("SegTest", "blobs", {row["case"]: row})
     assert "error" not in row, row
     assert row["case"] == "p1/fixed"  # a case taken from a pair's side keeps its name, staged and logged without the slash
@@ -2353,6 +2400,13 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
     assert row["spurious"] == ["liver"] and row["per_structure"]["liver"][0] == 0.0 and row["absent"] == ["liver"]  # written where the truth has none
     assert abs(row["dice"] - 1 / 3) < 1e-6 and abs(row["sdice"] - 1 / 3) < 1e-6  # spleen 0, kidneys 1, the spurious liver 0
     assert abs(board["dice"] - 1 / 3) < 1e-6 and board["cases"] == 1
+    # the check on that case: every structure it writes is where the reference has it; one that is elsewhere is said; none, refused
+    written = script.read_text()
+    for drawn, passed, said in (("out[a == 200] = 7", True, "OK"), ("out[0, 1, 1] = 7", True, "UNDECIDED: nowhere on the reference's kidneys"),
+                                ("pass", False, "FAILED: it writes no structure")):
+        script.write_text(written.replace("out[a == 200] = 7", drawn))
+        capsys.readouterr()
+        assert check.check_on("blobs", "SegTest", "p1/fixed") == passed and f"\n{said}" in capsys.readouterr().out
 
 
 def test_a_tolerance_a_structure_is_one_surface_dice_each(monkeypatch):
@@ -2437,7 +2491,7 @@ def test_a_scoring_a_gpu_fails_is_done_on_the_cpu_and_one_no_device_does_is_said
         evaluation._konfai(runs, {}, "cpu", tmp_path)
 
 
-def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
+def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path, capsys):
     """A synthesis case holds the source image and, as truth, the real image of the target modality; a method writes
     the synthetic one on the image's grid; the row holds the mean absolute error, the PSNR and the SSIM inside the
     dataset's mask, else the real image's body: an error outside them counts for nothing."""
@@ -2470,6 +2524,11 @@ def test_a_synthesis_is_scored_inside_the_body(monkeypatch, tmp_path):
     row = json.loads(run.run("plus5", "SynTest", None, "cpu", "test", 120)[0].read_text())[0]
     # the check on the case: its image beats a constant at the median where it is scored, both cases of one run
     assert check.check_on("plus5", "SynTest", row["case"])
+    assert capsys.readouterr().out.endswith("\nOK\n")
+    written = script.read_text()
+    script.write_text(written.replace("- 1000 + 50", "+ 4000"))  # its units, or a weak method: this case cannot say which
+    assert check.check_on("plus5", "SynTest", row["case"]) and "UNDECIDED: no better than a constant" in capsys.readouterr().out
+    script.write_text(written)
     mask = np.zeros(source.shape, np.uint8)
     mask[inner] = 1
     store.write(sitk.GetImageFromArray(mask), str(case / "mask.ome.zarr"))
@@ -2669,6 +2728,10 @@ def test_a_provider_s_file_is_never_built_wrong_in_silence(monkeypatch, tmp_path
     store.write(sitk.GetImageFromArray(values), tmp_path / "grid.ome.zarr")
     with pytest.raises(RuntimeError, match="line 3 is no point"):
         build._landmarks(tmp_path / "raw" / "p.csv", tmp_path / "grid.ome.zarr", tmp_path / "out.csv", {"unit": "mm"})
+    for text, line in (("1,1,1\n\n3,3,3\n", "line 2 is no point"), ("1,1,1,1\n2,3,3,3\n\n", None)):  # an empty row between two points; a number before each point
+        (tmp_path / "raw" / "p.csv").write_text(text)
+        with pytest.raises(RuntimeError, match=line) if line else contextlib.nullcontext():
+            assert "has 4 columns" in build._landmarks(tmp_path / "raw" / "p.csv", tmp_path / "grid.ome.zarr", tmp_path / "out.csv", {"unit": "mm"})[0]
     layout.pop("mask"), layout.pop("labels")
     (tmp_path / "datasets" / "Seg" / "dataset.json").write_text(json.dumps(info))
     given("i.nii.gz", values[0])
@@ -2710,6 +2773,9 @@ def test_a_build_says_what_a_person_must_look_at(monkeypatch, tmp_path, capsys):
     (source / "f.csv").write_text("")
     with pytest.raises(SystemExit, match="no fixed landmark was read"):
         build.build("Pairs", tmp_path / "raw", None, False)
+    (source / "f.csv").unlink()
+    with pytest.raises(SystemExit, match="the landmarks of one image alone"):
+        build.build("Pairs", tmp_path / "raw", None, False)
     truth = tmp_path / "data" / "Pairs" / "test" / "c" / "truth"
     shutil.rmtree(truth), truth.mkdir()
     store.write(sitk.Image(8, 9, 11, sitk.sitkFloat32), truth / "target.ome.zarr")
@@ -2723,6 +2789,54 @@ def test_a_build_says_what_a_person_must_look_at(monkeypatch, tmp_path, capsys):
     (tmp_path / "datasets" / "Pairs" / "dataset.json").write_text(json.dumps({k: v for k, v in info.items() if k != "alignment"}))
     with pytest.raises(SystemExit, match="'alignment' is a required property"):  # a registration that does not say how its pairs start
         build.build("Pairs", tmp_path / "raw", None, False)
+
+
+def test_an_accepted_correction_is_the_case_s_truth_as_it_was_sent(monkeypatch, tmp_path):
+    """A correction is made on the case as built, moved by its start, its landmarks in the world: it replaces the case's
+    own files, no start nor unit of the provider's applied to it again, and the checksums follow. One that cannot replace them changes nothing."""
+    from fidopt.corpus import corrections
+    layout = {"fixed": "f.mha", "moving": "m.mha", "fixed_labels": "f.mha", "moving_labels": "m.mha", "fixed_landmarks": "p.csv",
+              "moving_landmarks": "p.csv", "landmarks": {"unit": "voxel", "first_index": 0}}
+    info = {"cases": ["c"], "modalities": ["ct", "ct"], "alignment": "image-centres", "truth": {"labels": {"1": "liver"}}, "source": {"layout": layout}}
+    hub(monkeypatch, tmp_path, {"Pairs": info})
+    monkeypatch.setattr(corrections, "writable", lambda dataset: tmp_path / "datasets" / dataset), monkeypatch.setattr(build, "writable", corrections.writable)
+    monkeypatch.setenv("FIDOPT_DATA", str(tmp_path / "data"))
+    (tmp_path / "raw" / "c").mkdir(parents=True)
+    for name, origin in (("f.mha", (0, 0, 0)), ("m.mha", (60, -40, 7))):
+        image = sitk.Image(8, 9, 10, sitk.sitkUInt8)
+        image[2:6, 2:6, 2:6] = 1
+        image.SetOrigin(origin), image.SetSpacing((2, 1, 3))
+        sitk.WriteImage(image, str(tmp_path / "raw" / "c" / name))
+    (tmp_path / "raw" / "c" / "p.csv").write_text("1,2,3\n4,5,6\n")
+    build.build("Pairs", tmp_path / "raw", None, True)
+    truth, sums = tmp_path / "data/Pairs/test/c/truth", tmp_path / "datasets/Pairs/checksums.json"
+    before, sent = json.loads(sums.read_text()), tmp_path / "sent"
+    sent.mkdir()
+
+    def accepted(what: str, *files: str) -> str:
+        said = {"dataset": "Pairs", "case": "c", "what": what, "files": files}
+        monkeypatch.setattr(corrections, "_sent", lambda address: [(said, lambda name: sent / name)])
+        return corrections.accept("the pull request")[0]
+
+    points = np.loadtxt(truth / "moving_landmarks.csv", delimiter=",")
+    assert np.allclose(points, np.loadtxt(truth / "fixed_landmarks.csv", delimiter=","))  # the start brought the two images together
+    np.savetxt(sent / "moving_landmarks.csv", points + [[0, 0, 0], [1, 0, 0]], delimiter=","), shutil.copy(truth / "fixed_landmarks.csv", sent)
+    assert "look:" not in accepted("landmarks", "moving_landmarks.csv", "fixed_landmarks.csv")
+    assert np.allclose(np.loadtxt(truth / "moving_landmarks.csv", delimiter=","), points + [[0, 0, 0], [1, 0, 0]])
+    after = json.loads(sums.read_text())
+    assert {key for key in before if before[key] != after[key]} == {"c/truth/moving_landmarks.csv"} and build.verify("Pairs")
+    held = store.read(truth / "moving_labels.ome.zarr")
+    corrected = sitk.Image(held)
+    corrected[0, 0, 0] = 1
+    sitk.WriteImage(sitk.DICOMOrient(corrected, "RAS"), str(sent / "labels.nii.gz"))  # its tool turned the axes
+    accepted("moving_labels", "labels.nii.gz")
+    assert store.same(store.read(truth / "moving_labels.ome.zarr"), corrected) and build.verify("Pairs")
+    sitk.WriteImage(sitk.Compose([corrected] * 3), str(sent / "color.nii.gz"))
+    assert "3 values a pixel" in corrections.against(sent / "color.nii.gz", "Pairs", "c", "moving_labels")[0]
+    for what, files in (("moving_labels", ["color.nii.gz"]), ("landmarks", ["moving_landmarks.csv"]), ("mask", ["labels.nii.gz"])):
+        with pytest.raises(SystemExit, match="left as it was|by hand"):
+            accepted(what, *files)
+        assert build.verify("Pairs") and len(list(truth.parent.parent.iterdir())) == 1
 
 
 def test_a_method_says_what_its_weights_saw_before_it_is_scored_on_test_cases(monkeypatch, tmp_path, capsys):
@@ -2893,10 +3007,16 @@ def test_a_case_not_built_is_refused_before_a_method_runs(monkeypatch, tmp_path)
     (tmp_path / "D" / "test" / "t1").mkdir(parents=True)
     monkeypatch.setenv("FIDOPT_DATA", str(tmp_path))
     monkeypatch.setattr(corpus, "descriptor", lambda d: {"cases": ["t1", "t2"], "development": ["d1"]})
+    files = {"t2/fixed.ome.zarr": "3"}
+    monkeypatch.setattr(corpus, "recorded", lambda d: files)
     assert [c.name for c in corpus.present("D", ["t1"])] == ["t1"]
     for names, said in ((["t2"], "--test brings the test cases"), (["d1"], "fidopt get D"), (["nope"], "no such case")):
         with pytest.raises(SystemExit, match=said):
             corpus.present("D", names)
+    # a file the repository records that is not there: a reference's would only leave its measure out of the row
+    files["t1/truth/fixed_labels.ome.zarr"] = "2"
+    with pytest.raises(SystemExit, match=r"t1/truth/fixed_labels.ome.zarr is missing: fidopt get D --test"):
+        corpus.present("D", ["t1"])
 
 
 def test_a_build_without_its_source_leaves_the_case_as_it_was(monkeypatch, tmp_path):
@@ -2968,29 +3088,43 @@ def test_a_warp_that_erases_every_label_scores_the_grid_diagonal():
 
 @pytest.mark.parametrize("dimension", [2, 3])
 def test_the_check_names_the_mistake_a_method_made(dimension):
-    """A perfect registration written with each usual mistake: that reading finds the translation."""
+    """A perfect registration written with each usual mistake: that reading finds the translation. Written in any other
+    order or sign of its components, it fails; a loose one, 1 mm off, is never OK so written, and OK as it should be."""
     fixed, _, D = check.pair(dimension)
     t, s = check.SHIFT[:dimension], np.array(fixed.GetSpacing())
     along = np.linalg.inv(D) @ t
     wrote = {"as written": t, "negated": -t, "components reversed": t[::-1], "RAS axes": t * [-1, -1, 1][:dimension], "in voxels": along / s,
              "direction forgotten": along, "spacing forgotten": D @ (along / s), "spacing reversed": D @ (along / s * s[::-1])}
+    far = lambda read: {k: float(np.linalg.norm(r - t)) for k, r in read.items()}
+    verdict = lambda u: check.told(far(check.readings(u, s, D)), far(check.orders(u)), float(np.linalg.norm(t)))[0]
     for mistake, u in wrote.items():
-        errors = {k: float(np.linalg.norm(r - t)) for k, r in check.readings(u, s, D).items()}
-        assert errors[mistake] < 1e-6 and check.told(errors)[0] == ("OK" if mistake == "as written" else "FAILED"), (mistake, errors)
+        errors = far(check.readings(u, s, D))
+        assert errors[mistake] < 1e-6 and verdict(u) == ("OK" if mistake == "as written" else "FAILED"), (mistake, errors)
+    assert len(check.orders(t)) == (47 if dimension == 3 else 7) and len(check.orders(t, one=True)) == (6 if dimension == 3 else 3)
+    assert {verdict(u) for u in check.orders(t).values()} == {"FAILED"}
+    for off in np.random.default_rng(0).standard_normal((20, dimension)):
+        loose = t + off / np.linalg.norm(off)
+        assert verdict(loose) == "OK" and all(verdict(u) != "OK" for u in check.orders(loose).values())
 
 
 def test_the_nearest_reading_of_a_field_tells_its_convention():
     """The reading that lands twice as close to the shift is the right one, for a method that registers loosely too;
     undecided when none does (a method that barely registers the pair)."""
-    assert check.told({"as written": 0.3, "negated": 9.0, "components reversed": 6.0})[0] == "OK"
-    assert check.told({"as written": 1.28, "negated": 11.0, "components reversed": 3.9})[0] == "OK"  # as loose as XFeat
-    assert check.told({"as written": 9.0, "negated": 0.3, "components reversed": 6.0})[0] == "FAILED"
-    assert check.told({"as written": 11.0, "negated": 1.28, "components reversed": 9.0})[0] == "FAILED"
-    assert [check.told({"as written": w, "negated": n})[0] for w, n in ((1.0, 2.0), (2.0, 1.0))] == ["OK", "FAILED"]  # exactly twice
-    assert check.told({"as written": 4.25, "negated": 9.0, "components reversed": 4.88})[0] == "UNDECIDED"
-    assert check.told({"as written": 5.6, "negated": 6.5, "components reversed": 4.9})[0] == "UNDECIDED"  # hardly registered: no reading is near
-    assert check.told({"as written": 3.07, "negated": 9.3, "spacing forgotten": 1.79})[0] == "UNDECIDED"  # a right field that recovers half of t
-    assert check.led({"as written": 0.70, "negated": 0.40, "in voxels": 0.70, "zero field": 0.56}, 0.01) == "OK"
+    told = lambda errors, orders={"as x, y, -z": 9.0}: check.told(errors, orders, 6.02)[0]
+    assert told({"as written": 0.3, "negated": 9.0, "components reversed": 6.0}) == "OK"
+    assert told({"as written": 1.28, "negated": 11.0, "components reversed": 3.9}) == "OK"  # as loose as XFeat
+    assert told({"as written": 9.0, "negated": 0.3, "components reversed": 6.0}) == "FAILED"
+    assert told({"as written": 11.0, "negated": 1.28, "components reversed": 9.0}) == "FAILED"
+    assert [told({"as written": w, "negated": n}) for w, n in ((1.0, 2.0), (2.0, 1.0))] == ["OK", "FAILED"]  # exactly twice
+    assert told({"as written": 4.25, "negated": 9.0, "components reversed": 4.88}) == "UNDECIDED"
+    assert told({"as written": 5.6, "negated": 6.5, "components reversed": 4.9}) == "UNDECIDED"  # hardly registered: no reading is near
+    assert told({"as written": 3.07, "negated": 9.3, "spacing forgotten": 1.79}) == "UNDECIDED"  # a right field that recovers half of t
+    assert told({"as written": 3.2, "negated": 9.0}, {"as x, y, -z": 1.2}) == "FAILED" and told({"as written": 3.2, "negated": 9.0}, {"as x, y, -z": 1.7}) == "UNDECIDED"
+    assert told({"as written": 9.8, "negated": 5.5}) == told({"as written": 9.8, "negated": 4.8}) == "UNDECIDED"  # farther than no field, and no reading near
+    assert check.led({"as written": 0.70, "negated": 0.40, "zero field": 0.56}, 0.01) == "OK"
+    unsaid = check.led({"as written": 0.70, "negated": 0.40, "in voxels": 0.70, "zero field": 0.56}, 0.01)
+    assert unsaid.startswith("OK; ") and "read in voxels" in unsaid  # on voxels of 1 mm: the verdict says what it cannot tell
+    assert "read negated or in voxels" in check.led({"as written": 0.5, "negated": 0.7, "in voxels": 0.7, "zero field": 0.56}, 0.01)
     assert check.led({"as written": 0.72, "negated": 0.40, "in voxels": 0.78, "zero field": 0.56}, 0.01).startswith("FAILED: read in voxels")
     assert check.led({"as written": 0.40, "negated": 0.70, "zero field": 0.56}, 0.01).startswith("FAILED")
     assert check.led({"as written": 0.559, "components reversed": 0.559, "zero field": 0.558}, 0.01).startswith("UNDECIDED")

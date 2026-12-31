@@ -39,6 +39,12 @@ def canonical(name: str, table: dict) -> str:
     return next((normalize(target) for target, names in table["aliases"].items() if normalized in map(normalize, names)), normalized)
 
 
+def synonyms(name: str, table: dict) -> set[str]:
+    """Every name of the structure, normalized: its own, the canonical one and that one's aliases."""
+    target = canonical(name, table)
+    return {normalize(name), target, *(normalize(alias) for k, names in table["aliases"].items() if normalize(k) == target for alias in names)}
+
+
 def match(labels: dict, terminology: dict) -> dict[int, list[int]]:
     """For each label of the dataset (``labels``, id to name), the ids of the method (``terminology``, id to name)
     that make up that structure: one, several through a merge, or none when the method does not produce it. Where the

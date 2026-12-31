@@ -101,16 +101,16 @@ def on_own(row: dict, own: set[str]) -> dict:
             "hd95": float(np.mean(produced)) if produced else None}
 
 
-def by_structure(rows: dict[str, dict], own: set[str]) -> dict[str, list]:
+def by_structure(rows: dict[str, dict], own: set[str], failed: int = 0) -> dict[str, list]:
     """{structure: [Dice, HD95]} of a segmentation's rows, of the structures its method writes (``own``): the mean over the
-    cases that hold it (None: no distance)."""
+    cases that hold it (None: no distance), a ``failed`` one 0 in Dice on each, as in the line's."""
     found: dict[str, list] = {}
     for row in rows.values():
         for name, values in row.get("per_structure", {}).items():
             if name in own and name not in row.get("spurious", ()):  # drawn where the case has none: no score of that structure
                 found.setdefault(name, []).append(values)
     mean = lambda values: round(sum(values) / len(values), 4) if values else None
-    return {name: [mean([v[k] for v in each if v[k] is not None]) for k in (0, 1)] for name, each in found.items()}
+    return {name: [mean([v[0] for v in each] + [0] * failed), mean([v[1] for v in each if v[1] is not None])] for name, each in found.items()}
 
 
 def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | None = None, protocol: str | None = None) -> dict:
@@ -132,7 +132,7 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
         out["_held"] = sorted(held)
         if own is not None:  # a method that writes part of the dataset's structures is scored on those, its coverage shown
             rows = {c: on_own(r, own) for c, r in rows.items()}
-            out["coverage"], out["structures"] = [len(own & (held or named)), len(held or named)], by_structure(rows, own)
+            out["coverage"], out["structures"] = [len(own & (held or named)), len(held or named)], by_structure(rows, own, len(failed))
             out["_lacks"] = sorted(named - own)
     out["date"] = max((r.get("date", "") for r in rows.values()), default="")
     left_out = {m for n in notes(method, dataset) for m in n.get("exclude", [])}

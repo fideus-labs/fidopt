@@ -80,8 +80,12 @@ def grand_challenge(url: str) -> dict:
 
 
 def main() -> None:
+    if len(sys.argv) < 3:
+        raise SystemExit(__doc__)
     dataset, urls = sys.argv[1], sys.argv[2:]
     folder = Path(os.environ.get("FIDOPT_DATASETS", ".").split(os.pathsep)[0]) / dataset
+    if not (folder / "dataset.json").exists():
+        raise SystemExit(f"{folder} holds no dataset.json: FIDOPT_DATASETS names the folder the dataset's own is in")
     path = folder / "leaderboards.json"
     boards = json.loads(path.read_text()) if path.exists() else []
     for url in urls:
@@ -90,7 +94,6 @@ def main() -> None:
         board = grand_challenge(url)
         boards = [b for b in boards if b.get("url") != url] + [board]
         print(f"{dataset}: {board['title']}, {len(board['rows'])} rows, {len(board['columns'])} columns")
-    folder.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(boards, indent=1, ensure_ascii=False) + "\n")
 
 

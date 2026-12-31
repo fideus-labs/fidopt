@@ -209,10 +209,10 @@ def build_case(layout: dict, source_folder: Path, destination: Path) -> list[str
                 write(values, destination / "truth" / f"{name}.ome.zarr", map_spacing, map_origin, labels=True)
         points = layout.get(f"{side}_landmarks")
         if points and (source_folder / points).exists():
-            build._landmarks(source_folder / points, destination / f"{side}.ome.zarr", destination / "truth" / f"{side}_landmarks.csv",
-                             layout["landmarks"])
+            told += build._landmarks(source_folder / points, destination / f"{side}.ome.zarr", destination / "truth" / f"{side}_landmarks.csv",
+                                     layout["landmarks"])
         elif points:
-            print(f"{destination.name}: no {side} landmarks in the source")
+            told.append(f"no {side} landmarks in the source")
     return told
 
 

@@ -188,8 +188,9 @@ function leaderboard(datasets) {
 // one of 2-D images only.
 function appOf(method) {
   const info = factsOf(method), ref = base(method), [repo, folder] = ref.split(":");
-  // a setting the benchmark fills per pair ({fixed_modality}, {registration}) is left to the app's default
-  const set = (info.set ?? []).filter(x => !x.includes("{")), gpu = info.device === "gpu";
+  // a setting the benchmark fills for each pair ({fixed_modality}, {registration}) is left to the app's default; the image's
+  // modality is written, a CT's, for a reader to change
+  const set = (info.set ?? []).map(x => x.replace("{modality}", "CT")).filter(x => !x.includes("{")), gpu = info.device === "gpu";
   const pair = (info.task ?? "registration") === "registration", masks = info.masks === "required";
   const register = pair && String(info.dimensions) !== "2";
   const prompts = info.protocols?.length ? ["points.fcsv"] : [], kind = String(info.dimensions) === "2" ? "png" : "nii.gz", files = !pair ? [`image.${kind}`, ...prompts]

@@ -108,6 +108,12 @@ def dataset(name: str) -> list[str]:
         found.append(f"{', '.join(sorted(both)[:5])}: both a test and a development case")
     if out := (cases | development) & set(info.get("draw", {}).get("held_out", [])):
         found.append(f"{', '.join(sorted(out)[:5])}: held out of the draw (draw.held_out), and yet a case")
+    if corpus.use(info["license"]) != "ask" and not file("thumb.webp").exists():  # no image of a dataset not redistributed
+        found.append("it has no thumb.webp (skills/add-dataset/scripts/thumbs.py)")
+    for split, held in (("test", cases), ("development", development)):  # a former draw's, once copied, would be sent
+        at = file("dataset.json").parent / split
+        if stray := sorted(p.name for p in at.iterdir() if p.name not in held) if at.is_dir() else []:
+            found.append(f"its folder {split}/ holds {', '.join(stray[:5])}{' ...' * (len(stray) > 5)}, no {split} case of its descriptor")
     if "challenge_measures" in info and (not file("challenge_zero.json").exists()
                                          or set(json.loads(file("challenge_zero.json").read_text())["cases"]) != set(info.get("cases", []))):
         found.append("challenge_zero.json does not hold its test cases")

@@ -8,6 +8,7 @@ import os
 import shutil
 import signal
 import socket
+import subprocess
 import sys
 import threading
 from pathlib import Path
@@ -34,9 +35,12 @@ def seconds(text: str) -> float:
 
 
 def gpu_name(text: str) -> str:
-    """A GPU's index, or cpu: refused here, not by the runner on every case."""
-    if text == "cpu" or text.isdigit():
-        return text
+    """A GPU's index, or cpu: refused here, not by the runner on every case. A scheduler may name it by its UUID, and KonfAI
+    takes the index alone."""
+    index = subprocess.run(["nvidia-smi", "-i", text, "--query-gpu=index", "--format=csv,noheader"], capture_output=True,
+                           text=True).stdout.strip() if text.startswith("GPU-") and shutil.which("nvidia-smi") else text
+    if index == "cpu" or index.isdigit():
+        return index
     raise argparse.ArgumentTypeError(f"{text!r}: a GPU's index (0, 1, ...; nvidia-smi -L numbers them) or cpu")
 
 
@@ -184,14 +188,16 @@ def dataset_name(name: str) -> str:
 def listing(task: str | None = None, structure: str | None = None) -> list[dict]:
     """The datasets, of one task and whose labels hold one structure when these are named, each by what its descriptor
     says to choose it."""
-    from .corpus.structures import match, normalize
+    from .corpus.structures import match, synonyms, vocabulary
     held = corpus.sizes()
     labels = lambda info: found if isinstance(found := info.get("truth", {}).get("labels"), dict) else {}
+    table = vocabulary() if structure else {}
+    asked = synonyms(structure, table) if structure else ()
     sided = {i: f"{structure} {side}" for i, side in enumerate(("", "left", "right"))}  # hippocampus finds the left one too
 
-    def holds(info: dict) -> bool:  # the structure, what it is a part of, its parts and what is named after it (hippocampus_head)
+    def holds(info: dict) -> bool:  # the structure, what it is a part of, its parts and what its name is in (hippocampus_head, liver_tumour)
         return (any(match(labels(info), sided).values()) or any(match(sided, labels(info)).values())
-                or any(normalize(label).startswith(f"{normalize(structure)}_") for label in labels(info).values()))
+                or any(f"_{name}_" in f"_{other}_" for label in labels(info).values() for other in synonyms(label, table) for name in asked))
     return [{"name": name, "task": corpus.task(info), "title": info.get("title"), "anatomy": info.get("anatomy"),
              "modalities": info.get("modalities"), "dimension": info.get("dimension", 3),
              "cases": len(info.get("cases", [])), "development": len(info.get("development", [])), "bytes": held.get(name),
@@ -330,6 +336,7 @@ def arguments() -> argparse.ArgumentParser:
 
     p = add("corrections", help="The corrections readers proposed to a reference: pull requests on the corpus repository of each license.")
     p.add_argument("pull_request", nargs="?", help="the address of one: what its label maps change of the reference, structure by structure")
+    p.add_argument("--accept", action="store_true", help="put its files in the cases on this machine, and their checksums beside the local descriptor (docs/review.md)")
 
     add("scout", help="How often readers of the site found KonfAI Scout right, by kind of defect and by how sure it was, then the remarks "
                       "they found wrong: what its instructions and its thresholds are improved from.")
@@ -403,7 +410,7 @@ def main() -> None:
         if a.json:
             print(json.dumps(listed))
         if not listed:
-            sys.exit(f"no dataset holds {a.structure}" if a.structure else 1)  # which repository could not be read is said above
+            sys.exit(f"no {f'{a.task} ' * bool(a.task)}dataset names {a.structure} among its labels" if a.structure else 1)  # which repository could not be read is said above
         kind = lambda d: f"{', '.join(d['anatomy'] or ())}, {' + '.join(dict.fromkeys(d['modalities'] or ()))}"
         w, wk, ws = (max([0, *(len(said(d) or "") for d in listed)]) + 2 for said in (lambda d: d["name"], kind, lambda d: d["license"]))
         for d in [] if a.json else listed:
@@ -561,7 +568,7 @@ def main() -> None:
             print(json.dumps(sorted(every)) if a.json else "\n".join(
                 f"{name}  {spec.get('task', 'registration')}, {len(spec['datasets'])} dataset{'s' * (len(spec['datasets']) > 1)}: {spec.get('title', '')}"
                 for name, spec in sorted(every.items())))
-            return
+            sys.exit(1 if corpus.UNREAD else 0)
         if a.research and not a.track:  # a dataset's board is one: only a track's has a research form
             parser.error("--research goes with --track")
         names = a.dataset or [d for d in corpus.datasets() if tables.scored(d)]
@@ -606,8 +613,10 @@ def main() -> None:
         print("\n".join(["", *(f"{r['said']}: {r['defect']}, https://huggingface.co/datasets/{r['report']}/report.json {r['id']} ({r['date']})" for r in found if r["said"] != "right")]))
     elif a.command == "corrections":
         from .corpus import corrections
+        if a.accept and not a.pull_request:
+            parser.error("--accept takes the address of one")
         if a.pull_request:
-            return print("\n".join(corrections.compare(a.pull_request)))
+            return print("\n".join((corrections.accept if a.accept else corrections.compare)(a.pull_request)))
         found = corrections.listed()
         for line in found:
             print(f"{line['url']}  {line['at'][:10]}  {line['by']}: {line['title']}")

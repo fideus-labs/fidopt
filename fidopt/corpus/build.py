@@ -65,7 +65,8 @@ def _write(image: sitk.Image, destination: Path) -> None:
     """``image`` as the store ``destination``, refused unless it reads back as the same image."""
     store.write(image, destination)
     if not store.same(image, store.read(destination)):
-        raise SystemExit(f"{destination}: the store does not read back as the image it was written from")
+        raise SystemExit(f"{destination}: the store does not read back as the image it was written from (axes a .mha gives with a "
+                         "few digits are no exact rotation: let prepare.py write that image as .nii.gz)")
 
 
 def _image(source: Path, destination: Path, offset: float = 0.0) -> list[str]:
@@ -101,14 +102,15 @@ def _mask(source: Path, image_path: Path, destination: Path) -> list[str]:
     return told if sitk.GetArrayViewFromImage(mask).any() else [*told, f"{source.name} is empty on its image"]
 
 
-def _landmarks(source: Path, image_path: Path, destination: Path, spec: dict) -> None:
-    """One x,y,z row a point (x,y on a 2D image), in mm along the world (LPS) axes. Voxel coordinates go through their
-    own image's geometry, read without its voxels; ``skip_columns`` drops leading columns (a rank), since a rank read
-    as a coordinate raises nothing. A row that is no point is a header above the points, and is refused below: dropped
-    from one file, it would pair each point after it with another's."""
+def _landmarks(source: Path, image_path: Path, destination: Path, spec: dict) -> list[str]:
+    """What a person must look at in the landmark file, written as one x,y,z row a point (x,y on a 2D image), in mm along
+    the world (LPS) axes. Voxel coordinates go through their own image's geometry, read without its voxels;
+    ``skip_columns`` drops leading columns (a rank), since a rank read as a coordinate raises nothing. A row that is no
+    point is a header above the points, and is refused below, an empty one too: dropped from one file, it would pair each
+    point after it with another's."""
     geometry = store.geometry(image_path)
-    n, points = geometry.GetDimension(), []
-    for number, line in enumerate(source.read_text().splitlines(), 1):
+    n, points, wide = geometry.GetDimension(), [], 0
+    for number, line in enumerate(source.read_text().rstrip().splitlines(), 1):
         parts = line.strip().replace(",", " ").replace(";", " ").split()[spec.get("skip_columns", 0):]
         try:
             point = [float(v) for v in parts[:n]]
@@ -116,7 +118,8 @@ def _landmarks(source: Path, image_path: Path, destination: Path, spec: dict) ->
             point = []
         if len(point) == n and np.isfinite(point).all():
             points.append(point)
-        elif points and parts or point and len(point) == n:
+            wide = max(wide, len(parts))
+        elif points or point and len(point) == n:
             raise RuntimeError(f"{source.name}, line {number} is no point: leave a landmark that is missing out of both files")
     points = np.array(points)
     if spec["unit"] == "voxel":
@@ -124,6 +127,7 @@ def _landmarks(source: Path, image_path: Path, destination: Path, spec: dict) ->
         image.SetSpacing(geometry.GetSpacing()), image.SetOrigin(geometry.GetOrigin()), image.SetDirection(geometry.GetDirection())
         points = np.array([image.TransformContinuousIndexToPhysicalPoint((p - spec["first_index"]).tolist()) for p in points])
     np.savetxt(destination, points, fmt="%.17g", delimiter=",")
+    return [f"{source.name} has {wide} columns, and its first {n} were taken: is one of them a number of its own (skip_columns)?"] if wide > n else []
 
 
 def build_case(layout: dict, source: Path, destination: Path) -> list[str]:
@@ -151,9 +155,9 @@ def build_case(layout: dict, source: Path, destination: Path) -> list[str]:
             told += _image(source / files[side == "moving"], destination / "truth" / f"{side}_labels_{name}{store.SUFFIX}")
         points = layout.get(f"{side}_landmarks")
         if points and (source / points).exists():
-            _landmarks(source / points, image, destination / "truth" / f"{side}_landmarks.csv", layout["landmarks"])
+            told += _landmarks(source / points, image, destination / "truth" / f"{side}_landmarks.csv", layout["landmarks"])
         elif points:  # the checksums record what the case holds, so a source that loses a file later fails verify
-            print(f"{destination.name}: no {side} landmarks in the source")
+            told.append(f"no {side} landmarks in the source")
     return told
 
 
@@ -819,6 +823,8 @@ def doubts(folder: Path, info: dict) -> list[str]:
             index = np.linalg.solve(direction.reshape(len(size), -1), (points[-1] - origin).T).T / spacing
             if out := int(((index < -0.5) | (index > size - 0.5)).any(1).sum()):
                 found.append(f"{out} of its {len(index)} {side} landmarks are outside the {side} image: their unit, or their axes (LPS is expected)")
+    if len(points) == 1:
+        raise RuntimeError("the landmarks of one image alone: each is one end of a pair")
     if len(points) == 2 and len(points[0]) != len(points[1]):
         raise RuntimeError(f"{len(points[0])} fixed landmarks and {len(points[1])} moving: each row is a pair")
     return found

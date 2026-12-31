@@ -698,6 +698,7 @@ def test_a_line_s_structures_are_its_method_s_own_and_its_kept_images_are_listed
             "c2": {"per_structure": {"liver": [0.7, 4.0, 0.6], "kidney": [0.5, 9.0, 0.5]}},
             "c4": {"per_structure": {"liver": [0.8, 3.0, 0.7], "spleen": [0.0, None, 0.0]}, "spurious": ["spleen"]}, "c3": {"error": "out of memory"}}
     assert tables.by_structure(rows, {"liver", "spleen"}) == {"liver": [0.8, 3.0], "spleen": [0.0, None]}
+    assert tables.by_structure(rows, {"liver"}, failed=1) == {"liver": [0.6, 3.0]}  # c3 is an empty map
     held = dict(zip(published.REPOS.values(), ({"m/me--A--R/Seg/c1"}, {"m/me--A--R/Seg/a__b"})))
     monkeypatch.setattr(published, "_table", lambda name: {"Seg": {("me/A:R", "m"): dict.fromkeys(["c1", "a/b", "c2"], "{}")}} if name == "segmentation" else {})
     monkeypatch.setattr("huggingface_hub.HfApi.get_paths_info", lambda self, repository, paths, repo_type:
@@ -955,6 +956,10 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     assert ["CC BY-NC" in window for window in windows] == [False, True]  # the license of the preset it shows
     assert value(json.dumps(content), '[appOf("me/Apps:Flat").pip, appOf("me/Apps:Flat").command]') == [  # register refuses an app of 2D images only
         "konfai-apps", "konfai-apps infer me/Apps:Flat -i fixed.png -i moving.png -o out --gpu 0"]
+    content["methods"]["me/Apps:Flat"]["set"] = ["a=1", "Window.modality={modality}", "fixed={fixed_modality}"]  # a pair's is the app's own default
+    assert value(json.dumps(content), 'appOf("me/Apps:Flat").command').endswith(" --set=a=1 --set=Window.modality=CT")
+    assert "write its modality in place of <code>CT</code>" in value(json.dumps(content), 'runBox("me--Apps--Flat", "me/Apps:Flat")')
+    del content["methods"]["me/Apps:Flat"]["set"]
     content["methods"]["me/Apps:Flat"]["tta"] = 7  # its test-time copies, which konfai-apps runs only when told, as fidopt run tells it
     assert value(json.dumps(content), '[appOf("me/Apps:Flat").command.endsWith("--gpu 0 --tta 7"), appOf("me/Apps:Flat").python.includes("tta=7,")]') == [True, True]
 

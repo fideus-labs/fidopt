@@ -198,7 +198,7 @@ def writable(dataset: str) -> Path:
     files a write would change for every later command, unseen: it is refused."""
     if (here := folder(dataset)).parent in _FETCHED:
         raise SystemExit(f"{dataset} is read from the hub here: copy it with its files, not the cache's links "
-                         f"(cp -rL {here} <folder>/), name that folder in FIDOPT_DATASETS to change it (docs/add-dataset.md), "
+                         f"(cp -rL {here} <folder>/ && rm -f <folder>/{dataset}/.fetched), name that folder in FIDOPT_DATASETS to change it (docs/add-dataset.md), "
                          "then open its pull request")
     return here
 
@@ -552,13 +552,13 @@ def development(dataset: str, pool: list[str], count: int, avoid: list[str] = ()
     start from when they are not the descriptor's (a split brought up before)."""
     info = descriptor(dataset)
     spec, test = info.get("draw"), sorted(info["cases"])
-    have = list(info.get("development", []) if have is None else have)
+    out = {*(spec or {}).get("held_out", [])}  # another dataset's patients, say: never a development case either
+    have = [name for name in (info.get("development", []) if have is None else have) if name not in out]
     drawn = bool(spec) and bool(set(test) & set(pool))  # the pool the test cases came out of
     split = test_split(dataset, pool) if drawn else pool
     if drawn and draw(dataset, split) != test:
         raise SystemExit(f"{dataset}: this pool does not give the test cases the descriptor holds")
-    # the draw's held_out (another dataset's patients, say) never becomes development either
-    left = set(pool) - set(test) - set(have) - set(avoid) - set((spec or {}).get("held_out", []))
+    left = set(pool) - set(test) - set(have) - set(avoid) - out
     strata = _strata(spec, {*split, *have}) if drawn and "strata" in spec else [set(split)]
     if drawn and (other := set(pool) - set(split)):  # another split of the provider: the draw never sees it
         strata.append(other)
@@ -664,17 +664,22 @@ class Case:
         return pair if all(pair) else None
 
 
+def recorded(dataset: str) -> dict[str, str]:
+    """{<case>/<file>: checksum} of its cases, test and development, as its repository records them."""
+    return {k: v for f in ("checksums.json", "checksums_development.json") if (path := dataset_file(dataset, f)).exists()
+            for k, v in json.loads(path.read_text()).items()}
+
+
 def builds(dataset: str, names) -> dict[str, str | None]:
     """What each case was built as: a digest of the checksums the repository records for its pair's files (a derived
     case's pair is in its source dataset), None when none are recorded. A row keeps it (``built``); a row of another
     build is stale: run again, and not ranked."""
     spec = descriptor(dataset).get("from")
-    sums = [json.loads(path.read_text()) for f in ("checksums.json", "checksums_development.json")
-            if (path := dataset_file(spec["dataset"] if spec else dataset, f)).exists()]
+    sums = recorded(spec["dataset"] if spec else dataset)
     out = {}
     for name in names:
         pair = name.rsplit("/", 1)[0] if spec and "images" in spec else name
-        mine = next((m for s in sums if (m := sorted((k, v) for k, v in s.items() if k.startswith(f"{pair}/")))), None)
+        mine = sorted((k, v) for k, v in sums.items() if k.startswith(f"{pair}/"))
         out[name] = hashlib.sha256(json.dumps(mine).encode()).hexdigest()[:16] if mine else None
     return out
 
@@ -693,6 +698,10 @@ def present(dataset: str, names: list[str] | None = None) -> list[Case]:
                          + (f"{dataset} has no such case: its development cases are {some(info.get('development', []))}, its test cases {some(info['cases'])}" if set(absent) - known else
                             f"fidopt get {dataset} brings the development cases (run them with --dev)" if set(absent) <= set(info.get("development", [])) else
                             f"fidopt get {dataset} --test brings the test cases; fidopt verify {dataset} checks them"))
+    files = recorded(source := info.get("from", {}).get("dataset", dataset))
+    for case in found:  # a reference that is not there would only leave its measure out of the row
+        if lost := [k for k in files if k.startswith(f"{case.folder.name}/") and not (case.folder.parent / k).exists()]:
+            raise SystemExit(f"{case.folder.parent / lost[0]} is missing: fidopt get {source}{' --test' * (case.folder.parent.name == 'test')} brings it back")
     return found
 
 
@@ -716,16 +725,19 @@ def cases(dataset: str, names: list[str] | None = None) -> list[Case]:
 
 def grow(dataset: str, source: Path, count: int, avoid: list[str] = ()) -> list[str]:
     """The dataset's development cases brought up to ``count`` from the cases of ``source``, by the seeded order that
-    leaves the test cases as they are (corpus.development; a test patient's other scans go in ``avoid``)."""
+    leaves the test cases as they are (corpus.development; a test patient's other scans go in ``avoid``). The cases in
+    train/ stay there: a method may have been trained on them."""
     if "from" in descriptor(dataset):
         raise SystemExit(f"{dataset} takes its cases from {descriptor(dataset)['from']['dataset']}: bring that dataset's up")
     have = development_cases(dataset)
     if count <= len(have):  # brought up, never down: a case taken out of development could then be trained on
         print(f"{dataset}: {len(have)} development cases already")
         return have
-    names = development(dataset, [p.name for p in source.iterdir() if p.is_dir()], count, avoid, have=have)
+    trained = [p.name for p in (root() / dataset / "train").glob("*") if p.is_dir()]
+    names = development(dataset, [p.name for p in source.iterdir() if p.is_dir()], count, [*avoid, *trained], have=have)
     if len(names) < count:
-        print(f"{dataset}: {len(names)} development cases, the most this dataset can give (asked for {count})")
+        print(f"{dataset}: {len(names)} development cases, the most this dataset can give (asked for {count})"
+              + f"; the {len(trained)} in {root() / dataset / 'train'} are left to training" * bool(trained))
     return names
 
 
