@@ -17,6 +17,8 @@ fetch filled.
     app.py synthesis IMAGE OUTDIR SOURCE_MODALITY TARGET_MODALITY [MASK]
         writes OUTDIR/SYN.nii.gz, the app's synthetic image on the image's grid, in the target modality's units.
 
+An image too large for the GPU fails, never run on a coarser grid (--no-downsample; PROTOCOL.md, "One job at a time").
+
 A mask goes to the app when fidopt run gives one: when the dataset has one and the app's app.json declares an input for
 it. It runs in the Python of the apps (fidopt setup's, or FIDOPT_APP_PYTHON), with
 konfai-apps beside it, or the command FIDOPT_APP_RUNNER names (another runner of konfai-apps' interface, its arguments
@@ -66,7 +68,7 @@ def main(task: str, *arguments: str) -> None:
     gpu = os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",")[0]  # KonfAI names a GPU as that variable lists it
     tta = os.environ.get("FIDOPT_APP_TTA")  # the test-time copies the authors run ("tta"), which konfai-apps runs only when told
     done = subprocess.run([*runner, "infer", app, *(x for i in inputs for x in ("-i", str(Path(i).resolve()))), "-o", str(out / "app"),
-                           "--tmp-dir", str(out / "tmp"), *(["--gpu", gpu] if gpu else []),
+                           "--tmp-dir", str(out / "tmp"), "--no-downsample", *(["--gpu", gpu] if gpu else []),
                            *(f"--set={s}" for s in settings), *(["--tta", tta] if tta else [])])
     if done.returncode:
         sys.exit(done.returncode if done.returncode > 0 else 128 - done.returncode)  # a signal, as a shell says it

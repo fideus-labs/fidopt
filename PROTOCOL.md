@@ -315,7 +315,7 @@ A run with no result on any case it was asked for records nothing: it says what 
 - A method has its GPU to itself. It waits until no other process computes on it, and a run another process interrupts
   is run again. A program that draws on the GPU (a desktop, a browser) is not waited for.
 - A CPU method runs on a stated number of threads, on the card of its machine (`<machine>/machine.json` of the scores).
-- A method that runs out of GPU memory fails the case. It never falls back to the CPU.
+- A method that runs out of GPU memory fails the case. It never falls back to the CPU, nor to a coarser copy of the image.
 - What starts the app's Python in its place (`FIDOPT_APP_PYTHON`: a sandbox, say) is left out: the time before the app
   starts, and its own RAM. The peak GPU memory is that of all the processes.
 - A development run or a check, whose times are never published, shares the GPU.

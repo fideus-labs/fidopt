@@ -1091,7 +1091,8 @@ def _app_run(tmp_path, arguments, outputs):
         path = written / path
         Dataset(str(path.parent.parent), path_format_token(path)).write(path.name.removesuffix(storage_form(path)), path.parent.name, image)
     fake = tmp_path / "konfai-apps"
-    fake.write_text(f'#!/bin/sh\nwhile [ "$1" != -o ]; do shift; done\ncp -r {shlex.quote(str(written))} "$2"\n')
+    fake.write_text('#!/bin/sh\ncase "$*" in *" --no-downsample"*) ;; *) echo "may run on a coarser grid" >&2; exit 2;; esac\n'  # PROTOCOL.md, section 4
+                    f'while [ "$1" != -o ]; do shift; done\ncp -r {shlex.quote(str(written))} "$2"\n')
     fake.chmod(0o755)
     out.mkdir()
     environment = {**os.environ, "FIDOPT_APP": "me/Apps:X", "FIDOPT_APP_RUNNER": str(fake), "CUDA_VISIBLE_DEVICES": ""}
