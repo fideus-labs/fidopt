@@ -35,7 +35,7 @@ from konfai.utils.dataset import data_to_image
 from konfai.utils.ome_zarr import clear_ome_zarr_cache, get_ome_zarr_info
 from konfai_apps.app import read_volume
 
-from . import build, store, Case
+from . import build, fields, store, Case
 
 CHUNKS = {2: (512, 4096), 3: (64, 256)}  # the side of a chunk and of a shard: few files, each shard written once
 MAX_VOXELS = 2**24     # building aligns a pair and draws points at the finest level within this
@@ -295,7 +295,7 @@ def scored(case: Case, field: Path, folder: Path) -> Case:
     (out / "truth").mkdir(parents=True)
     own = store.geometry(field)
     for name, path, nearest in (("fixed", case.fixed, False), ("fixed_mask", case.fixed_mask, True)):
-        if path and own.GetSize() == grid(path).size:
+        if path and not fields.off_grid(own, store.geometry(path), name):
             (out / f"{name}.ome.zarr").symlink_to(path.resolve())
         elif path:
             image = read(path, level(case.fixed, np.prod(own.GetSize())))

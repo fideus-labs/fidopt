@@ -302,9 +302,10 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "cpu") -> bool:
     if kind == "synthesis":
         return check_synthesis_on(method, case, gpu)
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
-        if produced(method, case, tmp, gpu) is None:
+        if (field := produced(method, case, tmp, gpu)) is None:
             return False
-        field = store.read(Path(tmp) / "out" / "DVF.mha")
+        if (path := Path(tmp) / "out" / "DVF.mha").exists():  # the zero field is written nowhere
+            field = store.read(path)
         u = sitk.GetArrayFromImage(field)
         size = u.shape[-1]
         read = {**readings(u, np.array(field.GetSpacing()), np.array(field.GetDirection()).reshape(size, size)),

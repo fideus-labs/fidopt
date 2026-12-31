@@ -46,7 +46,7 @@ import huggingface_hub
 import numpy as np
 import psutil
 import SimpleITK as sitk
-from konfai.utils.errors import EXIT_OUT_OF_MEMORY
+from konfai.utils.errors import EXIT_OUT_OF_MEMORY, KonfAIError
 
 from .. import __version__, evaluation
 from ..boards import published
@@ -727,7 +727,7 @@ def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> t
     if code == 0 and (work / "DVF.mha").exists():
         try:
             return cost, fields.check(work / "DVF.mha", fixed, coarse=case.large)
-        except (ValueError, RuntimeError) as error:  # RuntimeError: a file SimpleITK cannot read
+        except (ValueError, RuntimeError, KonfAIError) as error:  # the last two: a file SimpleITK or KonfAI cannot read
             return {**cost, "error": str(error)[-300:]}, None
     return _failed(cost, code, log, timeout, "field", "DVF.mha")
 
@@ -961,7 +961,7 @@ def _run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: 
     warm = scratch / "fidopt-warm" / hashlib.sha1(app.encode()).hexdigest()[:16] if app else None
     for number, case in enumerate(pending, 1):
         work = kept / case.slug
-        if (work / "cost.json").exists():  # computed by a run interrupted before its evaluation: of this build and method?
+        if (work / "cost.json").exists() and (work / task.output).exists():  # computed by a run interrupted before its evaluation: of this build and method?
             cost = json.loads((work / "cost.json").read_text())
             if (cost.pop("_built", None), cost.pop("_defined", None)) == (now[case.name], defined) and "error" not in cost:  # a failure is tried again
                 costs[case.name] = cost

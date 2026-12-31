@@ -1218,11 +1218,14 @@ def test_a_run_interrupted_resumes_only_what_this_method_computed(tmp_path):
     failure never: what made it may be repaired."""
     with faked(tmp_path) as ran:
         kept = tmp_path / "fidopt-runs" / run.work_folder("box", "m", "X", {})
-        for name, defined, cost in (("same", {}, {}), ("other", {"version": "1"}, {}), ("failed", {}, {"error": "x"})):  # "other": of the method before
+        for name, defined, cost in (("same", {}, {}), ("other", {"version": "1"}, {}), ("failed", {}, {"error": "x"}), ("bare", {}, {})):  # "other": of the method before
             (kept / name).mkdir(parents=True)
+            if name != "bare":  # its field under the name an earlier fidopt gave it
+                (kept / name / "DVF.mha").touch()
             (kept / name / "cost.json").write_text(json.dumps({"seconds": 1, "_built": "b", "_defined": defined, **cost}))
-        run.run("m", "X", ["same", "other", "failed"], "cpu", "box", 1.0)
-    assert ran == ["other", "failed"]
+        run.of(None).evaluate = lambda dataset, outputs, gpu: ({case: {"tre": 1.0} for case in outputs}, "")
+        run.run("m", "X", ["same", "other", "failed", "bare"], "cpu", "box", 1.0)
+    assert ran == ["other", "failed", "bare"]
 
 
 def test_a_new_truth_runs_the_cases_it_changed_and_carries_the_others(tmp_path):
@@ -2327,6 +2330,7 @@ def test_a_large_case_is_scored_like_score_py_at_its_levels(monkeypatch, tmp_pat
         row = json.loads(run.run("identity", "Large3D", None, "cpu", "none", 60)[0].read_text())[0]
         assert row["labels_level"] == 1 and row["spacing"] == list(large.grid(case.fixed, -1).spacing)
         assert row["dice"] == row["dice_before"] and abs(row["tre"] - row["tre_before"]) < 1e-9 and row["sdlogj"] < 1e-7  # KonfAI's rounding of a constant
+        check.check_on("identity", "Large3D", "a")  # its field is in no file
     with large_corpus(monkeypatch, tmp_path / "2d", label_voxels=2**18):
         labels = np.zeros((1800, 2400), np.uint8)
         labels[300:1200, 400:1500], labels[900:1600, 1300:2200] = 1, 2
@@ -2366,6 +2370,10 @@ def test_a_method_is_given_a_large_pair_at_full_resolution(monkeypatch, tmp_path
             assert abs(row[key] - expected[key]) < tolerance, key
         field[3, 4, 5] = (float("inf"), 0.0, 0.0)
         assert run.register("m", case, folder / "work", "cpu", 1)[0]["error"] == "the field holds non-finite values"
+        field[3, 4, 5] = (0.0, 0.0, 0.0)
+        sitk.WriteImage(field, str(folder / "work" / "DVF.mha"))
+        assert "error" not in run.register("m", case, folder / "work", "cpu", 1)[0]
+        monkeypatch.setattr(run, "_launch", lambda *given: (0, {"seconds": 1.0}, folder / "work" / "log"))
         os.truncate(folder / "work" / "DVF.mha", 1000)
         assert "error" in run.register("m", case, folder / "work", "cpu", 1)[0]
 
