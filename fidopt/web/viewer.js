@@ -690,8 +690,8 @@ async function edge(box) {
   saveAs(app);
   drops(box, files => app.take(files));  // anywhere in the box
 }
-// The app's images saved in the format the reader picks: KonfAI writes them again in this tab, what the page shows stays
-// as it is. An OME-Zarr store is a folder, which the reader chooses.
+// What follows a run: its result scored, or saved in the format the reader picks. KonfAI writes it again in this tab, what
+// the page shows stays as it is. An OME-Zarr store is a folder, which the reader chooses.
 function saveAs(app) {
   const row = document.createElement("div"), kind = ext => ext === "ome.zarr" ? "omezarr" : ext;
   const write = async ext => {
@@ -717,8 +717,15 @@ function saveAs(app) {
   };
   app.dataset.formats = "";
   [row.className, row.hidden, row.style.alignItems] = ["tabs", true, "center"];
-  row.innerHTML = `<small>Save as</small>${["mha", "nii.gz", ...window.showDirectoryPicker ? ["ome.zarr"] : []].map(ext => `<button type="button" data-ext="${ext}">.${ext}</button>`).join("")}<small role="status"></small>`;
-  row.onclick = async ({target: {dataset: {ext}}}) => {
+  const box = app.closest(".run");
+  row.innerHTML = `<button type="button" data-score style="font-weight: 600; border-color: currentColor">Score this result</button><small>Save as</small>${["mha", "nii.gz", ...window.showDirectoryPicker ? ["ome.zarr"] : []].map(ext => `<button type="button" data-ext="${ext}">.${ext}</button>`).join("")}<small role="status"></small>`;
+  row.onclick = async ({target}) => {
+    const {ext} = target.dataset;
+    if ("score" in target.dataset) {
+      useAs(box, "evaluation");
+      target.hidden = true;
+      return app.evaluation.scrollIntoView({block: "center", behavior: "smooth"});
+    }
     if (!ext) return;
     row.inert = true;
     await write(ext).catch(error => { row.lastChild.textContent = error.name === "AbortError" ? "" : error.message; });
@@ -727,7 +734,7 @@ function saveAs(app) {
   app.saving.after(row);
   app.saving.textContent = "All files";
   row.lastChild.before(app.saving);
-  new MutationObserver(() => { row.hidden = !app.ran; }).observe(app.saving, {attributes: true});  // set with each result
+  new MutationObserver(() => { row.hidden = !app.ran; row.firstChild.hidden = !box.querySelector("[data-use=inference][aria-pressed=true]"); }).observe(app.saving, {attributes: true});  // set with each result
 }
 // What the page downloads to run the app, said before an image is given: its graph and its models.
 async function weigh(box) {
