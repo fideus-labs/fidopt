@@ -45,6 +45,22 @@ becomes a link. `related` lists other publications and pages that help understan
 ]
 ```
 
+### Its text
+
+Every method's text follows one format, for a reader who does not know the method. The short description is one sentence
+that begins with what it does (Aligns, Outlines, Turns) and ends with the method. The description has five parts, in
+this order, each of a few short sentences:
+
+1. what it does, on which images, and whose method it is;
+2. **How it works.** the steps in plain words, and what its weights learned from;
+3. **Before you run it.** what the images must be, the settings to choose, the memory or the GPU it needs, what its license
+   forbids, and when its result is wrong or empty;
+4. **What you get.** the output, on which grid, with the number of each structure when there are few;
+5. **How to cite:** the publications.
+
+What only a developer needs (checksums, the steps' parameters, the comparison with the authors' code) goes in the app's
+`REPORT.md`.
+
 ### Its picture
 
 `preview.webp` is a real result on a development case, on a transparent ground, 800 pixels high and under 100 KB, as the
