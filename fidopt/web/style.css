@@ -736,7 +736,7 @@ button.link { width: fit-content; padding: 0; border: 0; background: none; color
 .scene span::after { content: ""; position: absolute; inset: -14px auto -14px var(--x); width: 2px; margin-left: -1px; border-radius: 2px; pointer-events: none;
   background: var(--beam); box-shadow: 0 0 22px 3px color-mix(in srgb, var(--tint) 55%, transparent); }
 /* the line passes by itself, until the reader moves it: on a card, as long as the pointer is over it */
-@media (prefers-reduced-motion: no-preference) { .scene span:not([style]), .method:not(:hover, :focus-within) .scene span { animation: pass 9s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; } }
+@media (prefers-reduced-motion: no-preference) { .scene:not(.method *) span:not([style]), .method:not(:hover, :focus-within) .scene span { animation: pass 9s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; } }
 @keyframes pass { 0%, 6% { --x: 0%; } 86%, 100% { --x: 100%; } }
 .scene input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
 .scene span:has(input:focus-visible)::after { outline: 2px solid var(--accent); outline-offset: 2px; }

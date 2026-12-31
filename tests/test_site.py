@@ -755,6 +755,7 @@ def test_the_catalog_takes_the_tasks_in_turn(drawn_data):
                           for name, task in (("a", "registration"), ("b", "registration"), ("c", "segmentation"), ("d", "synthesis"), ("e", "segmentation"))}
     content["known"] = {name: {"app": name, "runs": [name]} for name in content["methods"]}
     content["previews"] = dict.fromkeys(content["methods"], False)
+    del content["methods"]["a"]["task"]  # a registration, as everywhere it is not said
     text = json.dumps(content)
     order = lambda place: re.findall(r'data-method="(\w)"', site.drawn(text, [place])[place])
     assert order("methods") == ["a", "c", "d", "b", "e"]

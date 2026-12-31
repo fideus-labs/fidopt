@@ -252,7 +252,7 @@ const pages = {
     const ranked = rankedSets();
     const found = methodsMatching(choice).sort((a, b) => (choice.sort === "ranked" ? (ranked[b] ?? 0) - (ranked[a] ?? 0) : 0) || title(appAt(a)).localeCompare(title(appAt(b))));
     if (choice.task === "all" && choice.sort === "ranked") {  // the tasks in turn: a registration runs on far more datasets than the others
-      const seen = {}, place = Object.fromEntries(found.map(k => { const task = about(k).task; return [k, seen[task] = (seen[task] ?? 0) + 1]; }));
+      const seen = {}, place = Object.fromEntries(found.map(k => { const task = about(k).task ?? "registration"; return [k, seen[task] = (seen[task] ?? 0) + 1]; }));
       found.sort((a, b) => place[a] - place[b]);
     }
     const card = k => { const m = about(k), n = ranked[k], [name, how] = named(appAt(k));
