@@ -1103,7 +1103,7 @@ def _app_run(tmp_path, arguments, outputs):
     return out
 
 
-def test_an_app_of_a_pair_of_volumes_registers_it_whole_and_impact_regs_own_presets_out_of_core(tmp_path, monkeypatch):
+def test_a_registration_app_holds_its_pair_whole_and_impact_regs_own_presets_run_out_of_core(tmp_path, monkeypatch):
     """PROTOCOL.md, "The command that runs it": the route is the method's, whatever the pair; no other app is given the
     out-of-core one."""
     spec = importlib.util.spec_from_file_location("app_runner", run.RUNNER / "app.py")
@@ -1121,7 +1121,9 @@ def test_an_app_of_a_pair_of_volumes_registers_it_whole_and_impact_regs_own_pres
     assert app.command("me/Apps@1f:X#p", [volume] * 4, True)[3:] == [*pair, "--fixed-mask", volume, "--moving-mask", volume, *whole]
     assert app.command("/apps/us/Presets/X", [volume] * 2, True)[-1] == app.command("me/us/Presets:X", [volume] * 2, True)[-1] == "whole"
     for name in ("us/Presets:X", "us/Presets@1f:X#p"):
-        assert app.command(name, [volume] * 2, True)[-2:] == ["--out-of-core", "sampled"]
+        for image in (volume, slide):
+            assert app.command(name, [image] * 2, True)[1::7] == ["register", "--out-of-core"]
+            assert app.command(name, [image] * 2, True)[-1] == "sampled"
     for images, two in (([slide] * 2, True), ([volume], False)):  # a pair of 2D images, an image to segment
         assert app.command("me/Apps:X", images, two) == [
             f"{bin}/konfai-apps", "infer", "me/Apps:X", *(x for i in images for x in ("-i", i)), "--no-downsample"]

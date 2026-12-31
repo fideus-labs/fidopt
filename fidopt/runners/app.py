@@ -1,7 +1,7 @@
 """The runner of a KonfAI app as a method, for the three tasks: fidopt run gives it the app the method is (FIDOPT_APP, as
 konfai-apps names one: <repository>[@<revision>]:<App>[#<preset>], or an app's folder) and its settings
-(FIDOPT_APP_SET, NAME=VALUE a line, for --set), and runs it through konfai-apps, or impact-reg-konfai on a pair of
-volumes, which read the app from the cache the fetch filled.
+(FIDOPT_APP_SET, NAME=VALUE a line, for --set), and runs it through konfai-apps, or impact-reg-konfai on a pair to
+register (``command``), which read the app from the cache the fetch filled.
 
     app.py fetch
         the app, fetched whole into the Hugging Face cache with the apps it needs, its requirements installed
@@ -44,14 +44,16 @@ def grid(path: Path) -> tuple:
 
 
 def command(app: str, inputs: list[str], pair: bool) -> list[str]:
-    """What runs the app on these images, but for the options both commands take: konfai-apps, or impact-reg-konfai on a
-    ``pair`` of volumes, IMPACT-Reg's own presets (from their repository, not a folder) out of core and any other app on
-    the whole pair."""
-    if pair and not os.environ.get("FIDOPT_APP_RUNNER") and len(grid(Path(inputs[0]))[0]) == 3:
+    """What runs the app on these images, but for the options both commands take. impact-reg-konfai registers a ``pair``:
+    IMPACT-Reg's own presets (from their repository, not a folder) out of core, any other app on two whole volumes.
+    konfai-apps runs the rest, an app of 2D images included, which it gives the images as they are."""
+    if pair and not os.environ.get("FIDOPT_APP_RUNNER"):
         from impact_reg_konfai import PRESETS_REPO
-        route = "sampled" if app.partition(":")[0].partition("@")[0] == PRESETS_REPO else "whole"
-        named = zip(("--fixed-images", "--moving-images", "--fixed-mask", "--moving-mask"), inputs)
-        return [*runner("impact-reg-konfai"), "register", app, *(x for one in named for x in one), "--fields-only", "--out-of-core", route]
+        own = app.partition(":")[0].partition("@")[0] == PRESETS_REPO
+        if own or len(grid(Path(inputs[0]))[0]) == 3:
+            named = zip(("--fixed-images", "--moving-images", "--fixed-mask", "--moving-mask"), inputs)
+            return [*runner("impact-reg-konfai"), "register", app, *(x for one in named for x in one), "--fields-only",
+                    "--out-of-core", "sampled" if own else "whole"]
     return [*runner(), "infer", app, *(x for i in inputs for x in ("-i", i)), "--no-downsample"]
 
 

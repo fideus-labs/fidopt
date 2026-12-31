@@ -409,15 +409,15 @@ one that was ranked: from the command line, in 3D Slicer or in a browser.
 
 | What it runs on | Command |
 |---|---|
-| a pair of volumes | `impact-reg-konfai register` |
-| a pair of 2D images, an image to segment or to synthesize | `konfai-apps infer` |
+| a pair of volumes, and a pair of 2D images for IMPACT-Reg's own presets | `impact-reg-konfai register` |
+| any other pair of 2D images, an image to segment or to synthesize | `konfai-apps infer` |
 
 **A registration method holds its pair whole** (`--out-of-core whole`, and `--no-downsample` in 2D). Nothing cuts the
 pair, coarsens it or reads it piece by piece to make it fit. A pair the GPU cannot hold is a
 [failed case](#a-failed-case): the limit is the method's, and its line shows it.
 
 **IMPACT-Reg's own presets run out of core** (`--out-of-core sampled`), since that is part of the method: each pair on
-the grids it is given, read from files box by box. They run so on every pair, the small ones included.
+the grids it is given, read from files box by box. They run so on every pair, 2D or 3D, the small ones included.
 
 A line is one method on every case, so its route never depends on the size of a pair nor on the memory left on the GPU.
 
