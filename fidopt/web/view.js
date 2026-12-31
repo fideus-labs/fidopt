@@ -127,7 +127,7 @@ const scene = (name, lazy = "") => { const ref = D.known[name].app;
 // KonfAI's page of the app.
 const APPS = "https://fideus-labs.github.io/KonfAI/apps.html?app=";
 // The marks a prompted app takes on the image: one that takes no correction reads its first prompt alone.
-const marksOf = ({protocols, corrections}) => !protocols?.length ? "" : ` prompts="${protocols.map(p => p !== "click" ? p : corrections === false ? "positive" : "positive negative").join(" ")}"`;
+const marksOf = ({protocols, corrections, strokes}) => !protocols?.length ? "" : ` prompts="${[...protocols.map(p => p !== "click" ? p : corrections === false ? "positive" : "positive negative"), ...strokes ? ["stroke"] : []].join(" ")}"`;
 const RUNS = "Suspending" in WebAssembly;  // JSPI, by which the engine waits on the graphics card
 const REFUSAL = `<p class="needs" data-script><b>KonfAI Edge cannot run here</b> It needs a computer, with a recent Chrome, Edge or Firefox. Elsewhere, use 3D Slicer, a terminal or Python, below.</p>`;
 const inBrowser = (name, method) => !RUNS ? `<div class="edge">${REFUSAL}${scene(name)}</div>`

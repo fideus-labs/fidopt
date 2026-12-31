@@ -143,7 +143,8 @@
      "enum": ["volume", "slice"],
      "description": "Which box of the protocol's it takes: `volume` (the default, the middle slice's box over the lesion's slices) or `slice` (on the middle slice alone)."
     },
-    "corrections": {"const": false, "description": "It takes no corrective click."}
+    "corrections": {"const": false, "description": "It takes no corrective click."},
+    "strokes": {"const": true, "description": "It takes strokes too, which the site lets a reader draw on the image: the benchmark gives none."}
    }
   },
   "app": {
