@@ -294,7 +294,7 @@ const pages = {
     return banner(`<a href="#/methods">Methods</a>`, esc(called), esc(m.summary),
         `${credit(m)}${longer(m)}<div class="chips"><span>${esc(TASKS[task])}</span><span>${esc([m.modalities?.join(", ").toUpperCase(), [...new Set(m.anatomy?.flatMap(part => part.split(", ")))].join(", ")].filter(Boolean).join(" · ") || "any region, any kind of image")}</span>`
         + `<span>${esc(m.device.toUpperCase())}</span>${how ? `<span>${esc(how)}</span>` : ""}</div>`
-        + `<div class="actions">${RUNS && D.edge.includes(appOf(appAt(name)).ref) ? `<button class="btn primary" type="button" data-here data-script>Run it in this page</button>` : ""}<a class="btn" href="${esc(appOf(appAt(name)).url)}" rel="noopener">Its files on Hugging Face</a></div>`)
+        + `<div class="actions">${RUNS && D.edge.includes(appOf(appAt(name)).ref) ? runHere(name) : ""}<a class="btn" href="${esc(appOf(appAt(name)).url)}" rel="noopener">Its files on Hugging Face</a></div>`)
       + `<div class="wrap">
       ${runBox(name, LINKED[name])}
       ${besideAuthors(m.cost)}

@@ -788,7 +788,10 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     # a registration app through impact-reg-konfai, the others through konfai-apps; an option with its value
     assert "pip install impact-reg-konfai\nimpact-reg-konfai register me/Apps:Reg <span>-f fixed.nii.gz</span> <span>-m moving.nii.gz</span> <span>-o out</span>" in page
     assert "pip install konfai-apps\nkonfai-apps infer me/Apps:Seg <span>-i image.nii.gz</span>" in (out / "method/me--Apps--Seg/index.html").read_text()
-    assert '<details name="way" open><summary>Terminal</summary>' in page and "data-script" not in page and "Run it in this page" not in page  # the choices are the app's: a plain page gives the command
+    # a plain page has no script: it gives the commands, and links to the app at work where KonfAI Edge runs the method
+    assert '<details name="way" open><summary>Browser</summary>' in page and page.count('href="../../#/method/me--Apps--Reg/run"') == 2 and "data-script" not in page
+    seg = (out / "method/me--Apps--Seg/index.html").read_text()
+    assert '<details name="way" open><summary>Terminal</summary>' in seg and "Run it in your browser" not in seg
     cards = json.loads(next(out.glob("data.*.json")).read_text())["known"]
     (tmp_path / "held" / "Reg" / "preview_input.webp").write_bytes(b"WEBP")  # what the result was made from, beside it
     assert site.previews(cards, out) == {"me/Apps:Reg": True}  # a build run again writes over the former one's

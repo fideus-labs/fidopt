@@ -80,6 +80,7 @@ async function afterDraw(page, name, part, pair) {
   const at = page === "dataset" ? (part === "truth" && pair ? "correcting" : part)
     : null;
   if (at) pick(at)?.scrollIntoView();
+  if (page === "method" && part === "run" && pick("run")) inWindow(name, LINKED[name]);
   restoreDraft();
   sortable();
   if (page === "home") { drawGrid(); turn(); }
@@ -280,7 +281,8 @@ document.addEventListener("preset", ({target, detail: {preset}}) => {
 document.addEventListener("click", event => { const {to} = event.target.closest?.("a[data-to]")?.dataset ?? {}; if (to) LINKED[known(to)] = to; }, true);  // from a ranking: its line's preset
 document.addEventListener("click", event => {
   const pressed = event.target.closest("[data-here], .run :is([data-use], [data-elsewhere])"), box = pressed && (pressed.closest(".run") ?? pick("run"));
-  if (!box) return;
+  if (!box || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
   if ("elsewhere" in pressed.dataset) return box.querySelector(".foot").scrollIntoView({behavior: "smooth"});
   if (pressed.dataset.use) useAs(box, pressed.dataset.use);
   else inWindow(box.dataset.method, box.dataset.config);

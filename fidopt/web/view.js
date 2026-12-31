@@ -128,7 +128,9 @@ const scene = (name, lazy = "") => { const ref = D.known[name].app;
 const APPS = "https://fideus-labs.github.io/KonfAI/apps.html?app=";
 // The marks a prompted app takes on the image: one that takes no correction reads its first prompt alone.
 const marksOf = ({protocols, corrections}) => !protocols?.length ? "" : ` prompts="${protocols.map(p => p !== "click" ? p : corrections === false ? "positive" : "positive negative").join(" ")}"`;
-const RUNS = "Suspending" in WebAssembly;  // JSPI, by which the engine waits on the graphics card
+// JSPI, by which the engine waits on the graphics card: a page drawn ahead has no browser to ask, and links to the one that has.
+const RUNS = typeof document === "undefined" || "Suspending" in WebAssembly;
+const runHere = name => `<a class="btn primary" href="#/method/${esc(name)}/run" data-here>Run it in your browser</a>`;
 const REFUSAL = `<p class="needs" data-script><b>KonfAI Edge cannot run here</b> It needs a computer, with a recent Chrome, Edge or Firefox. Elsewhere, use 3D Slicer, a terminal or Python, below.</p>`;
 const inBrowser = (name, method) => !RUNS ? `<div class="edge">${REFUSAL}${scene(name)}</div>`
   : `<div class="edge"><konfai-app ref="${esc(method)}" data-title="${esc(named(appAt(name))[0])}" chain="inference"${marksOf(factsOf(method))}></konfai-app>${scene(name)}`
@@ -146,6 +148,7 @@ const runBox = (name, config, over = false) => {
   const summary = `<p>${esc(method.includes("#") ? presetOf(method).summary : info.summary)}</p>${over ? credit(info) + longer(info) : ""}`;
   const processor = text => app.command.includes("--gpu") ? `<p class="small">Without an NVIDIA GPU, leave out <code>${text}</code>.</p>` : "";
   const ways = {
+    ...(here && RUNS && !over && {Browser: `<div class="to"><p><b>KonfAI Edge</b> runs it in your browser, on your graphics card: nothing to install, and your images stay on your computer.</p>${runHere(name)}</div>`}),
     Terminal: copyable(`${venv(app.pip)}\n${app.command}`, esc(venv(app.pip)) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")) + processor("--gpu 0"),
     Python: copyable(`# pip install konfai-apps\n${app.python}`) + processor("gpu=[0],"),
     "3D Slicer": `<div class="to"><p>The KonfAI extension runs it in 3D Slicer, beside your images: install <b>PyTorch</b> and <b>KonfAI</b> from Slicer's Extensions Manager; in its panel, <b>+</b>, then <b>Add from Hugging Face…</b>, <code>${esc(repo)}</code> and <code>${esc(folder)}</code>.${info.task === "registration" ? " It gives back the alignment: in Transforms, put the moving image under it." : ""}</p>`
