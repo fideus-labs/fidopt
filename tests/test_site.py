@@ -1092,7 +1092,13 @@ def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(sample_
     # the one script of another host the pages may run is the one the privacy page names
     script = re.search(r"script-src ([^;]*)", (out / "_headers").read_text())[1]
     assert re.findall(r"https://\S+", script) == ["https://static.cloudflareinsights.com"] and "Cloudflare Web Analytics" in (out / "privacy/index.md").read_text()
-    assert "the browser and the operating system with their versions" in (out / "privacy/index.md").read_text()  # what its reports hold of a reader's device
+    privacy = (out / "privacy/index.md").read_text()
+    assert "standard EU exception is enabled" in privacy
+    assert "https://fideus.io/privacy" in privacy and "cloudflare.com/privacypolicy" not in privacy  # one policy: Fideus Labs'
+    stays = privacy.split("## What stays in the browser")[1].split("\n## ")[0]
+    assert "all its data, input and output, stays in the browser" in stays
+    assert "Only a correction drawn with a model leaves it" in stays  # what a model draws goes into the file sent (retouch.js)
+    assert "The file of answers holds the reader's username or, without a sign-in on fidopt.io, a random identifier" in privacy  # sendAnswers (scout.js)
     connect = re.search(r"connect-src ([^;]*)", (out / "_headers").read_text())[1].split()
     assert "'self'" in connect and not any("cloudflare" in host for host in connect)  # it reports to the site's own address
     for headers in (out / "_headers", site.WEB.parents[1] / "docs/_headers"):  # a report's Referer: Cloudflare asks for one, and it holds no search and no sign-in's code

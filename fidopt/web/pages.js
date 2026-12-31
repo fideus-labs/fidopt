@@ -353,17 +353,17 @@ const pages = {
   privacy() {
     return banner("", "Privacy", "What is measured of a visit, what stays in a reader's own browser, and what goes to Hugging Face.")
       + `<div class="wrap"><section class="two"><div><h2>What is measured</h2>
-          <p>fidopt.io and docs.fidopt.io count their visits and measure their speed with <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">Cloudflare Web Analytics</a>. For each page, its script sends Cloudflare the address, without what follows a <code>?</code> or a <code>#</code>: a report holds no search, no filter and no sign-in. With it go the page the reader came from, the browser and the operating system with their versions, and how the page ran: its timings, its memory, and the part of it that was slow or moved. Cloudflare adds the country.</p>
-          <p>It sets no cookie and stores nothing in the browser, and Cloudflare states that it does not fingerprint anyone by their IP address, their browser or any other data.</p>
+          <p>fidopt.io and docs.fidopt.io measure their visits and their speed with <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">Cloudflare Web Analytics</a>: the page, where the reader came from, the browser, the operating system and the country, with no cookie. Its standard EU exception is enabled: visitor data in the EU is excluded.</p>
           <p>The site runs no advertising script. Its other scripts, its libraries and its fonts are its own, served by fidopt.io.</p>
           <h2>What stays in the browser</h2>
-          <p>What a reader chooses is kept in their own browser: the light or dark theme, the task last opened, and the favorite datasets. Clearing the site's data in the browser forgets them.</p></div>
+          <p>A method run in the browser runs entirely on the reader's computer: all its data, input and output, stays in the browser. Only a correction drawn with a model leaves it, when the reader sends it. The model is downloaded from Hugging Face.</p>
+          <p>The browser also keeps the light or dark theme, the task last opened, the favorite datasets, the practice score, the corrections not sent yet, and the answers to KonfAI Scout. It keeps each method run too, with its model, its images and its results. Clearing the site's data in the browser forgets them all.</p></div>
         <div><h2>Hugging Face</h2>
-          <p>The images a reader looks at are read from Hugging Face, which hosts the corpus and the results. A sign-in with Hugging Face, to send a correction, is kept in this tab until it is closed, and goes to Hugging Face alone.</p>
-          <p>An image of yours, chosen in <b>Run it</b>, is sent nowhere: the model is downloaded from Hugging Face and runs in the browser.</p>
-          <p>A correction sent is a pull request on Hugging Face, under the reader's account, public as every pull request there.</p>
+          <p>The images a reader looks at are read from Hugging Face, which hosts the corpus and the results. A sign-in with Hugging Face, to send a correction or answers to KonfAI Scout, is kept in this tab until it is closed, and goes to Hugging Face alone.</p>
+          <p>Corrections and answers to KonfAI Scout go there only when the reader sends them: each sending is a pull request, under the reader's account, public as every pull request there. The file of answers holds the reader's username or, without a sign-in on fidopt.io, a random identifier that the browser keeps.</p>
           <h2>The host</h2>
-          <p>fidopt.io and docs.fidopt.io are served by Cloudflare, which handles each request under <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">its own privacy policy</a>. A request holds what follows a <code>?</code> in its address: the words of a search of the documentation, or the one-time code a sign-in with Hugging Face comes back with. <a href="https://fideus.io/privacy" rel="noopener">Fideus Labs' privacy policy</a> covers the rest. A question: <a href="#/contact">contact us</a>.</p></div></section></div>`;
+          <p>fidopt.io and docs.fidopt.io are served by Cloudflare. A request holds what follows a <code>?</code> in its address: the words of a search of the documentation, or the one-time code a sign-in with Hugging Face comes back with.</p>
+          <p>See also <a href="https://fideus.io/privacy" rel="noopener">Fideus Labs' privacy policy</a>. A question: <a href="#/contact">contact us</a>.</p></div></section></div>`;
   },
 
   missing: () => banner("", "Nothing here", `<a href="#/">Back to the start.</a>`),
