@@ -100,8 +100,8 @@ its `<b>`, `<i>`, `<cite>`, `<code>`, `<br>` and https links.
 ```
 
 Every method's texts follow one format, for a reader who does not know the method. The short description is one sentence
-that begins with what it does (Aligns, Outlines, Turns). The description has five parts, in this order, each of a few
-short sentences:
+that begins with what it does (Aligns, Outlines, Turns) and ends with the method. The description has five parts, in
+this order, each of a few short sentences:
 
 1. what it does, on which images, and whose method it is;
 2. **How it works.** the steps in plain words, and what its weights learned from;
