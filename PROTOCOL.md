@@ -338,9 +338,11 @@ automatic board.
 **One KonfAI app, with the authors' defaults.** Each method runs as a KonfAI app at a pinned version, with every
 setting at its authors' default: a port of the method to KonfAI, or, for a tool that cannot be ported, an app that
 calls it. The port comes first: its results are compared with those of the authors' own code, at the same version and
-settings: the defaults first, then every setting and preset the app offers. The method joins once they agree within that
-code's run-to-run spread. From then on the app is the method, and the benchmark runs nothing else. A protocol the authors
-document for one modality or anatomy is a method of its own.
+settings: the defaults first, then every setting and preset the app offers. Both codes are also read side by side, one
+operation after the other: equal results on a few cases do not show a step that only other images need. The method joins
+once the results agree within that code's run-to-run spread and every operation is theirs, or its difference is stated.
+From then on the app is the method, and the benchmark runs nothing else. A protocol the authors document for one modality
+or anatomy is a method of its own.
 
 **Why a port.** One contract for every method: the same inputs, a result in the same convention and on the same grid,
 read by the same scorer, with no glue of its own. One engine measures every method's time and memory.

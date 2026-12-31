@@ -65,8 +65,10 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    app and hold one to the other with `konfai-apps compare` (`konfai-port`, "Prove it"), at its defaults, then at every
    preset and every setting the app offers, moved on both sides: the same field, the same label map
    (Dice 1 per structure), the same synthetic image, or within what the authors' code changes from one run to the next
-   (run it twice to know). The numbers go in the pull request. An
-   app that does not agree is not brought: find the stage that differs first.
+   (run it twice to know). Then read both codes side by side, from the reader to the file written (`konfai-port`, "Every
+   operation"): each step is theirs, or its difference is named with what it costs, also in an app that only calls their
+   tool. The numbers and the differences go in the pull request. An app that does not agree is not brought: find the stage
+   that differs first.
 6. **Run**, a maintainer, the test cases of every dataset it applies to, once the app is merged and the tag of its
    repository moved (CONTRIBUTING.md, "For the maintainers"): `fidopt run <method> <dataset>` on a reference machine
    (`--machine`), the GPU to itself, then review the rows and send them with
