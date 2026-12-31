@@ -19,7 +19,7 @@ score as in a dataset to build.
 the dataset: another's Hounsfield units were scored against it.
 
 **`fidopt run` takes the first GPU of `CUDA_VISIBLE_DEVICES`** when `--gpu` names none, not GPU 0. A line that already runs in
-another command is refused: two of them deleted each other's work.
+another command waits for it: two of them deleted each other's work.
 
 **A license is said everywhere.** `fidopt table --track`, `fidopt table --dev` and `fidopt catalog` name the restriction of a
 method that is not open to every use, as the site does. `datasets`, `catalog` and `table` exit 1 when a repository could

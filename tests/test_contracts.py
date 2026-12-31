@@ -14,6 +14,7 @@ import signal
 import struct
 import subprocess
 import sys
+import threading
 import time
 import types
 from pathlib import Path
@@ -1241,16 +1242,21 @@ def test_two_runs_of_a_line_at_once_keep_the_rows_of_both(tmp_path):
     assert set(kept) == {"before", "ours", "theirs"} and kept["before"]["again"]  # reused here, scored again by the other
 
 
-def test_a_line_that_runs_already_or_whose_rows_cannot_be_kept_is_refused_first(monkeypatch, tmp_path):
+def test_a_line_waits_for_the_command_that_runs_it_already(tmp_path, capsys):
     """Two runs of a line with one FIDOPT_WORK would each delete the other's work, and record failures that are none."""
     (held := tmp_path / "fidopt-runs").mkdir()
     with open(held / f"{run.work_folder('box', 'm', 'X', {})}.lock", "w") as other, faked(tmp_path) as ran:
         fcntl.flock(other, fcntl.LOCK_EX)
-        with pytest.raises(SystemExit, match="runs on X already"):
+        threading.Timer(0.5, lambda: ran.append("the other ends") or fcntl.flock(other, fcntl.LOCK_UN)).start()
+        with pytest.raises(run.NothingRecorded):
             run.run("m", "X", ["a"], "cpu", "box", 1.0)
-    with faked(tmp_path) as ran_too, mock.patch.object(run.os, "access", lambda path, mode: False), pytest.raises(SystemExit, match="closed to writing"):
+    assert ran == ["the other ends", "a"] and "another command runs this line" in capsys.readouterr().out
+
+
+def test_rows_that_could_not_be_kept_stop_a_run_before_its_first_case(tmp_path):
+    with faked(tmp_path) as ran, mock.patch.object(os, "access", lambda path, mode: False), pytest.raises(SystemExit, match="closed to writing"):
         run.run("m", "X", ["a"], "cpu", "box", 1.0)
-    assert ran == ran_too == []
+    assert not ran
 
 
 def test_verify_without_a_name_checks_the_datasets_on_this_machine(monkeypatch, tmp_path):

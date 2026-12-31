@@ -363,7 +363,7 @@ def stopped(kind, error, trace) -> None:
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
         return
     made_by = {k.__module__.partition(".")[0] for k in kind.__mro__}
-    said = next(iter(str(error).strip().splitlines()), "")[:200]
+    said = str(error).strip().partition("\n")[0][:200]
     if getattr(error, "errno", None) in (errno.ENOSPC, errno.EDQUOT, errno.EROFS, errno.EACCES, errno.EEXIST, errno.ENOTDIR, errno.EISDIR):
         print(f"fidopt stopped: {error}", file=sys.stderr)
     elif made_by & {"huggingface_hub", "requests", "httpx", "httpx2", "httpcore"} or "CAS Client Error" in said:

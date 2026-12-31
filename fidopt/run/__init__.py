@@ -846,20 +846,17 @@ def work_folder(machine: str, method: str, dataset: str, configuration: dict) ->
     return f"{machine}__{slug(method)}__{dataset}{tag}"
 
 
-_ALONE = {}  # the locks this command holds, until it ends
-
-
-def alone(kept: Path) -> bool:
-    """Whether no other command runs the line whose work is kept there: two of them would each delete the other's."""
-    if kept not in _ALONE:
-        kept.parent.mkdir(parents=True, exist_ok=True)
-        lock = open(f"{kept}.lock", "w")
+@contextlib.contextmanager
+def alone(kept: Path):
+    """Wait until no other command runs the line whose work is kept there: two of them would each delete the other's."""
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    with open(f"{kept}.lock", "w") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            return False
-        _ALONE[kept] = lock
-    return True
+            print(f"another command runs this line, with its work in {kept}: waiting for it", flush=True)
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
 
 
 def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float,
@@ -873,6 +870,15 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     With ``again``, every case asked for runs again, its row and what an interrupted run kept of it dropped: the method
     may have changed since. A prompted method runs under one ``protocol`` of its own (prompted.py), its rows in
     ``<dataset>.<protocol>.json``. Returns where the rows are, and which cases asked for failed, in words ("" when none did)."""
+    kept = (Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir())) / "fidopt-runs"
+            / work_folder(machine, method, published.named(dataset, protocol), configured(method)))
+    with alone(kept):
+        return _run(method, dataset, names, gpu, machine, timeout, source, voxels, again, protocol, kept)
+
+
+def _run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float, source: Path | None,
+         voxels: bool, again: bool, protocol: str | None, kept: Path) -> tuple[Path, str]:
+    """``run``, its work in ``kept``."""
     if protocol not in ([None] if source or not described(method) else prompted.protocols(method) or [None]):
         raise SystemExit(f"{method} runs under {', '.join(prompted.protocols(method)) or 'no protocol'}, not {protocol}")
     if protocol and container():
@@ -898,13 +904,10 @@ def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: s
     through = command(method)[1].get("FIDOPT_APP") if known else None  # the app that produces the rows, if one does
     defined = {k: v for k, v in (("version", version), ("app", through)) if v} | (provenance(through) if through else {})
     done = set() if again else {row["case"] for row in rows if reusable(row, now.get(row["case"]), configuration, defined)}
-    scratch = Path(os.environ.get("FIDOPT_WORK", tempfile.gettempdir()))
-    kept = scratch / "fidopt-runs" / work_folder(machine, method, published.named(dataset, protocol), configuration)
+    scratch = kept.parents[1]
     pending = [case for case in wanted if case.name not in done]
     if through and not pending:
         print(f"nothing to run: the {len(wanted)} cases asked for have their rows, of this version of {method}")
-    if not alone(kept):
-        raise SystemExit(f"{method} runs on {dataset} already, in another command with the same FIDOPT_WORK")
     if source and not any((source / f"{case.slug}.nii.gz").exists() for case in wanted):
         raise SystemExit(f"no file of {dataset}'s cases in {source}: one <case>.nii.gz a case, {wanted[0].slug}.nii.gz say")
     if again:  # what an interrupted run kept of a case goes: the method may have changed since
