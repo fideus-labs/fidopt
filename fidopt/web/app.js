@@ -80,7 +80,7 @@ async function afterDraw(page, name, part, pair) {
   const at = page === "dataset" ? (part === "truth" && pair ? "correcting" : part)
     : null;
   if (at) pick(at)?.scrollIntoView();
-  if (page === "method" && part === "run" && pick("run")) inWindow(name, LINKED[name]);
+  if (page === "method" && part === "run" && pick("run")?.querySelector("[data-here]")) inWindow(name, LINKED[name]);
   restoreDraft();
   sortable();
   if (page === "home") { drawGrid(); turn(); }
@@ -235,30 +235,27 @@ document.addEventListener("click", event => {
 // goes on, or whose result waits (konfai-jobs, viewer.js), stays behind it; any other leaves.
 const boxOf = html => document.createRange().createContextualFragment(html).firstElementChild;
 const goesOn = app => app && (app.running || document.querySelector("konfai-jobs")?.has(app));
-function inWindow(name, config, focus) {
+function inWindow(name, config) {
   const over = pick("over"), boxes = [...over.querySelectorAll(".run")], at = {method: name, config};
   const box = boxes.find(box => Object.keys(at).every(key => !at[key] || box.dataset[key] === at[key])) ?? boxOf(runBox(name, config, true));
   for (const other of boxes) {
     if (other === box) continue;
     if (goesOn(other.querySelector("konfai-app"))) { other.hidden = true; continue; }
-    if (!box.isConnected && other.dataset.method === name) box.querySelector(".scene")?.replaceWith(other.querySelector(".scene"));  // the picture as the reader left it
     other.remove();
   }
   box.hidden = false;
   if (!box.isConnected) {
     over.append(box);
-    if ("edge" in box.dataset) edge(box.querySelector(".edge")).catch(error => { box.querySelector("[data-edge-line]").textContent = failed(error); });
+    edge(box.querySelector(".edge")).catch(error => { box.querySelector("[data-edge-line]").textContent = failed(error); });
   }
   over.ariaLabel = box.querySelector("h2").textContent;
   if (!over.open) over.showModal();
-  if (focus) box.querySelector(focus).focus();
 }
 // A method's run box: another preset, the app at work in the window, and there what scores it too. Its picture stays as
 // the reader left it. The line over the picture follows the reader's hand.
 document.addEventListener("change", event => {
   const select = event.target.closest(".run .which"), box = select?.closest(".run");
   if (!box) return;
-  if (box.closest("dialog")) return inWindow(box.dataset.method, select.value, ".which");
   const next = boxOf(runBox(box.dataset.method, select.value));
   next.querySelector(".scene")?.replaceWith(box.querySelector(".scene"));
   box.replaceWith(next);
@@ -270,33 +267,15 @@ const useAs = (box, use) => {
   for (const button of buttons) button.setAttribute("aria-pressed", button.dataset.use === use);
   app.setAttribute("chain", use === "evaluation" ? "inference evaluation" : "inference");
 };
-// A preset chosen in the app at work: what runs it elsewhere follows.
-document.addEventListener("preset", ({target, detail: {preset}}) => {
-  const box = target.closest?.("#over .run[data-edge]"), {method, config} = box?.dataset ?? {}, asked = `${config?.split("#")[0]}${preset ? `#${preset.split("#").pop()}` : ""}`;
-  if (!box || asked === config || !configurations(method).some(([, m]) => m === asked)) return;
-  box.dataset.config = asked;
-  const next = boxOf(runBox(method, asked, true));
-  for (const part of [".foot", ".who > p"]) box.querySelector(part).replaceWith(next.querySelector(part));
-});
 document.addEventListener("click", event => { const {to} = event.target.closest?.("a[data-to]")?.dataset ?? {}; if (to) LINKED[known(to)] = to; }, true);  // from a ranking: its line's preset
 document.addEventListener("click", event => {
-  const pressed = event.target.closest("[data-here], .run :is([data-use], [data-elsewhere])"), box = pressed && (pressed.closest(".run") ?? pick("run"));
+  const pressed = event.target.closest("[data-here], .run [data-use]"), box = pressed && (pressed.closest(".run") ?? pick("run"));
   if (!box || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
-  if ("elsewhere" in pressed.dataset) return box.querySelector(".foot").scrollIntoView({behavior: "smooth"});
   if (pressed.dataset.use) useAs(box, pressed.dataset.use);
   else inWindow(box.dataset.method, box.dataset.config);
 });
 document.addEventListener("input", event => { if (event.target.matches(".scene input")) event.target.parentElement.style.setProperty("--x", `${event.target.value}%`); });
-// A card of the methods' catalog opens its method over the page: its picture and where to run it, its page a link
-// away. A click that asks for another tab goes to that page. On a card, the line over the
-// picture follows the pointer.
-document.addEventListener("click", event => {
-  const name = event.target.closest(".methods .method")?.dataset.method;
-  if (!name || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest("footer a")) return;  // its license's text
-  event.preventDefault();
-  inWindow(name);
-});
 document.addEventListener("click", event => { if (event.target.id === "over" || event.target.closest("#over .shut, #over a[href^='#/']")) pick("over").close(); });  // its ground, the cross, or a link to the page under it
 window.addEventListener("hashchange", () => pick("over").close());
 document.addEventListener("click", event => { const link = event.target.closest("a[href^=http]"); if (link && !link.target && !event.defaultPrevented && [...document.querySelectorAll("konfai-app")].some(goesOn)) { event.preventDefault(); open(link.href, "_blank", "noopener"); } });  // a run, or its result, ends with its page

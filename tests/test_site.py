@@ -944,7 +944,7 @@ def test_a_page_says_what_its_app_needs_and_which_starts_were_redone(monkeypatch
     monkeypatch.setattr(tables, "dataset_file", lambda name, file: checked if (name, file) == ("RegOpen", "alignment/checked.json") else read(name, file))
     pages = site.drawn(json.dumps(site.data()), ["method/me--Apps--Reg", "dataset/RegOpen"])
     assert ('Needs <b>make</b><br>&plusmn;1 <a href="HTTPS://a.b/?c&amp;d" rel="noopener">it\nis</a> &lt;a href=\'javascript:x\'&gt;no&lt;/a&gt; '
-            "&lt;img src=x onerror=y&gt; &lt;b onclick=z&gt;</div>") in pages["method/me--Apps--Reg"]
+            "&lt;img src=x onerror=y&gt; &lt;b onclick=z&gt;</dd>") in pages["method/me--Apps--Reg"]
     assert "; 1 of 2 redone from the ground truth" in pages["dataset/RegOpen"]
 
 
@@ -976,8 +976,8 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     assert value(json.dumps(content), '[appOf("me/Apps:Lungs#fast").command, title("me/Apps:Lungs#fast"), known("me/Apps@abc:Lungs#fast")]') == [
         "impact-reg-konfai register me/Apps:Lungs#fast -f fixed.nii.gz -m moving.nii.gz --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz -o out --gpu 0",
         "Lung mask · fast", "me--Apps--Lungs"]
-    windows = value(json.dumps(content), '["", "#fast"].map(preset => runBox("me--Apps--Lungs", "me/Apps:Lungs" + preset, true))')
-    assert ["CC BY-NC" in window for window in windows] == [False, True]  # the license of the preset it shows
+    boxes = value(json.dumps(content), '["", "#fast"].map(preset => runBox("me--Apps--Lungs", "me/Apps:Lungs" + preset))')
+    assert ["CC BY-NC" in box for box in boxes] == [False, True]  # the license of the preset it shows
     assert value(json.dumps(content), '[appOf("me/Apps:Flat").pip, appOf("me/Apps:Flat").command]') == [  # register refuses an app of 2D images only
         "konfai-apps", "konfai-apps infer me/Apps:Flat -i fixed.png -i moving.png -o out --gpu 0"]
     content["methods"]["me/Apps:Flat"]["set"] = ["a=1", "Window.modality={modality}", "fixed={fixed_modality}"]  # a pair's is the app's own default

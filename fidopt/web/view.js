@@ -132,38 +132,29 @@ const marksOf = ({protocols, corrections}) => !protocols?.length ? "" : ` prompt
 const RUNS = typeof document === "undefined" || "Suspending" in WebAssembly;
 const runHere = name => `<a class="btn primary" href="#/method/${esc(name)}/run" data-here>Run it in your browser</a>`;
 const REFUSAL = `<p class="needs" data-script><b>KonfAI Edge cannot run here</b> It needs a computer, with a recent Chrome, Edge or Firefox. Elsewhere, use 3D Slicer, a terminal or Python, below.</p>`;
-const inBrowser = (name, method) => !RUNS ? `<div class="edge">${REFUSAL}${scene(name)}</div>`
-  : `<div class="edge"><konfai-app ref="${esc(method)}" data-title="${esc(named(appAt(name))[0])}" chain="inference"${marksOf(factsOf(method))}></konfai-app>${scene(name)}`
+const inBrowser = (name, method) => `<div class="edge"><konfai-app ref="${esc(method)}" data-title="${esc(named(appAt(name))[0])}" chain="inference"${marksOf(factsOf(method))}></konfai-app>${scene(name)}`
     + `<p class="small" data-edge-line role="status"></p></div>`;
 // An environment of its own: a system's Python refuses pip.
 const venv = pip => `python3 -m venv env && . env/bin/activate\npip install ${pip}`;
-// A method's run box: on its page, its picture, what runs it here and what runs it elsewhere; in the window `over` the page,
-// the app at work in this browser, the rest folded under it.
+// A method's run box: on its page, its picture and what runs it; in the window `over` the page, the app at work alone.
 const runBox = (name, config, over = false) => {
   const configs = configurations(name), [, method] = configs.find(([, m]) => m === config) ?? configs[0];
-  const info = about(name), app = appOf(method), said = factsOf(method), asked = said.protocols ?? [], [repo, folder] = app.ref.split(":"), n = rankedSets()[name];
-  const here = D.edge.includes(app.ref), edge = over && here, [called, how] = named(appAt(name));
+  const info = about(name), app = appOf(method), said = factsOf(method), asked = said.protocols ?? [], [repo, folder] = app.ref.split(":");
+  const here = D.edge.includes(app.ref), box = body => `<section class="run"${over ? "" : ` id="run"`} data-method="${esc(name)}" data-config="${esc(method)}">${body}</section>`;
+  if (over) return box(`<header class="who"><h2 tabindex="-1" autofocus>${esc(named(appAt(name))[0])}</h2>${asked.length ? "" : `<div class="uses" role="group" aria-label="Task">${
+    [["inference", "Inference"], ["evaluation", "Evaluation"]].map(([use, text], i) => `<button type="button" data-use="${use}" aria-pressed="${!i}">${text}</button>`).join("")}</div>`}</header>${inBrowser(name, method)}`);
   // the presets its app.json offers: ways to run the app, each a list of settings it applies
   const presets = configs.length > 1 ? `<select class="which" aria-label="Preset" data-script>${configs.map(([text, m]) => `<option value="${esc(m)}"${m === method ? " selected" : ""}>${esc(text)}</option>`).join("")}</select>` : "";
-  const summary = `<p>${esc(method.includes("#") ? presetOf(method).summary : info.summary)}</p>${over ? credit(info) + longer(info) : ""}`;
   const processor = text => app.command.includes("--gpu") ? `<p class="small">Without an NVIDIA GPU, leave out <code>${text}</code>.</p>` : "";
   const ways = {
-    ...(here && RUNS && !over && {Browser: `<div class="to"><p><b>KonfAI Edge</b> runs it in your browser, on your graphics card: nothing to install, and your images stay on your computer.</p>${runHere(name)}</div>`}),
+    ...(here && RUNS && {Browser: `<div class="to"><p><b>KonfAI Edge</b> runs it in your browser, on your graphics card: nothing to install, and your images stay on your computer.</p>${runHere(name)}</div>`}),
     Terminal: copyable(`${venv(app.pip)}\n${app.command}`, esc(venv(app.pip)) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")) + processor("--gpu 0"),
     Python: copyable(`# pip install konfai-apps\n${app.python}`) + processor("gpu=[0],"),
     "3D Slicer": `<div class="to"><p>The KonfAI extension runs it in 3D Slicer, beside your images: install <b>PyTorch</b> and <b>KonfAI</b> from Slicer's Extensions Manager; in its panel, <b>+</b>, then <b>Add from Hugging Face…</b>, <code>${esc(repo)}</code> and <code>${esc(folder)}</code>.${info.task === "registration" ? " It gives back the alignment: in Transforms, put the moving image under it." : ""}</p>`
       + `<a class="btn" href="https://github.com/vboussot/SlicerKonfAI#-quick-start" rel="noopener">How to install it</a></div>`};
-  const elsewhere = `<div class="ways">${edge ? "<h3>Run it elsewhere</h3>" : ""}${Object.entries(ways).map(([text, body], i) => `<details name="${over ? "over" : "way"}"${i ? "" : " open"}><summary>${text}</summary>${body}</details>`).join("")}</div>`
-    + `<p class="small">${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}${asked.length ? `<b>points.fcsv</b> says where the structure is: points of 3D Slicer, each named ${[asked.includes("click") && "<code>positive</code> (on it) or <code>negative</code> (off it)", asked.includes("box") && "<code>box</code> (two opposite corners around it)"].filter(Boolean).join(", or ")}. ` : ""}${said.set?.some(x => x.includes("{modality}")) ? "The command reads a CT: for another image, write its modality in place of <code>CT</code>, <code>MR</code> say. " : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p>`;
-  const page = `<a href="#/method/${esc(name)}">${n ? `Its page: ranked on ${n} dataset${n > 1 ? "s" : ""}` : "Its page"} →</a>`;
-  const more = `<p class="ends">${edge ? "" : page}<a href="${APPS}${esc(app.ref)}" rel="noopener">This app on KonfAI Apps</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a>${info.paper ? `<span class="small">To cite: ${reference(info)}</span>` : ""}<span class="small">License: ${licenseOf(said)}${said.restriction?.startsWith("trained on") ? ` ${unopen(said.restriction)}` : ""}</span></p>`;
-  const box = body => `<section class="run"${over ? "" : ` id="run"`} data-method="${esc(name)}" data-config="${esc(method)}"${edge ? " data-edge" : ""}>${body}</section>`;
-  if (!over) return box(`${scene(name)}<div class="how"><div class="who"><h2>Run it</h2>${presets}</div>${method.includes("#") ? summary : ""}`
-    + `${here && !RUNS ? REFUSAL : ""}${elsewhere}</div>`);
-  const head = `<h2 tabindex="-1" autofocus>${esc(called)}${how ? ` <small>${esc(how)}</small>` : ""}</h2>${edge ? "" : presets}`;  // the app at work has its own list
-  if (!edge) return box(`${scene(name)}<div class="how"><div class="who">${head}</div>${summary}${elsewhere}${more}</div>`);
-  const uses = asked.length ? "" : `<div class="uses" role="group" aria-label="Task">${[["inference", "Inference"], ["evaluation", "Evaluation"]].map(([use, text], i) => `<button type="button" data-use="${use}" aria-pressed="${!i}">${text}</button>`).join("")}</div>`;
-  return box(`<header class="who">${head}${uses}${summary}<button class="link" type="button" data-elsewhere>Terminal, Python, 3D Slicer ↓</button>${page}</header>${inBrowser(name, method)}<footer class="foot"><div>${elsewhere}</div>${more}</footer>`);
+  return box(`${scene(name)}<div class="how"><div class="who"><h2>Run it</h2>${presets}</div>${method.includes("#") ? `<p>${esc(presetOf(method).summary)} License: ${licenseOf(said)}${said.restriction?.startsWith("trained on") ? ` ${unopen(said.restriction)}` : ""}</p>` : ""}${here && !RUNS ? REFUSAL : ""}`
+    + `<div class="ways">${Object.entries(ways).map(([text, body], i) => `<details name="way"${i ? "" : " open"}><summary>${text}</summary>${body}</details>`).join("")}</div>`
+    + `<p class="small">${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}${asked.length ? `<b>points.fcsv</b> says where the structure is: points of 3D Slicer, each named ${[asked.includes("click") && "<code>positive</code> (on it) or <code>negative</code> (off it)", asked.includes("box") && "<code>box</code> (two opposite corners around it)"].filter(Boolean).join(", or ")}. ` : ""}${said.set?.some(x => x.includes("{modality}")) ? "The command reads a CT: for another image, write its modality in place of <code>CT</code>, <code>MR</code> say. " : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p></div>`);
 };
 // What a dataset is, in a line: its cases, its modalities, its region.
 const kind = d => `${noun(d, SETS[d].cases.length)} · ${esc(SETS[d].modalities.map(m => MODALITY[m] ?? m).join(" – "))} · ${esc(SETS[d].anatomy.join(", "))}`;
@@ -185,7 +176,6 @@ const reference = m => m.paper.split(/(arXiv[:\s]+(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.
   const id = encodeURIComponent(text.replace(/^(?:arXiv|doi)[:\s]+/i, "")).replaceAll("%2F", "/"), at = /^arXiv/i.test(text) ? "arxiv.org/abs" : "doi.org";
   return `<a href="${/^https:/i.test(text) ? esc(text) : `https://${at}/${id}`}" rel="noopener">${esc(text)}</a>`; }).join("");
 const credit = m => `<p class="by">${[m.paper && `By ${reference(m)}`, web(m.source) && `<a href="${esc(m.source)}" rel="noopener">Their code ↗</a>`].filter(Boolean).join(" · ")}</p>`;
-const longer = ({about, summary}) => about && about !== summary ? `<details class="longer"><summary>Read more</summary><div>${rich(about)}</div></details>` : "";
 
 // A page's sections, one under the other.
 const sections = content => `<div class="wrap"><div class="rows">${content}</div></div>`;
