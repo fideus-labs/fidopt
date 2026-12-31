@@ -238,7 +238,7 @@ const pages = {
     return head + sections(`${notesBox(notesOf(name))}<section><h2>Leaderboard</h2>${checkedAgainst(name)}${datasetBoard(name)}</section>${set.prompted ? `<section><h2>From prompts</h2>${promptedTables(name)}</section>` : ""}<div id="challenge" class="rows" data-set="${esc(name)}">${challengeTables(name)}</div>
         ${measures.length ? `<section id="cases"><div class="head"><h2>${reg ? "Pair by pair" : "Case by case"}</h2><div class="controls"><label>Measure <select id="pair-metric">${measures.map(k => `<option value="${k}">${esc(label(k, name))}</option>`).join("")}</select></label></div></div>
           <div id="pairs">${pairTable(name, measures[0])}</div>
-          <p class="small"><b>Click a score to look at its ${NOUN[set.task]}</b>, with the result where its image is kept. The hardest ${NOUN[set.task]}s come first.</p>${structureTable(name)}</section>` : ""}
+          <p class="small"><b>Click a score to look at its ${NOUN[set.task]}</b>, with the result where its image is kept. The hardest ${NOUN[set.task]}s come first.</p><p>${csvLink([name], true)}</p>${structureTable(name)}</section>` : ""}
         ${ownSection(name)}${about()}${truthSection(name, part === "truth" ? pair : null)}`);
   },
 

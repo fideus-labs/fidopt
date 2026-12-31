@@ -371,7 +371,7 @@ document.addEventListener("click", event => {
   }
   if (event.target.matches?.("[data-save]")) return saveCaseFile(event.target);
   if (event.target.matches?.("[data-take]")) return takeCases(event.target);
-  if (event.target.matches?.("[data-csv]")) { const {csv} = event.target.dataset; return download(new Blob([csvOf(csv.split("+"))], {type: "text/csv"}), `fidopt-${csv.includes("+") ? "together" : csv}.csv`); }
+  if (event.target.matches?.("[data-csv]")) { const {csv, byCase} = event.target.dataset; return download(new Blob([csvOf(csv.split("+"), byCase != null)], {type: "text/csv"}), `fidopt-${csv.includes("+") ? "together" : csv}${byCase != null ? "-cases" : ""}.csv`); }
   if (event.target.closest?.("[data-remark]")) return onRemark(event.target.closest("[data-remark]"));
   if (event.target.matches?.("[data-shot]")) return onShot(event.target);
   if (event.target.id === "report" || event.target.matches?.("#report .shut")) return pick("report").close();
@@ -380,14 +380,14 @@ document.addEventListener("click", event => {
   if (event.target.matches?.("[data-play]")) return play(event.target.dataset.play);
   if (event.target.matches?.("[data-retouch]")) {
     const {dataset, case: pair} = event.target.form.dataset;
-    return openViewer(dataset, pair, "identity", () => retouch(event.target.dataset.retouch));
+    return openViewer(dataset, pair, "identity", () => retouch(event.target.dataset.retouch, null));
   }
   if (event.target.id === "hf-sign-in") return keepForm(event.target.form).then(hfSignIn);
   if (event.target.id === "hf-sign-out") return hfSignOut();
 });
 const keepForm = form => keepDraft(form.dataset.dataset, form.dataset.case, new FormData(form));
 document.addEventListener("change", event => {
-  if (event.target.form?.id === "correction" && event.target.type === "file") event.target.form.elements.helped.value = "";  // a file of the reader's own
+  if (event.target.form?.id === "correction" && event.target.type === "file") event.target.form.elements.helped.value = event.target.form.elements.at.value = "";  // a file of the reader's own
   if (event.target.form?.id === "correction") keepForm(event.target.form);
   if (event.target.matches('#correction :is([name="file"], [name="kind"])')) return checkCorrection(event.target.form);
   if (event.target.matches("[data-own]")) return scoreOwn(event.target);

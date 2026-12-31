@@ -27,8 +27,8 @@ const linked = text => text.split(/(https?:\/\/[^\s),"'<>]+)/).map((part, i) => 
 const tag = (text, tone = "", tip) => `<span class="tag ${tone}"${attrs({title: tip})}>${esc(text)}</span>`;
 // What is marked beside a method: its license, or that of the data it learned from, when it is not an open one.
 const unopen = why => why ? tag(restricted(why), "warn", `Not open: ${why}.`) : "";
-// Two words of it, for a table: its page says the rest.
-const restricted = why => why.startsWith("trained on") ? "restricted data" : why.length > 22 ? "restricted" : why;
+// A few words of it, for a table: its page says the rest.
+const restricted = why => why.startsWith("trained on") ? "trained on restricted data" : why.length > 22 ? "restricted" : why;
 // A place, in its color.
 const pos = p => p == null ? "" : `<span class="pos p${Math.min(p, 4)}">${p}</span>`;
 // A license in words, each part linked to its text, and what its holders say where that does not tell it.
@@ -57,10 +57,12 @@ const GRADE = {expert: "by people", "semi-automatic": "by a program, verified by
 const KIND = {labels: "contours", landmarks: "landmarks", target: "target image"};
 const grades = dataset => Object.entries(SETS[dataset].truth.quality || {}).map(([kind, grade]) =>
   `<span class="gt ${esc(grade)}" title="${esc(SETS[dataset].truth[kind + "_about"] ?? (what => typeof what === "object" ? Object.values(what).join(", ") : what)(SETS[dataset].truth[kind]))}">${KIND[kind] ?? esc(kind)} ${GRADE[grade] ?? esc(grade)}</span>`).join(" ");
+const surfaceWithin = d => { const {truth: {tolerance_mm: given = 1}, unit = "mm"} = SETS[d];
+  return `surface Dice within ${typeof given === "number" ? `${given} ${unit}` : series(Object.entries(given).map(([name, within]) => `${within} ${unit} for ${name.replaceAll("_", " ")}`))}`; };
 // What a dataset's results are checked against, in its provider's words.
-const checkedAgainst = d => { const {truth, unit = "mm"} = SETS[d];
+const checkedAgainst = d => { const {truth} = SETS[d];
   return `<p class="small"><b>Checked against</b> ${grades(d)} ${esc([truth.labels_about ?? (typeof truth.labels === "string" ? truth.labels : ""), truth.landmarks, truth.target,
-    truth.tolerance_mm != null && `surface Dice within ${typeof truth.tolerance_mm === "number" ? `${truth.tolerance_mm} ${unit}` : series(Object.entries(truth.tolerance_mm).map(([name, within]) => `${within} ${unit} for ${name.replaceAll("_", " ")}`))}`].filter(Boolean).join(" · "))}</p>`; };
+    truth.tolerance_mm != null && surfaceWithin(d)].filter(Boolean).join(" · "))}</p>`; };
 
 // The task a reader is in: chosen with the same tabs on the leaderboards, the datasets and the methods, and kept from
 // one of these sections to the next, and from one visit to the next. None: every task.

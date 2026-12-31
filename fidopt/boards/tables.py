@@ -73,6 +73,12 @@ def notes(method: str, dataset: str) -> list[dict]:
             if n["dataset"] == dataset and n["method"] in (method, method.partition("#")[0])]
 
 
+def left_out(method: str, dataset: str) -> set[str]:
+    """The measures a note says are no result of this method on this dataset."""
+    out = {metric for note in notes(method, dataset) for metric in note.get("exclude", [])}
+    return out | ({"rtre"} if "tre" in out else set())
+
+
 def covered(method: str, dataset: str, rows: dict[str, dict] | None = None) -> set[str] | None:
     """The dataset's structures a segmentation method writes, by its app.json's ``structures`` (names matched as in
     scoring, merges included), or, for maps computed elsewhere (fidopt score), those its ``rows`` found in one of them
@@ -137,11 +143,9 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
             out["coverage"], out["structures"] = [len(own & (held or named)), len(held or named)], by_structure(rows, own, len(failed))
             out["_lacks"] = sorted(named - own)
     out["date"] = max((r.get("date", "") for r in rows.values()), default="")
-    left_out = {m for n in notes(method, dataset) for m in n.get("exclude", [])}
-    left_out |= {"rtre"} if "tre" in left_out else set()
     counted = {c: zero.get(c, {}) if c in failed else rows[c] for c in cases if c in rows}
     scored = [r for r in counted.values() if r.keys() & set(MAIN)]
-    for metric in sorted((METRICS.keys() | SHOWN) - left_out):  # the same order at each call
+    for metric in sorted((METRICS.keys() | SHOWN) - left_out(method, dataset)):  # the same order at each call
         if metric in METRICS and any(metric not in r for r in scored):  # measured on a part of the cases: not the line's mean
             continue
         by_case = {c: r.get(metric) for c, r in counted.items()}
@@ -254,11 +258,11 @@ def challenge_case(info: dict, row: dict) -> dict:
 
 def challenge_measures(dataset: str, method: str, rows: dict[str, dict]) -> dict:
     """{metric: {mean, std}} the board's way: std with the board's degrees of freedom. A metric a note says is no result of this method is left out, as on its line."""
-    info, left_out = descriptor(dataset), {m for n in notes(method, dataset) for m in n.get("exclude", [])}
+    info, without = descriptor(dataset), left_out(method, dataset)
     cases = [challenge_case(info, rows[c]) for c in info["cases"] if c in rows and "error" not in rows[c]]
     out = {}
     for metric, ours in (("DSC", "dice"), ("HD95", "hd95"), ("TRE", "tre"), ("SDlogJ", "sdlogj")):
-        values = np.array([c[metric] for c in cases if metric in c and ours not in left_out], dtype=float)
+        values = np.array([c[metric] for c in cases if metric in c and ours not in without], dtype=float)
         if len(values) and np.isfinite(values).any():
             with np.errstate(invalid="ignore"):  # an emptied label's infinite HD95 makes the std undefined, as theirs
                 out[metric] = {"mean": float(values.mean()), "std": float(values.std(ddof=info["challenge_measures"]["std_ddof"]))}

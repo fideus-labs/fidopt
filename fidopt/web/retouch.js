@@ -35,7 +35,7 @@ async function restoreDraft() {
   const form = pick("correction"), draft = form && await draftOf(form.dataset.dataset, form.dataset.case);
   if (!draft || !form.isConnected || (DRAFTS.held.get(DRAFTS.at(form.dataset.dataset, form.dataset.case)) ?? draft) !== draft) return;  // what was given while it was read is the later one
   form.elements.note.value ||= draft.get("note") ?? "";
-  for (const name of ["helped", "severity"]) form.elements[name].value = draft.get(name) ?? "";
+  for (const name of ["helped", "severity", "at"]) form.elements[name].value = draft.get(name) ?? "";
   if (draft.get("kind")) form.elements.kind.value = draft.get("kind");
   const files = new DataTransfer();
   for (const file of draft.getAll("file")) if (file.size) files.items.add(file);
@@ -44,8 +44,8 @@ async function restoreDraft() {
 }
 
 // The case in the viewer, its truth to draw on. From the draft's file when it is one of this kind: what was begun goes on.
-// `at`: the place it opens on, that on screen unless told; `remark`: what KonfAI Scout says is wrong there; `harm`: what
-// damages it first, for a round of practice (game.js).
+// `at`: the place it opens on, that on screen unless told, null for where it was left; `remark`: what KonfAI Scout says is
+// wrong there; `harm`: what damages it first, for a round of practice (game.js).
 async function retouch(kind, at = aim(), remark = null, harm = null) {
   const turn = ++look.shown, {dataset} = look, set = SETS[dataset], pair = set.cases[look.index], n = set.dimension ?? 3, synthetic = kind === "mask";
   const overtaken = () => turn !== look.shown, note = pick("look-note"), names = synthetic ? {1: "not to be scored"} : typeof set.truth.labels === "object" ? set.truth.labels : {};
@@ -115,7 +115,9 @@ async function retouch(kind, at = aim(), remark = null, harm = null) {
     windows(set, source ? 2 : 1);
     pen();
     nv.setCrosshairColor([0.55, 0.75, 1, 0.9]);  // red says what is wrong
-    goTo(nv, at);
+    const left = at ?? JSON.parse(begun?.size && draft.get("at") || null);
+    if (!left) nv.scene.crosshairPos = within(nv, painted) ?? [0.5, 0.5, 0.5];
+    goTo(nv, left);
     note.hidden = true;
     pick("look-key").innerHTML = `<span id="draw-slice"></span>` + [["Drag", "draw"], ...(n === 3 ? [["Scroll", "through the slices"]] : []), ["Ctrl scroll", "zoom"], ["Right drag", "move"], ["[ ]", "size"]].map(([key, what]) => `<span><kbd>${key}</kbd> ${what}</span>`).join("");
     slices();
@@ -233,6 +235,7 @@ async function keepDrawing() {
   fields.set("file", new File([await gzipped({...grid, data})], name));
   if (draw.remark) { fields.set("severity", draw.remark.severity); say(draw.remark, "right"); }
   fields.set("helped", [...draw.helped].join(", "));  // for its reviewer
+  fields.set("at", JSON.stringify(aim()));  // where it is opened again
   if (!fields.get("note") && draw.remark) fields.set("note", `KonfAI Scout noted: ${uncited(draw.remark.text)}`);
   await keepDraft(dataset, pair, fields);
   if (look.draw !== draw) return;  // left meanwhile: the draft has it
@@ -258,7 +261,7 @@ function wireRetouch() {
   document.addEventListener("keydown", event => {
     if (!look.draw || pick("look-side").inert || event.altKey || event.target.matches("select, textarea")) return;
     const key = event.key.toLowerCase(), size = pick("draw-size"), tool = document.querySelector(`#look-tools label:not([hidden]) > [aria-keyshortcuts="${CSS.escape(key.toUpperCase())}"]`);
-    if (event.ctrlKey || event.metaKey) { if (key !== "z") return; look.nv.drawUndo(); }
+    if (event.ctrlKey || event.metaKey) { if (key !== "z" || event.shiftKey) return; look.nv.drawUndo(); }
     else if (key === "[" || key === "]") { size.value = Number(size.value) + (key === "]" ? 1 : -1); pen(); }
     else if (tool?.name === "tool" && !tool.closest("[hidden]")) { tool.checked = true; pen(); }
     else return;

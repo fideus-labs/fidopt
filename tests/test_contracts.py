@@ -1847,6 +1847,7 @@ def test_a_value_a_note_says_is_no_result_is_none_with_the_challenges_measures_e
     monkeypatch.setattr(tables, "notes", lambda method, dataset: [{"exclude": ["tre"]}] if method == "made the landmarks" else [])
     rows = {"a": {"tre": 0.004, "sdlogj": 0.1}}
     assert set(tables.challenge_measures("D", "made the landmarks", rows)) == {"SDlogJ"} and set(tables.challenge_measures("D", "another", rows)) == {"TRE", "SDlogJ"}
+    assert tables.left_out("made the landmarks", "D") == {"tre", "rtre"} and not tables.left_out("another", "D")  # nor does the site publish them case by case
 
 
 def test_a_track_ranks_by_the_mean_place_as_the_site_does(monkeypatch):

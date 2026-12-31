@@ -116,12 +116,14 @@ async function scoreOwn(input) {
     const line = (name, row) => `<tr><th scope="row">${name}</th>${measures.map(k => `<td>${row[k] === null ? "" : shown(k, row[k])}</td>`).join("")}</tr>`;
     const average = of => Object.fromEntries(measures.map(k => [k, mean(of.map(row => row[k]).filter(Number.isFinite))])), each = Object.values(rows);
     const written = Object.entries(set.truth.labels).filter(([id]) => each.some(row => row.structures[id])), head = measures.map(k => label(k, dataset));
-    const csv = csvText([["case", "structure", ...head], ...cases.flatMap(pair => [["mean", rows[pair]], ...written.map(([id, text]) => [text, rows[pair].structures[id]])]
-      .filter(([, row]) => row).map(([text, row]) => [pair, text, ...measures.map(k => row[k] === null ? null : +row[k].toFixed(5))]))]);
-    table.innerHTML = `<table><thead><tr><th></th>${head.map(text => `<th scope="col">${esc(text)}</th>`).join("")}</tr></thead><tbody>${line("<b>Your method</b>", average(each))}${written.length < 2 ? "" : written.map(([id, text]) =>
-      line(esc(text.replaceAll("_", " ")), average(each.map(row => row.structures[id]).filter(Boolean)))).join("")}${cases.map(pair => line(esc(pair), rows[pair])).join("")}</tbody></table>`;
+    // the means over the cases, then each case; the table shows a case by its mean, the file by each structure too
+    const means = [["mean", average(each)], ...written.map(([id, text]) => [text, average(each.map(row => row.structures[id]).filter(Boolean))])];
+    const csv = csvText([["case", "structure", ...head], ...[[`all ${cases.length}`, means], ...cases.map(pair => [pair, [["mean", rows[pair]], ...written.map(([id, text]) => [text, rows[pair].structures[id]])]])]
+      .flatMap(([name, of]) => of.filter(([, row]) => row).map(([text, row]) => [name, text, ...measures.map(k => row[k] === null ? null : +row[k].toFixed(5))]))]);
+    table.innerHTML = `<table><thead><tr><th></th>${head.map(text => `<th scope="col">${esc(text)}</th>`).join("")}</tr></thead><tbody>${means.slice(0, written.length < 2 ? 1 : undefined).map(([text, row], at) =>
+      line(at ? esc(text.replaceAll("_", " ")) : "<b>Your method</b>", row)).join("")}${cases.map(pair => line(esc(pair), rows[pair])).join("")}</tbody></table>`;
     const lacking = set.development.length - cases.length;
-    state.textContent = [`Scored on ${inWords(cases.length, "development case")}: the leaderboard is on the test cases.`, lacking ? `${inWords(lacking, "case")} without a result.` : "", strange.length ? `Not read: ${strange.join(", ")}.` : ""].filter(Boolean).join(" ");
+    state.textContent = [`Scored on ${inWords(cases.length, "development case")}, ${surfaceWithin(dataset)}.${ranked(dataset).length ? " The leaderboard is on the test cases." : ""}`, lacking ? `${inWords(lacking, "case")} without a result.` : "", strange.length ? `Not read: ${strange.join(", ")}.` : ""].filter(Boolean).join(" ");
     state.insertAdjacentHTML("beforeend", ` <a download="${esc(dataset)}.csv" href="${URL.createObjectURL(new Blob([csv], {type: "text/csv"}))}">Save the scores, .csv</a>`);
   } catch (error) { state.textContent = `Not scored: ${failed(error)}.`; }
   input.disabled = false;

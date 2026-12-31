@@ -146,7 +146,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     waiting = value(json.dumps(content), 'notRunYet("SetA")')
     assert ": me/Reg:New (two)." in waiting  # its other preset still is
     content["datasets"]["SetA"]["cases"] = [f"p{i}" for i in range(6)]  # enough for the test to tell two methods apart
-    assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test does not find it better on the main measure." in value(json.dumps(content), 'answer(SETS.SetA.board, "SetA")')
+    assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test does not find it better on TRE." in value(json.dumps(content), 'answer(SETS.SetA.board, "SetA")')
     tie = board.index("1–2: a tie. Of two tied methods, the test does not find the one placed higher better on TRE mm")
     assert board.index("Checked against") < ordered < said < table < tie and "?research" not in board  # one dataset: the same lines on both boards
     assert board.count("<table") == 1 and 'class="sortable"' in board
@@ -345,7 +345,7 @@ def test_the_about_page_leaves_the_rules_to_the_documentation(drawn_data):
 def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
     """A search by name stands before the gallery, in sight, and beside it the filters, folded: a row of chips a facet,
     the address keeping both. A card the name leaves out is hidden (to come back as the search changes), and the count and the filter's own
-    link follow. Each card has a Compare box beside its star, and a bar at the
+    link follow. Each card has a box beside its star, and a bar at the
     bottom of the screen says how many are ticked and, from two of them, ranks them together on the together page."""
     text = three_a_task(json.loads(drawn_data))
     pages = site.drawn(text, ["registration", "registration/filter/all+all+all+all/registration1", "registration/filter/intra+all+all+all/registration",
@@ -377,9 +377,9 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
     evil = site.drawn(text, ['registration/filter/all+all+all+all/x"style="position:fixed"onmouseover="alert(1)'])
     evil = next(iter(evil.values()))
     assert 'onmouseover="' not in evil and 'style="position' not in evil and '"style=' not in evil
-    # a Compare box a card, distinct from its star; the bar at the bottom hidden while nothing is ticked
+    # a box a card to rank it with others, distinct from its star; the bar at the bottom hidden while nothing is ticked
     card = every.split('data-dataset="registration0">')[1].split("</article>")[0]
-    assert '<label class="compare" data-script><input type="checkbox" name="compare" aria-label="Compare registration0" value="registration0">Compare</label>' in card and '<button class="star"' in card
+    assert '<label class="compare" data-script><input type="checkbox" name="compare" aria-label="Rank registration0 with others" value="registration0">Rank with others</label>' in card and '<button class="star"' in card
     assert '<aside class="tray" id="tray" aria-label="Challenges ticked" data-script hidden>' in every
     # ticked, the bar says how many and ranks them together from two
     drawn = value(text, '{one, ticked: pages.registration()}',
@@ -449,9 +449,12 @@ def test_a_table_kept_and_what_beats_the_leader_name_each_method_as_it_ran(drawn
     run = lambda method, value, version, **more: {**line(method, value), "rank": None, "version": version, **more}
     content["datasets"]["SetA"] = {**plain(content, "registration"), "title": "SetA", "admitted": True, "previews": {}, "board": [
         {**line("alpha", 3.0, 1.0, [1, 1]), "version": "1.0"}, run("beta", 2.0, "2.0"), run("beta", 1.5, "2.1", machine="other"), run("pi", 2.5, "3.0"), run("beta", 1.2, "2.2", coverage=[1, 5])]}
-    csv, best = value(json.dumps(content), '[csvOf(["SetA"]).split("\\n").map(l => l.split(",").slice(1, 3).join(" ")), beyond("SetA")]')
+    csv, best = value(json.dumps(content), '[csvOf(["SetA"]).split("\\n").map(l => l.split(",").slice(2, 4).join(" ")), beyond("SetA")]')
     assert csv[1:5] == ["alpha 1.0", "beta 2.0", "beta 2.1", "pi 3.0"]
     assert best.count("beta") == 1 and "1.5" in best and "pi" in best
+    content["datasets"]["SetA"]["cases"], content["datasets"]["SetA"]["board"][0]["rows"] = ["p0", "p1"], {"p0": {"tre": 2.5, "sdlogj": 0.1}, "p1": {"error": "out of memory"}}
+    assert [row.split(",")[7:] for row in value(json.dumps(content), 'csvOf(["SetA"], true)').splitlines()] == [
+        ["case", "TRE mm", "SDlogJ", "error"], ["p0", "2.5", "0.1", ""], ["p1", "", "", "out of memory"]]
 
 
 def test_a_round_of_practice_is_scored_and_only_an_accepted_correction_earns_points():
@@ -710,9 +713,9 @@ def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_c
     case, page = (alone[r] for r in routes)
     goes = 'It goes to <a href="https://huggingface.co/datasets/fideus-labs/fidopt" rel="noopener">fideus-labs/fidopt</a> on Hugging Face, as a pull request under your account.'
     assert goes in case and "The maintainers review it there; no score changes before they accept it." in case
-    assert 'id="correction-send">Show how to open it on Hugging Face</button>' in case and 'id="hf-sign-in"' not in case
+    assert 'id="correction-send">See how to propose it</button>' in case and 'id="hf-sign-in"' not in case
     assert 'id="corrections" data-dataset="' + dataset + '"' in page and "Pull requests on the corpus on Hugging Face: open, accepted, or not accepted." in page
-    assert 'id="hf-sign-in">Sign in with Hugging Face</button>' in signing[routes[0]] and goes in signing[routes[0]] and "Show how to open it" not in signing[routes[0]]
+    assert 'id="hf-sign-in">Sign in with Hugging Face</button>' in signing[routes[0]] and goes in signing[routes[0]] and "See how to propose it" not in signing[routes[0]]
 
 
 def test_a_line_s_structures_are_its_method_s_own_and_its_kept_images_are_listed(monkeypatch):

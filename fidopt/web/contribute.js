@@ -107,7 +107,7 @@ function hfSignOut() {
 function sendArea(dataset) {
   const who = hfSigned();
   return `<div id="hf-send"><div class="actions">`
-    + (!D.hf_client ? `<button class="btn primary" type="submit" id="correction-send">Show how to open it on Hugging Face</button>`
+    + (!D.hf_client ? `<button class="btn primary" type="submit" id="correction-send">See how to propose it</button>`
       : who ? `<button class="btn primary" type="submit" id="correction-send">Propose the correction as ${esc(who.name)}</button><button class="chip" type="button" id="hf-sign-out">Sign out of Hugging Face</button>`
       : `<button class="btn primary" type="button" id="hf-sign-in">Sign in with Hugging Face</button>`)
     + `</div><p class="small say">${hfSaid ? `${esc(hfSaid)} ` : ""}It goes to <a href="${HUB}/datasets/${corpusOf(dataset)}" rel="noopener">${corpusOf(dataset)}</a> on Hugging Face, as a pull request under your account. `
@@ -236,7 +236,7 @@ function correcting(dataset, part) {
   const wrong = new URLSearchParams({title: `${dataset}, case ${name}: the ground truth is wrong`,
     description: `Case: https://fidopt.io/#/dataset/${dataset}/truth/${slug(name)}\n\nWhat is wrong, and where:\n`});
   const drawn = drawable(dataset), doubts = gathered(Object.entries(set.scout ?? []).filter(([, r]) => r.truth && r.case === name && !setAside(r)));
-  return chooser + (doubts.length ? `<p class="small">KonfAI Scout doubts it here:</p>${findings(dataset, doubts)}` : "") + `<form class="form-card" id="correction" data-dataset="${esc(dataset)}" data-case="${esc(name)}"><input type="hidden" name="helped"><input type="hidden" name="severity">
+  return chooser + (doubts.length ? `<p class="small">KonfAI Scout doubts it here:</p>${findings(dataset, doubts)}` : "") + `<form class="form-card" id="correction" data-dataset="${esc(dataset)}" data-case="${esc(name)}"><input type="hidden" name="helped"><input type="hidden" name="severity"><input type="hidden" name="at">
       <div class="actions" data-script>${drawn.map((kind, i) => `<button class="btn${i ? "" : " primary"}" type="button" data-retouch="${kind}">Draw ${esc(DRAWN_BY[kind])} here</button>`).join("")}<a ${viewAttrs(dataset, name)}>Look at the ${word}</a></div>
       <details class="more"${drawn.length ? "" : " open"}><summary>Corrected in another tool (3D Slicer, ITK-SNAP)</summary><div class="read">
         <fieldset><legend>1. Take the ${word}'s files</legend><div class="chips">${take.join("")}</div>
@@ -349,7 +349,8 @@ function checkCorrection(form) {
   state.textContent = "Reading your file…";
   const mine = form.checking = checked(form.dataset.dataset, form.dataset.case, form.elements.kind.value, files)
     .catch(error => ({said: `Your file was not checked: ${failed(error)}.`}));
-  mine.then(({wrong, said}) => { if (form.checking === mine) state.innerHTML = wrong ? `${tag("to fix", "bad")} ${esc(files.length > 1 ? "Your files" : files[0].name)}: ${esc(wrong)}.` : esc(said); });
+  mine.then(({wrong, said}) => { if (form.checking === mine) state.innerHTML = wrong ? `${tag("to fix", "bad")} ${esc(files.length > 1 ? "Your files" : files[0].name)}: ${esc(wrong)}.` : esc(said)
+    + (form.elements.at.value ? ` <a download="${esc(files[0].name)}" href="${URL.createObjectURL(files[0])}">Save what you drew, .nii.gz</a>` : ""); });
 }
 
 // A corrected file sent: its pull request opened, or, without the app's client id, the way to open it by hand.

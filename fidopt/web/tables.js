@@ -85,7 +85,7 @@ function answer(lines, dataset, over) {
   // the order averages several measures: who is the best on the main one, when it is another
   const top = dataset && orderedOn(dataset).length > 1 ? lines.toSorted((a, b) => METRIC[key].better * (b[key] - a[key]))[0] : null;
   return `<p class="answer">${series(first.map(name))} ${one ? "leads" : "share first place"}${close.length ? `; ${series(close.map(name))} `
-    + `${close.length > 1 ? "are" : "is"} tied with ${one ? "it" : "them"}: the test does not find ${one ? "it" : "them"} better on the main measure` : ""}.${top && !first.some(l => shown(key, l[key]) === shown(key, top[key])) ? ` ${name(top)} has the best ${esc(METRIC[key].name)}, ${shown(key, top[key])}.` : ""}</p>`;
+    + `${close.length > 1 ? "are" : "is"} tied with ${one ? "it" : "them"}: the test does not find ${one ? "it" : "them"} better on ${esc(METRIC[key].name)}` : ""}.${top && !first.some(l => shown(key, l[key]) === shown(key, top[key])) ? ` ${name(top)} has the best ${esc(METRIC[key].name)}, ${shown(key, top[key])}.` : ""}</p>`;
 }
 
 // The results with every case that beat the leader on the main measure without being ranked, said before the table: over at
@@ -112,12 +112,16 @@ const tieLine = (lines, dataset) => { const first = lines.find(tied);
 const datasetBoard = d => { const lines = ranked(d);
   return (lines.length ? orderedBy(d) + answer(lines, d) + beyond(d) : "") + `<div id="results">${resultsTable(d)}</div>${lines.length ? `<p>${csvLink([d])}</p>` : ""}`; };
 
-// Every result of these datasets' boards as a table to keep: each number with its method's version, its machine and its date.
-const csvLink = datasets => `<button class="chip" type="button" data-script data-csv="${esc(datasets.join("+"))}">Save as CSV</button>`;
-function csvOf(datasets) {
-  const cost = Object.keys(COSTS), measures = Object.keys(METRIC).filter(k => !cost.includes(k) && datasets.some(d => SETS[d].board.some(l => l[k] != null)));
-  const rows = datasets.flatMap(d => SETS[d].board.map(l => [d, l.method, l.version, l.machine, l.date, l.cases, l.of, place(SETS[d].board, l), ...[...measures, ...cost].map(k => l[k])]));
-  return csvText([["dataset", "method", "version", "machine", "date", "cases", "of", "place", ...measures, ...cost], ...rows]);
+// The results of these datasets' boards as a table to keep, or each case's: each number with its method's version and
+// license, its machine and its date.
+const csvLink = (datasets, byCase) => `<button class="chip" type="button" data-script data-csv="${esc(datasets.join("+"))}"${byCase ? " data-by-case" : ""}>Save as CSV</button>`;
+function csvOf(datasets, byCase) {
+  const lines = datasets.flatMap(d => SETS[d].board.map(l => [d, l])), measures = Object.keys(METRIC).filter(k => lines.some(([, l]) => l[k] != null));
+  const cost = Object.keys(COSTS), head = measures.map(k => [...new Set(datasets.map(d => label(k, d)))].join(" or "));
+  const who = (d, l) => [d, title(l.method, d), l.method, l.version, [factsOf(l.method)?.license, l.restriction].filter(Boolean).join("; "), D.machines[l.machine]?.title ?? l.machine, l.date];
+  return csvText([["dataset", "name", "method", "version", "license", "machine", "date", ...(byCase ? ["case", ...head, "error"] : ["cases", "of", "place", ...head.flatMap(text => [text, `± ${text}`]), ...cost])],
+    ...lines.flatMap(([d, l]) => byCase ? SETS[d].cases.filter(pair => l.rows[pair]).map(pair => [...who(d, l), pair, ...measures.map(k => l.rows[pair][k]), l.rows[pair].error])
+      : [[...who(d, l), l.cases, l.of, place(SETS[d].board, l), ...measures.flatMap(k => [l[k], l.ci?.[k]]), ...cost.map(k => l[k])]])]);
 }
 const csvText = rows => rows.map(row => row.map(v => /[",\n]/.test(v ?? "") ? `"${String(v).replaceAll('"', '""')}"` : v ?? "").join(",")).join("\n") + "\n";
 
@@ -201,13 +205,13 @@ function glance(d) {
     + `<footer><span>${n > 5 ? `${n - 5} more ranked` : ""}</span><span class="go">Full leaderboard</span></footer></article>`;
 }
 // A challenge, as a card on its task's page: its picture, what it is, and its first three lines under how many are
-// ranked. Its title opens the dataset's page from anywhere on the card; its star and its Compare box (ticked to rank
+// ranked. Its title opens the dataset's page from anywhere on the card; its star and its box (ticked to rank
 // it with others, app.js) stay controls of their own.
 function challengeCard(d, hidden = false) {
   const n = ranked(d).length;
   return `<article class="shot challenge" data-dataset="${esc(d)}"${hidden ? " hidden" : ""}>${thumb(d, true)}${star(d)}<div><b><a class="card-link" href="#/dataset/${esc(d)}">${esc(SETS[d].title)}</a></b><span>${kind(d)}${apart(d)}</span>`
     + (!n ? `<span class="wait">Waiting for a method</span>` : `<span class="of"><span>${n} ranked</span><span>${measure(d)}</span></span>${podium(d, 3)}`)
-    + `<label class="compare" data-script><input type="checkbox" name="compare" aria-label="Compare ${esc(SETS[d].title)}" value="${esc(d)}"${PICKED.has(d) ? " checked" : ""}>Compare</label></div></article>`;
+    + `<label class="compare" data-script><input type="checkbox" name="compare" aria-label="Rank ${esc(SETS[d].title)} with others" value="${esc(d)}"${PICKED.has(d) ? " checked" : ""}>Rank with others</label></div></article>`;
 }
 // The best value of each measure among lines, as shown: the highest Dice, the lowest of the others. A value that more
 // than two lines share once rounded marks nothing (five 0.00 folds say no more than one).
@@ -293,11 +297,11 @@ function resultsTable(name, lines = SETS[name].board) {
       + `${orderedOn(name).map(k => label(k, name)).join(", ")}; tied when a paired test on ${esc(label(main, name))} does not find the higher of two methods better. ${RULES}${days.length ? ` Run from ${esc(days[0])} to ${esc(days.at(-1))}.` : ""}</p>`
       + starred.map(k => `<p class="small">* ${esc(label(k, name))}, shown and not ranked: ${SHOWN.get(k) ?? (!skipped.includes(k) ? "a method ranked here has no value for it yet"
         : set.task === "segmentation" ? "a structure a method misses has no distance, so its HD95 leaves out its worst errors" : "on this dataset it is checked against the output of a program")}.</p>`).join("")
-      + set.board.flatMap(l => l.notes.map(n => `<p class="small"><b>${esc(title(l.method))}.</b> ${esc(n.note)}</p>`)).join("")
+      + set.board.filter(l => !rest.includes(l)).flatMap(l => l.notes.map(n => `<p class="small"><b>${esc(title(l.method))}.</b> ${esc(n.note)}</p>`)).join("")
       + `<p class="small">${legend(set.board)}</p>`) : "")
     + (tuned.length ? `<h3 style="margin-top:8px">With the settings of the challenge</h3><p class="small">Settings the challenge or the authors chose for this task: shown, not ranked.</p>${table(tuned, false)}` : "")
     + (rest.length ? `<details class="more"><summary>${rest.length} result${rest.length > 1 ? "s" : ""} not ranked</summary>`
-      + list([...new Set(rest.map(l => `<b>${esc(title(l.method, name))}</b> <span class="small">${esc(why(name, l))}</span>`))]) + `${table(rest, true)}</details>` : "");
+      + list([...new Set(rest.map(l => `<b>${esc(title(l.method, name))}</b> <span class="small">${esc([why(name, l), ...l.notes.map(n => n.note)].join(". "))}</span>`))]) + `${table(rest, true)}</details>` : "");
 }
 
 // A board of segmentation from prompts: the methods given the same box or click on each lesion, then corrective
@@ -357,7 +361,7 @@ function pairTable(name, key) {
     return `<td class="n h" style="--tone:var(--${g >= 0 ? "good" : "bad"});--a:${(55 * Math.abs(g) / top).toFixed(0)}%">`
       + `<a${open} title="${esc(pair)}${open ? ": look at this result" : ""}">${shown(key, result[key])}</a></td>`;
   };
-  const rows = set.board.filter(l => l.rank != null || l.cases < l.of || l.tuned || l.method === "identity");
+  const rows = set.board.filter(l => (l.rank != null || l.cases < l.of || l.tuned || l.method === "identity") && Object.values(l.rows).some(row => row.error || row[key] != null));
   const got = pair => { const all = rows.map(l => l.rows[pair]?.[key]).filter(v => v != null); return all.length ? better * all.reduce((a, b) => a + b, 0) / all.length : Infinity; };
   const hardest = set.cases.map((pair, i) => [pair, i + 1, got(pair)]).sort((a, b) => a[2] - b[2] || a[1] - b[1]);
   return scroll(`<thead><tr><th>${esc(label(key, name))}</th>${hardest.map(([pair, n]) => `<th class="n" title="${esc(pair)}">${n}</th>`).join("")}</tr></thead><tbody>`

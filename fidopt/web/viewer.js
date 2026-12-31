@@ -411,7 +411,7 @@ function scores(dataset, pair, method) {
   if (!result) return "";
   if (result.error) return `${tag("failed", "bad")} ${esc(result.error)}`;
   return Object.keys(METRIC).filter(k => result[k] != null).map(k => {
-    const unranked = (SETS[dataset].unranked || []).includes(k) ? ` <span class="small">(not ranked)</span>` : "";
+    const unranked = (SETS[dataset].unranked || []).includes(k) ? ` <span class="small">(this measure is not ranked)</span>` : "";
     return `${label(k, dataset)} <b>${shown(k, result[k])}</b>${unranked}`
       + (k === "sdlogj" || method === "identity" || reference?.[k] == null ? "" : ` ${change(dataset, k, result[k], reference[k])}`);
   }).join("&emsp;");
@@ -522,7 +522,7 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
   const nv = await engine();
   if (turn !== look.shown) return;
   // a finer reading of the case on screen keeps the visitor's place: the slices and the 2D zoom and pan
-  const place = refined && nv.volumes.length ? {crosshairPos: [...nv.scene.crosshairPos], pan2Dxyzmm: [...nv.scene.pan2Dxyzmm]} : null;
+  const here = `${look.dataset}/${look.index}`, place = refined && look.placed === here && nv.volumes.length ? {crosshairPos: [...nv.scene.crosshairPos], pan2Dxyzmm: [...nv.scene.pan2Dxyzmm]} : null;
   // a 2D image is its own slice, shown as stored: first row on top, first column on the left, no anatomical letters
   const flat = set.dimension === 2;
   sliced(nv, flat);
@@ -537,11 +537,11 @@ async function draw(set, volumes, words, method, before, annotated, turn, refine
   [volumes.base, volumes.over, ...labels.map(([, v]) => v), ...points.map(([, v]) => v)]  // NiiVue holds its own copy now
     .forEach(v => v?.url.startsWith("blob:") && URL.revokeObjectURL(v.url));
   if (turn !== look.shown) return show();  // overtaken while loading: draw the case asked for last
-  const here = `${look.dataset}/${look.index}`;
   if (look.placed !== here) {  // another case is seen whole, on what its annotation holds; another method, at the same place
+    const held = !flat && labels.length && within(nv, nv.volumes[volumes.over ? 2 : 1]);
     nv.scene.pan2Dxyzmm = [0, 0, 0, 1];
-    nv.scene.crosshairPos = !flat && labels.length && within(nv, nv.volumes[volumes.over ? 2 : 1]) || [0.5, 0.5, 0.5];
-    look.placed = here;
+    nv.scene.crosshairPos = held || [0.5, 0.5, 0.5];
+    look.placed = held === null ? null : here;  // a small structure is not in the coarsest reading: the finer one places it
   }
   if (!place) { goTo(nv, look.at); look.at = null; }  // the place a link asks for (a remark of KonfAI Scout), once
   if (place) { for (const [k, v] of Object.entries(place)) nv.scene[k]?.set ? nv.scene[k].set(v) : nv.scene[k] = v; nv.drawScene(); }
