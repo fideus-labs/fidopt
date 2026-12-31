@@ -1264,6 +1264,14 @@ def test_two_runs_of_a_line_at_once_keep_the_rows_of_both(tmp_path):
     assert set(kept) == {"before", "ours", "theirs"} and kept["before"]["again"]  # reused here, scored again by the other
 
 
+def test_a_method_the_gpu_cannot_hold_on_any_case_records_them_all(tmp_path):
+    """Its limit, which the boards show: the run neither stops after three cases nor leaves without a row."""
+    with faked(tmp_path, f"{published.TOO_LARGE}: it needs 40 GiB") as ran:
+        path, lost = run.run("m", "X", ["a", "b", "c", "d"], "cpu", "box", 1.0, again=True)
+    assert ran == ["a", "b", "c", "d"] and lost.startswith("4 of 4 cases failed")
+    assert all(row["error"].startswith(published.TOO_LARGE) for row in json.loads(path.read_text()))
+
+
 def test_a_line_waits_for_the_command_that_runs_it_already(tmp_path, capsys):
     """Two runs of a line with one FIDOPT_WORK would each delete the other's work, and record failures that are none."""
     (held := tmp_path / "fidopt-runs").mkdir()
@@ -1430,7 +1438,12 @@ def test_a_killed_run_is_not_said_to_be_out_of_time(tmp_path):
     (tmp_path / "konfai-apps").write_text("#!/bin/sh\nkill -9 $$\n")  # killed under the runner, which says it as a shell does
     (tmp_path / "konfai-apps").chmod(0o755)
     found = {"FIDOPT_APP_RUNNER": str(tmp_path / "konfai-apps"), "FIDOPT_APP": "me/Apps:Mine"}
-    assert why(run.measure([sys.executable, str(run.RUNNER / "app.py"), "segmentation", "i", str(tmp_path)], found, log, 30)[0]).startswith("killed, most")
+    runs = lambda: why(run.measure([sys.executable, str(run.RUNNER / "app.py"), "segmentation", "i", str(tmp_path)], found, log, 30)[0])  # noqa: E731
+    assert runs().startswith("killed, most")
+    (tmp_path / "konfai-apps").write_text("#!/bin/sh\necho 'ValueError: said on the way'\necho '[KonfAI] out of GPU memory: it needs 40 GiB'\necho 'more of it'\nexit 75\n")
+    assert runs() == "out of GPU memory: it needs 40 GiB"
+    (tmp_path / "konfai-apps").write_text("#!/bin/sh\necho 'the server is busy'\nexit 75\n")  # the code alone says nothing
+    assert published.broken({"error": runs()})
 
 
 def test_a_run_another_process_interrupts_is_run_again_once_the_gpu_is_free(monkeypatch, tmp_path):

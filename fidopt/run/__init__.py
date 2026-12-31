@@ -46,6 +46,7 @@ import huggingface_hub
 import numpy as np
 import psutil
 import SimpleITK as sitk
+from konfai.utils.errors import EXIT_OUT_OF_MEMORY
 
 from .. import __version__, evaluation
 from ..boards import published
@@ -680,6 +681,9 @@ def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output:
     raised = [line.strip() for line in lines if re.match(r"\s*[\w.]*(Error|Exception)\b", line)]
     tail = " | ".join(line[:200] for line in dict.fromkeys(raised[:1] + lines[-1:] if raised else lines[-3:]))  # each said from its start
     reason = f"no {what} after {timeout:.0f} s" if code == OVERTIME else tail or f"exit {code}, no {output}"
+    said = [line[line.index(published.TOO_LARGE):] for line in lines if published.TOO_LARGE in line]
+    if code == EXIT_OUT_OF_MEMORY and said:  # both are KonfAI's: another program may leave with this code for its own reason
+        reason = said[-1].strip()[:300]
     if code in (-9, 137):  # SIGKILL, from the system or in a container
         reason = f"killed, most likely for lack of memory: {reason}"
     return {**cost, "error": reason}, None
@@ -970,7 +974,7 @@ def _run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: 
             print(f"{number}/{len(pending)} {case.name}: " + (f"FAILED {cost['error']}" + (f" (its log: {log})" if log.exists() else "") if "error" in cost else f"{cost.get('seconds', 0):.0f} s"), flush=True)
         errors = [c.get("error") for c in costs.values()]
         refused = errors[0] and "--set" in errors[0]  # konfai-apps refuses a setting the app does not have: on every case
-        if again and not source and (refused or (len(errors) == 3 and None not in errors and len(set(errors)) == 1)):
+        if again and not source and (refused or (len(errors) == 3 and len(set(errors)) == 1 and published.broken(cost))):
             shutil.rmtree(kept, ignore_errors=True)
             raise NothingRecorded(f"{'stopped' if refused else 'the same failure on the first three cases, stopped'}, nothing recorded: {errors[0]}")
     if unknown:
@@ -1015,7 +1019,7 @@ def _run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: 
         row["truth"] = truth_version
     # no result on any case asked for, with these settings: nothing is recorded, the rows it had are kept
     mine = [r for r in rows if ours(r)]
-    failed = bool(pending) and all("error" in r for r in mine)
+    failed = bool(pending) and all(published.broken(r) for r in mine)
     if (pending or carried) and not failed:
         (part := path.with_suffix(".part")).write_text(json.dumps(rows, indent=1) + "\n")
         part.replace(path)  # whole, for another run that reads it now
