@@ -164,7 +164,7 @@ main > .band:first-child, main > .sub:first-child { margin-top: calc(-1 * var(--
 /* what an app says at length, under the sentence it opens with */
 .longer { margin-top: 8px; font-size: 15px; color: var(--muted); overflow-wrap: anywhere; } .sub .longer { color: var(--band-muted); }
 .longer summary { width: fit-content; color: var(--accent); cursor: pointer; } .longer div { max-width: 44em; padding-top: 8px; } .longer cite { font-style: normal; }
-#over .longer { margin-top: 0; } #over .longer[open] { flex-basis: 100%; } #over .longer div { max-width: none; columns: 2 28em; column-gap: 48px; }
+#over .longer { margin-top: 0; } #over .longer[open] { flex-basis: 100%; } #over .longer div { max-width: none; }
 .sub .chips span { background: var(--band-hover); border: 1px solid var(--band-line); color: var(--band-muted); }
 .sub .chips span b { color: var(--band-ink); }
 .sub .actions { margin-top: 18px; }
