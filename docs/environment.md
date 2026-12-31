@@ -23,7 +23,6 @@
 | `FIDOPT_RESULT_IMAGES` | a folder `fidopt run` writes each result's image into, for the site's viewer: the test cases' only, never with `--dev` |
 | `FIDOPT_APP_PYTHON` | the Python the apps run in, with KonfAI and konfai-apps: the one `fidopt setup` makes (`fidopt/runners/venv`, about 6 GB that `pip uninstall fidopt` leaves: delete the folder) unless set, started in [the apps' sandbox](#the-apps-sandbox). Set, it is run as it is, without that sandbox. It may be a launcher of that Python (a sandbox of yours, say), whose start and RAM are then left out of a run's: the app is known by its arguments and timed from the start of its process, so the launcher passes them unchanged, has others of its own, and starts the app as another process, as a script does without `exec` |
 | `FIDOPT_APP_RUNNER` | the command that runs an app, with its own arguments: the `konfai-apps` beside that Python unless set; another runner of its interface, its `infer` and `download` (`konfai-edge-apps`) |
-| `FIDOPT_HF_CLIENT_ID` | the Hugging Face OAuth app a reader opens a correction with, read when the site is built (`fidopt site`); without it the site says what to upload by hand |
 
 ## The apps' sandbox
 
