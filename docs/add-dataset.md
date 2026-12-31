@@ -88,9 +88,10 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
 
 [What each file says](files.md) lists every key, those of `source.layout` and of `truth` too. What a table cannot say:
 
-- **Labels** take the names of the [vocabulary](https://huggingface.co/datasets/fideus-labs/fidopt/blob/main/structures.json)
-  (TotalSegmentator's spelling where it has the structure); one it lacks is named the same way, and added there. Each
-  structure is scored by name.
+- **Labels** take the name the corpus already gives the structure, TotalSegmentator's where it has it: `fidopt datasets
+  --structure spleen` finds the datasets that hold one. `structures.json`, at the corpus's root, holds the names that mean
+  the same and the groups (`kidneys`): add yours there when it needs either. Each structure is scored by name, so one
+  misspelled is scored against nothing.
 - **An alignment** the build gives is held against the ground truth and redone where it is off ([the
   protocol](protocol.md#alignment)). `<Name>/alignment/checked.json` keeps each pair's verdict. A start once made is
   kept: after an image changed, delete `alignment/` before the build. The rows of a redone pair no longer stand until
@@ -185,6 +186,11 @@ whose checksum differs when its fingerprint holds within the tolerance stated in
 stays exact. Development cases taken from elsewhere grade their ground truth apart in `development_source.quality`, which
 overrides `truth.quality` for them (`{"labels": "automatic", "mask": "automatic"}`: a network's labels and the masks a
 script makes from them, where the test cases carry the provider's).
+
+`fidopt build` refuses a file cut short, a 4D image, and landmark files whose rows do not pair. What it cannot settle it
+says after the case, on a line that starts with `look:` (a mask its own header places off its image, an empty label map, values
+that are no number): read each one before you go on. `fidopt lint` checks the folder's files, never the images. With
+`--case`, `--record` writes the checksums of the cases built and leaves the others'.
 
 A dataset is whole in its folder: nothing outside it changes when it is added. Its descriptor defines the tracks whose
 boards rank it, as the other datasets of the track do (`"tracks": {"lung-ct": {"title": "Lung CT, same patient"}}`,

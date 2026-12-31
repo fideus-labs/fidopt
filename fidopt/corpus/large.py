@@ -160,6 +160,8 @@ def source(path: Path) -> tuple[da.Array, tuple, tuple]:
     channels = reader.GetNumberOfComponents() > 1
     with open(path, "rb") as stream:  # a compressed MetaImage is read whole by ITK whatever the region asked for
         streams = path.suffix == ".nii" or path.suffix in (".mha", ".mhd") and b"CompressedData = True" not in stream.read(4096)
+    if path.name.endswith((".nii", ".nii.gz")):
+        store.finite(path)  # refuses a file that is cut short
     if not streams:
         array = sitk.GetArrayFromImage(sitk.ReadImage(str(path)))
         array = da.from_array(np.moveaxis(array, -1, 0) if channels else array, chunks=-1)
@@ -182,9 +184,10 @@ def source(path: Path) -> tuple[da.Array, tuple, tuple]:
     return array, reader.GetSpacing(), reader.GetOrigin()
 
 
-def build_case(layout: dict, source_folder: Path, destination: Path) -> None:
+def build_case(layout: dict, source_folder: Path, destination: Path) -> list[str]:
     """build.build_case for a large dataset: each image, mask and label map read from the provider's file block by
     block and written as an OME-Zarr store; the landmarks as build writes them."""
+    told = []
     (destination / "truth").mkdir(parents=True, exist_ok=True)
     for side in ("fixed", "moving"):
         array, spacing, origin = source(source_folder / layout[side])
@@ -192,9 +195,11 @@ def build_case(layout: dict, source_folder: Path, destination: Path) -> None:
             array = (array.astype(np.float32) + layout["hu_offset"]).astype(np.int16)
         write(array, destination / f"{side}.ome.zarr", spacing, origin)
         if layout.get(f"{side}_mask"):  # a 0/1 mask, on its image's grid
-            mask = source(source_folder / layout[f"{side}_mask"])[0]
+            mask, *own = source(source_folder / layout[f"{side}_mask"])
             if mask.shape[-len(spacing):] != array.shape[-len(spacing):]:
                 raise SystemExit(f"{source_folder.name}: the {side} mask is not on its image's grid")
+            if not np.allclose(own, (spacing, origin), rtol=1e-4, atol=max(spacing)):
+                told.append(f"the {side} mask is off its image by its own header, and was laid on it voxel for voxel")
             write((mask != 0).astype(np.uint8), destination / f"{side}_mask.ome.zarr", spacing, origin, labels=True)
         maps = {f"{side}_labels": layout.get(f"{side}_labels")}
         maps.update({f"{side}_labels_{name}": files[side == "moving"] for name, files in layout.get("other_labels", {}).items()})
@@ -208,6 +213,7 @@ def build_case(layout: dict, source_folder: Path, destination: Path) -> None:
                              layout["landmarks"])
         elif points:
             print(f"{destination.name}: no {side} landmarks in the source")
+    return told
 
 
 def _resampled(moving: Path, fixed: Grid, transform: sitk.Transform, nearest: bool, outside: float, reach: float = 0.0) -> da.Array:

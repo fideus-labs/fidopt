@@ -68,40 +68,57 @@ def _write(image: sitk.Image, destination: Path) -> None:
         raise SystemExit(f"{destination}: the store does not read back as the image it was written from")
 
 
-def _image(source: Path, destination: Path, offset: float = 0.0) -> None:
+def _image(source: Path, destination: Path, offset: float = 0.0) -> list[str]:
+    """The provider's image as a store, and what a person must look at in it."""
+    finite = not str(source).endswith((".nii", ".nii.gz")) or store.finite(source)
     image = sitk.ReadImage(str(source))
+    if image.GetDimension() > 3:
+        raise RuntimeError(f"{source.name} is {image.GetDimension()}D: a case takes a 2D or 3D image, its channels as one vector a voxel")
+    finite = finite and np.isfinite(sitk.GetArrayViewFromImage(image)).all()
     if offset:
         shifted = sitk.Cast(sitk.Cast(image, sitk.sitkFloat32) + float(offset), sitk.sitkInt16)
         shifted.CopyInformation(image)
         image = shifted
     _write(image, destination)
+    return [] if finite else [f"{source.name} holds values that are no number (NaN, or infinite)"]
 
 
-def _mask(mask: sitk.Image, image_path: Path, destination: Path) -> None:
+def _mask(source: Path, image_path: Path, destination: Path) -> list[str]:
     """A 0/1 mask on its image's grid: the image's geometry when the two arrays have one size (some masks carry a
     header a fraction of a millimeter off their image's, which tools that multiply the two refuse), nearest neighbor
-    otherwise."""
-    reader = store.geometry(image_path)
+    otherwise. And what a person must look at in it."""
+    mask, reader, told = store.read(source), store.geometry(image_path), []
     if mask.GetSize() == reader.GetSize():
+        corners = lambda: np.array([mask.TransformIndexToPhysicalPoint(c) for c in itertools.product(*((0, n - 1) for n in mask.GetSize()))])
+        own = corners()
         mask.SetOrigin(reader.GetOrigin()), mask.SetSpacing(reader.GetSpacing()), mask.SetDirection(reader.GetDirection())
+        if (off := np.linalg.norm(corners() - own, axis=1).max()) > max(reader.GetSpacing()):
+            told.append(f"{source.name} is {off:.4g} off its image by its own header, and was laid on it voxel for voxel: is it the right way round?")
     else:
         mask = sitk.Resample(mask, reader.GetSize(), sitk.Transform(), sitk.sitkNearestNeighbor, reader.GetOrigin(), reader.GetSpacing(), reader.GetDirection(), 0)
-    _write(sitk.Cast(mask != 0, sitk.sitkUInt8), destination)
+    mask = sitk.Cast(mask != 0, sitk.sitkUInt8)
+    _write(mask, destination)
+    return told if sitk.GetArrayViewFromImage(mask).any() else [*told, f"{source.name} is empty on its image"]
 
 
 def _landmarks(source: Path, image_path: Path, destination: Path, spec: dict) -> None:
     """One x,y,z row a point (x,y on a 2D image), in mm along the world (LPS) axes. Voxel coordinates go through their
     own image's geometry, read without its voxels; ``skip_columns`` drops leading columns (a rank), since a rank read
-    as a coordinate raises nothing."""
+    as a coordinate raises nothing. A row that is no point is a header above the points, and is refused below: dropped
+    from one file, it would pair each point after it with another's."""
     geometry = store.geometry(image_path)
     n, points = geometry.GetDimension(), []
-    for line in source.read_text().splitlines():
+    for number, line in enumerate(source.read_text().splitlines(), 1):
         parts = line.strip().replace(",", " ").replace(";", " ").split()[spec.get("skip_columns", 0):]
         try:
-            points.append([float(v) for v in parts[:n]])
+            point = [float(v) for v in parts[:n]]
         except ValueError:
-            continue  # a header
-    points = np.array([p for p in points if len(p) == n])
+            point = []
+        if len(point) == n and np.isfinite(point).all():
+            points.append(point)
+        elif points and parts or point and len(point) == n:
+            raise RuntimeError(f"{source.name}, line {number} is no point: leave a landmark that is missing out of both files")
+    points = np.array(points)
     if spec["unit"] == "voxel":
         image = sitk.Image([1] * n, sitk.sitkUInt8)  # one voxel, with the image's geometry
         image.SetSpacing(geometry.GetSpacing()), image.SetOrigin(geometry.GetOrigin()), image.SetDirection(geometry.GetDirection())
@@ -109,32 +126,35 @@ def _landmarks(source: Path, image_path: Path, destination: Path, spec: dict) ->
     np.savetxt(destination, points, fmt="%.17g", delimiter=",")
 
 
-def build_case(layout: dict, source: Path, destination: Path) -> None:
+def build_case(layout: dict, source: Path, destination: Path) -> list[str]:
+    """The case's files, written, and what a person must look at in the provider's."""
     (destination / "truth").mkdir(parents=True, exist_ok=True)
+    told = []
     if "image" in layout:  # a segmentation or synthesis case: the image, its mask, its label map or its target
-        _image(source / layout["image"], destination / f"image{store.SUFFIX}", layout.get("hu_offset", 0))
+        told += _image(source / layout["image"], destination / f"image{store.SUFFIX}", layout.get("hu_offset", 0))
         if layout.get("mask"):
-            _mask(sitk.ReadImage(str(source / layout["mask"])), destination / f"image{store.SUFFIX}", destination / f"mask{store.SUFFIX}")
+            told += _mask(source / layout["mask"], destination / f"image{store.SUFFIX}", destination / f"mask{store.SUFFIX}")
         for truth in ("labels", "ignore", "target"):
             if layout.get(truth):
-                _image(source / layout[truth], destination / "truth" / f"{truth}{store.SUFFIX}")
-        return
+                told += _image(source / layout[truth], destination / "truth" / f"{truth}{store.SUFFIX}")
+        return told
     for side in ("fixed", "moving"):
         image = destination / f"{side}{store.SUFFIX}"
-        _image(source / layout[side], image, layout.get("hu_offset", 0))
+        told += _image(source / layout[side], image, layout.get("hu_offset", 0))
         mask = layout.get(f"{side}_mask")
         if mask:
-            _mask(sitk.ReadImage(str(source / mask)), image, destination / f"{side}_mask{store.SUFFIX}")
+            told += _mask(source / mask, image, destination / f"{side}_mask{store.SUFFIX}")
         for truth in ("labels", "ignore"):  # the label map; a region the derived segmentation cases score without
             if layout.get(f"{side}_{truth}"):
-                _image(source / layout[f"{side}_{truth}"], destination / "truth" / f"{side}_{truth}{store.SUFFIX}")
+                told += _image(source / layout[f"{side}_{truth}"], destination / "truth" / f"{side}_{truth}{store.SUFFIX}")
         for name, files in layout.get("other_labels", {}).items():  # {set: [fixed file, moving file]}
-            _image(source / files[side == "moving"], destination / "truth" / f"{side}_labels_{name}{store.SUFFIX}")
+            told += _image(source / files[side == "moving"], destination / "truth" / f"{side}_labels_{name}{store.SUFFIX}")
         points = layout.get(f"{side}_landmarks")
         if points and (source / points).exists():
             _landmarks(source / points, image, destination / "truth" / f"{side}_landmarks.csv", layout["landmarks"])
         elif points:  # the checksums record what the case holds, so a source that loses a file later fails verify
             print(f"{destination.name}: no {side} landmarks in the source")
+    return told
 
 
 def _centroids(path: Path) -> dict[int, np.ndarray]:
@@ -741,12 +761,19 @@ def within(recorded: dict, found: dict) -> bool:
     return all(abs(a.get(k, 0) - b.get(k, 0)) <= max(RELATIVE * max(a.get(k, 0), b.get(k, 0)), FLOOR) for k in a.keys() | b.keys())
 
 
-def record_fingerprints(dataset: str) -> None:
-    """The fingerprints of the development cases' automatic files as they are in the corpus, written into the
-    descriptor's folder beside their checksums: fingerprints_development.json, none for a dataset without automatic truth."""
+def _kept_records(path: Path, listed: list[str], names: list[str]) -> dict:
+    """What a file of records says of the listed cases but these: a case is recorded when it is built, never read again from
+    a corpus where it may have been damaged since."""
+    return {k: v for k, v in (json.loads(path.read_text()) if path.exists() else {}).items() if (case := k.split("/")[0]) in listed and case not in names}
+
+
+def record_fingerprints(dataset: str, names: list[str] | None = None) -> None:
+    """The fingerprints of the development cases' automatic files as they are in the corpus, all or those of ``names``, written
+    into the descriptor's folder beside their checksums: fingerprints_development.json, none for a dataset without automatic truth."""
     info, path = descriptor(dataset), writable(dataset) / "fingerprints_development.json"
-    found = {key: fingerprint(root() / dataset / "development" / key) for key in _files(dataset, info["development"], "development")
-             if automatic(info, key)}
+    names = info["development"] if names is None else names
+    found = _kept_records(path, info["development"], names) | {
+        key: fingerprint(root() / dataset / "development" / key) for key in _files(dataset, names, "development") if automatic(info, key)}
     if found:
         path.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n")
     else:
@@ -767,6 +794,10 @@ def doubts(folder: Path, info: dict) -> list[str]:
         if not (image := folder / f"{side}{store.SUFFIX}").exists():
             continue
         grid, labels = store.geometry(image), truth / f"{'' if side == 'image' else side + '_'}labels{store.SUFFIX}"
+        if len(grid.GetSize()) != info.get("dimension", 3):
+            found.append(f"the {side} image is {len(grid.GetSize())}D, and the descriptor says {info.get('dimension', 3)}D")
+        if (count := store.channels(image)) != len(info.get("channels", [0])) and ("channels" in info or len(grid.GetSize()) == 3):
+            found.append(f"the {side} image holds {count} values a voxel, and the descriptor names {len(info['channels']) if 'channels' in info else 'no'} channels")
         if labels.exists() and not info.get("large"):
             given = store.read(labels)
             values = np.unique(sitk.GetArrayViewFromImage(given))
@@ -778,7 +809,7 @@ def doubts(folder: Path, info: dict) -> list[str]:
                 found.append(f"{labels.name} holds {', '.join(map(str, more[:5]))}{' …' if len(more) > 5 else ''}, which truth.labels does not name: never scored")
         if (target := truth / f"target{store.SUFFIX}").exists():
             given = store.read(target)
-            if why := fields.off_grid(given, grid, target.name) or (not np.isfinite(sitk.GetArrayViewFromImage(given)).all() and f"{target.name} holds values that are no number"):
+            if why := fields.off_grid(given, grid, target.name):
                 found.append(why)
         if (rows := truth / f"{side}_landmarks.csv").exists() and not rows.stat().st_size:
             raise RuntimeError(f"no {side} landmark was read in its file")
@@ -793,14 +824,15 @@ def doubts(folder: Path, info: dict) -> list[str]:
     return found
 
 
-def record_checksums(dataset: str, dev: bool = False) -> None:
-    """The checksums of the dataset's cases as they are in the corpus, written beside its descriptor: checksums.json, or
-    checksums_development.json and the fingerprints for ``dev``."""
+def record_checksums(dataset: str, dev: bool = False, names: list[str] | None = None) -> None:
+    """The checksums of the dataset's cases as they are in the corpus, all or those of ``names``, written beside its
+    descriptor: checksums.json, or checksums_development.json and the fingerprints for ``dev``."""
     key, file = ("development", "checksums_development.json") if dev else ("cases", "checksums.json")
-    path = writable(dataset) / file
-    path.write_text(json.dumps(checksums(dataset, descriptor(dataset)[key], key if dev else "test"), indent=1, sort_keys=True) + "\n")
+    path, listed = writable(dataset) / file, descriptor(dataset)[key]
+    names = listed if names is None else names
+    path.write_text(json.dumps(_kept_records(path, listed, names) | checksums(dataset, names, key if dev else "test"), indent=1, sort_keys=True) + "\n")
     if dev:
-        record_fingerprints(dataset)
+        record_fingerprints(dataset, names)
 
 
 def build(dataset: str, source: Path, names: list[str] | None, record: bool, layout: dict | None = None,
@@ -837,8 +869,8 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
         here = root() / dataset / split / f".{name}.building"
         shutil.rmtree(here, ignore_errors=True)
         try:
-            build_one(layout or info["source"]["layout"], source / name, here)
-            told = doubts(here, info)
+            told = build_one(layout or info["source"]["layout"], source / name, here)
+            told += doubts(here, info)
             if info.get("alignment", "provider") != "provider":  # a pair alone is aligned here
                 if record and (kept := _known(dataset, here, f"{name}.tfm")).exists():
                     told.append(f"its start is the one kept in {kept}: delete the folder if an image changed")
@@ -850,7 +882,7 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
                 if "corrected" in start:
                     told.append(f"its start left the truth's points {start['start']} apart, for {start['truth']} at best, and was redone from the "
                                 "truth: is one image turned, or another patient's?")
-        except (OSError, RuntimeError) as error:  # a file the source lacks or cannot be read: nothing half built is left
+        except (OSError, RuntimeError, ValueError) as error:  # a file the source lacks or cannot be read: nothing half built is left
             shutil.rmtree(here, ignore_errors=True)
             raise SystemExit(f"{dataset}/{name} not built, the case left as it was: {type(error).__name__}: {error}") from None
         shutil.rmtree(root() / dataset / split / name, ignore_errors=True)
@@ -858,7 +890,7 @@ def build(dataset: str, source: Path, names: list[str] | None, record: bool, lay
         clear_ome_zarr_cache()  # what was read of the former case
         print("\n  look: ".join([f"{dataset}/{name}", *told]), flush=True)
     if record:
-        record_checksums(dataset, split == "development")
+        record_checksums(dataset, split == "development", names)
 
 
 def verify(dataset: str, dev: bool = False) -> bool:

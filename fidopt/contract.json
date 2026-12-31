@@ -257,8 +257,8 @@
      "type": "object",
      "description": "The dataset its cases are images of (Derived datasets, in [Add a dataset](add-dataset.md)): what it does not say is that dataset's."
     },
-    "cases": {"type": "array", "description": "Its test cases.", "items": {"type": "string", "minLength": 1}},
-    "development": {"type": "array", "description": "Its development cases.", "items": {"type": "string", "minLength": 1}},
+    "cases": {"type": "array", "description": "Its test cases.", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "development": {"type": "array", "description": "Its development cases.", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
     "draw": {
      "type": "object",
      "description": "How the cases were drawn: `seed`, `count` (a tenth of the subjects, rounded, 10 to 30), `strata` (`{\"site_a\": [\"a_*\"], \"site_b\": [\"p1\", \"p2\"]}`: each source's cases, drawn in proportion), `held_out` (the names left out of the pool, the reason in `split`), and `name` when the draw was made under another dataset name."

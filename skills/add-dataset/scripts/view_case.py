@@ -56,6 +56,8 @@ def write(path: Path, out: Path) -> None:
 
 def main() -> None:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if not args:
+        raise SystemExit(__doc__)
     dataset = args[0]
     info = corpus.descriptor(dataset)
     names = info.get("development", []) if "--dev" in sys.argv else info["cases"]
