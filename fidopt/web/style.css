@@ -161,6 +161,10 @@ main > .band:first-child, main > .sub:first-child { margin-top: calc(-1 * var(--
 .sub h1 { color: var(--band-ink); font-size: clamp(30px, 4vw, 44px); }
 .sub .lede { color: var(--band-muted); max-width: 39.6em; }
 .sub .eyebrow, .sub .eyebrow a { color: var(--spark); }
+/* what an app says at length, under the sentence it opens with */
+.longer { margin-top: 8px; font-size: 15px; color: var(--muted); overflow-wrap: anywhere; } .sub .longer { color: var(--band-muted); }
+.longer summary { width: fit-content; color: var(--accent); cursor: pointer; } .longer div { max-width: 44em; padding-top: 8px; } .longer cite { font-style: normal; }
+#over .longer { margin-top: 0; } #over .longer[open] { flex-basis: 100%; } #over .longer div { max-height: 45dvh; overflow-y: auto; }
 .sub .chips span { background: var(--band-hover); border: 1px solid var(--band-line); color: var(--band-muted); }
 .sub .chips span b { color: var(--band-ink); }
 .sub .actions { margin-top: 18px; }
@@ -348,7 +352,6 @@ dialog .controls { padding: 0 20px 12px; }
 .edge konfai-app::part(tuning) { display: none; }  /* on KonfAI Apps */
 .edge .scene, .edge konfai-app::part(result) { grid-column: 2; grid-row: 1 / span 12; margin: -16px 0; } .edge .scene, #over .edge .scene { grid-template-rows: calc(var(--tall) - 56px); align-content: start; min-height: var(--tall); border-radius: 0; }
 .run .edge .scene img { max-height: calc(var(--tall) - 56px); } .edge .scene b { inset-block: 0 auto; }
-#over header.who .link { flex-basis: 100%; }
 .edge konfai-app::part(result) { z-index: 1; border: 0; border-radius: 0; padding: 16px 24px; align-content: start; background: var(--surface); }
 /* what KonfAI Scout found (scout.js): a card for each place, with its picture, and the report it comes from */
 .finds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; max-width: none; margin: 12px 0 20px; padding: 0; list-style: none; }
@@ -690,7 +693,7 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 .method .scene { min-height: 0; height: 232px; padding: 18px; border-bottom: 1px solid var(--line); }
 .method .scene img { max-height: 196px; }
 .method h3 { font: 640 19px/1.25 var(--display); font-stretch: 106%; letter-spacing: -0.01em; }
-.method p { color: var(--muted); font-size: 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.method p { color: var(--muted); font-size: 14px; }
 .method footer { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .method footer span + span { text-align: right; overflow-wrap: anywhere; }
 .method footer a { position: relative; z-index: 1; }

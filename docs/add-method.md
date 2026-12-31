@@ -77,13 +77,15 @@ repository names one of its revisions (`me/my-apps@v2:MyMethod`).
 
 Everything the benchmark knows of it is in its `app.json`. Its title, its description, its license, its task, the
 structures a segmentation writes and its test-time copies are read where KonfAI keeps them (`display_name`,
-`short_description`, `license`, `task`, `terminology`, `tta`); the rest is written beside them, each fact under its
-own name:
+`short_description`, `description`, `license`, `task`, `terminology`, `tta`); the rest is written beside them, each fact
+under its own name. The page shows the short description under the title and opens the other under "Read more", with
+its `<b>`, `<i>`, `<cite>`, `<code>`, `<br>` and https links.
 
 ```json
 {
   "display_name": "My method",
   "short_description": "One sentence on what runs.",
+  "description": "What it does, what it was trained on.<br><br><b>How to cite:</b><br><cite>...</cite>",
   "license": "MIT",
   "task": "registration",
   "trained_on": [],
