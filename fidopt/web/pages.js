@@ -251,6 +251,10 @@ const pages = {
     const {task: _, ...facets} = METHOD_FACETS;  // the task is chosen with the tabs, as on every section
     const ranked = rankedSets();
     const found = methodsMatching(choice).sort((a, b) => (choice.sort === "ranked" ? (ranked[b] ?? 0) - (ranked[a] ?? 0) : 0) || title(appAt(a)).localeCompare(title(appAt(b))));
+    if (choice.task === "all" && choice.sort === "ranked") {  // the tasks in turn: a registration runs on far more datasets than the others
+      const seen = {}, place = Object.fromEntries(found.map(k => { const task = about(k).task; return [k, seen[task] = (seen[task] ?? 0) + 1]; }));
+      found.sort((a, b) => place[a] - place[b]);
+    }
     const card = k => { const m = about(k), n = ranked[k], [name, how] = named(appAt(k));
       return `<article class="method" data-method="${esc(k)}" data-find="${esc([name, k, m.summary, ...(m.modalities ?? []), ...(m.anatomy ?? [])].join(" ").toLowerCase())}">${scene(k, ` loading="lazy"`) || `<div class="scene none"><i>${esc(name)}</i></div>`}`
         + `<div><h3><a href="#/method/${esc(k)}">${esc(name)}</a>${how ? ` <small>${esc(how)}</small>` : ""}</h3><p>${esc(m.summary)}</p>`
@@ -258,7 +262,7 @@ const pages = {
     return banner("", "Methods", `Each one is a <a href="${DOCS("read", "using-a-method")}" rel="noopener">KonfAI app</a>, the model with what runs it, at a fixed version and held to its authors' own results. Open one to run it yourself.`,
         taskTabs(choice.task, t => link({...choice, task: t}), t => methodsMatching({...choice, task: t}).length, "All tasks"))
       + `<div class="wrap">${browse("methods", seek("find", "Search an organ, a scan, a method"), choice, facets, link, next => methodsMatching(next).length,
-        `<section><p class="small sortby"><span id="found">${found.length}</span> method${found.length === 1 ? "" : "s"} · sorted by ${Object.entries(SORTS).map(([k, text]) => `<a class="chip${choice.sort === k ? " on" : ""}" href="${link({...choice, sort: k})}">${text}</a>`).join(" ")}</p>
+        `<section><p class="small sortby"><span id="found">${found.length}</span> method${found.length === 1 ? "" : "s"} · sorted by ${Object.entries(SORTS).map(([k, text]) => `<a class="chip${choice.sort === k ? " on" : ""}" href="${link({...choice, sort: k})}">${text}</a>`).join(" ")}${choice.task === "all" && choice.sort === "ranked" ? ", each task in turn" : ""}</p>
       <div class="methods">${found.map(card).join("")}</div>
       <p class="small">A method of yours can stand here too: <a href="#/contribute">how to bring it</a>.</p></section>`)}</div>`;
   },

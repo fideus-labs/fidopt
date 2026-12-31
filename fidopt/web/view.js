@@ -119,8 +119,8 @@ const thumb = (d, lazy = false) => { const task = SETS[d]?.task;
 const ACROSS = {registration: ["Aligned", "Before"], synthesis: ["Result", "Input"]};
 const scene = (name, lazy = "") => { const ref = D.known[name].app;
   if (!(ref in D.previews)) return "";
-  const src = `thumbs/${esc(ref.replace(":", "/"))}`, sides = D.previews[ref] && ACROSS[about(name).task ?? "registration"];
-  return `<div class="scene${sides ? " both" : ""}"><span><img src="${src}.webp"${lazy} alt="${esc(named(ref)[0])}: one of its results"><img src="${src}${sides ? ".input" : ""}.webp"${lazy} alt="${sides ? "The same case, before" : ""}">`
+  const src = `thumbs/${esc(ref.replace(":", "/"))}`, task = about(name).task ?? "registration", sides = D.previews[ref] && ACROSS[task];
+  return `<div class="scene${sides ? " both" : ""}" data-task="${esc(task)}"><span><img src="${src}.webp"${lazy} alt="${esc(named(ref)[0])}: one of its results"><img src="${src}${sides ? ".input" : ""}.webp"${lazy} alt="${sides ? "The same case, before" : ""}">`
     + `${sides ? sides.map(side => `<b>${side}</b>`).join("") : ""}<input type="range" value="56" aria-label="Move the line across the picture"></span></div>`; };
 // In the browser, for an app KonfAI Edge runs from Hugging Face (D.edge): KonfAI Edge's block (<konfai-app>), its fields,
 // its example and Run on the left, its result on the right in the place of the method's picture. Its other tasks are on
