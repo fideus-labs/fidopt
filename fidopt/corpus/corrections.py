@@ -139,7 +139,7 @@ def _sent(address: str) -> list[tuple[dict, Callable[[str], Path]]]:
     sent = [(json.loads(fetch(f"{folder}/correction.json").read_text()), lambda name, folder=folder: fetch(f"{folder}/{PurePosixPath(name).name}"))
             for folder in added]
     for said, _ in sent:  # the names are a reader's: they lead to no folder but a case's own
-        if {"..", "/"} & {*PurePosixPath(said["dataset"]).parts, *PurePosixPath(said["case"]).parts}:
+        if any((name := PurePosixPath(said[key])).is_absolute() or ".." in name.parts for key in ("dataset", "case")):
             raise SystemExit(f"{address}: {said['dataset']}/{said['case']} is not the name of a case")
     return sent
 
