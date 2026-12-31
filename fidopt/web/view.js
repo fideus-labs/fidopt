@@ -177,8 +177,9 @@ const banner = (eyebrow, heading, lede, extra = "", beside = "") => `<div class=
 const rich = html => esc(html).replace(/&lt;(\/?(?:b|i|cite|code)|br) ?\/?&gt;/g, "<$1>")
   .replace(/&lt;a href=(&quot;|')(https:\/\/[^\s'<>]+?)\1&gt;(.*?)&lt;\/a&gt;/gis, `<a href="$2" rel="noopener">$3</a>`).replace(/&amp;(#?\w+;)/g, "&$1");
 // Whose method it is and what to cite, as its app.json says; an arXiv number or a DOI in it is a link.
-const reference = m => m.paper.split(/(arXiv[:\s]+\d{4}\.\d{4,5}(?:v\d+)?|(?:doi[:\s]+|https:\/\/doi\.org\/)?10\.\d{4,}\/\S*[^\s.,;)])/i).map((text, i) => { const id = i % 2 && text.replace(/^(?:(?:arXiv|doi)[:\s]+|https:\/\/doi\.org\/)/i, "");
-  return id ? `<a href="https://${id.startsWith("10.") ? "doi.org" : "arxiv.org/abs"}/${encodeURIComponent(id).replaceAll("%2F", "/")}" rel="noopener">${esc(text)}</a>` : esc(text); }).join("");
+const reference = m => m.paper.split(/(arXiv[:\s]+(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z]{2})?\/\d{7})(?:v\d+)?|(?:doi[:\s]+|https:\/\/doi\.org\/)?10\.\d{4,}\/\S*[^\s.,;)])/i).map((text, i) => { if (!(i % 2)) return esc(text);
+  const id = encodeURIComponent(text.replace(/^(?:arXiv|doi)[:\s]+/i, "")).replaceAll("%2F", "/"), at = /^arXiv/i.test(text) ? "arxiv.org/abs" : "doi.org";
+  return `<a href="${/^https:/i.test(text) ? esc(text) : `https://${at}/${id}`}" rel="noopener">${esc(text)}</a>`; }).join("");
 const credit = m => `<p class="by">${[m.paper && `By ${reference(m)}`, web(m.source) && `<a href="${esc(m.source)}" rel="noopener">Their code ↗</a>`].filter(Boolean).join(" · ")}</p>`;
 const longer = ({about, summary}) => about && about !== summary ? `<details class="longer"><summary>Read more</summary><div>${rich(about)}</div></details>` : "";
 
