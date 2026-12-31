@@ -17,7 +17,7 @@ build"). Of this skill's `scripts/`, `thumbs.py` and `leaderboard.py` write into
 case in 3D Slicer.
 
 Before writing a dataset, read two published ones of the same task: `docs/add-dataset.md` names them, and
-`docs/files.md` lists every descriptor key.
+`fidopt/contract.json` lists every descriptor key.
 
 ## Rules
 

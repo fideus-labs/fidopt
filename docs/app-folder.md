@@ -36,7 +36,8 @@ read where KonfAI keeps them (`display_name`, `short_description`, `description`
 `tta`). The page shows the short description under the title and opens the other under "Read more", with its `<b>`,
 `<i>`, `<cite>`, `<code>`, `<br>` and https links.
 
-`related` lists other publications and pages that help understand the method, beside the `paper` to cite:
+`paper` is what to cite, shown under the method's name; an arXiv number (`arXiv:2612.48856`) or a DOI (`doi:10.…`) in it
+becomes a link. `related` lists other publications and pages that help understand the method:
 
 ```json
 "related": [

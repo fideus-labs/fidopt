@@ -62,7 +62,8 @@ konfai-apps infer ./MyMethod -i case.nii.gz -o out
 konfai-apps compare "$(find out -name Segmentation.mha)" authors/case.nii.gz
 ```
 
-The two must agree within what the authors' code changes from one run to the next: `--again` takes its second run. For a
+The two must agree within what the authors' code changes from one run to the next: `--again` takes its second run. Do it
+with the defaults, then with every setting and preset the app offers. For a
 method of your own, "the authors' code" is yours. The numbers go in the pull request.
 
 ### 4. Describe it and bundle it
@@ -80,7 +81,7 @@ Everything fidopt knows of a method is in its `app.json`. A whole one, for a seg
   "trained_on": [],
   "source": "https://github.com/me/mymethod",
   "version": "1.2.3",
-  "paper": "Author et al., Venue 2025",
+  "paper": "Author et al., Venue 2025, doi:10.1234/abcd",
   "device": "gpu",
   "modalities": ["ct"],
   "dimensions": [3],
@@ -131,7 +132,8 @@ fidopt get MSD_Spleen
 fidopt check me/my-apps:MyMethod --on MSD_Spleen spleen_46
 ```
 
-`fidopt check` ends with one verdict, or one a protocol for a prompted method. A method joins on an OK:
+`fidopt check` ends with one verdict, or one a protocol for a prompted method. A method joins on an OK, and a prompted one
+on an OK under every protocol:
 
 | Verdict | Exit | What it means |
 |---|---|---|
