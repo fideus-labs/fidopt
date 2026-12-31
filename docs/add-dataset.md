@@ -108,7 +108,9 @@ adds its task (`AMOS_CTCT_Seg`). A whole one, for a 2D segmentation:
   expression: images and annotations under different licenses join with `AND`, `"CC-BY-3.0 AND CC-BY-4.0"`. Other terms
   are `"LicenseRef-<terms>"`. One that `licenses.json`, at the root of `fideus-labs/fidopt`, does not list is added
   there, with its name, its text and the use it leaves: that use says which board ranks the dataset and which
-  repository holds it ([Protocol](protocol.md), "Two boards").
+  repository holds it ([Protocol](protocol.md), "Two boards"). An archive that sets terms on all it gives is listed
+  there too, under `archives`: its name, how its datasets are named (`doi`, `page`) and its `terms`, which the page and
+  the `LICENSE.md` of each dataset that comes from it then say.
 
 ## The `prepare.py` interface
 

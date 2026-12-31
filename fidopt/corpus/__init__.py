@@ -231,6 +231,19 @@ def licenses() -> dict[str, dict]:
     return json.loads(common(LICENSES).read_text())["licenses"]
 
 
+@functools.cache
+def archives() -> list[dict]:
+    """The archives that set terms on all they give, whatever its license: {name, doi, page, terms}, ``doi`` and ``page``
+    the patterns of one dataset of theirs."""
+    return json.loads(common(LICENSES).read_text())["archives"]
+
+
+def archived(info: dict) -> list[dict]:
+    """The archives a dataset's images come from, as its origin and its credit name them."""
+    named = " ".join([info.get("credit", ""), *info.get("origin", [])])
+    return [a for a in archives() if re.search(f"{a['doi']}|{a['page']}", named, re.I)]
+
+
 def use(license: str | None) -> str:
     """The use an SPDX expression leaves, its narrowest part's; one that names no license, or one not listed, is restricted."""
     return max((licenses().get(part, {}).get("use", "restricted") for part in (license or "").split(" AND ")), key=("open", "restricted", "ask").index)

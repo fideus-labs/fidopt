@@ -159,7 +159,7 @@ main > .band:first-child, main > .sub:first-child { margin-top: calc(-1 * var(--
 .sub::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gray) 45%, transparent), color-mix(in srgb, var(--orange) 45%, transparent), transparent); }
 .sub .wrap { padding-block: 44px 38px; }
 .sub h1 { color: var(--band-ink); font-size: clamp(30px, 4vw, 44px); }
-.sub .lede { color: var(--band-muted); max-width: 39.6em; }
+.sub .lede { color: var(--band-ink); max-width: 39.6em; }
 .sub .eyebrow, .sub .eyebrow a { color: var(--spark); }
 /* what an app says at length, under the sentence it opens with */
 .longer { margin-top: 8px; font-size: 15px; color: var(--muted); overflow-wrap: anywhere; } .sub .longer { color: var(--band-muted); }
@@ -223,7 +223,7 @@ footer.end nav a:hover { color: var(--band-ink); text-decoration: none; }
 /* text */
 section { display: flex; flex-direction: column; gap: 16px; }
 h1 { font: 700 34px/1.08 var(--display); font-stretch: 112%; letter-spacing: -0.025em; margin: 0; text-wrap: balance; }
-h2 { font: 640 21px/1.25 var(--display); font-stretch: 108%; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+h2 { font: 640 21px/1.25 var(--display); font-stretch: 108%; letter-spacing: -0.015em; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
 :is(h1, h2) .dim { display: block; color: var(--faint); font-weight: 520; }
 h3 { font: 600 15px/1.3 var(--sans); margin: 0; }
 p { margin: 0; max-width: 42em; }
@@ -261,6 +261,7 @@ table.sortable thead th > button:not(.chip) { all: unset; cursor: pointer; } tab
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 td.n { font-family: var(--mono); font-size: 13px; }
 td.c, th.c { text-align: center; width: 1%; }
+td.name { position: sticky; left: 0; z-index: 1; background: var(--surface); }  /* whose numbers these are, however far the table is scrolled */
 td.name a { color: var(--ink); font-weight: 500; }
 td.name a:hover { color: var(--accent); }
 tr.off td, tr.off td.name a { color: var(--faint); font-weight: 400; }
@@ -344,7 +345,9 @@ dialog .controls { padding: 0 20px 12px; }
 .run .edge { --rail: 372px; --tall: clamp(360px, calc(96dvh - 210px), 760px); display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); grid-auto-rows: min-content; gap: 12px 0; padding-block: 16px; border-block: 1px solid var(--line);
   background: linear-gradient(var(--line) 0 0) calc(var(--rail) - 1px) 0 / 1px 100% no-repeat, linear-gradient(color-mix(in srgb, var(--soft) 45%, var(--surface)) 0 0) 0 0 / var(--rail) 100% no-repeat; }
 .edge > *, .edge konfai-app::part(inference), .edge konfai-app::part(evaluation), .edge konfai-app::part(runs), .edge konfai-app::part(files), .edge konfai-app::part(stored) { grid-column: 1; min-width: 0; margin-inline: 20px; }
-.run .edge > p { margin-block: 0; color: var(--muted); } .run .edge > .small { order: 1; font-size: 13.5px; }
+.run .edge > p { margin-block: 0; color: var(--muted); }
+.run p.needs { margin-block: 0; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--warn) 55%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--warn) 13%, transparent); color: var(--ink); } .needs b { display: block; margin-bottom: 4px; font-size: 18px; line-height: 1.3; color: var(--warn); }
+.run .edge > .small { order: 1; font-size: 13.5px; }
 .edge konfai-app { display: contents; --konfai-frame: transparent; --konfai-pad: 12px 0 4px; --konfai-title: none; --konfai-height: calc(var(--tall) - 180px); }
 .edge konfai-app::part(inference), .edge konfai-app::part(evaluation) { font-size: 15px; } .edge konfai-app::part(inference)::before, .edge konfai-app::part(evaluation)::before { content: "Images"; display: block; font-weight: 600; } .edge konfai-app::part(evaluation)::before { content: "Evaluation"; }
 .edge konfai-app::part(evaluation), .edge konfai-app::part(runs), .edge konfai-app::part(files), .edge konfai-app::part(stored) { padding-top: 12px; border-top: 1px solid var(--line); } .edge konfai-app::part(runs), .edge konfai-app::part(files), .edge konfai-app::part(stored) { --konfai-pad: 0px; order: 1; font-size: 14px; }
@@ -409,7 +412,7 @@ dialog #look-row + p { padding: 0 20px 18px; margin: 0; max-width: none; }
 dialog #look-row { padding: 10px 20px 8px; margin: 0; max-width: none; font-size: 14px; color: var(--muted); }
 dialog #look-row b { color: var(--ink); font: 500 13px var(--mono); }
 dialog #look-row .d { min-width: 0; }
-@media (max-width: 600px) { #look:not(.drawing)[open] { display: flex; flex-direction: column; } #look > :is(header, .controls, #look-row) { order: -1; } }  /* on a phone the scores stand over the image */
+@media (max-width: 600px) { #look:not(.drawing)[open] { display: flex; flex-direction: column; } #look > :is(header, #look-row) { order: -1; } #look > .controls { order: 1; } }  /* on a phone the scores stand over the image, and what changes it under */
 .viewer { background: var(--scope); height: min(56vh, 620px); }
 .viewer canvas { display: block; width: 100%; height: 100%; outline: none; } .viewer canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 main button, dialog button { font: 500 13px var(--sans); color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 9px; padding: 6px 12px; cursor: pointer; }
@@ -423,7 +426,7 @@ a.see:hover { text-decoration: none; border-color: var(--ink); }
 select, input[type=range] { font: inherit; color: var(--ink); accent-color: var(--accent); }
 select { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 6px 9px; max-width: 100%; }
 @media (max-width: 560px) {
-  h1 { font-size: 27px; } th, td { padding: 8px 9px; } td.name { white-space: normal; min-width: 118px; max-width: 150px; position: sticky; left: 0; z-index: 1; background: var(--surface); }
+  h1 { font-size: 27px; } th, td { padding: 8px 9px; } td.name { white-space: normal; min-width: 118px; max-width: 150px; }
 }
 
 /* the tabs of the tasks, on the lower edge of a section's banner. Words, the one in hand in full ink over a line of the
@@ -494,7 +497,7 @@ small.range { white-space: nowrap; color: var(--muted); font-size: 11px; margin-
 .podium { list-style: none; margin: 2px 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .podium li { display: grid; grid-template-columns: minmax(38px, max-content) minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .podium .pos { justify-self: start; }
-.podium .who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; color: var(--ink); }
+.podium .who { min-width: 0; overflow-wrap: anywhere; font-size: 13.5px; color: var(--ink); }
 .podium .who small { display: block; font-size: 11.5px; font-weight: 400; color: var(--faint); overflow: hidden; text-overflow: ellipsis; }
 .podium li:first-child .who { font-weight: 600; }
 .podium li:first-child b { color: var(--ink); }
@@ -579,6 +582,7 @@ section:has(.challenge):not(:has(.challenge:not([hidden]))) { display: none; }
 .tray p b { color: var(--band-ink); font-weight: 600; }
 .tray .btn { padding: 8px 14px; }
 .tray .btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
+:root { scroll-padding-top: calc(var(--bar) + 12px); }  /* what takes the focus is never under the bar */
 :root:has(.tray:not([hidden])) { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 :root:has(.tray:not([hidden])) footer.end { padding-bottom: 84px; }
 /* a few datasets ranked together show their pictures in a row */
@@ -706,7 +710,7 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 /* the head of a run box: the method, its preset, what is run; under the app at work, what runs it elsewhere */
 .run .who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } #over header.who { justify-content: flex-start; padding: 18px 76px 16px 24px; }
 button.link { width: fit-content; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-align: left; cursor: pointer; } button.link:hover { text-decoration: underline; }
-#over header.who p { flex-basis: 100%; max-width: none; margin: 0; font-size: 15px; color: var(--muted); }
+#over header.who p { flex-basis: 100%; max-width: none; margin: 0; font-size: 16px; color: var(--ink); }
 .which { max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); color: var(--ink); font: 500 14.5px/1.3 var(--sans); }
 .uses { display: flex; gap: 2px; margin-left: auto; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
 .uses button { padding: 7px 16px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: 500 15px/1.3 var(--sans); cursor: pointer; }
@@ -773,7 +777,6 @@ button.link { width: fit-content; padding: 0; border: 0; background: none; color
 
 /* the list of the plain pages under home, read where no script runs (site.py) */
 .static { padding-block: 32px 56px; display: flex; flex-direction: column; gap: 28px; }
-:is(section[id], #shown, #correcting) { scroll-margin-top: calc(var(--bar) + 16px); }  /* a part an address names, under the bar: #/dataset/NAME/data */
 
 /* the contributing pages: one column of sections */
 .contribute { display: flex; flex-direction: column; gap: 48px; padding-block: 36px 64px; }
