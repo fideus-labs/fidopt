@@ -33,7 +33,9 @@ five checks, in this order; a failed check ends the review as "not admitted" wit
    configuration: their README, their paper, the challenge organizers' call. Defaults compete with defaults: a
    setting chosen for a task must be a declared preset, never the main line. The app must give
    the authors' results (PROTOCOL.md, section 4): read the numbers its port reported against the authors' own code
-   (`konfai-port` in KonfAI, "Prove it") and run one case again, held by `konfai-apps compare`. And `konfai-apps check` must say OK: every feature of the app runs.
+   (`konfai-port` in KonfAI, "Prove it"), at its defaults and at every setting and preset the app offers, and run one
+   case again at a setting you move yourself, held by `konfai-apps compare`. And `konfai-apps check` must say OK: every
+   feature of the app runs.
 
 Write the verdict (ranked, ranked with its license marked, or not admitted), then what each check found and where it is
 confirmed, and what remains to do. Never admit a method with no license, terms that forbid

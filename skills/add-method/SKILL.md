@@ -62,7 +62,8 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    (`konfai-port`, "In the browser", with what it asks of the app and how to try it). An app that does not run there is
    taken all the same: the pull request says which of its classes keep it out.
 5. **The same results as the authors' code.** Run the authors' code untouched, at the pin, on the same development cases as the
-   app and hold one to the other with `konfai-apps compare` (`konfai-port`, "Prove it"): the same field, the same label map
+   app and hold one to the other with `konfai-apps compare` (`konfai-port`, "Prove it"), at its defaults, then at every
+   preset and every setting the app offers, moved on both sides: the same field, the same label map
    (Dice 1 per structure), the same synthetic image, or within what the authors' code changes from one run to the next
    (run it twice to know). The numbers go in the pull request. An
    app that does not agree is not brought: find the stage that differs first.
