@@ -281,7 +281,7 @@ const pages = {
       + `${several ? `<td>${esc(l.method.split("#")[1] ?? "Default")}</td>` : ""}${cells}${costCells(l)}<td class="small">${esc(l.date)}</td></tr>`;
     const lineHead = cells => `<thead><tr><th>Dataset</th>${several ? `<th>Preset</th>` : ""}${cells}${costHead}<th>Date</th></tr></thead>`;
     const row = ([d, l, ranks]) => { const key = mainMetric(d); return lineRow(d, l, ""
-      + `<td class="c">${heldPlace(ranks, l)}</td><td class="n">${l.rank == null ? `not ranked<small class="ci why">${esc(why(d, l))}</small>` : `of ${ranks.length}`}</td>`
+      + `<td class="c">${l.rank == null ? `not ranked<small class="ci why">${esc(why(d, l))}</small>` : `${heldPlace(ranks, l)}<small class="ci">of ${ranks.length}</small>`}</td>`
       + `<td class="n">${shown(key, l[key])}</td><td class="small">${esc(label(key, d))} ${arrow(METRIC[key].better)}</td>`
       + (reg ? `<td class="n">${change(d, key, l[key])}</td><td class="n">${num(l.sdlogj, 3)}</td>` : "")); };
     // its lines on the boards of the prompted protocols: its place on each, among the lines ranked there
@@ -297,7 +297,7 @@ const pages = {
       + `<div class="wrap">
       ${runBox(name, LINKED[name])}
       ${besideAuthors(m.cost)}
-      ${standing.length || !prompted.length ? `<section><h2>On each dataset <span class="dim">Its place and its score. A range is a tie.</span></h2>${standing.length ? scroll(lineHead(`<th class="c">Place</th><th class="n">Ranked</th><th class="n">Score</th>`
+      ${standing.length || !prompted.length ? `<section><h2>On each dataset <span class="dim">Its place and its score. A range is a tie.</span></h2>${standing.length ? scroll(lineHead(`<th class="c">Place</th><th class="n">Score</th>`
         + `<th>Measure</th>${reg ? `<th class="n">Change</th><th class="n">SDlogJ</th>` : ""}`) + `<tbody>${standing.map(row).join("")}</tbody>`) : `<p class="small">No result yet.</p>`}</section>` : ""}
       ${fromPrompts}
       ${scoutOn(name)}
