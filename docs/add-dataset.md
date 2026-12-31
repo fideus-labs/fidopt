@@ -1,5 +1,27 @@
 # Add a dataset
 
+## TLDR
+
+```bash
+cd /path/to/the/dataset
+# the Hugging Face CLI, and your account for the pull request
+curl -LsSf https://hf.co/cli/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
+hf auth login
+# fidopt's skills, for your agent (needs Node.js)
+npx skills add -y fideus-labs/fidopt
+```
+
+Then start your agent there (Claude Code, Codex) and ask:
+
+```text
+Use the add-dataset skill to add the dataset in this folder to
+fidopt. It comes from <its page>. Check its license first, and
+show me the built cases before you open the pull request.
+```
+
+## How a dataset joins
+
 A dataset joins fidopt as one folder: its images, the ground truth its results are checked against, and a file that
 describes it. You build the folder on your machine, then send it as a pull request on Hugging Face.
 
@@ -164,22 +186,6 @@ A dataset whose license forbids sharing its cases is sent without them: skip the
 The description of the pull request says what the dataset is, who made its ground truth and how, its license, and the
 track it joins. The maintainers check it, then accept it: [what happens
 next](contributing.md#from-a-pull-request-to-the-leaderboards).
-
-## With a coding agent
-
-An agent such as Claude Code or Codex can do these steps with you. In the folder of the dataset, with Node.js:
-
-```bash
-npx skills add -y fideus-labs/fidopt
-```
-
-Then ask it:
-
-```text
-Use the add-dataset skill to add the dataset in this folder to
-fidopt. It comes from <its page>. Check its license first, and
-show me the built cases before you open the pull request.
-```
 
 ## In detail
 
