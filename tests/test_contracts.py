@@ -1475,6 +1475,11 @@ def test_a_killed_run_is_not_said_to_be_out_of_time(tmp_path):
     assert published.broken({"error": runs()})
     (tmp_path / "konfai-apps").write_text("#!/bin/sh\necho 'numpy._core._exceptions._ArrayMemoryError: Unable to allocate 144. GiB'\nexit 1\n")
     assert runs().startswith("out of RAM: its processes held 0.0 GiB of the machine's ") and runs().endswith("Unable to allocate 144. GiB")
+    for said, limit in (("torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 12.00 GiB", published.TOO_LARGE),  # an authors' tool
+                        ("[KonfAI] out of GPU memory: out of the host's memory budget: std::bad_alloc", published.NO_RAM),
+                        ("ImportError: libgomp.so.1: cannot allocate memory in static TLS block", None)):  # the loader's, no limit of the method
+        log.write_text(f"{said}\nsubprocess.CalledProcessError: its command failed\n")
+        assert why(1).startswith(limit) if limit else published.broken({"error": why(1)}), said
     kills = iter([14, 15])  # what Linux counts before and after the run
     with mock.patch.object(run, "memory_kills", lambda: next(kills)):
         code = run.measure(["sh", "-c", "kill -9 $$"], {}, log, 5)[0]

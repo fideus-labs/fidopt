@@ -577,7 +577,8 @@ SHARED, WAIT = -16, 1800  # the code of a run stopped because another process to
 OVERTIME = 124  # the code of a run stopped at its timeout
 NO_RAM = -17  # the code of a run that failed while the system killed a process for lack of memory
 #: What an error says when an allocation is refused: Python's, PyTorch's, ITK's, a C++ tool's, KonfAI's host budget
-REFUSED = re.compile(r"MemoryError|(can't|cannot|failed to) allocate memory|std::bad_alloc|budget leaves it on the host|the host's memory budget", re.I)
+#: (not PyTorch's OutOfMemoryError, a GPU's, nor a library the loader has no static TLS left for)
+REFUSED = re.compile(r"(?<!OutOf)MemoryError|(can't|cannot|failed to) allocate memory(?! in static TLS)|std::bad_alloc|budget leaves it on the host|the host's memory budget", re.I)
 
 
 def memory_kills() -> int:
@@ -690,6 +691,7 @@ def _launch(method: str, inputs: list[str], work: Path, gpu: str, timeout: float
 def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output: str) -> tuple[dict, None]:
     """The cost of a run that returned nothing usable, and why: the timeout, or its log's first exception (the cause,
     which a wrapper's own error follows) and its last line."""
+    from konfai.utils.vram import device_out_of_memory  # torch with it
     lines = log.read_text(errors="replace").strip().splitlines()
     # impact-reg-konfai's own words after the app's error, which it does not repeat: where a work folder now gone was
     lines = lines[:next((i for i, line in enumerate(lines) if i and "its own error is printed above" in line), None)]
@@ -697,9 +699,12 @@ def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output:
     tail = " | ".join(line[:200] for line in dict.fromkeys(raised[:1] + lines[-1:] if raised else lines[-3:]))  # each said from its start
     reason = f"no {what} after {timeout:.0f} s" if code == OVERTIME else tail or f"exit {code}, no {output}"
     said = [line[line.index(published.TOO_LARGE):] for line in lines if f"{published.TOO_LARGE}: " in line]
+    last = [line.strip() for line in lines[-20:]] if code not in (0, OVERTIME) else []  # its last words
+    refused, full = ([line for line in last if found(line)] for found in (REFUSED.search, device_out_of_memory))
     if code == EXIT_OUT_OF_MEMORY and said:  # both are KonfAI's: another program may leave with this code for its own reason
         reason = said[-1].strip()[:300]
-    refused = [line.strip() for line in lines[-20:] if REFUSED.search(line)] if code not in (0, OVERTIME) else []  # its last words
+    elif full:  # the authors' own tool, which leaves with a code of its own
+        reason = f"{published.TOO_LARGE}: {full[-1][:200]}"
     if code == NO_RAM or refused:
         held = f"its processes held {cost.get('ram_mb', 0) / 1024:.1f} GiB of the machine's {psutil.virtual_memory().total / 2**30:.0f}"
         reason = ": ".join([published.NO_RAM, held, *(line[:200] for line in refused[-1:])])
