@@ -199,7 +199,7 @@ for pixel, its geometry included. Landmarks are CSV files. [The details](docs/da
 ## 2. The field and its convention
 
 A registration method returns a displacement field: the `DisplacementField` of its app, which the runner writes as
-`OUTDIR/DVF.nii.gz`. It is a float32 image on the fixed grid with one component per dimension, 3, or 2 on a 2D dataset.
+`OUTDIR/DVF.mha`. It is a float32 image on the fixed grid with one component per dimension, 3, or 2 on a 2D dataset.
 It holds the displacement `u` in the dataset's unit (millimeters unless it says otherwise) along the world (ITK, LPS)
 axes, such that the fixed point `x` matches `x + u(x)` in the moving image.
 
@@ -303,8 +303,8 @@ missing submission:
 
 A run with no result on any case it was asked for records nothing: it says what failed, and the rows it had stay.
 
-A case the GPU cannot hold is a limit of the method, not an accident of the run. It is recorded, published and shown as
-failed, even when every case is one.
+A case the machine cannot hold, in GPU memory or in RAM, is a limit of the method, not an accident of the run. It is
+recorded, published and shown as failed, even when every case is one.
 
 ### Time and memory
 
@@ -318,7 +318,8 @@ failed, even when every case is one.
 - A method has its GPU to itself. It waits until no other process computes on it, and a run another process interrupts
   is run again. A program that draws on the GPU (a desktop, a browser) is not waited for.
 - A CPU method runs on a stated number of threads, on the card of its machine (`<machine>/machine.json` of the scores).
-- A method that runs out of GPU memory fails the case. It never falls back to the CPU, nor to a coarser copy of the image.
+- A method that runs out of GPU memory or of RAM fails the case. It never falls back to the CPU, nor to a coarser copy of
+  the image.
 - What starts the app's Python in its place (`FIDOPT_APP_PYTHON`: a sandbox, say) is left out: the time before the app
   starts, and its own RAM. The peak GPU memory is that of all the processes.
 - A development run or a check, whose times are never published, shares the GPU.
@@ -330,8 +331,8 @@ rows are published on Hugging Face, in the results repository of the dataset's l
 revision.
 
 - **A run's rows stay on its machine**, in `results/<machine>/<method>/<dataset>.json`, read over the published ones. A
-  maintainer's `fidopt publish` sends each whole line: no case missing, and none failed but those the GPU could not
-  hold.
+  maintainer's `fidopt publish` sends each whole line: no case missing, and none failed but those the
+  machine could not hold.
 - **A row is stale** when its case was rebuilt since: it is on no board, `fidopt publish` refuses it, and the next
   `fidopt run` runs the case again.
 - **A row of an earlier version of its app** stays on the board until its case runs again.
@@ -341,10 +342,10 @@ revision.
 A large dataset (`"large": true`: whole slides, light-sheet volumes) is built, aligned and warped block by block, its
 axes the world axes.
 
-- **What a method gets.** Each image and mask as NIfTI, at its finest level within 2^24 pixels, and within `"max_side"`
-  along any axis when its `app.json` names the longest axis its tool takes.
-- **What it returns.** A field on that level's grid. Any coarser grid is read too, along the fixed image's axes, when it
-  covers the fixed image: every fixed pixel center has a nearest pixel in the field. The zero field is on the coarsest
+- **What a method gets.** Each image and mask at full resolution, as on any other dataset, the same for every method. One
+  that cannot hold them [fails the case](#a-failed-case).
+- **What it returns.** A field on the fixed image's grid. A coarser grid is read too, along the fixed image's axes, when
+  it covers the fixed image: every fixed pixel center has a nearest pixel in the field. The zero field is on the coarsest
   level.
 - **Landmarks** are scored at full resolution: the field is read at each fixed landmark from its world coordinates,
   keeping its edge values out to the edges of its pixels, as ITK reads it.
@@ -413,7 +414,7 @@ one that was ranked: from the command line, in 3D Slicer or in a browser.
 | any other pair of 2D images, an image to segment or to synthesize | `konfai-apps infer` |
 
 **A registration method holds its pair whole** (`--out-of-core whole`, and `--no-downsample` in 2D). Nothing cuts the
-pair, coarsens it or reads it piece by piece to make it fit. A pair the GPU cannot hold is a
+pair, coarsens it or reads it piece by piece to make it fit. A pair the machine cannot hold is a
 [failed case](#a-failed-case): the limit is the method's, and its line shows it.
 
 **IMPACT-Reg's own presets run out of core** (`--out-of-core sampled`), since that is part of the method: each pair on
@@ -483,7 +484,7 @@ Shown and not ranked:
 | Line | Why |
 |---|---|
 | that misses cases, or has a failed case with nothing to stand in for it | it is not whole |
-| that failed on every case | it has no result, and the site leaves it out, unless the GPU could not hold them |
+| that failed on every case | it has no result, and the site leaves it out, unless the machine could not hold them |
 | the zero field | it is the reference: its perfect smoothness would put it above methods that register |
 | whose main measure is the zero field's on every case | it is the zero field under another name |
 | whose mean main measure does not beat the zero field's (its Dice, or its TRE on a dataset without labels) | it would rank on the smoothness of a field that barely moves |

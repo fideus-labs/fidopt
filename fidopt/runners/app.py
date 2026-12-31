@@ -9,7 +9,7 @@ register (``command``), which read the app from the cache the fetch filled.
         cases then run (run.fetch).
 
     app.py registration FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK MOVING_MASK]
-        writes OUTDIR/DVF.nii.gz: the app's DisplacementField (or its Transform sampled there) on the fixed grid, in
+        writes OUTDIR/DVF.mha: the app's DisplacementField (or its Transform sampled there) on the fixed grid, in
         mm along the ITK (LPS) world axes. A setting may take {fixed_modality}, {moving_modality} and {registration}:
         rigid where fidopt run says so (FIDOPT_REGISTRATION), deformable otherwise.
     app.py segmentation IMAGE OUTDIR MODALITY [MASK]
@@ -17,7 +17,7 @@ register (``command``), which read the app from the cache the fetch filled.
     app.py synthesis IMAGE OUTDIR SOURCE_MODALITY TARGET_MODALITY [MASK]
         writes OUTDIR/SYN.nii.gz, the app's synthetic image on the image's grid, in the target modality's units.
 
-An image too large for the GPU fails, never run on a coarser grid (--no-downsample, --out-of-core whole). IMPACT-Reg's
+An image too large for the machine fails, never run on a coarser grid (--no-downsample, --out-of-core whole). IMPACT-Reg's
 own presets alone run out of core, on every pair (--out-of-core sampled; PROTOCOL.md, "The command that runs it").
 
 A mask goes to the app when fidopt run gives one: when the dataset has one and the app's app.json declares an input for
@@ -53,7 +53,7 @@ def command(app: str, inputs: list[str], pair: bool) -> list[str]:
         if own or len(grid(Path(inputs[0]))[0]) == 3:
             named = zip(("--fixed-images", "--moving-images", "--fixed-mask", "--moving-mask"), inputs)
             return [*runner("impact-reg-konfai"), "register", app, *(x for one in named for x in one), "--fields-only",
-                    "--out-of-core", "sampled" if own else "whole"]
+                    *(("--out-of-core", "sampled", "--output-format", "mha") if own else ("--out-of-core", "whole"))]
     return [*runner(), "infer", app, *(x for i in inputs for x in ("-i", i)), "--no-downsample"]
 
 
@@ -93,23 +93,22 @@ def main(task: str, *arguments: str) -> None:
     if done.returncode:
         sys.exit(done.returncode if done.returncode > 0 else 128 - done.returncode)  # a signal, as a shell says it
     from konfai_apps import case_volumes, entry_of, is_stack
-    # what the app wrote for its case, in whatever format: (dataset, name, case) each
-    written = [entry_of(p) for p in case_volumes(out / "app", 1)["P000"] if not is_stack(p)]
-    if task == "registration":  # a displacement field, or a transform (the IMPACT-Reg presets) sampled on the fixed grid
-        named = {name: (dataset, case) for dataset, name, case in written}
-        if "DisplacementField" in named:
-            dataset, case = named["DisplacementField"]
-            result = dataset.read_image("DisplacementField", case)
-        elif "Transform" in named:
-            dataset, case = named["Transform"]
-            result = sitk.TransformToDisplacementField(dataset.read_transform("Transform", case), sitk.sitkVectorFloat64, *grid(Path(fixed).resolve()))
-        else:
+    written = [p for p in case_volumes(out / "app", 1)["P000"] if not is_stack(p)]  # for its case, in whatever format
+    if task == "registration":  # a displacement field, or a transform (the IMPACT-Reg presets)
+        named = {entry_of(p)[1]: p for p in written}
+        if not (path := named.get("DisplacementField", named.get("Transform"))):
             sys.exit(f"the app wrote no DisplacementField nor Transform under {out / 'app'}")
-        sitk.WriteImage(sitk.Cast(result, sitk.sitkVectorFloat32), str(out / "DVF.nii.gz"))
+        if path.suffix == ".mha":  # as it is: this process's memory is counted with the app's
+            path.rename(out / "DVF.mha")
+        else:
+            dataset, name, case = entry_of(path)
+            field = dataset.read_image(name, case) if name == "DisplacementField" else sitk.TransformToDisplacementField(
+                dataset.read_transform(name, case), sitk.sitkVectorFloat64, *grid(Path(fixed).resolve()))
+            sitk.WriteImage(sitk.Cast(field, sitk.sitkVectorFloat32), str(out / "DVF.mha"))
     else:  # one image
         if len(written) != 1:
             sys.exit(f"the app wrote {len(written)} images under {out / 'app'}, one is expected")
-        [(dataset, name, case)] = written
+        dataset, name, case = entry_of(written[0])
         result = dataset.read_image(name, case)  # a label map as the app wrote it: fidopt refuses one that is not whole numbers
         if task == "segmentation":
             sitk.WriteImage(result, str(out / "SEG.nii.gz"))

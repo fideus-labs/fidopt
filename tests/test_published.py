@@ -73,9 +73,10 @@ def test_results_computed_elsewhere_are_never_published(hub):
     assert (local / "submitted" / "mine" / "x.json").exists()
 
 
-def test_a_case_the_gpu_could_not_hold_is_published_as_a_failure(hub):
+@pytest.mark.parametrize("limit", published.LIMITS)
+def test_a_case_the_machine_could_not_hold_is_published_as_a_failure(hub, limit):
     """A limit of the method, which its line shows; any other failure stops the line (the refusals below)."""
-    row = {"case": "a", "error": f"{published.TOO_LARGE}: it needs at least 40.1 GiB", "vram_mb": 31000}
+    row = {"case": "a", "error": f"{limit}: it needs at least 40.1 GiB", "vram_mb": 31000}
     published.publish(tree(hub / "local", {("m", "ants", "x", "a"): row, ("m", "ants", "x", "b"): {"case": "b", "tre": 1.0}}))
     assert published.rows("x")[("ants", "m")]["a"]["error"] == row["error"]
 

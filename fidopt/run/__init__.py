@@ -8,13 +8,13 @@ it through konfai-apps, by one contract:
 
     app.py registration FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK MOVING_MASK]
 
-and writes OUTDIR/DVF.nii.gz, the benchmark's field (see fields.py). It is given the pair, its modalities
+and writes OUTDIR/DVF.mha, the benchmark's field (see fields.py). It is given the pair, its modalities
 (docs/contract.md names them) and the masks the dataset allows, never the ground truth. A 2D pair
 comes as the provider delivers it, a color photograph one vector a pixel: a method that needs one value a pixel makes
 it itself, and one whose app.json does not name 2D in ``"dimensions"`` is not run on it.
 ``identity`` is the zero field, the "no registration" row.
-On a large dataset (large.py) the app is given the levels of the pair it can hold, and its field may be on a coarser grid
-that covers the fixed image.
+A large dataset (large.py) is given as any other, at full resolution, and its field may be on a coarser grid that covers
+the fixed image. An app the machine cannot hold, in GPU memory or in RAM, fails the case (published.LIMITS).
 
 Every pair of the corpus is rigidly aligned, by its provider or by the corpus itself (build.py): a method runs its
 deformable stage from there, and no linear stage is put in front of it. A dataset scored as a rigid registration
@@ -315,7 +315,7 @@ def described(method: str) -> bool:
 
 # what an app.json says for a benchmark, beside what describes the app to konfai-apps (docs/add-method.md)
 FACTS = ("trained_on", "license", "license_note", "training_license", "device", "source", "version", "paper", "related", "original", "dimensions", "anatomy", "channels", "monomodal",
-         "rigid", "max_side", "datasets", "set", "tuned", "presets_only",
+         "rigid", "datasets", "set", "tuned", "presets_only",
          "protocols", "corrections", "box")  # a prompted app's (prompted.py)
 
 
@@ -575,6 +575,16 @@ class NothingRecorded(SystemExit):
 
 SHARED, WAIT = -16, 1800  # the code of a run stopped because another process took its GPU; how long a run waits for it
 OVERTIME = 124  # the code of a run stopped at its timeout
+NO_RAM = -17  # the code of a run that failed while the system killed a process for lack of memory
+#: What an error says when an allocation is refused: Python's, PyTorch's, ITK's, a C++ tool's, KonfAI's host budget
+REFUSED = re.compile(r"MemoryError|(can't|cannot|failed to) allocate memory|std::bad_alloc|budget leaves it on the host|the host's memory budget", re.I)
+
+
+def memory_kills() -> int:
+    """How many processes Linux has killed for lack of memory since it started; 0 where it does not say."""
+    counts = Path("/proc/vmstat")
+    found = re.search(r"^oom_kill (\d+)", counts.read_text(), re.M) if counts.exists() else None
+    return int(found[1]) if found else 0
 
 
 def shares() -> bool:
@@ -608,7 +618,7 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
     ``box`` is measured on the container's processes, and the container is stopped however the wait ends: it outlives
     its client."""
     peaks, stop, shared, inside, late = {"ram_mb": 0.0, "vram_mb": 0.0}, threading.Event(), [False], [0], [0.0]
-    start = time.time()
+    start, kills = time.time(), memory_kills()
     with open(log, "w") as stream:
         process = subprocess.Popen(tied(arguments), env=environment, stdout=stream, stderr=subprocess.STDOUT)
 
@@ -645,6 +655,8 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
                 subprocess.run(["docker", "kill", box], capture_output=True)
             stop.set()
             sampler.join(timeout=2)
+    if code not in (0, OVERTIME) and memory_kills() > kills:
+        code = NO_RAM
     return (SHARED if shared[0] else code), {"seconds": round(time.time() - start - late[0], 2), **{k: round(v) for k, v in peaks.items()}}
 
 
@@ -687,31 +699,32 @@ def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output:
     said = [line[line.index(published.TOO_LARGE):] for line in lines if f"{published.TOO_LARGE}: " in line]
     if code == EXIT_OUT_OF_MEMORY and said:  # both are KonfAI's: another program may leave with this code for its own reason
         reason = said[-1].strip()[:300]
-    if code in (-9, 137):  # SIGKILL, from the system or in a container
+    refused = [line.strip() for line in lines[-20:] if REFUSED.search(line)] if code not in (0, OVERTIME) else []  # its last words
+    if code == NO_RAM or refused:
+        held = f"its processes held {cost.get('ram_mb', 0) / 1024:.1f} GiB of the machine's {psutil.virtual_memory().total / 2**30:.0f}"
+        reason = ": ".join([published.NO_RAM, held, *(line[:200] for line in refused[-1:])])
+    elif code in (-9, 137):  # SIGKILL, which the system did not count as its own (a memory watchdog, a person)
         reason = f"killed, most likely for lack of memory: {reason}"
     return {**cost, "error": reason}, None
 
 
 def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tuple[dict, sitk.Image | None]:
-    """The method's field on the case, with what it cost; the cost and an error when it returns none. On a large case
-    the method is given the levels it can hold (large.inputs) and returns a field that covers the fixed
-    image; the zero field is on its coarsest level."""
+    """What the method's field on the case cost, and its grid, the field itself staying in ``work``; the cost and an error
+    when it returns none. The zero field of a large case is on its coarsest level."""
     fixed = store.geometry(case.fixed)  # its grid alone: the method holds the image, not this process
     if method == "identity":
         return {}, fields.zero(large.grid(case.fixed, -1) if case.large else fixed)
     modalities = descriptor(case.dataset)["modalities"]
-    given = work.parent / f"{work.name}_inputs"  # the levels of a large case it can hold; else the stores as they are
-    images = large.inputs(case, given, method_info(method)) if case.large else \
-        [str(path or "") for path in (case.fixed, case.moving, case.fixed_mask, case.moving_mask)]
+    images = [str(path or "") for path in (case.fixed, case.moving, case.fixed_mask, case.moving_mask)]
     rigid = {"FIDOPT_REGISTRATION": "rigid"} if descriptor(case.dataset).get("rigid") else {}
     masks = images[2:] if any(images[2:]) and takes(method, 4) else ["", ""]
     code, cost, log = _launch(method, [*images[:2], str(work), *modalities, *masks], work, gpu, timeout, rigid)
-    if code == 0 and (work / "DVF.nii.gz").exists():
+    if code == 0 and (work / "DVF.mha").exists():
         try:
-            return cost, fields.read(work / "DVF.nii.gz", fixed, coarse=case.large)
+            return cost, fields.check(work / "DVF.mha", fixed, coarse=case.large)
         except (ValueError, RuntimeError) as error:  # RuntimeError: a file SimpleITK cannot read
             return {**cost, "error": str(error)[-300:]}, None
-    return _failed(cost, code, log, timeout, "field", "DVF.nii.gz")
+    return _failed(cost, code, log, timeout, "field", "DVF.mha")
 
 
 def channels(path, have: list[str], want: list[str], folder: Path) -> Path:
@@ -1044,7 +1057,7 @@ class Task:
 
 
 TASKS = {
-    "registration": Task("DVF.nii.gz", register, evaluation.evaluate_registration),
+    "registration": Task("DVF.mha", register, evaluation.evaluate_registration),
     "segmentation": Task("SEG.nii.gz", segment, evaluation.evaluate_segmentation),
     "synthesis": Task("SYN.nii.gz", synthesize, evaluation.evaluate_synthesis),
 }

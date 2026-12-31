@@ -75,11 +75,12 @@ def test_an_app_of_any_repository_is_on_the_boards_under_its_own_name(tmp_path, 
     assert run.command(APP) == ([run.python(), str(run.RUNNER / "app.py"), "registration"], {"FIDOPT_APP": APP, "FIDOPT_APP_SET": ""})
 
 
-def test_a_method_the_gpu_could_not_hold_on_any_case_is_on_its_board(tmp_path, monkeypatch):
+def test_a_method_the_machine_could_not_hold_on_any_case_is_on_its_board(tmp_path, monkeypatch):
     """Its line says it failed on them all, where a line that failed for another reason says nothing and is left out."""
     sample_hub(monkeypatch, tmp_path)
     failed = lambda why: {case: {"case": case, "error": why} for case in ("c1", "c2")}  # noqa: E731
-    rows = {("me/Apps:Reg", "large"): failed("out of GPU memory: it needs 40 GiB"), ("me/Apps:Reg", "broken"): failed("no such file")}
+    rows = {("me/Apps:Reg", "large"): {"c1": {"case": "c1", "error": "out of GPU memory: it needs 40 GiB"}, "c2": {"case": "c2", "error": "out of RAM: it held 60 GiB"}},
+            ("me/Apps:Reg", "broken"): failed("no such file")}
     monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: rows if dataset == "RegOpen" and not protocol else {})
     board = site.data()["datasets"]["RegOpen"]["board"]
     assert [(line["machine"], line["failed"], line["of"]) for line in board] == [("large", 2, 2)]

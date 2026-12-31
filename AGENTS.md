@@ -14,7 +14,7 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
   versioned (`fidopt corrections`, `fidopt truth`). Skill: `add-dataset`.
 - The scores, one dataset repository a license as the corpus: `fideus-labs/fidopt-results` and
   `fideus-labs/fidopt-results-restrictive`, with KonfAI Scout's reports under `scout/`. The campaign publishes
-  each whole line as it ends, never one with a failed case, except those the GPU could not hold; `notes.json` and
+  each whole line as it ends, never one with a failed case, except those the machine could not hold; `notes.json` and
   each reference machine's `<machine>/machine.json` are at the root of `fideus-labs/fidopt-results`.
 
 **The methods, the code and what it publishes**:

@@ -174,11 +174,11 @@ def convention(method: str, gpu: str, dimension: int) -> str:
             work.mkdir()
             code, cost, log = _launch(method, [f"{tmp}/fixed.nii.gz", f"{tmp}/moving.nii.gz", str(work), "mr", "mr", *masks],
                                       work, gpu, 3600)
-            if code or not (work / "DVF.nii.gz").exists():
-                print(f"{method}, {dimension}D, {name}: {_failed(cost, code, log, 3600, 'field', 'DVF.nii.gz')[0]['error']}{kept_log(tmp, method)}")
+            if code or not (work / "DVF.mha").exists():
+                print(f"{method}, {dimension}D, {name}: {_failed(cost, code, log, 3600, 'field', 'DVF.mha')[0]['error']}{kept_log(tmp, method)}")
                 return "FAILED"
             try:
-                field = fields.read(work / "DVF.nii.gz", fixed)
+                field = fields.read(work / "DVF.mha", fixed)
             except ValueError as error:
                 print(f"{method}, {dimension}D, {name}: {error}")
                 return "FAILED"
@@ -302,8 +302,9 @@ def check_on(method: str, dataset: str, name: str, gpu: str = "cpu") -> bool:
     if kind == "synthesis":
         return check_synthesis_on(method, case, gpu)
     with tempfile.TemporaryDirectory(dir=os.environ.get("FIDOPT_WORK")) as tmp:
-        if (field := produced(method, case, tmp, gpu)) is None:
+        if produced(method, case, tmp, gpu) is None:
             return False
+        field = store.read(Path(tmp) / "out" / "DVF.mha")
         u = sitk.GetArrayFromImage(field)
         size = u.shape[-1]
         read = {**readings(u, np.array(field.GetSpacing()), np.array(field.GetDirection()).reshape(size, size)),

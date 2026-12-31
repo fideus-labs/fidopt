@@ -58,7 +58,7 @@ def faked(tmp_path, error="x", info=None, built=lambda case: "b"):
     """run.run on dataset X of descriptor ``info``, its cases built as ``built`` says, each produced by a stand-in that
     fails with ``error``: the names of the cases it produced, in order."""
     ran = []
-    fake = types.SimpleNamespace(output="DVF.nii.gz", produce=lambda method, case, *rest: ran.append(case.name) or ({"error": error}, None))
+    fake = types.SimpleNamespace(output="DVF.mha", produce=lambda method, case, *rest: ran.append(case.name) or ({"error": error}, None))
     with mock.patch.dict(os.environ, FIDOPT_RESULTS=str(tmp_path), FIDOPT_WORK=str(tmp_path)), \
             mock.patch.object(run, "refusal", lambda *a: None), mock.patch.object(run, "descriptor", lambda d: info or {}), \
             mock.patch.object(run, "of", lambda info: fake), mock.patch.object(run, "built", built), \
@@ -396,7 +396,7 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         script = repository / "apps" / "zero" / "run.sh"
         script.write_text(f"#!/bin/sh\nexec '{sys.executable}' -c 'import sys, SimpleITK as s, numpy as n; from fidopt.corpus import store; f = store.read(sys.argv[1]); "
                           "d = s.GetImageFromArray(n.zeros((*f.GetSize()[::-1], 3), n.float32), isVector=True); "
-                          "d.CopyInformation(f); s.WriteImage(d, sys.argv[3] + \"/DVF.nii.gz\")' \"$@\"\n")
+                          "d.CopyInformation(f); s.WriteImage(d, sys.argv[3] + \"/DVF.mha\")' \"$@\"\n")
         script.chmod(0o755)
         fixed = grid((16, 18, 20))
         labels = sitk.Image(fixed.GetSize(), sitk.sitkUInt8)
@@ -423,7 +423,7 @@ def test_a_development_run_is_scored_apart_and_boarded_on_its_own(monkeypatch, t
         stale = root / "work" / "fidopt-runs" / "m__zero__Reg" / "d1"  # what a run interrupted after d1 kept
         stale.mkdir(parents=True)
         (stale / "cost.json").write_text("{}")
-        sitk.WriteImage(constant(fixed, (9.0, 0.0, 0.0)), str(stale / "DVF.nii.gz"))
+        sitk.WriteImage(constant(fixed, (9.0, 0.0, 0.0)), str(stale / "DVF.mha"))
         with monkeypatch.context() as patched:  # refused before "no registration" is scored for it
             patched.setattr(run, "refusal", lambda method, dataset: "its images are 2D")
             patched.setattr(cli, "on_development", lambda *given: pytest.fail("the cases were prepared first"))
@@ -629,7 +629,7 @@ def test_a_run_with_no_result_on_any_case_asked_for_records_nothing(tmp_path):
 def test_a_command_that_leaves_a_case_failed_writes_the_rows_and_exits_with_an_error(tmp_path, monkeypatch):
     with faked(tmp_path) as ran:
         run.of(None).produce = lambda method, case, work, *rest: ran.append(case.name) or (
-            {"error": "out of memory"} if case.name == "b" else (work / "DVF.nii.gz").touch() or {}, None)
+            {"error": "out of memory"} if case.name == "b" else (work / "DVF.mha").touch() or {}, None)
         run.of(None).evaluate = lambda dataset, outputs, gpu: ({case: {"tre": 1.0} for case in outputs}, "")
         path, lost = run.run("m", "X", ["a", "b"], "cpu", "box", 1.0)
         assert lost == "1 of 2 cases failed: b" and ["error" in row for row in json.loads(path.read_text())] == [False, True]
@@ -1122,8 +1122,7 @@ def test_a_registration_app_holds_its_pair_whole_and_impact_regs_own_presets_run
     assert app.command("/apps/us/Presets/X", [volume] * 2, True)[-1] == app.command("me/us/Presets:X", [volume] * 2, True)[-1] == "whole"
     for name in ("us/Presets:X", "us/Presets@1f:X#p"):
         for image in (volume, slide):
-            assert app.command(name, [image] * 2, True)[1::7] == ["register", "--out-of-core"]
-            assert app.command(name, [image] * 2, True)[-1] == "sampled"
+            assert app.command(name, [image] * 2, True)[-4:] == ["--out-of-core", "sampled", "--output-format", "mha"]
     for images, two in (([slide] * 2, True), ([volume], False)):  # a pair of 2D images, an image to segment
         assert app.command("me/Apps:X", images, two) == [
             f"{bin}/konfai-apps", "infer", "me/Apps:X", *(x for i in images for x in ("-i", i)), "--no-downsample"]
@@ -1154,7 +1153,7 @@ def test_an_apps_image_is_read_in_the_form_it_was_written(tmp_path):
 
 def test_an_apps_field_is_read_in_the_form_it_was_written(tmp_path):
     """A registration app's DisplacementField, a MetaImage or an OME-Zarr store, or its Transform.h5 sampled on the
-    fixed grid of a NIfTI or a store, becomes DVF.nii.gz."""
+    fixed grid of a NIfTI or a store, becomes DVF.mha."""
     fixed = sitk.GetImageFromArray(np.zeros((5, 6, 7), np.float32))
     fixed.SetSpacing((1.5, 1.0, 2.0))
     fixed.SetOrigin((1.0, -2.0, 3.0))
@@ -1176,7 +1175,7 @@ def test_an_apps_field_is_read_in_the_form_it_was_written(tmp_path):
             expected = sitk.TransformToDisplacementField(expected, sitk.sitkVectorFloat64, *_grid(fixed))
         out = _app_run(folder, lambda out: ["registration", given, given, out, "ct", "ct"],
                        {} if expected is not field else {f"Prediction/Dataset/P000/DisplacementField{form}": field})
-        dvf = sitk.ReadImage(str(out / "DVF.nii.gz"))
+        dvf = sitk.ReadImage(str(out / "DVF.mha"))
         assert np.allclose(sum(_grid(dvf), ()), sum(_grid(fixed), ())), name
         assert np.allclose(sitk.GetArrayFromImage(dvf), sitk.GetArrayFromImage(expected), atol=1e-6), name
 
@@ -1461,7 +1460,7 @@ def test_a_download_stopped_before_its_end_gives_no_case(monkeypatch, tmp_path):
 
 def test_a_killed_run_is_not_said_to_be_out_of_time(tmp_path):
     log = tmp_path / "log"
-    why = lambda code: run._failed({}, code, log, 0.2, "field", "DVF.nii.gz")[0]["error"]  # noqa: E731
+    why = lambda code: run._failed({}, code, log, 0.2, "field", "DVF.mha")[0]["error"]  # noqa: E731
     assert why(run.measure(["sleep", "5"], {}, log, 0.2)[0]).startswith("no field after")
     assert why(run.measure(["sh", "-c", "kill -9 $$"], {}, log, 5)[0]).startswith("killed, most likely for lack of memory")
     (tmp_path / "konfai-apps").write_text("#!/bin/sh\nkill -9 $$\n")  # killed under the runner, which says it as a shell does
@@ -1474,6 +1473,12 @@ def test_a_killed_run_is_not_said_to_be_out_of_time(tmp_path):
     assert runs() == "out of GPU memory: it needs 40 GiB"
     (tmp_path / "konfai-apps").write_text("#!/bin/sh\necho 'the server is busy'\nexit 75\n")  # the code alone says nothing
     assert published.broken({"error": runs()})
+    (tmp_path / "konfai-apps").write_text("#!/bin/sh\necho 'numpy._core._exceptions._ArrayMemoryError: Unable to allocate 144. GiB'\nexit 1\n")
+    assert runs().startswith("out of RAM: its processes held 0.0 GiB of the machine's ") and runs().endswith("Unable to allocate 144. GiB")
+    kills = iter([14, 15])  # what Linux counts before and after the run
+    with mock.patch.object(run, "memory_kills", lambda: next(kills)):
+        code = run.measure(["sh", "-c", "kill -9 $$"], {}, log, 5)[0]
+    assert why(code).startswith(published.NO_RAM) and not published.broken({"error": why(code)})
     log.write_text("ValueError: the app's own\n[ImpactReg] the preset 'X' failed (exit 1); its own error is printed above.\n→\tIts logs are kept in /gone\n")
     assert why(1) == "ValueError: the app's own"  # not what impact-reg-konfai says after it
 
@@ -2285,7 +2290,7 @@ def scored_twice(case: Case, field: sitk.Image, folder: Path) -> tuple[dict, dic
     """KonfAI's row for ``field`` on a large case, and score.py's numbers on the same level and points: the labels at
     the case's label level through the field as ITK reads it there, the landmarks at full resolution, the regularity
     on the field's own grid."""
-    path = folder / "field.nii.gz"
+    path = folder / "field.mha"
     sitk.WriteImage(field, str(path))
     row = evaluation.evaluate_registration(case.dataset, {case: path})[0][case.name]
     truth, moving = (large.read(p, large.labels_level(case)) for p in case.labels)
@@ -2335,18 +2340,29 @@ def test_a_large_case_is_scored_like_score_py_at_its_levels(monkeypatch, tmp_pat
         assert all(abs(row[k] - expected[k]) < t for k, t in tolerance.items() if k in expected), {k: (row.get(k), expected[k]) for k in expected if k in tolerance}
 
 
-def test_a_method_is_given_the_levels_it_can_hold(monkeypatch, tmp_path):
-    """A method gets each image and its mask at the finest level within its memory, as NIfTI."""
+def test_a_method_is_given_a_large_pair_at_full_resolution(monkeypatch, tmp_path):
+    """The stores themselves, as on any other dataset; the field it returns on their grid is scored like score.py."""
     with large_corpus(monkeypatch, tmp_path) as folder:
-        case = Case("x", "a", Path(folder) / "a")
-        for name in ("fixed", "moving", "fixed_mask"):
-            large.write(da.zeros((61, 52, 43), np.uint8, chunks=16), case.folder / f"{name}.ome.zarr", (1.0, 1.1, 1.2), (0.0, 0.0, 0.0), labels="mask" in name)
-        monkeypatch.setattr(large, "MAX_VOXELS", 20000)
-        given = large.inputs(case, Path(folder) / "inputs", {})
-        assert given[1:] == [f"{folder}/inputs/moving.nii.gz", f"{folder}/inputs/fixed_mask.nii.gz", ""]
-        assert [sitk.ReadImage(p).GetSize() for p in given[:3]] == [(22, 26, 31)] * 3  # level 1, 17732 voxels; level 0, 136396
-        monkeypatch.setattr(large, "MAX_VOXELS", 2**24)
-        assert sitk.ReadImage(large.inputs(case, Path(folder) / "inputs", {"max_side": 30})[0]).GetSize() == (11, 13, 16)  # NiftyReg's kind of limit
+        case, _, _ = pair_3d(folder)
+        whole, given = large.read(case.fixed), []
+        field = sitk.GetImageFromArray((gaussian_filter(np.random.default_rng(3).standard_normal((*whole.GetSize()[::-1], 3)), (5, 5, 5, 0)) * 30).astype(np.float32), isVector=True)
+        field.CopyInformation(whole)
+
+        def launch(method, inputs, work, *rest):
+            given.extend(inputs)
+            sitk.WriteImage(field, str(work / "DVF.mha"))
+            return 0, {"seconds": 1.0}, work / "log"
+        monkeypatch.setattr(run, "_launch", launch)
+        (folder / "work").mkdir()
+        cost, at = run.register("m", case, folder / "work", "cpu", 1)
+        assert given[:2] == [str(case.fixed), str(case.moving)] and at.GetSize() == whole.GetSize() and "error" not in cost
+        row, expected = scored_twice(case, field, folder)
+        for key, tolerance in {"dice": 1e-6, "hd95": 1e-3, "tre": 1e-5, "sdlogj": 1e-6, "sdlogj_body": 1e-4, "folds": 1e-9, "folds_body": 1e-9}.items():
+            assert abs(row[key] - expected[key]) < tolerance, key
+        field[3, 4, 5] = (float("inf"), 0.0, 0.0)
+        assert run.register("m", case, folder / "work", "cpu", 1)[0]["error"] == "the field holds non-finite values"
+        os.truncate(folder / "work" / "DVF.mha", 1000)
+        assert "error" in run.register("m", case, folder / "work", "cpu", 1)[0]
 
 
 def test_a_method_is_admitted_by_its_license_alone(monkeypatch, tmp_path):

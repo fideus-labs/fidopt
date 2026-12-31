@@ -81,7 +81,7 @@ PARTS = ("truth",)  # the parts of a page an address can name: #/dataset/NAME/tr
 # What no page, the API nor this file reads, left out of the data: of a dataset's descriptor (its family stays: FidLab
 # reads it), of an app's facts or a preset's.
 UNREAD = {"descriptor": {"source", "draw", "shared_subjects", "large", "warp", "development_source"},
-          "app": {"monomodal", "rigid", "max_side", "datasets", "box", "channels", "tuned"}}
+          "app": {"monomodal", "rigid", "datasets", "box", "channels", "tuned"}}
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
 const fs = require("fs"), vm = require("vm"), {data, routes} = JSON.parse(fs.readFileSync(0, "utf8"));

@@ -42,8 +42,8 @@ SEVERITIES = ("minor", "moderate", "major", "critical")
 NUMBERS = ("dice", "sdice", "dice_first", "dice_auc", "sdice_auc", "hd95", "tre", "sdlogj", "mae", "psnr", "ssim", "rtre", "seg_dice", "seg_hd95", "folds",
            "seconds", "ram_mb", "vram_mb")
 TEXTS = ("error", "date", "built", "truth")
-#: How the error of a case the GPU could not hold begins: the method's own limit, the one failure a published line holds
-TOO_LARGE = "out of GPU memory"
+#: How the error of a case the machine could not hold begins: the method's own limit, the one failure a published line holds
+LIMITS = TOO_LARGE, NO_RAM = "out of GPU memory", "out of RAM"
 #: {(machine, method, dataset, case): row}, a prompted method's dataset named ``<dataset>.<protocol>`` (``board``)
 Rows = dict[tuple[str, str, str, str], dict]
 
@@ -54,8 +54,8 @@ def named(dataset: str, protocol: str | None) -> str:
 
 
 def broken(row: dict) -> bool:
-    """Whether a row's failure says nothing of the method: any but a case its GPU could not hold."""
-    return "error" in row and not row["error"].startswith(TOO_LARGE)
+    """Whether a row's failure says nothing of the method: any but a case its machine could not hold."""
+    return "error" in row and not row["error"].startswith(LIMITS)
 
 
 def board(name: str) -> tuple[str, str | None]:

@@ -226,7 +226,7 @@ function bestOf(lines, keys) {  // a measure fidopt does not rank (folds, time, 
 const isBest = (top, k, l) => top[k] !== undefined && formatted(k, l[k]) === top[k];
 
 // A dataset's results: grouped by what the numbers say, no registration under them; apart, the results run with a
-// challenge's settings, and folded, those that are not ranked (pairs still missing). A line that failed everywhere is not on the site, unless its cases do not fit the GPU (site.py). An older
+// challenge's settings, and folded, those that are not ranked (pairs still missing). A line that failed everywhere is not on the site, unless its cases do not fit the machine (site.py). An older
 // run of a method, once a later one is ranked, is not shown: a board says where a method stands, not where it stood.
 function resultsTable(name, lines = SETS[name].board) {
   const set = SETS[name], main = mainMetric(name), skipped = set.unranked || [], reg = set.task === "registration", word = NOUN[set.task];
