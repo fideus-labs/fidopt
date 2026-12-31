@@ -747,6 +747,22 @@ def test_an_app_runs_in_the_browser_by_its_graph_or_the_element_its_app_json_nam
     assert site.edged({app: {"app": f"me/Apps:{app}"} for app in ("Graph", "Element", "Neither")}) == ["me/Apps:Element", "me/Apps:Graph"]
 
 
+def test_the_catalog_takes_the_tasks_in_turn(drawn_data):
+    """Every task on the first row of the methods, though a registration is ranked on far more datasets; one task, or a
+    list by name, keeps its plain order. The line of a picture takes the color of its task."""
+    content = json.loads(drawn_data)
+    content["methods"] = {name: {**METHOD, "title": name, "task": task, "presets": {}}
+                          for name, task in (("a", "registration"), ("b", "registration"), ("c", "segmentation"), ("d", "synthesis"), ("e", "segmentation"))}
+    content["known"] = {name: {"app": name, "runs": [name]} for name in content["methods"]}
+    content["previews"] = dict.fromkeys(content["methods"], False)
+    del content["methods"]["a"]["task"]  # a registration, as everywhere it is not said
+    text = json.dumps(content)
+    order = lambda place: re.findall(r'data-method="(\w)"', site.drawn(text, [place])[place])
+    assert order("methods") == ["a", "c", "d", "b", "e"]
+    assert order("methods/all+all+all+all+all+all+name") == ["a", "b", "c", "d", "e"] and order("methods/segmentation") == ["c", "e"]
+    assert '<div class="scene" data-task="segmentation">' in site.drawn(text, ["methods"])["methods"]
+
+
 def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsys):
     """A method's picture is its app's own, <app>/preview.webp in the app's repository: written beside the datasets'
     thumbnails, shown on the method's card and, on its page, beside the command that runs it. A method whose app carries

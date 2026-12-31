@@ -691,15 +691,15 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 .copyable .copy { position: absolute; top: 9px; right: 9px; padding: 2px 10px; font-size: 12px; cursor: pointer; }
 /* the methods' catalog: a card a method, its picture first; the card opens the method over the page */
 .methods { display: grid; gap: 14px; }
-.method { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--lift); overflow: hidden;
+.method { content-visibility: auto; contain-intrinsic-height: auto 420px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--lift); overflow: hidden;
   display: flex; flex-direction: column; min-width: 0; }
 .method > div:last-child { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; }
 .method .scene { min-height: 0; height: 232px; padding: 18px; border-bottom: 1px solid var(--line); }
 .method .scene img { max-height: 196px; }
 .method h3 { font: 640 19px/1.25 var(--display); font-stretch: 106%; letter-spacing: -0.01em; }
 .method p { color: var(--muted); font-size: 14px; }
-.method footer { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
-.method footer span + span { text-align: right; overflow-wrap: anywhere; }
+.method footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.method footer span { white-space: nowrap; }
 .method footer a { position: relative; z-index: 1; }
 /* a method's run box, first on its page: the picture its app carries, under a line the reader moves, and beside it the
    configuration and the way to run it, chosen with chips */
@@ -723,14 +723,22 @@ button.link { width: fit-content; padding: 0; border: 0; background: none; color
 .run .how { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 28px 30px; }
 .run pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 76px; min-height: 92px; }
 .run pre span { white-space: nowrap; }  /* an option stays with its value */
-.scene { --x: 56%; display: grid; place-items: center; padding: 28px; min-height: 320px; background: var(--scope);
-  background-image: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--blue) 16%, transparent), transparent 70%); }
+@property --x { syntax: "<percentage>"; inherits: true; initial-value: 56%; }
+.scene { --tint: var(--orange); --beam: var(--spark); display: grid; place-items: center; padding: 28px; min-height: 320px; background: var(--scope);
+  background-image: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--tint) 20%, transparent), transparent 70%); }
+/* the color of a task, KonfAI's own for it */
+.scene[data-task=registration] { --tint: #8b7cf6; --beam: #c4bbff; }
+.scene[data-task=segmentation] { --tint: #38b3cc; --beam: #8fe2f2; }
+.scene[data-task=synthesis] { --tint: #ee7f72; --beam: #ffb4aa; }
 .scene span { position: relative; display: inline-grid; }
 .scene img { grid-area: 1 / 1; display: block; max-width: 100%; max-height: 440px; }
 .scene img + img { clip-path: inset(0 0 0 var(--x)); }  /* past the line: what the result was made from */
 .scene:not(.both) img + img { filter: grayscale(1) brightness(0.5); }
 .scene span::after { content: ""; position: absolute; inset: -14px auto -14px var(--x); width: 2px; margin-left: -1px; border-radius: 2px; pointer-events: none;
-  background: var(--spark); box-shadow: 0 0 22px 3px color-mix(in srgb, var(--orange) 55%, transparent); }
+  background: var(--beam); box-shadow: 0 0 22px 3px color-mix(in srgb, var(--tint) 55%, transparent); }
+/* the line passes by itself, until the reader moves it: on a card, as long as the pointer is over it */
+@media (prefers-reduced-motion: no-preference) { .scene:not(.method *) span:not([style]), .method:not(:hover, :focus-within) .scene span { animation: pass 9s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; } }
+@keyframes pass { 0%, 6% { --x: 0%; } 86%, 100% { --x: 100%; } }
 .scene input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
 .scene span:has(input:focus-visible)::after { outline: 2px solid var(--accent); outline-offset: 2px; }
 .scene b { position: absolute; bottom: 6px; left: 6px; padding: 2px 9px; border-radius: 999px; pointer-events: none; font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.08em;
