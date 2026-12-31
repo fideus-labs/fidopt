@@ -97,7 +97,7 @@ def test_what_a_correction_changes_is_said_structure_by_structure(hub, monkeypat
         corrections.compare(f"{OPEN}/discussions/99")
     (sent / "correction.json").write_text(json.dumps({"dataset": "Set", "case": "c1", "what": "labels", "note": "", "files": ["labels.zip"]}))
     assert corrections.compare(f"{OPEN}/discussions/3")[1:] == ["  to look at: labels.zip"]
-    for dataset, case in (("Set", "../../Other/test/c"), ("Set", "/elsewhere"), ("Set", "//elsewhere"), ("../Other", "c1")):  # out of the dataset it names
+    for dataset, case in (("Set", "../../Other/test/c"), ("Set", "/elsewhere"), ("Set", "//elsewhere"), ("Set", "..\\..\\Other\\test\\c"), ("Set", "C:c"), ("../Other", "c1")):  # out of the dataset it names
         (sent / "correction.json").write_text(json.dumps({"dataset": dataset, "case": case, "what": "labels", "files": ["labels.nii.gz"]}))
         for read in (corrections.compare, corrections.accept):
             with pytest.raises(SystemExit, match="is not the name of a case"):
