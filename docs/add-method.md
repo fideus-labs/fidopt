@@ -85,8 +85,8 @@ its `<b>`, `<i>`, `<cite>`, `<code>`, `<br>` and https links.
 ```json
 {
   "display_name": "My method",
-  "short_description": "One sentence on what runs.",
-  "description": "What it does, what it was trained on.<br><br><b>How to cite:</b><br><cite>...</cite>",
+  "short_description": "Aligns two brain MRs, with My method.",
+  "description": "What it does.<br><br><b>How it works.</b> ...<br><br><b>Before you run it.</b> ...<br><br><b>What you get.</b> ...<br><br><b>How to cite:</b><br><cite>...</cite>",
   "license": "MIT",
   "task": "registration",
   "trained_on": [],
@@ -98,6 +98,20 @@ its `<b>`, `<i>`, `<cite>`, `<code>`, `<br>` and https links.
   "paper": "Author et al., Venue 2025"
 }
 ```
+
+Every method's texts follow one format, for a reader who does not know the method. The short description is one sentence
+that begins with what it does (Aligns, Outlines, Turns). The description has five parts, in this order, each of a few
+short sentences:
+
+1. what it does, on which images, and whose method it is;
+2. **How it works.** the steps in plain words, and what its weights learned from;
+3. **Before you run it.** what the images must be, the settings to choose, the memory or the GPU it needs, what its license
+   forbids, and when its result is wrong or empty;
+4. **What you get.** the output, on which grid, with the number of each structure when there are few;
+5. **How to cite:** the publications.
+
+What only a developer needs (checksums, the steps' parameters, the comparison with the authors' code) goes in the app's
+`REPORT.md`.
 
 Most apps need no more than these, beside what every KonfAI app says (`description`, `tta`, `mc_dropout`, `models`,
 `inputs`, `outputs`): the `wrap-method` skill's templates hold a whole file for each task. `training_license` is the license of the data the method learned from, `NONE` when

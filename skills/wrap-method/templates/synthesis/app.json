@@ -1,7 +1,7 @@
 {
     "display_name": "<Method>",
-    "short_description": "<What runs, at which pin, with which settings: one sentence; from which modality to which.>",
-    "description": "<The short description, then:> <Source and target modalities, the anatomy the method was trained for.> <Mask: used how, or ignored.> <What is fetched on first use and checked how.> Output: the synthetic <target modality> on the input's grid, in <its units: Hounsfield units>.<br><br><b>How to cite:</b><br><cite><Authors>, <i><Title></i>, <Venue Year>.</cite>",
+    "short_description": "<One sentence that begins with what it does: Turns <source> into <target>, with <Method>.>",
+    "description": "<The short description again, in one or two sentences, and whose method it is.><br><br><b>How it works.</b> <The steps in plain words; what the weights learned from.><br><br><b>Before you run it.</b> <Source modality, anatomy and unit of the image.> <Mask: used how, or ignored.> <Memory; what its license forbids.><br><br><b>What you get.</b> The synthetic image on your image's grid, in <unit>.<br><br><b>How to cite:</b><br><cite><Authors>, <i><Title></i>, <Venue Year>.</cite>",
     "license": "<SPDX identifiers of the authors' code and of their weights, joined by AND: MIT, Apache-2.0 AND CC-BY-4.0, ...>",
     "training_license": "<the license of the data the weights learned from, written as license is; NONE when it learned from none>",
     "task": "synthesis",
