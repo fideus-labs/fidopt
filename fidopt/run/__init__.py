@@ -162,10 +162,9 @@ def fetch(app: str) -> str:
 
 def setup() -> None:
     """The environment of the apps (runners/venv), apart from fidopt's: konfai-apps installs an app's requirements
-    there on its first run, so an app's pins never change fidopt's own packages. torch at the version the apps are built
-    for (TORCH), whatever fidopt's own, from PyPI
-    (its CUDA build) on a machine with an NVIDIA GPU and PyTorch's CPU index elsewhere (TORCH_INDEX names another), with
-    the torchvision built for it; KonfAI and konfai-apps at fidopt's versions. Then the sandbox the apps run in."""
+    there on its first run, so an app's pins never change fidopt's own packages. TORCH, whatever fidopt's own, from PyPI (its
+    CUDA build) on a machine with an NVIDIA GPU and PyTorch's CPU index elsewhere (TORCH_INDEX names another), with the
+    torchvision built for it; KonfAI and konfai-apps at fidopt's versions. Then the sandbox the apps run in."""
     import venv
     from importlib.metadata import version
     home = RUNNER / "venv"

@@ -42,7 +42,7 @@ five checks, in this order; a failed check ends the review as "not admitted" wit
 
    ```bash
    sandbox=$(python -c "from fidopt.run import RUNNER; print(RUNNER / 'sandbox')")
-   FIDOPT_WORK=/path/to/out FIDOPT_APPS=/path/to/apps "$sandbox" -m konfai_apps check /path/to/apps/<App>
+   FIDOPT_WORK=/path/to/out "$sandbox" -m konfai_apps check /path/to/apps/<App>
    ```
 
 Write the verdict (ranked, ranked with its license marked, or not admitted), then what each check found and where it is
