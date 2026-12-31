@@ -754,6 +754,22 @@ def test_an_app_runs_in_the_browser_by_its_graph_or_the_element_its_app_json_nam
     assert site.edged({app: {"app": f"me/Apps:{app}"} for app in ("Graph", "Element", "Neither")}) == ["me/Apps:Element", "me/Apps:Graph"]
 
 
+def test_the_catalog_takes_the_tasks_in_turn(drawn_data):
+    """Every task on the first row of the methods, though a registration is ranked on far more datasets; one task, or a
+    list by name, keeps its plain order. The line of a picture takes the color of its task."""
+    content = json.loads(drawn_data)
+    content["methods"] = {name: {**METHOD, "title": name, "task": task, "presets": {}}
+                          for name, task in (("a", "registration"), ("b", "registration"), ("c", "segmentation"), ("d", "synthesis"), ("e", "segmentation"))}
+    content["known"] = {name: {"app": name, "runs": [name]} for name in content["methods"]}
+    content["previews"] = dict.fromkeys(content["methods"], False)
+    del content["methods"]["a"]["task"]  # a registration, as everywhere it is not said
+    text = json.dumps(content)
+    order = lambda place: re.findall(r'data-method="(\w)"', site.drawn(text, [place])[place])
+    assert order("methods") == ["a", "c", "d", "b", "e"]
+    assert order("methods/all+all+all+all+all+all+name") == ["a", "b", "c", "d", "e"] and order("methods/segmentation") == ["c", "e"]
+    assert '<div class="scene" data-task="segmentation">' in site.drawn(text, ["methods"])["methods"]
+
+
 def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsys):
     """A method's picture is its app's own, <app>/preview.webp in the app's repository: written beside the datasets'
     thumbnails, shown on the method's card and, on its page, beside the command that runs it. A method whose app carries
@@ -897,7 +913,7 @@ def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
 
 def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     sample_hub(monkeypatch, tmp_path)
-    hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "javascript:alert(1)", "version": "1", "paper": "", "license": "MIT", "original": {"memory": "3 GB, <b>10 GB</b> with theirs.", "result": "The same labels."},
+    hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "javascript:alert(1)", "version": "1", "paper": "Someone (doi:10.1002/(SICI)1097<1::A&B>3;2-2), arXiv:2612.48856v1, 10.5555/a, https://doi.org/10.5555/b%23c, arXiv:hep-th/9901001v3.", "license": "MIT", "original": {"memory": "3 GB, <b>10 GB</b> with theirs.", "result": "The same labels."},
                                                         "trained_on": [], "presets": {"a": {}, "b": {"trained_on": ["Seg"]}},
                                                         "related": [{"title": "Before <two>", "url": "https://doi.org/1", "note": "the network it starts from"}, {"title": "Odd", "url": "javascript:alert(1)"}]}})
     pages = site.drawn(json.dumps(site.data()), ["method/me--Apps--Reg", "method/me--Apps--Seg", "method/me--Apps--Two"])
@@ -907,6 +923,8 @@ def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     assert 'href="javascript:' not in two  # a source that is not a web address is no link
     assert '<dt>Related publications</dt><dd><a href="https://doi.org/1" rel="noopener">Before &lt;two&gt;</a>: the network it starts from<br>Odd</dd>' in two
     assert "Related publications" not in pages["method/me--Apps--Reg"]
+    assert 'href="https://doi.org/10.1002/(SICI)1097%3C1%3A%3AA%26B%3E3%3B2-2" rel="noopener">doi:10.1002/(SICI)1097&lt;1::A&amp;B&gt;3;2-2</a>), <a href="https://arxiv.org/abs/2612.48856v1"' in two
+    assert '<a href="https://doi.org/10.5555/a" rel="noopener">10.5555/a</a>, <a href="https://doi.org/10.5555/b%23c" rel="noopener">https://doi.org/10.5555/b%23c</a>, <a href="https://arxiv.org/abs/hep-th/9901001v3" rel="noopener">arXiv:hep-th/9901001v3</a>.' in two
     assert "<dd>The same labels.<br>3 GB, &lt;b&gt;10 GB&lt;/b&gt; with theirs.</dd>" in two and "authors' own tool" not in pages["method/me--Apps--Reg"].replace("&#39;", "'")
     assert "no test case of the corpus" in two and "b: saw" in two and "a: " not in two and "not declared" not in two
 
