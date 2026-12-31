@@ -140,7 +140,7 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
     left_out |= {"rtre"} if "tre" in left_out else set()
     counted = {c: zero.get(c, {}) if c in failed else rows[c] for c in cases if c in rows}
     scored = [r for r in counted.values() if r.keys() & set(MAIN)]
-    for metric in (METRICS.keys() | SHOWN) - left_out:
+    for metric in sorted((METRICS.keys() | SHOWN) - left_out):  # the same order at each call
         if metric in METRICS and any(metric not in r for r in scored):  # measured on a part of the cases: not the line's mean
             continue
         by_case = {c: r.get(metric) for c, r in counted.items()}
@@ -282,6 +282,18 @@ def parity(dataset: str, tolerance: float = 1e-4) -> bool:
     return passed
 
 
+def marked(key: tuple[str, str], value: dict) -> dict:
+    """A line with its ``restriction``, ranked or not: its method's (corpus.restriction), or that nothing says its license, its
+    app.json not read. None for the zero field and for a result scored from elsewhere."""
+    from ..run import described, method_info
+    method = key[0].split(" ")[0]  # the app behind a line of settings (run.settings)
+    if described(method):
+        why = restriction(method_info(method))
+    else:
+        why = None if method == "identity" or key[1] == "submitted" else "its license is not known here: its app.json could not be read"
+    return {**value, "restriction": why} if why else value
+
+
 def board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, str], dict]]:
     """The dataset's lines, ranked. A line whose settings were chosen for the task (``tuned`` in the app.json,
     the method's or the preset's) is never compared with lines run on defaults: it follows them, unranked. A method
@@ -293,11 +305,8 @@ def board(dataset: str, protocol: str | None = None) -> list[tuple[tuple[str, st
     lines = {key: line(dataset, key[0], rows, protocol=protocol) for key, rows in load(dataset, protocol=protocol).items()}
     lines = {key: value for key, value in lines.items()
              if (key[0] != "identity" and not described(key[0])) or applies(key[0], dataset)}
-    def licensed(key, value):  # every line of a method whose license is not open says which, ranked or not
-        why = restriction(method_info(key[0])) if described(key[0]) else None
-        return {**value, "restriction": why} if why else value
-    tuned = {key: {**licensed(key, value), "tuned": True} for key, value in lines.items() if described(key[0]) and method_info(key[0]).get("tuned")}
-    rest = {k: licensed(k, v) for k, v in lines.items() if k not in tuned}
+    tuned = {key: {**marked(key, value), "tuned": True} for key, value in lines.items() if described(key[0]) and method_info(key[0]).get("tuned")}
+    rest = {k: marked(k, v) for k, v in lines.items() if k not in tuned}
     return (ranked(rest, descriptor(dataset).get("unranked", ()), task(descriptor(dataset)) == "synthesis")
             + [(k, public(v)) for k, v in sorted(tuned.items())])
 
@@ -317,7 +326,7 @@ def development_board(dataset: str, protocol: str | None = None) -> list[tuple[t
     lines = {}
     for key, rows in load(dataset, cases, protocol).items():
         app = key[0].split(" ")[0]  # the app behind a line of settings (run.settings)
-        lines[key] = line(dataset, app, rows, cases, protocol)
+        lines[key] = marked(key, line(dataset, app, rows, cases, protocol))
         if key[1] != "submitted" and (now := configured(app).get("apps")) and any(r.get("apps") != now for r in rows.values()):  # its folder (FIDOPT_APPS) changed since
             lines[key]["changed"] = True
     return ranked(lines, descriptor(dataset).get("unranked", ()), task(descriptor(dataset)) == "synthesis")
@@ -386,7 +395,7 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
         if v.get("coverage", [0, 0])[0] < v.get("coverage", [0, 0])[1]:
             print(f"  {method}: scored on the {v['coverage'][0]} of {v['coverage'][1]} structures it writes (--structures: one by one)")
         if v.get("restriction"):
-            print(f"  {method}: its license, or that of the data it learned from, is not an open one: {v['restriction']}")
+            print(f"  {method}: not open to every use: {v['restriction']}")
         if v.get("changed"):
             print(f"  {method}: its app is not the one these rows are of: run it again")
     if any(v.get("below_zero") for _, v in lines):
@@ -415,17 +424,20 @@ def entered(name: str, research: bool = False) -> list[str]:
 
 
 def track(name: str, research: bool = False) -> list[tuple[str, dict]]:
-    """[(method, {rank, ranks: {dataset: place}})]: the methods ranked on every entered dataset of the track first, by
-    their mean place over them (equal lines share the higher place), as the site computes it; then the others."""
-    datasets = entered(name, research)
+    """[(method, {rank, ranks: {dataset: place}, restriction})]: the methods ranked on every entered dataset of the track first,
+    by their mean place over them (equal lines share the higher place), as the site computes it; then the others, those
+    ranked on the most datasets first, then by their mean place on those."""
+    datasets, restricted = entered(name, research), {}
     ranks: dict[str, dict[str, float]] = {}
     for dataset in datasets:
-        places = [(method, v["rank"]) for (method, _), v in board(dataset) if "rank" in v]
+        lines = [(method, v) for (method, _), v in board(dataset) if "rank" in v]
+        restricted |= {method: {"restriction": v["restriction"]} for method, v in lines if "restriction" in v}
+        places = [(method, v["rank"]) for method, v in lines]
         for method, rank in places:
             ranks.setdefault(method, {})[dataset] = 1 + sum(other < rank - 1e-9 for _, other in places)
-    lines = [(m, {"ranks": r, **({"rank": float(np.mean(list(r.values())))} if len(r) == len(datasets) else {})})
+    lines = [(m, {"ranks": r, **restricted.get(m, {}), **({"rank": float(np.mean(list(r.values())))} if len(r) == len(datasets) else {})})
              for m, r in ranks.items()]
-    return sorted(lines, key=lambda item: (item[1].get("rank", float("inf")), -len(item[1]["ranks"]), item[0]))
+    return sorted(lines, key=lambda item: (item[1].get("rank", float("inf")), -len(item[1]["ranks"]), np.mean(list(item[1]["ranks"].values())), item[0]))
 
 
 def show_track(name: str, research: bool = False) -> None:
@@ -437,6 +449,9 @@ def show_track(name: str, research: bool = False) -> None:
     for method, v in lines:
         print(f"{method:{w}s}" + (f"{v['rank']:6.2f}" if "rank" in v else f"{'':>6s}")
               + "".join(f"{v['ranks'][d]:16.1f}" if d in v["ranks"] else f"{'-':>16s}" for d in datasets))
+    for method, v in lines:
+        if "restriction" in v:
+            print(f"  {method}: {v['restriction']}")
     if apart := [d for d in info["datasets"] if d not in datasets]:
         print(f"  shown, ranked on the research board only (license): {', '.join(apart)}")
     if research and (restricted := [d for d in datasets if not admitted(d)]):

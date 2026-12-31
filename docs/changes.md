@@ -12,6 +12,13 @@ once more. On macOS and Windows, name the apps' Python with `FIDOPT_APP_PYTHON`.
 refuses weights in a format that can run code, known by its name (`.pt`, `.pth`, `.pkl`...), in the app and in those it
 needs, and an app or a file of another repository (`needs`, `model_files`) named without its commit.
 
+**A file cut short is refused.** A NIfTI whose end is missing was read with zeros in its place, in a result to score as in
+a dataset to build.
+
+**A license is said everywhere.** `fidopt table --track`, `fidopt table --dev` and `fidopt catalog` name the restriction of a
+method that is not open to every use, as the site does. `datasets`, `catalog` and `table` exit 1 when a repository could
+not be read: what they print is then not whole.
+
 ## 0.1.2
 
 **Upgrade: `pip install -U fidopt`**. Nothing you wrote changes.

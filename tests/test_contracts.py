@@ -1625,8 +1625,8 @@ def test_the_catalog_is_the_datasets_the_methods_and_the_corpus_built_here(monke
     every = catalog()
     assert [d["name"] for d in every["datasets"]] == ["RegClosed", "RegOpen", "Seg", "Syn"]
     assert {m["name"]: m["task"] for m in every["methods"]} == {"me/Apps:Reg": "registration", "me/Apps:Seg": "segmentation", "me/Apps:Syn": "synthesis"}
-    assert every["methods"][0] == {"name": "me/Apps:Reg", "task": "registration", "title": "A registration", "summary": "Made up.",
-                                   "license": "MIT", "version": "1.0", "device": "cpu", "modalities": None}
+    assert every["methods"][0] == {"name": "me/Apps:Reg", "task": "registration", "title": "A registration", "summary": "Made up.", "restriction": None,
+                                   "license": "MIT", "training_license": None, "version": "1.0", "device": "cpu", "modalities": None}
     assert every["corpus"] == {"path": str(tmp_path / "corpus"), "datasets_present": ["Seg"]}
     of_task = catalog("--task", "synthesis")
     assert [d["name"] for d in of_task["datasets"]] == ["Syn"] and [m["name"] for m in of_task["methods"]] == ["me/Apps:Syn"]
@@ -1634,6 +1634,9 @@ def test_the_catalog_is_the_datasets_the_methods_and_the_corpus_built_here(monke
     assert one["dataset"]["cases"] == ["c1", "c2"] and one["dataset"]["task"] == "segmentation" and one["methods"] == ["me/Apps:Seg"]
     monkeypatch.delenv("FIDOPT_DATA")
     assert catalog("Seg")["corpus"] == {"path": None, "datasets_present": []}
+    monkeypatch.setattr(run, "UNREAD", {"me/Apps"})  # printed all the same, and never passed for whole
+    with pytest.raises(SystemExit, match="1"):
+        catalog()
 
 
 def test_the_ranking_is_the_mean_rank_over_the_shared_metrics():
@@ -1759,12 +1762,16 @@ def test_a_value_a_note_says_is_no_result_is_none_with_the_challenges_measures_e
 
 
 def test_a_track_ranks_by_the_mean_place_as_the_site_does(monkeypatch):
-    boards = {"d1": [(("A", "x"), {"rank": 1.0}), (("B", "x"), {"rank": 2.0}), (("C", "x"), {"rank": 3.0})],
+    boards = {"d1": [(("A", "x"), {"rank": 1.0}), (("B", "x"), {"rank": 2.0, "restriction": "GPL 3.0"}), (("C", "x"), {"rank": 3.0}), (("D", "x"), {"rank": 4.0})],
               "d2": [(("A", "x"), {"rank": 7 / 3}), (("B", "x"), {"rank": 5 / 3}), (("C", "x"), {"rank": 2.0})]}
     monkeypatch.setattr(tables, "board", lambda dataset, protocol=None: [] if protocol else boards[dataset])
     monkeypatch.setattr(tables, "entered", lambda name, research=False: ["d1", "d2"])
     order = tables.track("t")
-    assert [(m, v["rank"]) for m, v in order] == [("B", 1.5), ("A", 2.0), ("C", 2.5)]
+    assert [(m, v.get("rank")) for m, v in order] == [("B", 1.5), ("A", 2.0), ("C", 2.5), ("D", None)]
+    assert order[0][1]["restriction"] == "GPL 3.0" and "restriction" not in order[1][1]
+    boards["d2"] = [(("E", "x"), {"rank": 1.0}), (("D", "x"), {"rank": 2.0})]  # none on both but D: then the lower mean place, whatever the names
+    boards["d1"] = [(("Z", "x"), {"rank": 1.0}), (("A", "x"), {"rank": 2.0}), (("C", "x"), {"rank": 3.0})]
+    assert [m for m, _ in tables.track("t")] == ["E", "Z", "A", "D", "C"]
 
 
 def test_lint_finds_what_a_dataset_a_method_or_a_note_lacks(monkeypatch, tmp_path):
@@ -2561,6 +2568,62 @@ def test_a_result_image_is_the_field_as_konfai_writes_one_and_a_map_with_its_row
     assert not (root / "out/box/s/Pairs/a__b").exists()  # a store half written is no image: the case is run again
 
 
+def test_a_provider_s_file_is_never_built_wrong_in_silence(monkeypatch, tmp_path, capsys):
+    """A file cut short, a landmark missing from one file alone, a 4D image: refused, the case left out. A mask its header
+    turns the other way, an empty one, a NaN, a 2D image in a 3D dataset: said. And a case is recorded when it is built, not when another is."""
+    layout = {"image": "i.nii.gz", "mask": "m.nii.gz", "labels": "l.nii.gz"}
+    info = {"cases": ["a", "b"], "task": "segmentation", "modalities": ["ct"], "truth": {"labels": {"1": "liver"}}, "source": {"layout": layout}}
+    hub(monkeypatch, tmp_path, {"Seg": info})
+    monkeypatch.setattr(build, "writable", lambda dataset: tmp_path / "datasets" / dataset)
+    monkeypatch.setenv("FIDOPT_DATA", str(tmp_path / "data"))
+    values = np.random.default_rng(0).integers(1, 1000, (10, 9, 8)).astype(np.int16)
+    part = np.zeros_like(values)
+    part[2:6, 2:7, 1:3] = 1
+
+    def given(name: str, array) -> Path:
+        for case in ("a", "b"):
+            (tmp_path / "raw" / case).mkdir(parents=True, exist_ok=True)
+            sitk.WriteImage(array if isinstance(array, sitk.Image) else sitk.GetImageFromArray(array), str(tmp_path / "raw" / case / name))
+        return tmp_path / "raw" / "a" / name
+
+    def built(names=None, record=False) -> str:
+        build.build("Seg", tmp_path / "raw", names, record)
+        return capsys.readouterr().out
+
+    image, mask = given("i.nii.gz", values), given("m.nii.gz", part)
+    given("l.nii.gz", part.astype(np.uint8))
+    assert "look:" not in built(record=True)
+    recorded = json.loads((tmp_path / "datasets" / "Seg" / "checksums.json").read_text())
+    shutil.rmtree(tmp_path / "data" / "Seg" / "test" / "b" / "mask.ome.zarr")  # damaged since
+    built(["a"], record=True)
+    assert json.loads((tmp_path / "datasets" / "Seg" / "checksums.json").read_text()) == recorded
+    turned = sitk.DICOMOrient(sitk.GetImageFromArray(part), "RPS")  # the same place, its rows the other way
+    given("m.nii.gz", turned)
+    assert "m.nii.gz is 7 off its image by its own header" in built(["a"])
+    given("m.nii.gz", part * 0)
+    assert "m.nii.gz is empty on its image" in built(["a"])
+    given("m.nii.gz", part), given("i.nii.gz", np.where(part, np.nan, 1).astype(np.float32))
+    assert "i.nii.gz holds values that are no number" in built(["a"])
+    given("i.nii.gz", sitk.GetImageFromArray(np.stack([values] * 2), isVector=False))
+    with pytest.raises(SystemExit, match="4D"):
+        built(["a"])
+    given("i.nii.gz", values)
+    whole = image.read_bytes()
+    for file, cut in ((image, whole[:len(whole) // 2]), (image, gzip.compress(gzip.decompress(whole)[:-9])), (mask, mask.read_bytes()[:-20])):
+        file.write_bytes(cut)
+        with pytest.raises(SystemExit, match="cut short"):
+            built(["a"])
+        given("i.nii.gz", values), given("m.nii.gz", part)
+    (tmp_path / "raw" / "p.csv").write_text("x,y,z\n1,1,1\nNA,NA,NA\n3,3,3\n")
+    store.write(sitk.GetImageFromArray(values), tmp_path / "grid.ome.zarr")
+    with pytest.raises(RuntimeError, match="line 3 is no point"):
+        build._landmarks(tmp_path / "raw" / "p.csv", tmp_path / "grid.ome.zarr", tmp_path / "out.csv", {"unit": "mm"})
+    layout.pop("mask"), layout.pop("labels")
+    (tmp_path / "datasets" / "Seg" / "dataset.json").write_text(json.dumps(info))
+    given("i.nii.gz", values[0])
+    assert "the image image is 2D, and the descriptor says 3D" in built(["a"])
+
+
 def test_the_research_board_ranks_every_dataset_of_a_track_the_official_one_the_admitted(monkeypatch, tmp_path):
     """Two boards: the official one on the datasets whose license admits them, the research one on every dataset."""
     sample_hub(monkeypatch, tmp_path)
@@ -2598,10 +2661,6 @@ def test_a_build_says_what_a_person_must_look_at(monkeypatch, tmp_path, capsys):
         build.build("Pairs", tmp_path / "raw", None, False)
     truth = tmp_path / "data" / "Pairs" / "test" / "c" / "truth"
     shutil.rmtree(truth), truth.mkdir()
-    values = np.zeros((10, 9, 8), np.float32)
-    values[0, 0, 0] = np.nan
-    store.write(sitk.GetImageFromArray(values), truth / "target.ome.zarr")
-    assert "target.ome.zarr holds values that are no number" in " ".join(build.doubts(truth.parent, info))
     store.write(sitk.Image(8, 9, 11, sitk.sitkFloat32), truth / "target.ome.zarr")
     assert "target.ome.zarr is not on the image's grid" in " ".join(build.doubts(truth.parent, info))
     shutil.rmtree(truth), truth.mkdir()

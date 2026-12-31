@@ -16,6 +16,12 @@ from . import __version__, corpus
 GPU = "0" if shutil.which("nvidia-smi") and os.environ.get("CUDA_VISIBLE_DEVICES") != "" else "cpu"
 
 
+def positive(text: str) -> int:
+    if text.isdigit() and int(text):
+        return int(text)
+    raise argparse.ArgumentTypeError(f"{text!r}: a whole number, 1 or more")
+
+
 def gpu_name(text: str) -> str:
     """A GPU's index, or cpu: refused here, not by the runner on every case."""
     if text == "cpu" or text.isdigit():
@@ -207,7 +213,7 @@ def arguments() -> argparse.ArgumentParser:
     p.add_argument("--task", choices=("registration", "segmentation", "synthesis"), help="only the datasets and the methods of this task")
 
     sampling = argparse.ArgumentParser(add_help=False)  # more development cases, or the cases to train on: get and build
-    sampling.add_argument("--count", type=int, metavar="N",
+    sampling.add_argument("--count", type=positive, metavar="N",
                           help="bring the development cases up to N on this machine, the test cases left as they are")
     sampling.add_argument("--train", action="store_true",
                           help="the cases a method may train on instead, into DATASET/train: neither test, development, held out nor in --avoid")
@@ -233,7 +239,7 @@ def arguments() -> argparse.ArgumentParser:
     p = add("draw", help="Draw a dataset's test cases with its descriptor's seed, and write them into it.")
     p.add_argument("dataset", **DATASET)
     p.add_argument("--from", dest="source", type=existing, required=True, help="the folder that holds one folder per case")
-    p.add_argument("--development", type=int, metavar="N",
+    p.add_argument("--development", type=positive, metavar="N",
                    help="bring the development cases up to N instead, leaving the test cases as they are")
     p.add_argument("--avoid", type=existing, metavar="FILE",
                    help="with --development: cases that may not become development, one a line (a test patient's other scans)")
@@ -325,7 +331,13 @@ def existing(text: str) -> Path:
 
 
 def stopped(kind, error, trace) -> None:
-    """What ends a command: a disk that is full or closed to writing is said in a line, anything else with its trace."""
+    """What ends a command: a disk that is full or closed to writing is said in a line, an output closed by what reads it
+    (``| head``) not at all, anything else with its trace."""
+    try:
+        sys.stdout.flush()
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return
     if getattr(error, "errno", None) in (errno.ENOSPC, errno.EDQUOT, errno.EROFS, errno.EACCES):
         print(f"fidopt stopped: {error}", file=sys.stderr)
     else:
@@ -366,17 +378,22 @@ def main() -> None:
         for d in [] if a.json else listed:
             print(f"{d['name']:{w}s}{d['task']:14s}{kind(d):{wk}s}{d['cases']:>5d} test{d['development']:>4d} dev  "
                   f"{corpus.weight(d['bytes']) if d['bytes'] else '':>8s}  {d['license'] or '':{ws}s}{d['title'] or ''}")
+        if corpus.UNREAD:  # said above: a list without them must not pass for whole
+            sys.exit(1)
     elif a.command == "catalog":
-        from .run import method_info, methods
+        from .run import UNREAD, method_info, methods
         one = corpus.descriptor(a.dataset) if a.dataset else None
         task = corpus.task(one) if one else a.task
-        found = [{"name": method, "task": corpus.task(info), **{k: info.get(k) for k in ("title", "summary", "license", "version", "device", "modalities")}}
+        found = [{"name": method, "task": corpus.task(info), "restriction": corpus.restriction(info),
+                  **{k: info.get(k) for k in ("title", "summary", "license", "training_license", "version", "device", "modalities")}}
                  for method in methods() if task in (None, corpus.task(info := method_info(method)))]
         data = os.environ.get("FIDOPT_DATA")  # not corpus.root(): the descriptors and the apps are read without the corpus
         here = [d for d in corpus.datasets() if data and any(p.is_dir() for s in corpus.SPLITS for p in (Path(data) / d / s).glob("*"))]
         print(json.dumps({**({"dataset": {**one, "task": task}, "methods": [m["name"] for m in found]} if one
                              else {"datasets": listing(a.task), "methods": found}),
                           "corpus": {"path": data, "datasets_present": here}}))
+        if UNREAD or corpus.UNREAD:
+            sys.exit(1)
     elif a.command == "get":
         if a.test and (a.count or a.train):
             raise SystemExit("--test downloads the test cases as they are: it goes alone")
@@ -408,7 +425,10 @@ def main() -> None:
             if "from" not in info:  # another dataset's cases: build said nothing was built
                 print(f"{a.dataset}: {len(info['cases'] if names is None else names)} {split} cases built in {corpus.root() / a.dataset / split}")
     elif a.command == "draw":
-        info, pool = corpus.descriptor(a.dataset), [p.name for p in a.source.iterdir() if p.is_dir()]
+        if a.avoid and not a.development:
+            parser.error("--avoid goes with --development")
+        path, pool = corpus.writable(a.dataset) / "dataset.json", [p.name for p in a.source.iterdir() if p.is_dir()]
+        info = corpus.written(path)  # as it is written, without what corpus.descriptor fills in
         key = "development" if a.development else "cases"
         if a.development and not info.get("cases"):
             raise SystemExit(f"{a.dataset} has no test case yet: they are drawn first, fidopt draw {a.dataset} --from {a.source}")
@@ -416,7 +436,7 @@ def main() -> None:
         info[key] = corpus.development(a.dataset, pool, a.development, avoid) if a.development else corpus.draw(a.dataset, pool)
         if a.development and len(info[key]) < a.development:
             print(f"{a.dataset}: {len(info[key])} development cases, all the pool gives besides the test cases", file=sys.stderr)
-        (corpus.writable(a.dataset) / "dataset.json").write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
+        path.write_text(json.dumps(info, indent=1, ensure_ascii=False) + "\n")
         print(*info[key], sep="\n")
     elif a.command == "truth":
         from .corpus.truth import add
@@ -529,8 +549,9 @@ def main() -> None:
             tables.show_track(a.track, a.research)
         for name in [] if a.track or a.json else names:
             tables.show(name, structures=a.structures)
+        from . import run
         from .boards.published import UNREAD
-        sys.exit(1 if UNREAD else 0)  # a board without its published lines must not pass for whole
+        sys.exit(1 if UNREAD or run.UNREAD or corpus.UNREAD and not a.dataset else 0)  # a board without all its lines must not pass for whole
     elif a.command == "publish":
         from .boards.published import publish
         sent = publish(drop=a.drop)

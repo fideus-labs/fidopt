@@ -213,6 +213,10 @@ def _apps() -> dict[str, Path]:
     return _apps_of(os.environ.get("FIDOPT_APPS"))  # read again when FIDOPT_APPS changes
 
 
+#: The apps and their repositories _apps() could not read: the lists made of them are not whole
+UNREAD: set[str] = set()
+
+
 @functools.cache
 def _apps_of(local: str | None) -> dict[str, Path]:
     from konfai_apps.app_repository import split_repo_reference  # the revision konfai-apps runs: after @, else its release's tag
@@ -223,6 +227,7 @@ def _apps_of(local: str | None) -> dict[str, Path]:
             root = Path(huggingface_hub.snapshot_download(name, revision=revision, allow_patterns=["apps.json", "*/app.json"]))
         except (huggingface_hub.errors.GatedRepoError, huggingface_hub.errors.LocalEntryNotFoundError, huggingface_hub.errors.RepositoryNotFoundError) as error:
             print(f"fidopt: {repository} could not be read ({type(error).__name__}): its methods are left out", file=sys.stderr)
+            UNREAD.add(repository)
             continue
         found |= {f"{repository}:{p.parent.name}": p for p in root.glob("*/app.json")}
         elsewhere = json.loads((root / "apps.json").read_text()) if (root / "apps.json").exists() else {}
@@ -234,6 +239,7 @@ def _apps_of(local: str | None) -> dict[str, Path]:
                 found[app] = path
             else:
                 print(f"fidopt: {app} could not be read at its commit, {sha}: it is left out", file=sys.stderr)
+                UNREAD.add(app)
     if local:
         found |= {f"{repository}:{p.parent.name}": p for p in Path(local).glob("*/app.json")
                   if (repository := REPOSITORIES.get(task(written(p))))}
