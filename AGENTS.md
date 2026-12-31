@@ -7,7 +7,7 @@ fidopt has three parts: the corpus, the methods, and the evaluation with its boa
 **The data and the rows measured on it**, on Hugging Face:
 
 - The corpus, one dataset repository a license: `fideus-labs/fidopt` (an open license) and
-  `fideus-labs/fidopt-restrictive` (any other). What each holds: `docs/add-dataset.md`, "On Hugging Face";
+  `fideus-labs/fidopt-restrictive` (any other). What each holds: `docs/dataset-folder.md`, "On Hugging Face";
   nothing about a dataset is outside its folder. A structure `structures.json` lacks is added there first. The built
   corpus under `$FIDOPT_DATA`.
   The corrections readers open on it as pull requests: one that is accepted is merged, and the new reference

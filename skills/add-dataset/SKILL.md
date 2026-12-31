@@ -7,17 +7,17 @@ license: Apache-2.0
 # Add a dataset
 
 This skill covers the corpus, the datasets fidopt scores methods on (their licenses, ground truth, splits, screening
-lists and built cases, on Hugging Face as `docs/add-dataset.md`, "On Hugging Face", lays them out), and its parts of
-the docs: `docs/add-dataset.md`, PROTOCOL's section 1, README's corpus section, the corpus repositories' cards and the
-dataset pages of the site.
+lists and built cases, on Hugging Face as `docs/dataset-folder.md`, "On Hugging Face", lays them out), and its parts of
+the docs: `docs/add-dataset.md`, `docs/dataset-folder.md`, PROTOCOL's section 1, README's corpus section, the corpus
+repositories' cards and the dataset pages of the site.
 
-Work in a local copy of the dataset's folder, in a folder `FIDOPT_DATASETS` names (`docs/add-dataset.md`, "Build").
-Of this skill's `scripts/`, `thumbs.py` and `leaderboard.py` write into the first `FIDOPT_DATASETS` folder too,
+Work in a local copy of the dataset's folder, in a folder `FIDOPT_DATASETS` names (`docs/dataset-folder.md`, "Draw and
+build"). Of this skill's `scripts/`, `thumbs.py` and `leaderboard.py` write into the first `FIDOPT_DATASETS` folder too,
 `hf_card.py` writes the card and the partition manifest of both corpus repositories, and `view_case.py` opens a built
 case in 3D Slicer.
 
-Before writing a dataset, read two published ones of the same task: `docs/add-dataset.md` names them. Every descriptor key is
-in `fidopt/contract.json` (the site's `files` page is made from it).
+Before writing a dataset, read two published ones of the same task: `docs/add-dataset.md` names them, and
+`docs/files.md` lists every descriptor key.
 
 ## Rules
 
@@ -25,7 +25,7 @@ in `fidopt/contract.json` (the site's `files` page is made from it).
    file, the data paper, the challenge's page, registration and data use agreement, the provider's site, and the same
    for every collection the images were taken from. Of one holder, only its latest statement counts, looser or
    stricter; between holders (the dataset's authors, each collection it was taken from, a challenge run by others),
-   the most restrictive wins. Record it as `license`, an SPDX expression (`docs/add-dataset.md`, "The descriptor"),
+   the most restrictive wins. Record it as `license`, an SPDX expression (`docs/dataset-folder.md`, "The descriptor"),
    and in `license_note` the statements kept and their dates where they differ. A license `licenses.json` does not
    list is added there with the use it leaves: `open` (redistribution and commercial use are allowed), `restricted`
    (commercial use is not, redistribution is), or `ask` (it forbids derivatives or redistribution, requires an
@@ -34,7 +34,7 @@ in `fidopt/contract.json` (the site's `files` page is made from it).
    `licenses.json`, under `archives`, and each of its collections is cited in `credit` with its DOI. When only some cases come from a narrower source, those
    cases are dropped, not the dataset. A deposit whose files name patients (file names, headers, logs, text burned into
    images) is left out whatever its license, and nothing of it is kept or sent. Which board ranks the dataset and
-   which repository holds it follow from that use (PROTOCOL.md, "Two boards"; `docs/add-dataset.md`, "On Hugging
+   which repository holds it follow from that use (PROTOCOL.md, "Two boards"; `docs/dataset-folder.md`, "On Hugging
    Face").
 2. **No account, no form, no click-through.** If the data needs one, mark the row `needs an account` or
    `needs a request`, give the link, and stop.
@@ -55,12 +55,12 @@ in `fidopt/contract.json` (the site's `files` page is made from it).
    several sources), one case a subject (a provider that numbers no patient is taken, a note saying so), and name
    every case left out of the pool in `draw.held_out`, the reason in `split`.
 6. **Native images.** Nothing is resampled. A registration pair gets the least start that works, as PROTOCOL.md's
-   "Alignment" says (the descriptor's values: `docs/add-dataset.md`). Look at the overlay of each choice, and at how
+   "Alignment" says (which holds the descriptor's values). Look at the overlay of each choice, and at how
    many starts the build redid from the truth (`alignment/checked.json`). A synthesis target lies
    on the source's grid voxel for voxel: the provider's alignment if it gives one, otherwise an IMPACT-Reg
    registration kept in `<Name>/transforms/` and graded `automatic`.
 7. **`prepare.py`.** Turns the provider's files into one folder a case, nothing more, on the one interface every
-   dataset has (`docs/add-dataset.md`, "The `prepare.py` interface": its usage lines, `"fetch"`, the `prepare`
+   dataset has (`docs/dataset-folder.md`, "The `prepare.py` interface": its usage lines, `"fetch"`, the `prepare`
    extra). It fetches through `fidopt.corpus.fetch` (`pool`, `wanted`, `open_zip`), reads archives by HTTP ranges,
    pins a version, commit, ETag or checksum for every file, and holds no local path and no secret. What a provider
    only gives by hand is read from `RAW`, the script saying which file to put there.
@@ -72,7 +72,7 @@ in `fidopt/contract.json` (the site's `files` page is made from it).
 
 ## Steps
 
-`docs/add-dataset.md`, "The order", gives them; what an agent adds to each:
+`docs/add-dataset.md`, "The steps", gives them; what an agent adds to each:
 
 1. **Screen** in the list of its task: `screening.json` (registration), `screening_segmentation.json` or
    `screening_synthesis.json`, at the root of `fideus-labs/fidopt`. A row has its neighbors' keys; its `status` is `in the corpus`
@@ -88,7 +88,7 @@ in `fidopt/contract.json` (the site's `files` page is made from it).
    FIXED-AND-READY.
 6. **Leaderboards.** A dataset taken from a challenge whose leaderboard is public keeps it:
    `python skills/add-dataset/scripts/leaderboard.py <Name> <leaderboard URL>` writes `<Name>/leaderboards.json` (a
-   Grand Challenge page; a board of another kind is written by hand in the same form, as `PROTOCOL.md` says).
+   Grand Challenge page; a board of another kind is written by hand in the same form, as `docs/dataset-folder.md` says).
 7. **Pull request.** A change to the shared lists goes in one on `fideus-labs/fidopt`. Once merged, a maintainer
    refreshes the cards with `python skills/add-dataset/scripts/hf_card.py`, which commits them to both corpus repositories.
 8. **Clean up** the downloads and prepared cases once verified.
