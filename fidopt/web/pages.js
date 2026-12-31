@@ -62,7 +62,8 @@ const galleryLink = (task, values, words = []) => { const v = Object.keys(FACETS
 // The words of a search by name, as the address keeps them: letters, digits, "_", "." and "-" only, so that nothing typed
 // there reaches a link or the page as markup; the datasets whose name holds every one.
 const typed = text => String(text ?? "").toLowerCase().split(/[^\p{L}\p{N}_.-]+/u).filter(Boolean).map(word => word === "mri" ? "mr" : word);  // MR, as the datasets say it
-const narrowed = (datasets, words) => { const holding = deep => datasets.filter(d => words.every(w => wordsOf(d, deep || SETS[d].task === "segmentation").includes(stem(w)))), named = holding(false); return named.length ? named : holding(true); };
+const narrowed = (datasets, words) => { const holding = say => datasets.filter(d => words.every(w => say(d).includes(stem(w))));
+  return [d => wordsOf(d, SETS[d].task === "segmentation"), wordsOf, d => wordsOf(d) + toldOf(d)].reduce((found, say) => found.length ? found : holding(say), []); };
 // The challenges a gallery shows: those its filter keeps (held by the search's box) that hold every word typed.
 const shownBy = input => narrowed(input.dataset.list.split("+").filter(Boolean), typed(input.value));
 // How many challenges a gallery shows, and the link that ranks them together where a filter
@@ -120,14 +121,14 @@ function togetherPage(task, encoded) {
 }
 
 // The challenges a task's page shows: the reader's favorites first, to find them again; then a card a dataset, those a
-// method is ranked on, the most methods first, the ones ranked apart after the others; those waiting for a method, as
+// method is ranked on, first those whose test places the most methods below the leader, the ones ranked apart after the others; those waiting for a method, as
 // small cards; last the kinds of problem that hold several of the task's datasets, each with who leads its ranking,
 // those that rank a method first. A card whose name lacks a word typed is hidden, and a row left without a card with
 // it (style.css).
 function gallery(task, datasets, words) {
-  const kept = new Set(datasets), seen = new Set(narrowed(datasets, words)), has = d => ranked(d).length;
+  const kept = new Set(datasets), seen = new Set(narrowed(datasets, words)), has = d => ranked(d).length, told = d => ranked(d).filter(l => l.places?.[0] > 1).length;
   const cards = (list, small = "") => `<div class="gallery challenges${small}">${list.map(d => challengeCard(d, !seen.has(d))).join("")}</div>`;
-  const most = list => list.toSorted((a, b) => has(b) - has(a)), favorites = datasets.filter(d => FAVORITES.has(d));
+  const most = list => list.toSorted((a, b) => told(b) - told(a) || has(b) - has(a)), favorites = datasets.filter(d => FAVORITES.has(d));
   const main = most(datasets.filter(d => has(d) && !apartOf(d))), apart = most(datasets.filter(d => has(d) && apartOf(d))), waiting = datasets.filter(d => !has(d));
   const kind = t => { const on = entered(TRACKS[t].datasets);
     return `<li><a href="${esc(trackLink(t))}">${esc(TRACKS[t].title)}</a>${answer(trackBoard(t).filter(l => l.rank != null), on[0], on.length)
@@ -183,7 +184,7 @@ const pages = {
       <ul class="figures"><li><b>${count(sets.length)}</b><span>datasets</span><small>${names.filter(isOpen).length} under an open license</small></li>
         <li><b>${count(casesOf(names))}</b><span>test cases</span><small>the same for every method</small></li>
         <li><b>${tally("modality").length}</b><span>kinds of image</span><small>from CT and MR to microscopy</small></li>
-        <li><b>${count(KNOWN.length)}</b><span>methods</span><small>${KNOWN.filter(m => run.has(m)).length} with results, each a port held to its authors' results</small></li>
+        <li><b>${count(KNOWN.length)}</b><span>methods</span><small>${KNOWN.filter(m => run.has(m)).length} with results, each a KonfAI app at a fixed version</small></li>
         <li><b>${count(results)}</b><span>results scored</span><small>each with its case, its machine and its date</small></li></ul>
       <section><h2>How it works <span class="dim">The cases, the method, the score.</span></h2><div class="steps">
         <div><b>1 · The cases</b><h3>The same test cases for everyone</h3><p>Each challenge's official test list where there is one, a published random draw elsewhere. A method never reads what it is scored against.</p></div>
@@ -232,7 +233,7 @@ const pages = {
     const lines = ranked(name);
     const about = () => {
       const dev = set.development?.length ? `<details class="notes"><summary>${noun(name, set.development.length)} for tuning, never tested</summary><p class="small">${esc(set.development.join(", "))}</p></details>` : "";
-      return `<section id="data"><h2>About the data</h2>${facts([[`Test ${NOUN[set.task]}s`, esc(set.split)], ["Source", links(set.origin)], ["License", [licenseOf(set), esc(set.license_note)].filter(Boolean).join("<br>")], ["Credit", esc(set.credit) + (/cancerimagingarchive\.net|10\.(7937|25737)\//i.test([set.credit, ...(set.origin ?? [])].join(" ")) ? ARCHIVE : "")]])}${dev}</section>`;
+      return `<section id="data"><h2>About the data</h2>${facts([[`Test ${NOUN[set.task]}s`, esc(set.split)], ["Source", links(set.origin)], ["License", [licenseOf(set), esc(set.license_note)].filter(Boolean).join("<br>")], ["Credit", [esc(set.credit), ...set.terms.map(linked)].join("<br>")]])}${dev}</section>`;
     };
     return head + sections(`${notesBox(notesOf(name))}<section><h2>Leaderboard</h2>${checkedAgainst(name)}${datasetBoard(name)}</section>${set.prompted ? `<section><h2>From prompts</h2>${promptedTables(name)}</section>` : ""}<div id="challenge" class="rows" data-set="${esc(name)}">${challengeTables(name)}</div>
         ${measures.length ? `<section id="cases"><div class="head"><h2>${reg ? "Pair by pair" : "Case by case"}</h2><div class="controls"><label>Measure <select id="pair-metric">${measures.map(k => `<option value="${k}">${esc(label(k, name))}</option>`).join("")}</select></label></div></div>
@@ -287,17 +288,17 @@ const pages = {
     const fromPrompts = prompted.length ? `<section><h2>From prompts <span class="dim">Its place on each protocol's board.</span></h2>${scroll(lineHead(`<th>Prompt</th><th class="c">Place</th><th class="n">Ranked</th>`
       + ["dice_auc", "dice_first", "dice"].map(k => `<th class="n">${esc(label(k))} ${arrow(METRIC[k].better)}</th>`).join("")) + `<tbody>${prompted.map(promptedRow).join("")}</tbody>`)}</section>` : "";
     return banner(`<a href="#/methods">Methods</a>`, esc(called), esc(m.summary),
-        `<div class="chips"><span>${esc(TASKS[task])}</span><span>${esc(m.device.toUpperCase())}</span>${how ? `<span>${esc(how)}</span>` : ""}<span>version <b>${esc(m.version)}</b></span>`
-        + `<span>${esc([m.anatomy?.join(", "), m.modalities?.join(", ").toUpperCase()].filter(Boolean).join(" · ") || "any region, any kind of image")}</span></div>`
-        + `<div class="actions"><a class="btn" href="${esc(appOf(appAt(name)).url)}" rel="noopener">Its files on Hugging Face</a></div>`)
+        `${longer(m)}<div class="chips"><span>${esc(TASKS[task])}</span><span>${esc([m.modalities?.join(", ").toUpperCase(), [...new Set(m.anatomy?.flatMap(part => part.split(", ")))].join(", ")].filter(Boolean).join(" · ") || "any region, any kind of image")}</span>`
+        + `<span>${esc(m.device.toUpperCase())}</span>${how ? `<span>${esc(how)}</span>` : ""}</div>`
+        + `<div class="actions">${RUNS && D.edge.includes(appOf(appAt(name)).ref) ? `<button class="btn primary" type="button" data-here data-script>Run it in this page</button>` : ""}<a class="btn" href="${esc(appOf(appAt(name)).url)}" rel="noopener">Its files on Hugging Face</a></div>`)
       + `<div class="wrap">
       ${runBox(name, LINKED[name])}
       ${standing.length || !prompted.length ? `<section><h2>On each dataset <span class="dim">Its place and its score. A range is a tie.</span></h2>${standing.length ? scroll(lineHead(`<th class="c">Place</th><th class="n">Ranked</th><th class="n">Score</th>`
         + `<th>Measure</th>${reg ? `<th class="n">Change</th><th class="n">SDlogJ</th>` : ""}`) + `<tbody>${standing.map(row).join("")}</tbody>`) : `<p class="small">No result yet.</p>`}</section>` : ""}
       ${fromPrompts}
       ${scoutOn(name)}
-      ${facts([["In detail", m.about && m.about !== m.summary && `<details><summary>Its settings, and what it needs to run</summary>${esc(m.about)}</details>`], ["Beside its authors' own tool", m.original && ["result", "time", "memory"].filter(k => m.original[k]).map(k => esc(m.original[k])).join("<br>")],
-        ["Source", links([m.source])], ["Reference", esc(m.paper).replace(/arXiv[:\s]+(\d{4}\.\d{4,5})/g, `<a href="https://arxiv.org/abs/$1" rel="noopener">$&</a>`)],
+      ${facts([["Beside its authors' own tool", m.original && ["result", "time", "memory"].filter(k => m.original[k]).map(k => esc(m.original[k])).join("<br>")],
+        ["Version", esc(m.version)], ["Source", links([m.source])], ["Reference", esc(m.paper).replace(/arXiv[:\s]+(\d{4}\.\d{4,5})/g, `<a href="https://arxiv.org/abs/$1" rel="noopener">$&</a>`)],
         ["Related publications", m.related?.map(r => (web(r.url) ? `<a href="${esc(r.url)}" rel="noopener">${esc(r.title)}</a>` : esc(r.title)) + (r.note ? `: ${esc(r.note)}` : "")).join("<br>")],
         ["Structures", m.labels && `<details><summary>${Object.keys(m.labels).length}, each with its number in the result</summary>${Object.entries(m.labels).map(([k, n]) => `${esc(k)} ${esc(n.replaceAll("_", " "))}`).join(", ")}</details>`], ["Training data", [trainedOn(m), ![undefined, "NONE"].includes(m.training_license) && `Its license: ${licenseOf({license: m.training_license})}`].filter(Boolean).join("<br>")],
         ["License", `${licenseOf(m)}${m.restriction ? ` ${tag(m.restriction.startsWith("trained on") ? "restricted data" : "not an open license", "warn", `Not open: ${m.restriction}.`)}` : ": commercial use allowed, on its terms"}${m.license_note ? `<br>${esc(m.license_note)}` : ""}`], ["Use", "Research software: not a medical device, not for care."]])}
@@ -319,7 +320,7 @@ const pages = {
           "<b>Everything in the open.</b> Every number names its method version, its machine and its date. Results worse than doing nothing and ties the test cannot break are shown as they are; a method has a line on a dataset once it gives a result on every case."])}
           <p>The rules are public and versioned: <a href="${DOCS("protocol")}" rel="noopener">read them in full</a>, or <a href="#/contribute">bring a method</a>.</p></div></section>
       <section><h2>Who keeps it</h2>
-          <p>The benchmark is developed by Valentin Boussot and Matt McCormick at <a href="https://fideus.io" rel="noopener">Fideus Labs</a>. Some of the methods ranked are their own (IMPACT-Reg, ImpactSynth, IMPACT-Seg-Lesion): run and scored as every other.</p>
+          <p>The benchmark is developed by Valentin Boussot and Matt McCormick at <a href="https://fideus.io" rel="noopener">Fideus Labs</a>. Some of the methods ranked are their own (IMPACT-Reg, whose lines are Elastix, ConvexAdam and FireANTs; ImpactSynth; IMPACT-Seg-Lesion): run and scored as every other.</p>
           <p>The code is released under the Apache 2.0 license; each dataset and each method keeps its own, named on its page. fidopt stands on the work of the teams who released them.</p>
           <p><b>A preview.</b> The datasets and the results are still being consolidated: a number can change until the paper that describes the benchmark. This is fidopt ${esc(D.version)}, generated on ${esc(D.generated)}.</p>
           <p><b>To cite it</b>, until that paper: “fidopt, https://fidopt.io, version ${esc(D.version)}, ${esc(D.generated)}”, with the authors of the dataset and of the methods you name; their pages say who.</p>
@@ -336,6 +337,7 @@ const pages = {
       + `<div class="wrap"><section class="two"><div><h2>A number, a dataset or a method</h2>
           <p>A score that looks wrong, a dataset described badly, a method run otherwise than its authors would: <a href="${LINKS.code}/issues" rel="noopener">open an issue</a> on GitHub. Every number names its method version, its machine and its date, so it can be traced back and questioned in the open.</p>
           <p>A reference that is wrong, a label, a landmark or a target: propose a correction, a pull request on the corpus on Hugging Face. A dataset's page shows its truth and how to correct it, and <a href="${DOCS("review")}" rel="noopener">the documentation</a> says what a correction holds.</p>
+          <p>Yours, a dataset or a method, and you want it changed or taken out: <a href="mailto:info@fideus.io">write to us</a>.</p>
           <p>A method or a dataset to add: <a href="#/contribute">what each needs</a>, then a pull request or an issue.</p></div>
         <div><h2>Fideus Labs</h2>
           <p>fidopt is a community effort curated by Valentin Boussot and Matt McCormick at <a href="https://fideus.io" rel="noopener">Fideus Labs</a>.</p>

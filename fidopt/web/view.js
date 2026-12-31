@@ -22,8 +22,8 @@ const links = urls => (urls || []).map(url => web(url)
   ? `<a href="${esc(url)}" rel="noopener">${esc(url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a>` : esc(url)).join("<br>");
 const facts = pairs => `<dl class="facts">${pairs.filter(([, value]) => value)
   .map(([key, value]) => `<div><dt>${esc(key)}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
-// What The Cancer Imaging Archive asks of a site that gives access to its images (an origin or a credit names them by its pages or its DOIs, 10.7937 and 10.25737).
-const ARCHIVE = `<br>Images of The Cancer Imaging Archive, under its <a href="https://www.cancerimagingarchive.net/data-usage-policies-and-restrictions/" rel="noopener">Data Usage Policy</a>: cite their collection, and do not use them to identify or contact the participants.`;
+// A text whose addresses are links.
+const linked = text => text.split(/(https?:\/\/[^\s),"'<>]+)/).map((part, i) => i % 2 ? `<a href="${esc(part)}" rel="noopener">${esc(part.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a>` : esc(part)).join("");
 const tag = (text, tone = "", tip) => `<span class="tag ${tone}"${attrs({title: tip})}>${esc(text)}</span>`;
 // What is marked beside a method: its license, or that of the data it learned from, when it is not an open one.
 const unopen = why => why ? tag(restricted(why), "warn", `Not open: ${why}.`) : "";
@@ -82,7 +82,7 @@ function favor(dataset) {
 // next and gone with a reload; the together page's address keeps them once opened.
 const PICKED = new Set();
 // A dataset's star, on its card and beside its title: a toggle (app.js), named once, pressed while it is a favorite.
-const star = d => `<button class="star" type="button" data-star="${esc(d)}" aria-pressed="${FAVORITES.has(d)}" aria-label="Favorite" title="Favorite">`
+const star = d => `<button class="star" type="button" data-star="${esc(d)}" aria-pressed="${FAVORITES.has(d)}" aria-label="Favorite: ${esc(SETS[d].title)}" title="Favorite">`
   + `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>`;
 // The bar of sections, then the documentation (a dataset's page lights the leaderboards or the datasets, whichever it
 // was opened from: app.js). A section opens on the task the reader is in.
@@ -128,8 +128,9 @@ const scene = (name, lazy = "") => { const ref = D.known[name].app;
 const APPS = "https://fideus-labs.github.io/KonfAI/apps.html?app=";
 // The marks a prompted app takes on the image: one that takes no correction reads its first prompt alone.
 const marksOf = ({protocols, corrections}) => !protocols?.length ? "" : ` prompts="${protocols.map(p => p !== "click" ? p : corrections === false ? "positive" : "positive negative").join(" ")}"`;
-const inBrowser = (name, method) => !("Suspending" in WebAssembly)  // JSPI, by which the engine waits on the graphics card
-  ? `<div class="edge"><p>It runs in this page with a recent Chrome, Edge or Firefox, on a computer. Elsewhere: 3D Slicer, a terminal or Python, below.</p>${scene(name)}</div>`
+const RUNS = "Suspending" in WebAssembly;  // JSPI, by which the engine waits on the graphics card
+const REFUSAL = `<p class="needs" data-script><b>KonfAI Edge cannot run here</b> It needs a computer, with a recent Chrome, Edge or Firefox. Elsewhere, use 3D Slicer, a terminal or Python, below.</p>`;
+const inBrowser = (name, method) => !RUNS ? `<div class="edge">${REFUSAL}${scene(name)}</div>`
   : `<div class="edge"><konfai-app ref="${esc(method)}" data-title="${esc(named(appAt(name))[0])}" chain="inference"${marksOf(factsOf(method))}></konfai-app>${scene(name)}`
     + `<p class="small" data-edge-line role="status"></p></div>`;
 // An environment of its own: a system's Python refuses pip.
@@ -138,11 +139,11 @@ const venv = pip => `python3 -m venv env && . env/bin/activate\npip install ${pi
 // the app at work in this browser, the rest folded under it.
 const runBox = (name, config, over = false) => {
   const configs = configurations(name), [, method] = configs.find(([, m]) => m === config) ?? configs[0];
-  const info = about(name), app = appOf(method), asked = factsOf(method).protocols ?? [], [repo, folder] = app.ref.split(":"), n = rankedSets()[name];
+  const info = about(name), app = appOf(method), said = factsOf(method), asked = said.protocols ?? [], [repo, folder] = app.ref.split(":"), n = rankedSets()[name];
   const here = D.edge.includes(app.ref), edge = over && here, [called, how] = named(appAt(name));
   // the presets its app.json offers: ways to run the app, each a list of settings it applies
   const presets = configs.length > 1 ? `<select class="which" aria-label="Preset" data-script>${configs.map(([text, m]) => `<option value="${esc(m)}"${m === method ? " selected" : ""}>${esc(text)}</option>`).join("")}</select>` : "";
-  const summary = `<p>${esc(method.includes("#") ? presetOf(method).summary : info.summary)}</p>`;
+  const summary = `<p>${esc(method.includes("#") ? presetOf(method).summary : info.summary)}</p>${over ? longer(info) : ""}`;
   const processor = text => app.command.includes("--gpu") ? `<p class="small">Without an NVIDIA GPU, leave out <code>${text}</code>.</p>` : "";
   const ways = {
     Terminal: copyable(`${venv(app.pip)}\n${app.command}`, esc(venv(app.pip)) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")) + processor("--gpu 0"),
@@ -151,10 +152,10 @@ const runBox = (name, config, over = false) => {
       + `<a class="btn" href="https://github.com/vboussot/SlicerKonfAI#-quick-start" rel="noopener">How to install it</a></div>`};
   const elsewhere = `<div class="ways">${Object.entries(ways).map(([text, body], i) => `<details name="${over ? "over" : "way"}"${i ? "" : " open"}><summary>${text}</summary>${body}</details>`).join("")}</div>`
     + `<p class="small">${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}${asked.length ? `<b>points.fcsv</b> says where the structure is: points of 3D Slicer, each named ${[asked.includes("click") && "<code>positive</code> (on it) or <code>negative</code> (off it)", asked.includes("box") && "<code>box</code> (two opposite corners around it)"].filter(Boolean).join(", or ")}. ` : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p>`;
-  const more = `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Where it is ranked: ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${APPS}${esc(app.ref)}" rel="noopener">This app on KonfAI Apps</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a></p>`;
+  const more = `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Where it is ranked: ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${APPS}${esc(app.ref)}" rel="noopener">This app on KonfAI Apps</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a><span class="small">License: ${licenseOf(said)}${said.restriction?.startsWith("trained on") ? ` ${unopen(said.restriction)}` : ""}</span></p>`;
   const box = body => `<section class="run"${over ? "" : ` id="run"`} data-method="${esc(name)}" data-config="${esc(method)}"${edge ? " data-edge" : ""}>${body}</section>`;
   if (!over) return box(`${scene(name)}<div class="how"><div class="who"><h2>Run it</h2>${presets}</div>${method.includes("#") ? summary : ""}`
-    + `${here ? `<p data-script><button class="btn primary" type="button" data-here>Run it in this page</button></p>` : ""}${elsewhere}</div>`);
+    + `${here && !RUNS ? REFUSAL : ""}${elsewhere}</div>`);
   const head = `<h2 tabindex="-1" autofocus>${esc(called)}${how ? ` <small>${esc(how)}</small>` : ""}</h2>${edge ? "" : presets}`;  // the app at work has its own list
   if (!edge) return box(`${scene(name)}<div class="how"><div class="who">${head}</div>${summary}${elsewhere}${more}</div>`);
   const uses = asked.length ? "" : `<div class="uses" role="group" aria-label="Task">${[["inference", "Inference"], ["evaluation", "Evaluation"]].map(([use, text], i) => `<button type="button" data-use="${use}" aria-pressed="${!i}">${text}</button>`).join("")}</div>`;
@@ -162,7 +163,7 @@ const runBox = (name, config, over = false) => {
 };
 // What a dataset is, in a line: its cases, its modalities, its region.
 const kind = d => `${noun(d, SETS[d].cases.length)} · ${esc(SETS[d].modalities.map(m => MODALITY[m] ?? m).join(" – "))} · ${esc(SETS[d].anatomy.join(", "))}`;
-const setCard = dataset => { const set = SETS[dataset]; return `<a class="shot" href="#/dataset/${esc(dataset)}" data-find="${esc(wordsOf(dataset))}">`
+const setCard = dataset => { const set = SETS[dataset]; return `<a class="shot" href="#/dataset/${esc(dataset)}" data-set="${esc(dataset)}" data-find="${esc(wordsOf(dataset))}">`
   + picture(dataset) + `<div><b>${esc(set.title)}</b><span>${kind(dataset)}</span>`
   + `<span class="tags">${tag(TASKS[set.task])}${apart(dataset)}</span><span>${grades(dataset)}</span></div></a>`; };
 
@@ -170,6 +171,12 @@ const setCard = dataset => { const set = SETS[dataset]; return `<a class="shot" 
 const banner = (eyebrow, heading, lede, extra = "", beside = "") => `<div class="sub"><div class="wrap">`
   + (eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : "") + (beside ? `<div class="titled"><h1>${heading}</h1>${beside}</div>` : `<h1>${heading}</h1>`)
   + (lede ? `<p class="lede">${lede}</p>` : "") + extra + `</div></div>`;
+
+// What an app says of itself at length, in the HTML of its app.json: words in bold, in italics or in code, line breaks and
+// https links are kept, any other markup shows as it is written.
+const rich = html => esc(html).replace(/&lt;(\/?(?:b|i|cite|code)|br) ?\/?&gt;/g, "<$1>")
+  .replace(/&lt;a href=(&quot;|')(https:\/\/[^\s'<>]+?)\1&gt;(.*?)&lt;\/a&gt;/gis, `<a href="$2" rel="noopener">$3</a>`).replace(/&amp;(#?\w+;)/g, "&$1");
+const longer = ({about, summary}) => about && about !== summary ? `<details class="longer"><summary>Read more</summary><div>${rich(about)}</div></details>` : "";
 
 // A page's sections, one under the other.
 const sections = content => `<div class="wrap"><div class="rows">${content}</div></div>`;

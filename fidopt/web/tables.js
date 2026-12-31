@@ -5,7 +5,7 @@
 const firstSeen = (dataset, line) => line.method === "identity" ? SETS[dataset].cases[0]
   : lineOf(dataset, line.method) === line ? SETS[dataset].cases.find(pair => line.rows?.[pair]?.image) : undefined;  // of a method run twice, the viewer shows one line
 const imagesLink = (dataset, line) => { const seen = firstSeen(dataset, line);
-  return seen ? `<a class="see"${viewAttrs(dataset, seen, line.method)}>View</a>` : `<span class="small" title="The scores are kept, not the images of this result">no image kept</span>`; };
+  return seen ? `<a class="see"${viewAttrs(dataset, seen, line.method)} aria-label="View ${esc(title(line.method, dataset))}">View</a>` : `<span class="small" title="The scores are kept, not the images of this result">no image kept</span>`; };
 const emptyCell = (dataset, method) => METHODS[base(method)] && !SETS[dataset].applicable.includes(method)
   ? `<td class="pl na" title="${esc(title(method))} does not apply to ${esc(SETS[dataset].title)}">n/a</td>`
   : `<td class="pl" title="${esc(title(method))}: not run on ${esc(SETS[dataset].title)} yet"></td>`;
@@ -57,6 +57,9 @@ const cause = (d, l) => l.tuned ? "challenge settings" : l.below_zero ? "no bett
   : l.failed === l.of ? `failed on every ${NOUN[SETS[d].task]}` : lacks(d, l).length ? `does not write ${some(lacks(d, l))}, which the methods ranked do` : "";
 // The structures the ranked lines are scored on and this one does not write.
 const lacks = (d, l) => Object.keys((l.structures && ranked(d).find(o => o.structures)?.structures) ?? {}).filter(s => !(s in l.structures));
+// ... or, of the dataset's own, the one or two a line is not scored on, by their names.
+const unwritten = (d, l) => { const left = structuresOf(d).filter(s => !Object.keys(l.structures ?? {}).some(k => k.replaceAll("_", " ") === s));
+  return l.structures && left.length && left.length < 3 && left.length === l.coverage[1] - l.coverage[0] ? `without ${series(left)}` : null; };
 const some = names => series([...names.slice(0, 3).map(s => s.replaceAll("_", " ")), ...(names.length > 3 ? [`${names.length - 3} more`] : [])]);
 // ... or another run of the method, on another machine, stands for it, with a reason of its own when it is not ranked either.
 const why = (d, l) => { const other = SETS[d].board.find(o => o !== l && o.method === l.method && o.cases === o.of);
@@ -78,9 +81,11 @@ function answer(lines, dataset, over) {
   if (ran.length === 1) return `<p class="answer">${name(ran[0])} is the only method ranked ${over ? `on all ${over} datasets` : "here"}: nothing to compare it with yet${lines.length > 1 ? " but the source as given" : ""}.</p>`;
   if (!over && dataset && SETS[dataset].cases.length < 6) return `<p class="answer">${series(first.map(name))} ${one ? "comes" : "come"} first, over ${noun(dataset, SETS[dataset].cases.length)}: too few for the test to tell any two methods apart.</p>`;  // Wilcoxon's smallest p-value is then over 2.5%
   if (over) return `<p class="answer">${series(first.map(name))} ${one ? "leads, with" : "share"} the best mean rank over the ${over} datasets.</p>`;
-  const close = lines.filter(l => !first.includes(l) && l.places?.[0] === 1);
+  const close = lines.filter(l => !first.includes(l) && l.places?.[0] === 1), key = dataset && mainMetric(dataset);
+  // the order averages several measures: who is the best on the main one, when it is another
+  const top = dataset && orderedOn(dataset).length > 1 ? lines.toSorted((a, b) => METRIC[key].better * (b[key] - a[key]))[0] : null;
   return `<p class="answer">${series(first.map(name))} ${one ? "leads" : "share first place"}${close.length ? `; ${series(close.map(name))} `
-    + `${close.length > 1 ? "are" : "is"} tied with ${one ? "it" : "them"}: the test does not find ${one ? "it" : "them"} better on the main measure` : ""}.</p>`;
+    + `${close.length > 1 ? "are" : "is"} tied with ${one ? "it" : "them"}: the test does not find ${one ? "it" : "them"} better on the main measure` : ""}.${top && !first.some(l => shown(key, l[key]) === shown(key, top[key])) ? ` ${name(top)} has the best ${esc(METRIC[key].name)}, ${shown(key, top[key])}.` : ""}</p>`;
 }
 
 // The results with every case that beat the leader on the main measure without being ranked, said before the table: over at
@@ -192,7 +197,7 @@ const measure = d => `${esc(label(mainMetric(d), d))} ${arrow(METRIC[mainMetric(
 function glance(d) {
   const n = ranked(d).length;
   // its title an h2: the window follows the page's h1, and a heading's level says its place, not its size
-  return `<article class="card"><header><h2><a href="#/dataset/${esc(d)}">${esc(SETS[d].title)}</a></h2><span>${kind(d)} · ${measure(d)}</span></header>${podium(d, 5)}${ranked(d).some(tied) ? `<p class="small">${CLOSE}</p>` : ""}`
+  return `<article class="card"><header><h2><a href="#/dataset/${esc(d)}">${esc(SETS[d].title)}</a></h2><span>${kind(d)} · ${measure(d)}${orderedOn(d).length > 1 ? ", ordered on every measure" : ""}</span></header>${podium(d, 5)}${ranked(d).some(tied) ? `<p class="small">${CLOSE}</p>` : ""}`
     + `<footer><span>${n > 5 ? `${n - 5} more ranked` : ""}</span><span class="go">Full leaderboard</span></footer></article>`;
 }
 // A challenge, as a card on its task's page: its picture, what it is, and its first three lines under how many are
@@ -200,9 +205,9 @@ function glance(d) {
 // it with others, app.js) stay controls of their own.
 function challengeCard(d, hidden = false) {
   const n = ranked(d).length;
-  return `<article class="shot challenge" data-dataset="${esc(d)}"${hidden ? " hidden" : ""}>${thumb(d, true)}<div><b><a class="card-link" href="#/dataset/${esc(d)}">${esc(SETS[d].title)}</a></b><span>${kind(d)}${apart(d)}</span>`
+  return `<article class="shot challenge" data-dataset="${esc(d)}"${hidden ? " hidden" : ""}>${thumb(d, true)}${star(d)}<div><b><a class="card-link" href="#/dataset/${esc(d)}">${esc(SETS[d].title)}</a></b><span>${kind(d)}${apart(d)}</span>`
     + (!n ? `<span class="wait">Waiting for a method</span>` : `<span class="of"><span>${n} ranked</span><span>${measure(d)}</span></span>${podium(d, 3)}`)
-    + `<label class="compare" data-script><input type="checkbox" name="compare" value="${esc(d)}"${PICKED.has(d) ? " checked" : ""}>Compare</label></div>${star(d)}</article>`;
+    + `<label class="compare" data-script><input type="checkbox" name="compare" aria-label="Compare ${esc(SETS[d].title)}" value="${esc(d)}"${PICKED.has(d) ? " checked" : ""}>Compare</label></div></article>`;
 }
 // The best value of each measure among lines, as shown: the highest Dice, the lowest of the others. A value that more
 // than two lines share once rounded marks nothing (five 0.00 folds say no more than one).
@@ -247,7 +252,7 @@ function resultsTable(name, lines = SETS[name].board) {
     l.tuned && tag("challenge settings", "", presetOf(l.method)?.summary),
     l.below_zero && tag("no better than no registration", "warn", `Not ranked: its ${label(main, name)} does not beat ${title("identity", name).toLowerCase()}'s.`),
     unopen(l.restriction),
-    l.coverage && l.coverage[0] < l.coverage[1] && tag(`${l.coverage[0]} of ${l.coverage[1]} structures`, "", "Scored on the structures it writes; the dataset's others are left out of its score, not counted at 0."),
+    l.coverage && l.coverage[0] < l.coverage[1] && tag(unwritten(name, l) ?? `${l.coverage[0]} of ${l.coverage[1]} structures`, "", "Scored on the structures it writes; the dataset's others are left out of its score, not counted at 0."),
     l.failed && tag(`${l.failed} failed`, "bad", FAILS[set.task]),
     l.notes.length && tag("note", "warn", l.notes.map(n => n.note).join(" ")),
   ].filter(Boolean).join("");

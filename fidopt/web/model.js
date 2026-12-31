@@ -118,6 +118,8 @@ const structuresOf = d => typeof SETS[d].truth?.labels === "object" ? Object.val
 // A word typed, as it is looked for: lungs finds lung, nuclei finds nucleus, synthetic finds synthesis.
 const stem = word => word.replace(/^synth.*/, "synth").replace(/(?<=....)(ies|ei|eus|ae)$|(?<=...)s$/, "");
 const wordsOf = (d, deep = true) => { const set = SETS[d]; return `${d} ${set.title} ${set.anatomy.join(" ")} ${set.modalities.join(" ")} ${deep ? structuresOf(d).join(" ") : ""}`.toLowerCase(); };
+// ... and what it is said to be, looked into when nothing is found by these: a challenge's full name.
+const toldOf = d => `${SETS[d].description} ${SETS[d].credit}`.toLowerCase();
 // The grades of what a board ranks: its labels and landmarks, not the other label sets it only shows.
 const rankedGrades = d => ["labels", "landmarks", "target"].map(k => SETS[d].truth.quality?.[k]).filter(Boolean);
 // Do its terms let anyone use it, whatever the use (its corpus repository follows).

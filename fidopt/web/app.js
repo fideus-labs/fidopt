@@ -90,8 +90,9 @@ async function afterDraw(page, name, part, pair) {
   if (find) find.oninput = () => {
     const words = typed(find.value).map(stem);
     pick("page").classList.toggle("sought", words.length > 0);  // the numbers beside a filter or a task count every card
-    let n = 0;
-    for (const card of document.querySelectorAll("#page [data-find]")) n += !(card.hidden = !words.every(w => [w, w.replaceAll("-", "")].some(x => card.dataset.find.includes(x))));
+    const show = more => [...document.querySelectorAll("#page [data-find]")].filter(card => { const says = card.dataset.find + (more && card.dataset.set ? toldOf(card.dataset.set) : "");
+      return !(card.hidden = !words.every(w => [w, w.replaceAll("-", "")].some(x => says.includes(x)))); }).length;
+    const n = show(false) || show(true);
     pick("found").textContent = n;
     pick("nothing").hidden = n > 0 || !words.length;
   };
@@ -278,7 +279,7 @@ document.addEventListener("preset", ({target, detail: {preset}}) => {
 });
 document.addEventListener("click", event => { const {to} = event.target.closest?.("a[data-to]")?.dataset ?? {}; if (to) LINKED[known(to)] = to; }, true);  // from a ranking: its line's preset
 document.addEventListener("click", event => {
-  const pressed = event.target.closest(".run :is([data-here], [data-use], [data-elsewhere])"), box = pressed?.closest(".run");
+  const pressed = event.target.closest("[data-here], .run :is([data-use], [data-elsewhere])"), box = pressed && (pressed.closest(".run") ?? pick("run"));
   if (!box) return;
   if ("elsewhere" in pressed.dataset) { const ways = box.querySelector(".foot details"); ways.open = true; return ways.scrollIntoView({behavior: "smooth"}); }
   if (pressed.dataset.use) useAs(box, pressed.dataset.use);

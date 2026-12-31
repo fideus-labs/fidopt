@@ -120,8 +120,8 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     # its picture on top, its title the link that covers the card, its star a button of its own
     assert card("SetA").startswith('<img class="face" src="thumbs/SetA.webp" width="512" height="512" loading="lazy" alt="SetA: the fixed image of its first test pair">')
     assert '<a class="card-link" href="#/dataset/SetA">SetA</a>' in card("SetA")
-    unstarred = '<button class="star" type="button" data-star="{}" aria-pressed="false" aria-label="Favorite" title="Favorite">'
-    assert card("SetA").endswith(unstarred.format("SetA") + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>')
+    unstarred = '<button class="star" type="button" data-star="{0}" aria-pressed="false" aria-label="Favorite: {0}" title="Favorite">'
+    assert ">" + (unstarred.format("SetA") + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>') + "<div>" in card("SetA")  # its star comes before its link, for who goes through by the keyboard
     podium = lambda d: re.findall(r'<li><span class="pos[^>]*>([^<]+)</span><span class="who">([^<]+)</span><b( class="best")?>([^<]+)</b></li>', card(d))
     assert f'<span class="of"><span>3 ranked</span><span>TRE mm {lower}</span></span>' in card("SetA")
     assert podium("SetA") == [("1–2", "alpha", ' class="best"', "2.00"), ("1–2", "beta", "", "2.10"), ("3", "gamma", "", "3.00")]
@@ -236,7 +236,7 @@ def test_a_reader_keeps_favorites_in_their_browser(drawn_data, monkeypatch):
     first = gallery.split("<section>", 1)[1].split("</section>")[0]  # how many are shown, then the favorites' row
     assert first.startswith("<h2>Your favorites</h2>") and cards(first) == ["registration0", "registration1"]
     assert sorted(cards(gallery.split(first)[1])) == sorted(cards(none["registration"])) and "Rank these" not in gallery
-    pressed = '<button class="star" type="button" data-star="registration0" aria-pressed="true" aria-label="Favorite"'  # its name stays, its state is pressed
+    pressed = '<button class="star" type="button" data-star="registration0" aria-pressed="true" aria-label="Favorite: registration0"'  # its name stays, its state is pressed
     assert pressed in first and pressed in kept["dataset/registration0"]
 
 
@@ -301,6 +301,11 @@ def test_a_dataset_shows_its_challenges_own_leaderboards(drawn_data):
     assert f'<a href="{board["url"]}" rel="noopener">{board["url"]}</a>' in section
     del board["rows"]  # its rows come after the rest of the data: until then, no board
     assert "Phase &lt;one&gt;" not in site.drawn(json.dumps(content), [f"dataset/{name}"])[f"dataset/{name}"]
+
+
+def test_an_address_in_quotes_is_a_link_that_leaves_them(drawn_data):
+    assert value(drawn_data, """linked('Read "https://a.example/p/?x=1&y=2" & cite.')""") == (
+        'Read &quot;<a href="https://a.example/p/?x=1&amp;y=2" rel="noopener">a.example/p/?x=1&amp;y=2</a>&quot; &amp; cite.')
 
 
 def test_a_license_that_is_not_open_is_marked_wherever_its_method_is_ranked(drawn_data):
@@ -374,7 +379,7 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
     assert 'onmouseover="' not in evil and 'style="position' not in evil and '"style=' not in evil
     # a Compare box a card, distinct from its star; the bar at the bottom hidden while nothing is ticked
     card = every.split('data-dataset="registration0">')[1].split("</article>")[0]
-    assert '<label class="compare" data-script><input type="checkbox" name="compare" value="registration0">Compare</label>' in card and '<button class="star"' in card
+    assert '<label class="compare" data-script><input type="checkbox" name="compare" aria-label="Compare registration0" value="registration0">Compare</label>' in card and '<button class="star"' in card
     assert '<aside class="tray" id="tray" aria-label="Challenges ticked" data-script hidden>' in every
     # ticked, the bar says how many and ranks them together from two
     drawn = value(text, '{one, ticked: pages.registration()}',
@@ -899,17 +904,18 @@ def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
 
 
 def test_a_page_says_what_its_app_needs_and_which_starts_were_redone(monkeypatch, tmp_path):
-    """A method's page shows its app's own description, without its markup; a dataset's, how many of its test pairs start
+    """A method's page shows its app's own description, with the markup it knows and the rest as written; a dataset's, how many of its test pairs start
     from an alignment redone with the ground truth."""
     sample_hub(monkeypatch, tmp_path)
     hub(monkeypatch, tmp_path, {"RegOpen": {**SAMPLE["datasets"]["RegOpen"], "alignment": "elastix-rigid"}},
-        {"me/Apps:Reg": {**SAMPLE["methods"]["me/Apps:Reg"], "about": "Needs <b>make</b><br>to run."}})
+        {"me/Apps:Reg": {**SAMPLE["methods"]["me/Apps:Reg"], "about": "Needs <b>make</b><br>&plusmn;1 <a href='HTTPS://a.b/?c&d'>it\nis</a> <a href='javascript:x'>no</a> <img src=x onerror=y> <b onclick=z>"}})
     checked = tmp_path / "checked.json"
     checked.write_text(json.dumps({"c1": {"correction": "translation"}, "c2": {}, "d1": {"correction": "translation"}}))
     read = tables.dataset_file
     monkeypatch.setattr(tables, "dataset_file", lambda name, file: checked if (name, file) == ("RegOpen", "alignment/checked.json") else read(name, file))
     pages = site.drawn(json.dumps(site.data()), ["method/me--Apps--Reg", "dataset/RegOpen"])
-    assert "Needs make to run." in pages["method/me--Apps--Reg"]
+    assert ('Needs <b>make</b><br>&plusmn;1 <a href="HTTPS://a.b/?c&amp;d" rel="noopener">it\nis</a> &lt;a href=\'javascript:x\'&gt;no&lt;/a&gt; '
+            "&lt;img src=x onerror=y&gt; &lt;b onclick=z&gt;</div>") in pages["method/me--Apps--Reg"]
     assert "; 1 of 2 redone from the ground truth" in pages["dataset/RegOpen"]
 
 
@@ -921,7 +927,7 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     facts = {"device": "gpu", "source": "", "version": "1", "paper": "", "license": "MIT", "trained_on": []}
     hub(monkeypatch, tmp_path / "hub", methods={
         "me/Apps:Lungs": {**facts, "title": "Lung mask, KonfAI port", "summary": "The lungs.", "masks": "required",
-                          "presets": {"fast": {"description": "A coarser grid.", "set": ["grid=4"], "tuned": True}}},
+                          "presets": {"fast": {"description": "A coarser grid.", "set": ["grid=4"], "tuned": True, "license": "CC-BY-NC-4.0"}}},
         "me/Apps:Prompted": {**facts, "title": "Prompted", "summary": "A structure by its name.", "presets_only": True,
                              "presets": {"eye": {"description": "The eye.", "set": ["structure=eye"]}}},
         "me/Apps:Flat": {**facts, "title": "Flat", "summary": "Pairs of photographs.", "dimensions": [2]}})
@@ -941,6 +947,8 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     assert value(json.dumps(content), '[appOf("me/Apps:Lungs#fast").command, title("me/Apps:Lungs#fast"), known("me/Apps@abc:Lungs#fast")]') == [
         "impact-reg-konfai register me/Apps:Lungs#fast -f fixed.nii.gz -m moving.nii.gz --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz -o out --gpu 0",
         "Lung mask · fast", "me--Apps--Lungs"]
+    windows = value(json.dumps(content), '["", "#fast"].map(preset => runBox("me--Apps--Lungs", "me/Apps:Lungs" + preset, true))')
+    assert ["CC BY-NC" in window for window in windows] == [False, True]  # the license of the preset it shows
     assert value(json.dumps(content), '[appOf("me/Apps:Flat").pip, appOf("me/Apps:Flat").command]') == [  # register refuses an app of 2D images only
         "konfai-apps", "konfai-apps infer me/Apps:Flat -i fixed.png -i moving.png -o out --gpu 0"]
 
@@ -1154,7 +1162,7 @@ globalThis.draw = async () => {  // a label map of one voxel, its only structure
       location.hash = address;
       if (i) for (const hears of heard.hashchange) if (hears.name === "route") hears();
     }
-    await new Promise(done => setTimeout(done, 20));
+    for (let turn = 0; turn < 10; turn++) await new Promise(done => setTimeout(done, 2));  // ten turns, not 20 ms: a busy computer may skip them all
     seen.push({page: parts.page.innerHTML, address: location.hash, tops, asked: [...asked], priority: {...priority}, parsed: [...parsed], under: {...under}, routing, challenge: box?.innerHTML ?? null,
                viewer: {open: !!parts.look.open, scores: parts["look-row"]?.innerHTML ?? "", note: parts["look-note"]?.hidden ? "" : parts["look-note"]?.textContent ?? "",
                                                          words: parts["look-mode"]?.innerHTML ?? "", images: [...images], uploads}});

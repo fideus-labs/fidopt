@@ -3,9 +3,14 @@
 // sends it as any other. The image each kind of correction is drawn on; a synthesis has no label: what is marked on its
 // target is where the target must not be scored.
 const DRAWN_ON = {segmentation: {labels: "image"}, registration: {fixed_labels: "fixed", moving_labels: "moving"}, synthesis: {mask: "target"}};
-// The models a reader points with, run in this browser (KonfAI Edge). `mask`: it goes on from the structure as it is drawn,
-// and so can take a part away; another only finds what is pointed at.
-const POINTED = [["fideus-labs/fidopt-segmentation:nnInteractive", "nnInteractive", true], ["HCedric/IMPACT-Seg-Lesion:IMPACT-Seg-Lesion", "IMPACT-Seg-Lesion", true], ["fideus-labs/fidopt-segmentation:SAMMed3D", "SAM-Med3D", false]];
+// The models a reader points with, run in this browser (KonfAI Edge): every app that takes a click and reads the dataset's
+// images, by what its app.json says. First those that go on from the structure as it is drawn (`previous`), and so can
+// take a part away, another only finds what is pointed at; then by their mean place on the boards of the clicks.
+const placeByClicks = ref => { const held = Object.values(SETS).flatMap(set => (set.prompted?.click ?? []).filter(l => l.method === ref && l.rank != null).map(l => l.rank));
+  return held.length ? held.reduce((a, b) => a + b) / held.length : Infinity; };
+const pointed = set => D.edge.map(ref => [ref, METHODS[ref]])
+  .filter(([, m]) => m?.protocols?.includes("click") && (m.dimensions ?? [3]).includes(3) && set.modalities.every(kind => (m.modalities ?? [kind]).includes(kind)))
+  .map(([ref, m]) => ({ref, name: named(ref)[0], previous: Boolean(m.previous), at: placeByClicks(ref)})).sort((a, b) => b.previous - a.previous || a.at - b.at);
 const drawable = dataset => Object.keys(DRAWN_ON[SETS[dataset].task]).filter(kind => hasFile(dataset, kind));
 
 // What a reader has begun on a case, its form's fields, kept in this browser until it is sent: a drawing outlives a
@@ -80,6 +85,8 @@ async function retouch(kind, at = aim(), remark = null, harm = null) {
     nv.drawLut = {lut: Uint8ClampedArray.from({length: 1024}, (_, i) => { const id = ids[i >> 2]; return id === undefined || !id ? 0 : [...shade(id), 255][i % 4]; }), labels: ids.map(String)};
     nv.setDrawOpacity(0.45);
     look.draw = {dataset, pair, kind, grid, ids, volume: asFile(shown, "image.nii"), remark, touched: false, helped: new Set(begun?.size ? draft.get("helped")?.split(", ").filter(Boolean) : [])};
+    look.pointed = pointed(set);
+    pick("draw-model").innerHTML = look.pointed.map(({name}, i) => `<option value="${i}">${esc(name)}</option>`).join("");
     for (const tool of document.querySelectorAll("#look-tools [data-model]")) tool.hidden = n === 2 || synthetic || !pick("draw-model").options.length;
     const [brush] = document.querySelectorAll("#look-tools [name=tool]");
     if (document.querySelector("#look-tools [hidden] [name=tool]:checked")) brush.checked = true;
@@ -163,11 +170,12 @@ const pens = async () => (await readMade(new File([await look.nv.saveImage({file
 
 // A click with a model: it draws the structure pointed at, and only the part under the click is changed (patch).
 async function point() {
-  const {nv, draw} = look, note = pick("look-note"), [ref,, mask] = POINTED[pick("draw-model").value], structure = structureDrawn();
+  const {nv, draw} = look, note = pick("look-note"), {ref, name: called, previous: mask} = look.pointed[pick("draw-model").value], structure = structureDrawn();
   const adds = toolChosen() === "model-add";
   if (!draw || draw.asking) return;
   note.hidden = false;
-  if (!adds && !mask) { note.textContent = "This model only adds: choose nnInteractive or IMPACT-Seg-Lesion to take a part away, or erase it."; return; }
+  if (!adds && !mask) { const able = look.pointed.filter(model => model.previous).map(model => model.name);
+    note.textContent = `This model only adds: ${able.length ? `choose ${new Intl.ListFormat("en", {type: "disjunction"}).format(able)} to take a part away, or erase it` : "erase what is too much"}.`; return; }
   draw.asking = true;
   note.textContent = "The model reads the image. The first click downloads the model, once.";
   try {
@@ -186,7 +194,7 @@ async function point() {
     const said = (await niivue.NVImage.loadFromFile({file, name: name.split("/").pop()})).img2RAS();
     if (look.draw !== draw) return;  // read meanwhile: the case may have changed
     const [nx, ny] = nv.back.dimsRAS.slice(1), over = nv.drawBitmap[at[0] + nx * (at[1] + ny * at[2])], n = patch(nv.drawBitmap, nv.back.dimsRAS.slice(1, 4), said, at, structure, adds);
-    if (n) { nv.drawAddUndoBitmap(); nv.refreshDrawing(true); draw.touched = true; draw.helped.add(POINTED.find(([held]) => held === ref)[1]); }
+    if (n) { nv.drawAddUndoBitmap(); nv.refreshDrawing(true); draw.touched = true; draw.helped.add(called); }
     const former = adds && over && over !== structure && document.querySelector(`#draw-structure [value="${over}"] ~ span`)?.textContent;
     note.textContent = n ? `${adds ? "Added" : "Taken away"}: ${n.toLocaleString("en")} pixels${former ? `, in place of ${former}` : ""}. Undo takes it back.`
       : adds ? "The model adds nothing here: it finds another structure, or this one has it already." : "The model takes nothing away here.";
@@ -244,7 +252,6 @@ function leaveTo(hash) {
 function wireRetouch() {
   const canvas = pick("look-canvas"), dialog = pick("look");
   pick("look-tools").onchange = pick("look-tools").oninput = pen;
-  pick("draw-model").innerHTML = POINTED.map(([ref, name], i) => D.edge.includes(ref) ? `<option value="${i}">${name}</option>` : "").join("");
   canvas.addEventListener("click", () => { if (look.draw && !look.draw.round?.done && !pick("look-side").inert && /^model/.test(toolChosen())) point(); });
   pick("draw-undo").onclick = () => look.nv.drawUndo();
   // one key a tool; NiiVue's own keys are others
