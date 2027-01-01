@@ -1,6 +1,6 @@
 ---
 name: fidopt
-description: Find, compare, run and evaluate methods for biomedical image registration, segmentation and synthesis with fidopt, its public leaderboards, corpus and command line. Use when asked which method suits a CT, MR, CBCT or microscopy problem, how well a published method does on a dataset, for a test set with its ground truth and licence, or to benchmark a method of one's own against the published ones.
+description: Find, compare, run and evaluate methods for biomedical image registration, segmentation and synthesis with fidopt, its public leaderboards, corpus and command line. Use when asked which method suits a CT, MR, CBCT or microscopy problem, how well a published method does on a dataset, for a test set with its ground truth and license, or to benchmark a method of one's own against the published ones.
 license: Apache-2.0
 ---
 
@@ -26,7 +26,7 @@ whose places overlap are not told apart by the test. Give the date and the page'
 ## Run a method on the user's images
 
 Each method is a KonfAI app at a fixed version. Its page on https://fidopt.io gives the command that runs it, its
-licence and its requirements. Two images to register must already overlap roughly. A method can fail without an
+license and its requirements. Two images to register must already overlap roughly. A method can fail without an
 error: look at the result over the image.
 
 ## Evaluate a method
@@ -49,7 +49,7 @@ fidopt table <dataset> --dev --json
 ## Rules
 
 - Choose nothing on the test cases: iterate with `--dev`, and run the test cases once, at the end.
-- Each dataset and each method keeps its own licence, and some do not allow commercial use: check it before use.
+- Each dataset and each method keeps its own license, and some do not allow commercial use: check it before use.
 - These methods are research software, not medical devices: never for a patient's care.
 
 ## Go further

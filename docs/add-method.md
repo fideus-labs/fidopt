@@ -73,8 +73,8 @@ Everything fidopt knows of a method is in its `app.json`. A whole one, for a seg
 ```json
 {
   "display_name": "My method",
-  "short_description": "One sentence on what runs.",
-  "description": "What it does, what it was trained on.<br><br><b>How to cite:</b><br><cite>...</cite>",
+  "short_description": "Outlines the spleen on a CT, with My method.",
+  "description": "What it does.<br><br><b>How it works.</b> ...<br><br><b>Before you run it.</b> ...<br><br><b>What you get.</b> ...<br><br><b>How to cite:</b><br><cite>...</cite>",
   "license": "MIT",
   "training_license": "CC-BY-4.0",
   "task": "segmentation",
@@ -93,6 +93,8 @@ Everything fidopt knows of a method is in its `app.json`. A whole one, for a seg
   "terminology": {"1": {"name": "spleen", "color": "#4B79EA"}}
 }
 ```
+
+The two descriptions follow [one format](app-folder.md#its-text), the same for every method.
 
 `trained_on` names the fidopt datasets whose test cases the weights saw, `[]` when there are none. `training_license` is
 the license of the data they learned from, `NONE` when they learned from none. [The other keys](files.md), and [what
