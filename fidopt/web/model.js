@@ -247,12 +247,12 @@ const methodsMatching = choice => KNOWN.filter(k => Object.entries(METHOD_FACETS
   .every(([f, facet]) => choice[f] === "all" || facet.of(about(k), k).includes(choice[f])));
 
 // A method by its name and how it is run, [name, how]. Its app names it (app.json's display_name, whose words after
-// the last comma say how it is run: "…, KonfAI port"), with its preset's name where it is run through one; a method
-// that is no app the catalog knows keeps the name its rows give it.
+// the last comma say how it is run: "…, KonfAI port"), or the preset it is run through where that one gives a name,
+// with the preset's own after it; a method that is no app the catalog knows keeps the name its rows give it.
 function named(method, dataset) {
   // The reference: the zero field, within one modality the source as given; a segmentation has none, only its ground truth.
   if (method === "identity") return [{synthesis: "Source as given", segmentation: "No method"}[SETS[dataset]?.task] ?? "No registration", ""];
-  const app = METHODS[base(method)]?.title, preset = method.split("#")[1];
+  const app = factsOf(method)?.title, preset = method.split("#")[1];
   if (!app) return [method, ""];
   // its task's name before it ("Segmentation: …"), which the page it stands on says, is left out; before a kind of
   // image alone ("Synthesis: MR"), its repository's name stands for it

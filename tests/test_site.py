@@ -1005,7 +1005,7 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
         "me/Apps:Lungs": {**facts, "title": "Lung mask, KonfAI port", "summary": "The lungs.", "masks": "required",
                           "presets": {"fast": {"description": "A coarser grid.", "set": ["grid=4"], "tuned": True, "license": "CC-BY-NC-4.0"}}},
         "me/Apps:Prompted": {**facts, "title": "Prompted", "summary": "A structure by its name.", "presets_only": True,
-                             "presets": {"eye": {"description": "The eye.", "set": ["structure=eye"]}}},
+                             "presets": {"eye": {"display_name": "Eye finder", "description": "The eye.", "set": ["structure=eye"]}}},
         "me/Apps:Flat": {**facts, "title": "Flat", "summary": "Pairs of photographs.", "dimensions": [2]}})
     content = site.data()
     assert content["known"]["me--Apps--Lungs"] == {"app": "me/Apps:Lungs", "runs": ["me/Apps:Lungs", "me/Apps:Lungs#fast"]}
@@ -1020,9 +1020,9 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     assert "<h1>Lung mask</h1>" in lungs and '<option value="me/Apps:Lungs#fast">fast</option>' in lungs and ">Default</option>" in lungs
     assert 'aria-label="Preset"' not in prompted and "konfai-reg register me/Apps:Prompted#eye" in prompted  # its one preset, no choice
     assert pages["method/me--Apps--Nope"] == pages["missing"]
-    assert value(json.dumps(content), '[appOf("me/Apps:Lungs#fast").command, title("me/Apps:Lungs#fast"), known("me/Apps@abc:Lungs#fast")]') == [
+    assert value(json.dumps(content), '[appOf("me/Apps:Lungs#fast").command, title("me/Apps:Lungs#fast"), title("me/Apps:Prompted#eye"), known("me/Apps@abc:Lungs#fast")]') == [
         "konfai-reg register me/Apps:Lungs#fast -f fixed.nii.gz -m moving.nii.gz --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz -o out --gpu 0",
-        "Lung mask · fast", "me--Apps--Lungs"]
+        "Lung mask · fast", "Eye finder · eye", "me--Apps--Lungs"]  # a preset may name its app its own way
     boxes = value(json.dumps(content), '["", "#fast"].map(preset => runBox("me--Apps--Lungs", "me/Apps:Lungs" + preset))')
     assert ["CC BY-NC" in box for box in boxes] == [False, True]  # the license of the preset it shows
     assert value(json.dumps(content), '[appOf("me/Apps:Flat").pip, appOf("me/Apps:Flat").command]') == [  # register refuses an app of 2D images only
