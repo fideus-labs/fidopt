@@ -12,8 +12,8 @@ it is, as on any other dataset. `max_side` is gone from `app.json`.
 and shown as failed ([A failed case](protocol.md#a-failed-case)). `fidopt publish` refused its whole line; it still does for
 any other failure.
 
-**A pair of volumes runs with KonfAI's registration command**, whole, on one fixed route
-([The command that runs it](protocol.md#the-command-that-runs-it)). `fidopt setup` installs it.
+**A pair of volumes runs with KonfAI's registration command**, `konfai-reg` (`impact-reg-konfai` until KonfAI 1.9.3), whole, on
+one fixed route ([The command that runs it](protocol.md#the-command-that-runs-it)). `fidopt setup` installs it.
 
 **A structure the image shows and the ground truth leaves out** is no longer a false positive, where the dataset names it
 (`truth.not_annotated`).

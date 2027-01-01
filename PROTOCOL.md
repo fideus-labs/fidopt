@@ -434,7 +434,7 @@ one that was ranked: from the command line, in 3D Slicer or in a browser.
 
 | What it runs on | Command |
 |---|---|
-| a pair of volumes, and a pair of 2D images for IMPACT-Reg's own presets | `impact-reg-konfai register` |
+| a pair of volumes, and a pair of 2D images for IMPACT-Reg's own presets | `konfai-reg register` |
 | any other pair of 2D images, an image to segment or to synthesize | `konfai-apps infer` |
 
 **A registration method holds its pair whole** (`--out-of-core whole`, and `--no-downsample` in 2D). Nothing cuts the

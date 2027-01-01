@@ -189,7 +189,7 @@ function leaderboard(datasets) {
 
 // A method's KonfAI app, which its name is (<repository>:<App>[#<preset>], as konfai-apps takes it): its folder on
 // Hugging Face, and what runs it on one case at the benchmark's settings ("set" and "tta" in its app.json): the package to install,
-// the command for a terminal and the lines for Python. A registration app runs through impact-reg-konfai, which refuses
+// the command for a terminal and the lines for Python. A registration app runs through konfai-reg, which refuses
 // one of 2-D images only.
 function appOf(method) {
   const info = factsOf(method), ref = base(method), [repo, folder] = ref.split(":");
@@ -200,9 +200,9 @@ function appOf(method) {
   const register = pair && String(info.dimensions) !== "2";
   const prompts = info.protocols?.length ? ["points.fcsv"] : [], kind = String(info.dimensions) === "2" ? "png" : "nii.gz", files = !pair ? [`image.${kind}`, ...prompts]
     : [`fixed.${kind}`, `moving.${kind}`, ...(masks ? ["fixed_mask.nii.gz", "moving_mask.nii.gz"] : [])];
-  const run = register ? `impact-reg-konfai register ${method} -f fixed.nii.gz -m moving.nii.gz${masks ? " --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz" : ""}`
+  const run = register ? `konfai-reg register ${method} -f fixed.nii.gz -m moving.nii.gz${masks ? " --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz" : ""}`
     : `konfai-apps infer ${method} ${files.map(f => `-i ${f}`).join(" ")}`;
-  return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`, pip: register ? "impact-reg-konfai" : "konfai-apps",
+  return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`, pip: register ? "konfai-reg" : "konfai-apps",
           command: `${run} -o out${gpu ? " --gpu 0" : ""}${info.tta ? ` --tta ${info.tta}` : ""}${set.map(x => ` --set=${x}`).join("")}`,
           python: `from pathlib import Path\nfrom konfai_apps import KonfAIApp\n\nif __name__ == "__main__":  # its workers import this file\n    app = KonfAIApp("${method}", download=False, force_update=False)\n`
             + `    app.infer(\n        [${files.map(f => `[Path("${f}")]`).join(", ")}],\n        output=Path("out"),${gpu ? " gpu=[0]," : ""}${info.tta ? ` tta=${info.tta},` : ""}`

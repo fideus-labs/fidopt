@@ -314,8 +314,8 @@ def listed(content: dict) -> list:
     ways to run a method, as index.html lists them where no script runs and llms.txt for agents."""
     run = [("konfai-apps", "https://pypi.org/project/konfai-apps/", "The command line that runs a method's KonfAI app: "
             "`pip install konfai-apps`, then the `konfai-apps infer` command on the method's page."),
-           ("impact-reg-konfai", "https://pypi.org/project/impact-reg-konfai/", "The command line that runs a 3D registration "
-            "method's app: `pip install impact-reg-konfai`, then the `impact-reg-konfai register` command on the method's page."),
+           ("konfai-reg", "https://pypi.org/project/konfai-reg/", "The command line that runs a 3D registration "
+            "method's app: `pip install konfai-reg`, then the `konfai-reg register` command on the method's page."),
            ("fidopt", "https://pypi.org/project/fidopt/", "The benchmark's own command line: `pip install fidopt`, then "
             f"`fidopt score` to score your method on a dataset's development cases ({DOCS}evaluate.html).")]
     run += [(repo, f"https://huggingface.co/{repo}", "KonfAI apps of the methods here.") for repo in repositories(content["known"])]

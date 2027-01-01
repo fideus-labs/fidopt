@@ -1,6 +1,6 @@
 """The runner of a KonfAI app as a method, for the three tasks: fidopt run gives it the app the method is (FIDOPT_APP, as
 konfai-apps names one: <repository>[@<revision>]:<App>[#<preset>], or an app's folder) and its settings
-(FIDOPT_APP_SET, NAME=VALUE a line, for --set), and runs it through konfai-apps, or impact-reg-konfai on a pair to
+(FIDOPT_APP_SET, NAME=VALUE a line, for --set), and runs it through konfai-apps, or konfai-reg on a pair to
 register (``command``), which read the app from the cache the fetch filled.
 
     app.py fetch
@@ -21,7 +21,7 @@ An image too large for the machine fails, never run on a coarser grid (--no-down
 own presets alone run out of core, on every pair (--out-of-core sampled; PROTOCOL.md, "The command that runs it").
 
 A mask goes to the app when fidopt run gives one: when the dataset has one and the app's app.json declares an input for
-it. It runs in the Python of the apps (fidopt setup's, or FIDOPT_APP_PYTHON), with konfai-apps and impact-reg-konfai
+it. It runs in the Python of the apps (fidopt setup's, or FIDOPT_APP_PYTHON), with konfai-apps and konfai-reg
 beside it, or the command FIDOPT_APP_RUNNER names in place of both (another runner of konfai-apps' interface, its
 arguments included: konfai-edge-apps, KonfAI Edge). The GPU is the first CUDA_VISIBLE_DEVICES lists, or none.
 """
@@ -44,15 +44,15 @@ def grid(path: Path) -> tuple:
 
 
 def command(app: str, inputs: list[str], pair: bool) -> list[str]:
-    """What runs the app on these images, but for the options both commands take. impact-reg-konfai registers a ``pair``:
+    """What runs the app on these images, but for the options both commands take. konfai-reg registers a ``pair``:
     IMPACT-Reg's own presets (from their repository, not a folder) out of core, any other app on two whole volumes.
     konfai-apps runs the rest, an app of 2D images included, which it gives the images as they are."""
     if pair and not os.environ.get("FIDOPT_APP_RUNNER"):
-        from impact_reg_konfai import PRESETS_REPO
+        from konfai_reg import PRESETS_REPO
         own = app.partition(":")[0].partition("@")[0] == PRESETS_REPO
         if own or len(grid(Path(inputs[0]))[0]) == 3:
             named = zip(("--fixed-images", "--moving-images", "--fixed-mask", "--moving-mask"), inputs)
-            return [*runner("impact-reg-konfai"), "register", app, *(x for one in named for x in one), "--fields-only",
+            return [*runner("konfai-reg"), "register", app, *(x for one in named for x in one), "--fields-only",
                     *(("--out-of-core", "sampled", "--output-format", "mha") if own else ("--out-of-core", "whole"))]
     return [*runner(), "infer", app, *(x for i in inputs for x in ("-i", i)), "--no-downsample"]
 

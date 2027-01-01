@@ -1109,7 +1109,7 @@ def test_a_registration_app_holds_its_pair_whole_and_impact_regs_own_presets_run
     spec = importlib.util.spec_from_file_location("app_runner", run.RUNNER / "app.py")
     app = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(app)
-    monkeypatch.setitem(sys.modules, "impact_reg_konfai", types.SimpleNamespace(PRESETS_REPO="us/Presets"))
+    monkeypatch.setitem(sys.modules, "konfai_reg", types.SimpleNamespace(PRESETS_REPO="us/Presets"))
     monkeypatch.setattr(app.shutil, "which", lambda path: path)
     monkeypatch.delenv("FIDOPT_APP_RUNNER", raising=False)
     volume, slide = str(tmp_path / "volume.nii.gz"), str(tmp_path / "slide.nii.gz")
@@ -1117,7 +1117,7 @@ def test_a_registration_app_holds_its_pair_whole_and_impact_regs_own_presets_run
     bin = str(Path(sys.executable).parent)
     whole = ["--fields-only", "--out-of-core", "whole"]
     pair = ["--fixed-images", volume, "--moving-images", volume]
-    assert app.command("me/Apps:X", [volume] * 2, True) == [f"{bin}/impact-reg-konfai", "register", "me/Apps:X", *pair, *whole]
+    assert app.command("me/Apps:X", [volume] * 2, True) == [f"{bin}/konfai-reg", "register", "me/Apps:X", *pair, *whole]
     assert app.command("me/Apps@1f:X#p", [volume] * 4, True)[3:] == [*pair, "--fixed-mask", volume, "--moving-mask", volume, *whole]
     assert app.command("/apps/us/Presets/X", [volume] * 2, True)[-1] == app.command("me/us/Presets:X", [volume] * 2, True)[-1] == "whole"
     for name in ("us/Presets:X", "us/Presets@1f:X#p"):
@@ -1489,7 +1489,7 @@ def test_a_killed_run_is_not_said_to_be_out_of_time(tmp_path):
         code = run.measure(["sh", "-c", "kill -9 $$"], {}, log, 5)[0]
     assert why(code).startswith(published.NO_RAM) and not published.broken({"error": why(code)})
     log.write_text("ValueError: the app's own\n[ImpactReg] the preset 'X' failed (exit 1); its own error is printed above.\n→\tIts logs are kept in /gone\n")
-    assert why(1) == "ValueError: the app's own"  # not what impact-reg-konfai says after it
+    assert why(1) == "ValueError: the app's own"  # not what konfai-reg says after it
 
 
 def test_a_run_another_process_interrupts_is_run_again_once_the_gpu_is_free(monkeypatch, tmp_path):
@@ -1648,7 +1648,7 @@ def test_an_environment_of_the_apps_from_before_an_upgrade_is_refused(monkeypatc
     python, site = tmp_path / "venv" / "bin" / "python", tmp_path / "venv" / "lib" / "python3.12" / "site-packages"
     python.parent.mkdir(parents=True)
     python.symlink_to(sys.executable)
-    for package, held in (("konfai", version("konfai")), ("konfai_apps", "1.0"), ("impact_reg_konfai", version("konfai-apps"))):
+    for package, held in (("konfai", version("konfai")), ("konfai_apps", "1.0"), ("konfai_reg", version("konfai-apps"))):
         (site / f"{package}-{held}.dist-info").mkdir(parents=True)
         (site / f"{package}-{held}.dist-info" / "METADATA").write_text(f"Name: {package.replace('_', '-')}\nVersion: {held}\n")
     with pytest.raises(SystemExit, match="konfai-apps 1.0, fidopt .*fidopt setup again"):

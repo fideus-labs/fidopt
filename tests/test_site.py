@@ -836,8 +836,8 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     assert cards.split("</head>")[0].count(preload) == 1 and 'as="image"' not in (out / "about/index.html").read_text()  # the list's first picture, early on a wide screen
     page = (out / "method/me--Apps--Reg/index.html").read_text()  # the result, and the same in gray past the line: this app carries one picture
     assert page.count('<img src="../../thumbs/me/Apps/Reg.webp"') == 2 and 'class="scene' not in (out / "method/me--Apps--Seg/index.html").read_text()
-    # a registration app through impact-reg-konfai, the others through konfai-apps; an option with its value
-    assert "pip install impact-reg-konfai\nimpact-reg-konfai register me/Apps:Reg <span>-f fixed.nii.gz</span> <span>-m moving.nii.gz</span> <span>-o out</span>" in page
+    # a registration app through konfai-reg, the others through konfai-apps; an option with its value
+    assert "pip install konfai-reg\nkonfai-reg register me/Apps:Reg <span>-f fixed.nii.gz</span> <span>-m moving.nii.gz</span> <span>-o out</span>" in page
     assert "pip install konfai-apps\nkonfai-apps infer me/Apps:Seg <span>-i image.nii.gz</span>" in (out / "method/me--Apps--Seg/index.html").read_text()
     # a plain page has no script: it gives the commands, and links to the app at work where KonfAI Edge runs the method
     assert '<details name="way" open><summary>Browser</summary>' in page and page.count('href="../../#/method/me--Apps--Reg/run"') == 1 and "data-script" not in page
@@ -1018,10 +1018,10 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     assert '<h3><a href="#/method/me--Apps--Lungs">Lung mask</a></h3>' not in cards and '">Lung mask</a> <small>KonfAI port</small></h3>' in cards
     lungs, prompted = pages["method/me--Apps--Lungs"], pages["method/me--Apps--Prompted"]  # a card's choices: the app as it is, and its presets
     assert "<h1>Lung mask</h1>" in lungs and '<option value="me/Apps:Lungs#fast">fast</option>' in lungs and ">Default</option>" in lungs
-    assert 'aria-label="Preset"' not in prompted and "impact-reg-konfai register me/Apps:Prompted#eye" in prompted  # its one preset, no choice
+    assert 'aria-label="Preset"' not in prompted and "konfai-reg register me/Apps:Prompted#eye" in prompted  # its one preset, no choice
     assert pages["method/me--Apps--Nope"] == pages["missing"]
     assert value(json.dumps(content), '[appOf("me/Apps:Lungs#fast").command, title("me/Apps:Lungs#fast"), known("me/Apps@abc:Lungs#fast")]') == [
-        "impact-reg-konfai register me/Apps:Lungs#fast -f fixed.nii.gz -m moving.nii.gz --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz -o out --gpu 0",
+        "konfai-reg register me/Apps:Lungs#fast -f fixed.nii.gz -m moving.nii.gz --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz -o out --gpu 0",
         "Lung mask · fast", "me--Apps--Lungs"]
     boxes = value(json.dumps(content), '["", "#fast"].map(preset => runBox("me--Apps--Lungs", "me/Apps:Lungs" + preset))')
     assert ["CC BY-NC" in box for box in boxes] == [False, True]  # the license of the preset it shows

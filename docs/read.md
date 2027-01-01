@@ -118,7 +118,7 @@ order given.
 |---|---|
 | Segmentation | one image of numbers, on your image's grid. The method's page says which structure each number is (*Structures*) |
 | Synthesis | the image, on your image's grid |
-| Registration, through `impact-reg-konfai register` | the moving image brought onto the fixed one (`Moved`), and the transform that does it (`Transform.h5`, or `DisplacementField.mha`) |
+| Registration, through `konfai-reg register` | the moving image brought onto the fixed one (`Moved`), and the transform that does it (`Transform.h5`, or `DisplacementField.mha`) |
 | Registration, through `konfai-apps` | the transform alone |
 
 `--output-format nii.gz` writes NIfTI in place of `.mha`.
