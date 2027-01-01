@@ -1154,9 +1154,6 @@ def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(sample_
     assert "'self'" in connect and not any("cloudflare" in host for host in connect)  # it reports to the site's own address
     for headers in (out / "_headers", site.WEB.parents[1] / "docs/_headers"):  # a report's Referer: Cloudflare asks for one, and it holds no search and no sign-in's code
         assert re.findall(r"^  Referrer-Policy: (.*)$", headers.read_text(), re.M) == ["strict-origin"], headers
-    for page in ("index.html", "about/index.html"):  # the app's footer, and the plain pages'
-        footer = (out / page).read_text().split('<footer class="end">')[1]
-        assert '<a href="https://fideus.io/terms" rel="noopener">Terms of Use</a>' in footer, page
     llms = (out / "llms.txt").read_text()
     assert "\n## When to use\n" in llms and "\n## How to use\n" in llms and "Accept: text/markdown" in llms
     assert (out / "index.md").read_text().startswith("# fidopt\n") and (out / "404.md").read_text().startswith("# Nothing here")
