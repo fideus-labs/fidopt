@@ -81,6 +81,10 @@ def dataset(name: str) -> list[str]:
         other, _, test_case = test.partition("/")
         if other in known and test_case not in descriptor(other)["cases"]:
             found.append(f"its case {case} shares a subject with {test}, which is no test case")
+    ours, names = {*info.get("cases", []), *info.get("development", [])}, set((info.get("truth", {}).get("labels") or {}).values())
+    for case, left in info.get("truth", {}).get("not_annotated", {}).items():
+        if case not in ours or not names.issuperset(left):
+            found.append(f"its truth.not_annotated names {case} ({', '.join(left)}): a case or a structure it does not have")
     if (theirs := file(corpus.LEADERBOARDS)).exists():
         found += [f"{corpus.LEADERBOARDS}: {p}" for board in json.loads(theirs.read_text()) for p in flaws("leaderboard", board)]
     if "from" in info:  # its cases are another dataset's images: no files, no checksums of its own

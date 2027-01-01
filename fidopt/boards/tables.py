@@ -52,6 +52,7 @@ def load(dataset: str, cases: list[str] | None = None, protocol: str | None = No
                 key = (method, path.parent.parent.name)
                 out[key] = {**out.get(key, {}), **fresh(mine)}
     info = descriptor(dataset)
+    out = {key: {case: annotated(row, info) for case, row in rows.items()} for key, rows in out.items()}
     if truth.versions(info):  # the rows of one version of the truth: a leaderboard compares results scored against the same truth
         version = truth.ranked(info, [row for rows in out.values() for row in rows.values()])
         out = {key: kept for key, rows in out.items() if (kept := {case: row for case, row in rows.items() if truth.of(row, info) == version})}
@@ -97,16 +98,29 @@ def covered(method: str, dataset: str, rows: dict[str, dict] | None = None) -> s
     return {labels[str(k)] for k, ids in found.items() if ids}
 
 
+def over(row: dict, names: set[str]) -> dict:
+    """A segmentation row's means over ``names`` of its structures."""
+    kept = [v for n, v in row["per_structure"].items() if n in names]
+    produced = [v[1] for v in kept if v[1] is not None]
+    return {**row, "dice": float(np.mean([v[0] for v in kept])) if kept else None,
+            "sdice": float(np.mean([v[2] for v in kept])) if kept and "sdice" in row else None,
+            "hd95": float(np.mean(produced)) if produced else None}
+
+
+def annotated(row: dict, info: dict) -> dict:
+    """A segmentation row without the structures its case shows and its truth does not annotate (``truth.not_annotated``
+    of the dataset's descriptor): one the method wrote there is not a false positive."""
+    left = set(row.get("spurious", ())) & set(info.get("truth", {}).get("not_annotated", {}).get(row["case"], ()))
+    if not left:
+        return row
+    scored = {n: v for n, v in row["per_structure"].items() if n not in left}
+    return over({**row, "per_structure": scored, "spurious": [n for n in row["spurious"] if n not in left]}, scored.keys())
+
+
 def on_own(row: dict, own: set[str]) -> dict:
     """A segmentation row scored on the structures its method writes (and any it wrote where the truth has none): the
     dataset's others are left out, not counted at 0; one it writes but missed on this case still counts 0."""
-    if "per_structure" not in row:
-        return row
-    kept = {n: v for n, v in row["per_structure"].items() if n in own or n in row.get("spurious", [])}
-    produced = [v[1] for v in kept.values() if v[1] is not None]
-    return {**row, "dice": float(np.mean([v[0] for v in kept.values()])) if kept else None,
-            "sdice": float(np.mean([v[2] for v in kept.values()])) if kept and "sdice" in row else None,
-            "hd95": float(np.mean(produced)) if produced else None}
+    return over(row, own | set(row.get("spurious", ()))) if "per_structure" in row else row
 
 
 def by_structure(rows: dict[str, dict], own: set[str], failed: int = 0) -> dict[str, list]:

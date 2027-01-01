@@ -261,12 +261,18 @@ dataset's tolerance (`truth.tolerance_mm`, one for all or one a structure, 1 mm 
 | is in the ground truth, and the method, which writes it on this dataset, misses it here | 0 | none, left out of the mean |
 | is in the ground truth, and the method never writes it | left out of the mean; the line says how many structures the method writes, out of those the cases hold | left out |
 | is written by the method, and the ground truth does not hold it | 0, a false positive, as Metrics Reloaded has it | none, left out |
+| is written by the method, and the dataset lists it as shown by the image but not annotated | left out | left out |
 | is in neither | left out | left out |
 
 - **What a method writes** is what its `app.json` names (`terminology`). For maps computed elsewhere (`fidopt score`),
   it is every structure that at least one of its maps holds.
 - **The line's score** is the mean over the structures so scored. The line also says how many of the ground truth's
   structures the method produced.
+- **Not annotated.** A ground truth may leave out a structure its image shows, such as a vertebra the edge of the field
+  cuts. The dataset names it, case by case (`truth.not_annotated`), and a method that writes it there is not charged for
+  it. The candidates are the structures at least two published methods wrote where the ground truth has none, and one is
+  kept once seen on the image. So the list is not complete: a structure only one method finds, or none, still counts
+  as a false positive. Only test cases were looked at.
 - **HD95 is shown, never ranked**: a structure missed has no distance, and would otherwise help the line.
 - **A failed case** is an empty map.
 
