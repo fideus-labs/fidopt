@@ -128,7 +128,9 @@ A dataset that misses one of these is ranked apart, never dropped, on a ground t
 - **Labels from a public segmentation network** (`automatic`). The development cases' maps come from the network's
   KonfAI port. They are checked by the pixel count of each label, within 2%, since a port does not give the same bytes
   on every machine. The test cases' maps were made earlier by the authors' own tools. They stay as recorded until they
-  are made again with the port, and the rows on them scored again.
+  are made again with the port, and the rows on them scored again. In registration, [whole organs](#whole-organs) alone
+  are kept where that leaves every test case at least five. Elsewhere all of them count, and the dataset's page says how
+  many are cut. The five are counted on the images, never on a method's scores.
 - **A known deformation** (`"warp"`, graded `synthetic`), for two images aligned by construction, such as two contrasts
   of one session. The moving side goes through a smooth, one-to-one deformation drawn from the case's seed. Its labels
   follow, and landmark pairs are drawn inside the body. A development case's seed is public. A test case's deformation
@@ -143,11 +145,17 @@ outlined). It is scored under the set's name (`dice_<set>`) and never ranked, bu
 - **`organs`**, what a public segmentation network outlines on both images, counts next to the labels people made or
   checked. One organ outlined by hand says little of the rest of the image. The two Dice are
   [one measure between them](#rank), half each.
-  Only whole organs count: one that comes within 1.5 mm, a pixel of the network, of the edge of either image is left
-  out, since its overlap would tell where a scan stops. So is every structure people outlined. Both are taken out when
-  the maps are made.
+  [Whole organs](#whole-organs) alone count, without the structures people outlined: both are taken out when the maps
+  are made.
 - A method that registers on that network's own features is scored by its own network: its line is to be read with that
   in mind.
+
+### Whole organs
+
+An organ a scan cuts is left out of both images: its overlap would tell where the scan stops. It is cut when it comes
+within 1.5 mm, a pixel of the network, of a face of either image, or of the blank a scanner leaves inside the image, such
+as the corners around a CBCT's cylinder. That blank is the value most pixels of a face hold, as far as it goes on from that
+face.
 
 ### The ground truth's versions
 

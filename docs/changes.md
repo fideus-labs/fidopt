@@ -19,7 +19,8 @@ any other failure.
 (`truth.not_annotated`).
 
 **A network's organs count in registration**, half the Dice, where a dataset has them beside the labels people made. Only the
-organs both images hold whole are kept.
+organs both images hold whole are kept ([Whole organs](protocol.md#whole-organs)). The same goes for the datasets a network
+alone labelled, where that leaves every test case at least five.
 
 **A method is set beside its authors' program** on its page: time and memory on one computer, which `cost` says in `app.json`.
 `original` stays in the file and is no longer shown.
