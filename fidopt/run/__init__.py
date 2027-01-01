@@ -62,8 +62,7 @@ REPOSITORIES = {task: f"fideus-labs/fidopt-{task}" for task in ("registration", 
 RUNNER = Path(__file__).resolve().parents[1] / "runners"
 #: Fence, the sandbox's program: its release and the archive's SHA-256
 FENCE = "0.1.70", "a9bc952cad6d4298e05816a220560284554c3d56e8f45e996a51fde659f2807e"
-#: The torch of the apps' environment, the one pyproject.toml pins for the benchmark's own: some apps' compiled code
-#: (itk-impact) loads with this version only
+#: The torch of the apps' environment, the one pyproject.toml pins for the benchmark's own
 TORCH = "2.14.1"
 
 
