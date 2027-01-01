@@ -322,7 +322,7 @@ const pages = {
           "<b>Everything in the open.</b> Every number names its method version, its machine and its date. Results worse than doing nothing and ties the test cannot break are shown as they are; a method has a line on a dataset once it gives a result on every case."])}
           <p>The rules are public and versioned: <a href="${DOCS("protocol")}" rel="noopener">read them in full</a>, or <a href="#/contribute">bring a method</a>.</p></div></section>
       <section><h2>Who keeps it</h2>
-          <p>The benchmark is developed by Valentin Boussot and Matt McCormick at <a href="https://fideus.io" rel="noopener">Fideus Labs</a>. Some of the methods ranked are their own (IMPACT-Reg, whose lines are Elastix, ConvexAdam and FireANTs; ImpactSynth; IMPACT-Seg-Lesion): run and scored as every other.</p>
+          <p>The benchmark is developed by Valentin Boussot and Matt McCormick at <a href="https://fideus.io" rel="noopener">Fideus Labs</a>. Some of the methods ranked are their own (Elastix-IMPACT-Reg, ConvexAdam-IMPACT-Reg and FireANTs-IMPACT-Reg; ImpactSynth; IMPACT-Seg-Lesion): run and scored as every other.</p>
           <p>The code is released under the Apache 2.0 license; each dataset and each method keeps its own, named on its page. fidopt stands on the work of the teams who released them.</p>
           <p><b>A preview.</b> The datasets and the results are still being consolidated: a number can change. This is fidopt ${esc(D.version)}, generated on ${esc(D.generated)}.</p>
           <p><b>To cite it</b>: <a href="${LINKS.paper}" rel="noopener">the paper</a>, with the version and the date of the boards you read, and the authors of the dataset and of the methods you name; their pages say who.</p>
