@@ -2370,7 +2370,7 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
         "Pairs": {"title": "p", "anatomy": ["abdomen"], "setting": "x", "modalities": ["ct", "ct"], "alignment": "provider", "origin": [], "cases": ["p1"],
                   "truth": {"labels": {"1": "spleen", "2": "kidneys", "3": "liver"}, "quality": {"labels": "expert"}}, "source": {"layout": {}}},
         "SegTest": {"title": "t", "task": "segmentation", "from": {"dataset": "Pairs", "images": ["fixed"]}, "anatomy": ["abdomen"], "modalities": ["ct"], "origin": [],
-                    "truth": {"tolerance_mm": {"kidneys": 3.0}}}})  # a tolerance for the kidneys, 1 mm for the others: two surface Dice
+                    "truth": {"tolerance_mm": {"kidneys": 3.0}, "not_annotated": {"p1/fixed": ["liver"]}}}})  # a tolerance for the kidneys, 1 mm for the others: two surface Dice
     # a method that finds the kidney blob and calls it its left kidney (7), and names a spleen (6) it never writes
     methods = root / "methods"
     info = {"title": "blobs", "task": "segmentation", "device": "cpu", "summary": "", "source": "", "version": "0", "license": "MIT", "paper": ""}
@@ -2393,7 +2393,8 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
     cost, _ = run.segment("unnamed", corpus.present("SegTest")[0], root / "unnamed", "cpu", 120)
     assert "names no terminology" in cost["error"] and not (root / "unnamed" / "SEG.nii.gz").exists()
     row = json.loads(run.run("blobs", "SegTest", None, "cpu", "test", 120)[0].read_text())[0]
-    assert "blobs: its map holds 9, which its terminology does not name: not scored" in capsys.readouterr().err
+    said = capsys.readouterr()
+    assert "blobs: its map holds 9, which its terminology does not name: not scored" in said.err and "dice 0.5" in said.out  # as its board says it, the file keeping the liver
     board = tables.line("SegTest", "blobs", {row["case"]: row})
     assert "error" not in row, row
     assert row["case"] == "p1/fixed"  # a case taken from a pair's side keeps its name, staged and logged without the slash
@@ -2407,9 +2408,7 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
     shown = tables.annotated(row, {"truth": {"not_annotated": {"p1/fixed": ["liver", "spleen"]}}})
     assert shown["dice"] == shown["sdice"] == 0.5 and shown["spurious"] == [] and set(shown["per_structure"]) == {"kidneys", "spleen"}
     assert tables.annotated(row, {"truth": {}}) is row
-    with mock.patch.object(tables.published, "rows", lambda *_: {("m", "box"): {"p1/fixed": row}}), mock.patch.object(tables, "builds", lambda *_: {"p1/fixed": None}), \
-            mock.patch.object(tables, "results", lambda: tmp_path / "none"), mock.patch.object(tables, "descriptor", lambda _: {"cases": ["p1/fixed"], "truth": {"not_annotated": {"p1/fixed": ["liver"]}}}):
-        assert tables.load("x")[("m", "box")]["p1/fixed"]["spurious"] == []  # where the boards and the pages read every row
+    assert tables.load("SegTest")[("blobs", "test")]["p1/fixed"] == tables.annotated(row, {"truth": {"not_annotated": {"p1/fixed": ["liver"]}}})  # where the boards and the pages read every row
     # the check on that case: every structure it writes is where the reference has it; one that is elsewhere is said; none, refused
     written = script.read_text()
     for drawn, passed, said in (("out[a == 200] = 7", True, "OK"), ("out[0, 1, 1] = 7", True, "UNDECIDED: nowhere on the reference's kidneys"),

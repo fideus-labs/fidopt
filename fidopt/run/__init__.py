@@ -995,9 +995,9 @@ def _run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: 
         row = {"case": case.name, **costs[case.name], **scored.get(case.name, {}), **({"built": now[case.name]} if now[case.name] else {}), **configuration}
         row.update(**defined, **({"truth": truth_version} if truth_version else {}),
                    fidopt=__version__, date=datetime.date.today().isoformat())
-        row = annotated(row, descriptor(dataset))
-        row = on_own(row, own) if own is not None else row  # scored on the structures the method writes, as its board line
-        rows = [r for r in rows if (r["case"], r.get("set")) != (case.name, row.get("set"))] + [row]  # other settings' rows kept
+        # scored on the structures the method writes, as its board line; the file keeps what the truth does not annotate, a list that may be corrected
+        whole, row = (on_own(r, own) if own is not None else r for r in (row, annotated(row, descriptor(dataset))))
+        rows = [r for r in rows if (r["case"], r.get("set")) != (case.name, row.get("set"))] + [whole]  # other settings' rows kept
         shown = [f"{k} {100 * row[k]:.4g}%" if k.startswith("folds") else f"{k} {row[k]:.4g}" for k in published.NUMBERS
                  if isinstance(row.get(k), (int, float))]  # the numbers a row holds, as the board shows them; the whole row is in its file
         print(f"{settings(method, row.get('set'))} on {dataset}/{case.name}{f' ({protocol})' * bool(protocol)}: " + (f"FAILED {row['error']}" if "error" in row else ", ".join(shown))
