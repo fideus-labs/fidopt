@@ -88,7 +88,7 @@ def covered(method: str, dataset: str, rows: dict[str, dict] | None = None) -> s
     from ..run import described, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     if not described(method):
         scored = [r for r in (rows or {}).values() if "per_structure" in r]
-        return {n for r in scored for n in r["per_structure"] if n not in r["missing"]} if scored else None
+        return {n for r in scored for n in (*r["per_structure"], *r.get("unannotated", ())) if n not in r["missing"]} if scored else None
     if not method_info(method).get("structures"):
         return None
     if (named := descriptor(dataset)["truth"].get("labels")) is None:  # a synthesis's truth may name no structure
@@ -109,12 +109,13 @@ def over(row: dict, names: set[str]) -> dict:
 
 def annotated(row: dict, info: dict) -> dict:
     """A segmentation row without the structures its case shows and its truth does not annotate (``truth.not_annotated``
-    of the dataset's descriptor): one the method wrote there is not a false positive."""
+    of the dataset's descriptor): one the method wrote there is not a false positive. ``unannotated`` names them: the
+    method writes them."""
     left = set(row.get("spurious", ())) & set(info.get("truth", {}).get("not_annotated", {}).get(row["case"], ()))
     if not left:
         return row
     scored = {n: v for n, v in row["per_structure"].items() if n not in left}
-    return over({**row, "per_structure": scored, "spurious": [n for n in row["spurious"] if n not in left]}, scored.keys())
+    return over({**row, "per_structure": scored, "spurious": [n for n in row["spurious"] if n not in left], "unannotated": sorted(left)}, scored.keys())
 
 
 def on_own(row: dict, own: set[str]) -> dict:
