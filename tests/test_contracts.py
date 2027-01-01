@@ -2410,6 +2410,9 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
     shown = tables.annotated(row, {"truth": {"not_annotated": {"p1/fixed": ["liver", "spleen"]}}})
     assert shown["dice"] == shown["sdice"] == 0.5 and shown["spurious"] == [] and set(shown["per_structure"]) == {"kidneys", "spleen"}
     assert tables.annotated(row, {"truth": {}}) is row
+    with mock.patch.object(tables.published, "rows", lambda *_: {("m", "box"): {"p1/fixed": row}}), mock.patch.object(tables, "builds", lambda *_: {"p1/fixed": None}), \
+            mock.patch.object(tables, "results", lambda: tmp_path / "none"), mock.patch.object(tables, "descriptor", lambda _: {"cases": ["p1/fixed"], "truth": {"not_annotated": {"p1/fixed": ["liver"]}}}):
+        assert tables.load("x")[("m", "box")]["p1/fixed"]["spurious"] == []  # where the boards and the pages read every row
     # the check on that case: every structure it writes is where the reference has it; one that is elsewhere is said; none, refused
     written = script.read_text()
     for drawn, passed, said in (("out[a == 200] = 7", True, "OK"), ("out[0, 1, 1] = 7", True, "UNDECIDED: nowhere on the reference's kidneys"),
