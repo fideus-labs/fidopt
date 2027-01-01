@@ -1,5 +1,27 @@
 # Correct a reference
 
+## TLDR
+
+```bash
+cd /path/to/the/correction/folder
+# the Hugging Face CLI, and your account for the pull request
+curl -LsSf https://hf.co/cli/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
+hf auth login
+# fidopt's skills, for your agent (needs Node.js)
+npx skills add -y fideus-labs/fidopt
+```
+
+Then start your agent there (Claude Code, Codex) and ask:
+
+```text
+Use the correct-reference skill to propose <file> as a
+correction of <dataset>, case <case>: <what is wrong>. Show me
+the correction before you open the pull request.
+```
+
+## When a reference is wrong
+
 A low score has two possible causes: the method's result is wrong, or the reference it is checked against (the ground
 truth) is. If you find a wrong reference, send a corrected one, or only say what is wrong.
 
@@ -71,7 +93,7 @@ The [Contribute](https://fidopt.io/#/contribute) page asks about one remark at a
 can also practice, on label maps the page damages, and take a place nobody has corrected: it earns 10 to 50 points once
 the maintainers merge your correction.
 
-## From Python, or with an agent
+## From Python
 
 For an image too large for a browser, or many cases. The files of a case are OME-Zarr stores: write them as `.nii.gz`,
 correct them, then send them.
@@ -94,21 +116,7 @@ sitk.WriteImage(store.read(case.truth_labels), "labels.nii.gz")
 ```
 
 The [`correct-reference` skill](https://github.com/fideus-labs/fidopt/blob/main/skills/correct-reference/SKILL.md) has
-the script that opens the pull request. With a coding agent (Claude Code, Codex) and Node.js, in the folder of the
-corrected file:
-
-```bash
-npx skills add -y fideus-labs/fidopt
-hf auth login
-```
-
-Then ask it:
-
-```text
-Use the correct-reference skill to propose <file> as a
-correction of <dataset>, case <case>: <what is wrong>. Show me
-the correction before you open the pull request.
-```
+the script that opens the pull request. [The TLDR](#tldr) has an agent do it.
 
 ### What the pull request holds
 
