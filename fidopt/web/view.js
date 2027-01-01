@@ -129,7 +129,7 @@ const scene = (name, lazy = "") => { const ref = D.known[name].app;
 // KonfAI's page of the app.
 const APPS = "https://fideus-labs.github.io/KonfAI/apps.html?app=";
 // The marks a prompted app takes on the image: one that takes no correction reads its first prompt alone.
-const marksOf = ({protocols, corrections}) => !protocols?.length ? "" : ` prompts="${protocols.map(p => p !== "click" ? p : corrections === false ? "positive" : "positive negative").join(" ")}"`;
+const marksOf = ({protocols, corrections, strokes}) => !protocols?.length ? "" : ` prompts="${[...protocols.map(p => p !== "click" ? p : corrections === false ? "positive" : "positive negative"), ...strokes ? ["stroke"] : []].join(" ")}"`;
 // JSPI, by which the engine waits on the graphics card: a page drawn ahead has no browser to ask, and links to the one that has.
 const RUNS = typeof document === "undefined" || "Suspending" in WebAssembly;
 const runHere = name => `<a class="btn primary" href="#/method/${esc(name)}/run" data-here>Run it in your browser</a>`;
