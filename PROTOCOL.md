@@ -137,8 +137,14 @@ A dataset that misses one of these is ranked apart, never dropped, on a ground t
 
 The datasets examined and left out are listed with their reasons, in `screening*.json` at the root of the corpus.
 
-A case may carry a second label map (`"other_labels"`: tumors under treatment, a network's organs beside expert
-landmarks). It is scored under the set's name (`dice_<set>`) and never ranked.
+A case may carry a second label map (`"other_labels"`: tumors under treatment, a network's organs beside what people
+outlined). It is scored under the set's name (`dice_<set>`) and never ranked, but for one:
+
+- **`organs`**, what a public segmentation network outlines on both images, counts next to the labels people made or
+  checked. One organ outlined by hand says little of the rest of the image. The two Dice are
+  [one measure between them](#rank), half each.
+- A method that registers on that network's own features is scored by its own network: its line is to be read with that
+  in mind.
 
 ### The ground truth's versions
 
@@ -449,7 +455,8 @@ counted, with the number of failures, the mean time and the peak GPU memory.
    SDlogJ, MAE, PSNR and SSIM. Higher is better for the overlaps, the PSNR and the SSIM, lower for the rest. Left out:
    what the dataset lists as `unranked`, and a segmentation's HD95.
 2. **Mean.** A line's rank is the mean of those ranks. Equal values share their mean rank, and a missing value ranks
-   last.
+   last. Where a dataset has both, the Dice of people's labels and the one of a network's `organs` weigh half a measure
+   each.
 3. **Place.** Lines are ordered by that mean. Lines of equal rank share a place, the better on the main measure shown
    first.
 

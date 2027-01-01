@@ -49,7 +49,7 @@
      "description": "How landmark files are written: `{\"unit\": \"mm\"}` for LPS world coordinates, or `{\"unit\": \"voxel\", \"first_index\": 0}`; `\"skip_columns\": 1` drops a leading column that is no coordinate. Row n of the two files is one pair."
     },
     "hu_offset": {"type": "number", "description": "Added to every image but a target: for CTs stored without their Hounsfield offset."},
-    "other_labels": {"type": "object", "description": "The label sets shown and never ranked: `{\"<set>\": [\"<fixed file>\", \"<moving file>\"]}`."}
+    "other_labels": {"type": "object", "description": "The label sets shown next to the labels, never ranked but for `organs`: `{\"<set>\": [\"<fixed file>\", \"<moving file>\"]}`."}
    },
    "additionalProperties": false,
    "dependentRequired": {"fixed_landmarks": ["landmarks"], "moving_landmarks": ["landmarks"]}
@@ -322,7 +322,7 @@
       "labels_about": {"type": "string", "minLength": 1, "description": "In one sentence, where they come from."},
       "landmarks": {"type": "string", "minLength": 1, "description": "What the points are."},
       "target": {"type": "string", "minLength": 1, "description": "What the target image is."},
-      "other_labels": {"$ref": "#/$defs/names", "description": "The label sets shown and never ranked, each in a sentence."},
+      "other_labels": {"$ref": "#/$defs/names", "description": "The label sets shown next to the labels, each in a sentence: never ranked, but for `organs`, which a segmentation network outlines."},
       "tolerance_mm": {
        "type": ["number", "object"],
        "description": "How far a contour may be and still count in the surface Dice, one number or one a structure (1 by default): what two people who outline the structure differ by. In pixels where the unit is `px`."

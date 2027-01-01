@@ -1733,6 +1733,8 @@ def test_the_ranking_is_the_mean_rank_over_the_shared_metrics():
     order = tables.ranked(lines)
     assert [k[0] for k, _ in order] == ["a", "b", "c"] and order[0][1]["rank"] == order[1][1]["rank"] == 1.5
     assert "rank" not in order[2][1]  # an incomplete line is shown, not ranked
+    both = dict(tables.ranked({(m, "m"): {"cases": 2, "of": 2, "dice": d, "dice_organs": o, "sdlogj": s} for m, d, o, s in (("a", .9, .5, .3), ("b", .8, .6, .2), ("c", .7, .7, .1))}))
+    assert [both[m, "m"]["rank"] for m in "abc"] == [2.5, 2, 1.5]  # people's labels and a program's organs are one measure between them
     again = {("a", "old"): {"cases": 2, "of": 2, "dice": 0.5, "date": "2026-01-01"}, ("a", "new"): {"cases": 2, "of": 2, "dice": 0.6, "date": "2026-02-01"},
              ("identity", "none"): {"cases": 2, "of": 2, "dice": 0.4}, ("b", "m"): {"cases": 2, "of": 2, "dice": 0.55}}
     order = dict(tables.ranked(again))

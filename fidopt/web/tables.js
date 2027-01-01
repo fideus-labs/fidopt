@@ -102,7 +102,7 @@ function beyond(d) {
 const howToRead = () => `<a href="${DOCS("read", "read-a-line")}" rel="noopener">How to read a line</a>.`;
 // How a dataset's table is ordered, in a sentence: the measures whose ranks it averages, and what they check.
 const orderedBy = d => { const keys = orderedOn(d), names = series(keys.map(k => METRIC[k].name));
-  return `<p class="small">Ordered by ${keys.length > 1 ? `the mean of each method's ranks on ${names}` : names}: `
+  return `<p class="small">Ordered by ${keys.length > 1 ? `the mean of each method's ranks on ${names}${keys.includes("dice") && keys.includes("dice_organs") ? ", the two Dice as one" : ""}` : names}: `
     + `${AIM[SETS[d].task]}${keys.includes("sdlogj") ? ", and a smooth deformation" : ""}. ± is the 95% interval of the mean. ${howToRead()}</p>`; };
 // Under a table whose lines can be tied: what the places of a tied line say.
 const tieLine = (lines, dataset) => { const first = lines.find(tied);

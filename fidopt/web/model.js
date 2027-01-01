@@ -38,6 +38,7 @@ const nounOf = datasets => datasets.length && datasets.every(d => SETS[d].task =
 // unit, mm unless its descriptor names another). rTRE is shown and never ranked: the TRE over the image's diagonal.
 const METRIC = {
   dice: {name: "Dice", better: 1, digits: 3, unit: ""},
+  dice_organs: {name: "Organs Dice", better: 1, digits: 3, unit: ""},
   sdice: {name: "Surface Dice", better: 1, digits: 3, unit: ""},
   dice_first: {name: "First Dice", better: 1, digits: 3, unit: ""},
   dice_auc: {name: "Dice AUC", better: 1, digits: 3, unit: ""},
@@ -58,6 +59,7 @@ const SHOWN = new Map([["rtre", "it is the TRE again, over a length"],
 // What each measure says, for a legend of the measures a page shows.
 const MEANS = {
   dice: "<b>Dice</b>: how much the organ contours overlap, 1 is perfect.",
+  dice_organs: "<b>Organs Dice</b>: the same on the other organs, outlined by a program on both images.",
   sdice: "<b>Surface Dice</b>: the share of the contours' surfaces within a tolerance of each other (1 mm, or the dataset's own, which its page gives), 1 is perfect.",
   dice_first: "<b>First Dice</b>: the Dice of a lesion's first mask, from its box or its click alone.",
   dice_auc: "<b>Dice AUC</b> and <b>SDice AUC</b>: the area under the Dice or surface Dice curve over the five corrective clicks, 4 is perfect.",

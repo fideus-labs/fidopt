@@ -24,7 +24,7 @@ from ..corpus import truth, admitted, restriction, builds, descriptor, dataset_f
 from . import published
 
 #: metric: (column title, +1 when higher is better else -1)
-METRICS = {"dice": ("Dice", 1), "sdice": ("Surface Dice", 1),
+METRICS = {"dice": ("Dice", 1), "dice_organs": ("Organs Dice", 1), "sdice": ("Surface Dice", 1),
            # a segmentation from prompts (prompted.py): the first mask, the areas over the corrections
            "dice_first": ("First Dice", 1), "dice_auc": ("Dice AUC", 1), "sdice_auc": ("SDice AUC", 1), "hd95": ("HD95 mm", -1), "tre": ("TRE mm", -1), "sdlogj": ("SDlogJ", -1),
            "mae": ("MAE", -1), "psnr": ("PSNR dB", 1), "ssim": ("SSIM", 1)}
@@ -172,7 +172,8 @@ def public(value: dict) -> dict:
 
 
 def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = False) -> list[tuple[tuple[str, str], dict]]:
-    """The lines ordered by their mean rank over the metrics every ranked line has, ``unranked`` metrics left out;
+    """The lines ordered by their mean rank over the metrics every ranked line has, ``unranked`` metrics left out, the
+    Dice of people's labels and the one of a program's organs (``dice_organs``) half a metric each;
     equal values share their mean rank, a missing one ranks last. One line a method is ranked: of its complete ones,
     the one that failed on the fewest cases, then the latest, when it was measured on several machines. The zero field
     is the reference, not a competitor: its perfect regularity would place it above methods that register. The source
@@ -211,9 +212,11 @@ def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = 
         worse = np.array([-METRICS[metric][1] * complete[k][metric] for k in complete], dtype=float)
         for key, position in zip(complete, stats.rankdata(np.nan_to_num(worse, nan=np.inf))):
             complete[key].setdefault("ranks", []).append(position)
+    both = {"dice", "dice_organs"}
+    votes = [.5 if m in both and both <= set(shared) else 1 for m in shared]
     for value in complete.values():
         if "ranks" in value:
-            value["rank"] = float(np.mean(value.pop("ranks")))
+            value["rank"] = float(np.average(value.pop("ranks"), weights=votes))
     worse = lambda v: -METRICS[measure][1] * v.get(measure, np.nan) if measure else 0.0  # of equal ranks, the best on the main measure first
     order = sorted(lines.items(), key=lambda item: (item[1].get("rank", float("inf")), item[0][0] == "identity", np.nan_to_num(worse(item[1]), nan=np.inf), item[0]))
     places = [v for _, v in order if "rank" in v]

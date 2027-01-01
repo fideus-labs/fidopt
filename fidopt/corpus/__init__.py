@@ -6,7 +6,7 @@ up on this machine, listed in ``$FIDOPT_DATA/<dataset>/development.json``) or ``
         fixed.ome.zarr, moving.ome.zarr              the pair (CT in Hounsfield units)
         fixed_mask.ome.zarr, moving_mask.ome.zarr    optional: the masks a method may use, each on its image's grid
         truth/fixed_labels.ome.zarr, truth/moving_labels.ome.zarr        optional
-        truth/fixed_labels_<set>.ome.zarr, truth/moving_labels_<set>.ome.zarr   optional, shown and never ranked
+        truth/fixed_labels_<set>.ome.zarr, truth/moving_labels_<set>.ome.zarr   optional, never ranked but for the set "organs"
         truth/fixed_landmarks.csv, truth/moving_landmarks.csv            optional: x,y,z in mm (LPS), one point a row
 
 A segmentation dataset (``"task": "segmentation"``) has one image a case:
@@ -653,7 +653,7 @@ class Case:
     @property
     def other_labels(self) -> dict[str, tuple[Path, Path]]:
         """The case's other label sets (tumors that change under treatment, a network's organs next to expert
-        labels): each scored like the labels, shown on the boards and never ranked."""
+        labels): each scored like the labels and never ranked, but for the set "organs" (tables.ranked)."""
         names = sorted(p.name[len("fixed_labels_"):].removesuffix(".ome.zarr") for p in (self.folder / "truth").glob("fixed_labels_*.ome.zarr"))
         pairs = {name: (self._optional(f"truth/fixed_labels_{name}.ome.zarr"), self._optional(f"truth/moving_labels_{name}.ome.zarr")) for name in names}
         return {name: pair for name, pair in pairs.items() if all(pair)}
