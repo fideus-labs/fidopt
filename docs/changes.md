@@ -2,7 +2,27 @@
 
 ## 0.1.3
 
-**Upgrade: `pip install -U fidopt`, then `fidopt setup`**: it brings the sandbox the methods now run in.
+**Upgrade: `pip install -U fidopt`, then `fidopt setup`**: it brings the sandbox the methods now run in. An earlier fidopt
+still ranks by the former rules: its places may differ from the site's.
+
+**A large image is given at full resolution.** A registration method used to get a reduced copy of it, and now gets the pair as
+it is, as on any other dataset. `max_side` is gone from `app.json`.
+
+**A limit of the method is a result.** A case that runs out of GPU memory or of RAM, or is not done in an hour, is published
+and shown as failed ([A failed case](protocol.md#a-failed-case)). `fidopt publish` refused its whole line; it still does for
+any other failure.
+
+**A pair of volumes runs with KonfAI's registration command**, whole, on one fixed route
+([The command that runs it](protocol.md#the-command-that-runs-it)). `fidopt setup` installs it.
+
+**A structure the image shows and the ground truth leaves out** is no longer a false positive, where the dataset names it
+(`truth.not_annotated`).
+
+**A network's organs count in registration**, half the Dice, where a dataset has them beside the labels people made. Only the
+organs both images hold whole are kept.
+
+**A method is set beside its authors' program** on its page: time and memory on one computer, which `cost` says in `app.json`.
+`original` stays in the file and is no longer shown.
 
 **A method runs in a sandbox.** Your files and tokens are out of its reach, and it reaches the hosts it installs from
 alone ([Environment](environment.md)). Its downloads go in a cache of its own: a method you already ran is fetched
