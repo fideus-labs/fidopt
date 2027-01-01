@@ -176,7 +176,8 @@ async function tryCase(select) {
   if (!pair) return;
   const set = SETS[dataset], have = set.channels, want = have && factsOf(box.dataset.config).channels, current = () => box.querySelector("[data-try=case]").value === pair;
   state.textContent = `Reading ${pair} from Hugging Face…`;
-  const app = box.querySelector("konfai-app"), scored = set.development?.includes(pair) && !app.hasAttribute("prompts");
+  // a development case is scored here, and a test case for a method whose score on it is already on the board
+  const app = box.querySelector("konfai-app"), scored = !app.hasAttribute("prompts") && (set.development?.includes(pair) || linesOf(set).some(line => line.method === box.dataset.config));
   const [images, truth] = await Promise.all([Promise.all((set.task === "registration" ? ["fixed", "moving"] : ["image"]).map(file => readWhole(dataset, pair, file, null))), scored && truthOf(dataset, pair, box.dataset.config), loaded()]);
   if (!current()) return;  // another was chosen meanwhile
   if (images.some(image => !image)) throw new Error("this case is not on Hugging Face");
