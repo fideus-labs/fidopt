@@ -80,18 +80,17 @@ datasets a correction counts for.
 
 ## Where to look
 
-Some datasets show places where the reference may be wrong. KonfAI Scout, a vision model, found them as it read the
-methods' results, and it can be mistaken. Each has a picture: the reference in orange, the result in cyan, the place in
-yellow.
+The [Contribute](https://fidopt.io/#/contribute) page lists places where the reference may be wrong. KonfAI Scout, a
+vision model, found them as it read the methods' results, and it can be mistaken. Each has a picture: the reference in
+orange, the result in cyan, the place in yellow. *Whole slice* shows where it is in the body.
 
 - *Repair* opens the case there, to be drawn on. *Look* only shows it.
 - *Report* shows what KonfAI Scout concluded on that result.
 - Under each remark, say whether it is right: *Yes*, *No*, or that the result is wrong rather than the reference. Your
   answers stay in your browser until you send them, and KonfAI Scout is improved from them.
 
-The [Contribute](https://fidopt.io/#/contribute) page asks about one remark at a time, which suits a phone. There you
-can also practice, on label maps the page damages, and take a place nobody has corrected: it earns 10 to 50 points once
-the maintainers merge your correction.
+*Judge its remarks* asks about one at a time, which suits a phone. You can also practice, on label maps the page
+damages, and take a place nobody has corrected: it earns 10 to 50 points once the maintainers merge your correction.
 
 ## From Python
 

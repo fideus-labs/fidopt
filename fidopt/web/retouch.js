@@ -114,7 +114,7 @@ async function retouch(kind, at = aim(), remark = null, harm = null) {
     pick("look-shown").textContent = source ? "source image" : "";
     windows(set, source ? 2 : 1);
     pen();
-    nv.setCrosshairColor([0.55, 0.75, 1, 0.9]);  // red says what is wrong
+    nv.setCrosshairColor([0.55, 0.75, 1, 0.45]);  // red says what is wrong; faint, over what is drawn
     const left = at ?? JSON.parse(begun?.size && draft.get("at") || null);
     if (!left) nv.scene.crosshairPos = within(nv, painted) ?? [0.5, 0.5, 0.5];
     goTo(nv, left);
@@ -150,6 +150,27 @@ function pen() {
     clickToSegmentMaxDistanceMM: 3 * Number(pick("draw-size").value) * Math.min(...[...look.nv.back.pixDimsRAS].slice(1, 4))});  // what is grown stays about the pointer
   pick("draw-wide").textContent = pick("draw-size").value;
   look.nv.setPenValue(tool === "erase" ? 0 : structureDrawn(), tool === "outline");
+  penAt();
+}
+// What the pen would paint, in place of the arrow: the very square of voxels under it, in its structure's color.
+function penAt(event = look.over) {
+  const {nv} = look, mark = pick("draw-pen"), canvas = pick("look-canvas"), tool = toolChosen();
+  look.over = event;
+  mark.hidden = true;
+  canvas.style.cursor = "";
+  if (!event || event.pointerType === "touch" || !look.draw || !nv?.opts.drawingEnabled || tool === "grow") return;
+  const {left, top} = canvas.getBoundingClientRect(), {dpr} = nv.uiData, at = [event.clientX - left, event.clientY - top], tile = nv.tileIndex(at[0] * dpr, at[1] * dpr);
+  if (tile < 0) return;
+  const seen = (x, y) => nv.screenXY2TextureFrac((at[0] + x) * dpr, (at[1] + y) * dpr, tile, false), here = seen(0, 0), bounds = nv.screenSlices[tile].leftTopWidthHeight.map(v => v / dpr);
+  if ([0, 1, 2].some(axis => !(here[axis] >= 0 && here[axis] <= 1))) return;  // beside the slice
+  const steps = at.map((v, k) => bounds[k + 2] / (v - bounds[k] < bounds[k + 2] / 2 ? 4 : -4));  // towards the middle: beside the slice there is no answer
+  const [x, y] = [seen(steps[0], 0), seen(0, steps[1])].map((there, k) => { const axis = [0, 1, 2].reduce((a, b) => Math.abs(there[b] - here[b]) > Math.abs(there[a] - here[a]) ? b : a), n = nv.back.dimsRAS[axis + 1];
+    const voxel = steps[k] / ((there[axis] - here[axis]) * n), side = Math.abs(voxel) * (2 * Math.floor(nv.opts.penSize / 2) + 1);  // on the screen
+    return [at[k] - (here[axis] * n % 1 - 0.5) * voxel - side / 2, side]; });
+  Object.assign(mark.style, {left: `${x[0]}px`, top: `${y[0]}px`, width: `${x[1]}px`, height: `${y[1]}px`, color: tool === "erase" ? "#fff" : document.querySelector("#draw-structure label:has(:checked) i").style.backgroundColor});
+  mark.className = tool;
+  mark.hidden = false;
+  canvas.style.cursor = "none";
 }
 // The point the crosshair marks and the zoom, in the world; the view brought there.
 const aim = () => look.nv?.volumes.length ? {mm: [...look.nv.frac2mm(look.nv.scene.crosshairPos)].slice(0, 3), zoom: look.nv.scene.pan2Dxyzmm[3]} : null;
@@ -165,6 +186,7 @@ function zoom(nv, by) {
   const pan = [...nv.scene.pan2Dxyzmm], to = Math.min(Math.max(pan[3] * by, 1), 32), mm = nv.frac2mm(nv.scene.crosshairPos);
   nv.opts.crosshairWidth = 0.5 / to;  // as thin on the screen
   nv.setPan2Dxyzmm([...pan.slice(0, 3).map((p, i) => to === 1 ? 0 : p + (pan[3] - to) * mm[i]), to]);
+  penAt();
 }
 
 // What is under the pen, in the order the case's file has it: each structure's place in look.draw.ids.
@@ -195,21 +217,22 @@ async function point() {
     const {files} = await draw.model.run(), [name, file] = Object.entries(files).find(([path]) => /\.(mha|nii|nii\.gz)$/.test(path));
     const said = (await niivue.NVImage.loadFromFile({file, name: name.split("/").pop()})).img2RAS();
     if (look.draw !== draw) return;  // read meanwhile: the case may have changed
-    const [nx, ny] = nv.back.dimsRAS.slice(1), over = nv.drawBitmap[at[0] + nx * (at[1] + ny * at[2])], n = patch(nv.drawBitmap, nv.back.dimsRAS.slice(1, 4), said, at, structure, adds);
+    const size = [...nv.back.dimsRAS].slice(1, 4), over = nv.drawBitmap[at[0] + size[0] * (at[1] + size[1] * at[2])], n = patch(nv.drawBitmap, size, said, at, structure, adds, [...nv.back.pixDimsRAS].slice(1, 4));
     if (n) { nv.drawAddUndoBitmap(); nv.refreshDrawing(true); draw.touched = true; draw.helped.add(called); }
     const former = adds && over && over !== structure && document.querySelector(`#draw-structure [value="${over}"] ~ span`)?.textContent;
     note.textContent = n ? `${adds ? "Added" : "Taken away"}: ${n.toLocaleString("en")} pixels${former ? `, in place of ${former}` : ""}. Undo takes it back.`
-      : adds ? "The model adds nothing here: it finds another structure, or this one has it already." : "The model takes nothing away here.";
+      : adds ? "The model adds nothing here: it finds another structure, or this one has it already." : "The model keeps this part: erase it by hand.";
   } catch (error) { note.textContent = `The model did not run: ${failed(error)}.`; } finally { draw.asking = false; }
 }
 // The part of a model's answer (`said`) that touches the voxel pointed at, given to a structure or taken from it: what
 // else it would change is left, and so is every other structure, but the one pointed at. How many voxels changed.
-function patch(drawn, [nx, ny, nz], said, [x, y, z], structure, adds) {
-  const from = x + nx * (y + ny * z), over = drawn[from], left = [from], seen = new Uint8Array(drawn.length), turned = adds ? structure : 0;
+function patch(drawn, size, said, at, structure, adds, mm) {
+  const [nx, ny, nz] = size, from = at[0] + nx * (at[1] + ny * at[2]), over = drawn[from], left = [from], seen = new Uint8Array(drawn.length), turned = adds ? structure : 0;
+  const near = adds ? () => true : around(i => drawn[i] === structure && !said[i], size, at, mm);
   let n = 0;
   while (left.length) {
     const i = left.pop(), own = drawn[i] === structure, a = i % nx, b = Math.floor(i / nx) % ny, c = Math.floor(i / nx / ny);
-    if (seen[i]++ || (adds ? !said[i] || !own && drawn[i] && drawn[i] !== over : said[i] || !own)) continue;
+    if (seen[i]++ || (adds ? !said[i] || !own && drawn[i] && drawn[i] !== over : said[i] || !own) || !near([a, b, c])) continue;
     if (drawn[i] !== turned) { drawn[i] = turned; n++; }
     if (a) left.push(i - 1);
     if (a < nx - 1) left.push(i + 1);
@@ -219,6 +242,28 @@ function patch(drawn, [nx, ny, nz], said, [x, y, z], structure, adds) {
     if (c < nz - 1) left.push(i + nx * ny);
   }
   return n;
+}
+// Whether a voxel belongs to the piece pointed at, of what a model leaves out (`gone`): the model draws the whole
+// structure anew, so the piece touches a thin skin of it all around. The piece is what lies within three times its half
+// width of its middle, both taken in the sharpest slice: over 42 pieces added to a spleen and a liver, as much of the
+// piece goes (93 %) as without a limit, and six times less of what was right.
+function around(gone, size, at, mm) {
+  const [u, v] = [0, 1, 2].filter(axis => axis !== mm.indexOf(Math.max(...mm))), step = [1, size[0], size[0] * size[1]], w = size[u] + 2, slant = Math.hypot(mm[u], mm[v]);
+  const start = at.reduce((sum, x, axis) => sum + (axis === u || axis === v ? 0 : x * step[axis]), 0), deep = new Float64Array(w * (size[v] + 2));  // a border of 0 around
+  for (let q = 0; q < size[v]; q++) for (let p = 0; p < size[u]; p++) if (gone(start + p * step[u] + q * step[v])) deep[p + 1 + w * (q + 1)] = Infinity;
+  for (const to of [-1, 1]) for (let k = w; k < deep.length - w; k++) {  // the distance to what stays, from one corner then from the other
+    const i = to < 0 ? k : deep.length - 1 - k;
+    if (deep[i]) deep[i] = Math.min(deep[i], deep[i + to] + mm[u], deep[i + to * w] + mm[v], deep[i + to * (w + 1)] + slant, deep[i + to * (w - 1)] + slant);
+  }
+  let [p, q] = [at[u] + 1, at[v] + 1], most = -1;
+  while (deep[p + w * q] > most) {  // up to the middle
+    const [x, y] = [p, q], reach = (most = deep[p + w * q]) + mm[u], [far, high] = [Math.ceil(reach / mm[u]), Math.ceil(reach / mm[v])];
+    for (let j = Math.max(1, y - high); j <= Math.min(size[v], y + high); j++) for (let i = Math.max(1, x - far); i <= Math.min(size[u], x + far); i++)
+      if (deep[i + w * j] > deep[p + w * q] && Math.hypot((i - x) * mm[u], (j - y) * mm[v]) <= reach) [p, q] = [i, j];
+  }
+  const middle = at.slice();
+  [middle[u], middle[v]] = [p - 1, q - 1];
+  return voxel => voxel.every((x, axis) => x === at[axis]) || Math.hypot(...voxel.map((x, axis) => (x - middle[axis]) * mm[axis])) <= 3 * most;
 }
 
 // What is drawn, as the corrected file of the case's form, on the page it goes back to.
@@ -249,6 +294,7 @@ const lose = () => !look.draw?.touched || confirm("Leave what you drew on this c
 function leaveTo(hash) {
   look.origin = hash;
   pick("look").close();
+  pick("report").close();  // drawn from one of its cards
   location.hash = hash;
 }
 
@@ -256,6 +302,8 @@ function wireRetouch() {
   const canvas = pick("look-canvas"), dialog = pick("look");
   pick("look-tools").onchange = pick("look-tools").oninput = pen;
   canvas.addEventListener("click", () => { if (look.draw && !look.draw.round?.done && !pick("look-side").inert && /^model/.test(toolChosen())) point(); });
+  canvas.addEventListener("pointermove", penAt);
+  canvas.addEventListener("pointerleave", () => penAt(null));
   pick("draw-undo").onclick = () => look.nv.drawUndo();
   // one key a tool; NiiVue's own keys are others
   document.addEventListener("keydown", event => {
@@ -270,7 +318,6 @@ function wireRetouch() {
   pick("draw-task").onclick = event => {
     if (event.target.id !== "draw-fine" || look.draw.touched && !confirm("Leave what you drew on this case?")) return;
     say(look.draw.remark, "wrong");
-    if (pick("scouted")) pick("scouted").outerHTML = scouted(look.draw.dataset);
     play("real");
   };
   pick("draw-keep").onclick = () => look.draw?.round ? look.draw.round.done ? play("practice") : scoreRound() : look.draw && keepDrawing().catch(error => {
