@@ -654,7 +654,7 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     assert all("hf_oauth_reader" not in token for address, token in seen["asked"] if not address.startswith("https://huggingface.co/"))
     assert seen["unread"].startswith('<p class="small">The corrections cannot be read just now')
     assert seen["partial"] == {"datasets": ["Set", "Set", "Other"], "unread": ["fideus-labs/fidopt-restrictive"]}
-    # without the app's client id: where to upload, and what
+    # without the sign-in: where to upload, and what
     hand = seen["hand"]
     assert re.search(r'href="https://huggingface.co/datasets/fideus-labs/fidopt/upload/main/corrections/Set/c2/\d{14}-reader"', hand)
     said = json.loads(unquote(re.search(r'download="correction.json" href="data:application/json,([^"]+)"', hand)[1]))
@@ -715,8 +715,8 @@ def test_the_viewer_keeps_the_last_images_read():
 
 
 def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_client_id(drawn_data):
-    """Without the OAuth app's client id the case's form shows how to open the pull request on Hugging Face; with one,
-    it asks for the sign-in first. Each says where the
+    """Without a client the case's form shows how to open the pull request on Hugging Face; with one, it asks for the
+    sign-in first, at the site's own address alone: Hugging Face sends a reader back nowhere else. Each says where the
     correction goes and that the maintainers review it there. Nothing keeps a correction on the site's host any more."""
     content = json.loads(drawn_data)
     dataset, info = next((k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and s["cases"])
@@ -728,6 +728,11 @@ def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_c
     assert 'id="correction-send">See how to propose it</button>' in case and 'id="hf-sign-in"' not in case
     assert 'id="corrections" data-dataset="' + dataset + '"' in page and "Pull requests on the corpus on Hugging Face: open, accepted, or not accepted." in page
     assert 'id="hf-sign-in">Sign in with Hugging Face</button>' in signing[routes[0]] and goes in signing[routes[0]] and "See how to propose it" not in signing[routes[0]]
+    client, kept = f"{site.SITE}oauth-client.json", []
+    for origin in (site.SITE.rstrip("/"), f"{site.SITE.rstrip('/')}.example.org", "http://localhost:8000"):
+        with unittest.mock.patch.object(site, "DRAW", f"globalThis.location = {{origin: '{origin}', hash: '', search: ''}}; {site.DRAW}"):
+            kept.append(value(json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}, "hf_client": client}), "D.hf_client"))
+    assert kept == [client, "", ""]
 
 
 def test_a_line_s_structures_are_its_method_s_own_and_its_kept_images_are_listed(monkeypatch):
@@ -1613,6 +1618,10 @@ def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(sam
     assert method["datasets_ranked"] == len({r["dataset"] for r in results if r["rank"] is not None})
     catalog = json.loads((out / "api/catalog.json").read_text())["linkset"][0]  # served at /.well-known/api-catalog
     assert catalog["service-desc"] == [{"href": f"{site.SITE}openapi.json", "type": "application/openapi+json"}] and catalog["service-doc"]
+    # what Hugging Face reads when a reader signs in: its own address as the client's id, and 5 KB at most
+    client = json.loads((out / "oauth-client.json").read_text())
+    assert client["client_id"] == f"{site.SITE}oauth-client.json" == content["hf_client"] and client["redirect_uris"] == [site.SITE]
+    assert client["token_endpoint_auth_method"] == "none" and (out / "oauth-client.json").stat().st_size < 5120
     headers = (out / "_headers").read_text()
     # every file of the API, the catalog's own address (api/catalog.json) included, read from any origin
     assert "/api/*\n  Access-Control-Allow-Origin: *" in headers and 'rel="api-catalog"' in headers

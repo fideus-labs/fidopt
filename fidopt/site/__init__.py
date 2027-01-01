@@ -447,9 +447,11 @@ def build(out: Path) -> Path:
             content["thumbs"].append(name)
     content["previews"] = previews(content["known"], out)
     content["edge"] = edged(content["known"])
-    # the Hugging Face OAuth app a reader signs in with to open a correction as a pull request (web/contribute.js): a client
-    # id is public; without one, the page says how to open it on Hugging Face by hand
-    content["hf_client"] = os.environ.get("FIDOPT_HF_CLIENT_ID", "")
+    # the site declares itself to Hugging Face, for a reader to sign in and open a correction as a pull request
+    # (web/contribute.js): the client's id is the address of this file (OAuth Client ID Metadata Documents), no app is registered
+    content["hf_client"] = f"{SITE}oauth-client.json"
+    (out / "oauth-client.json").write_text(json.dumps({"client_id": content["hf_client"], "client_name": "fidopt", "client_uri": SITE,
+                                                       "redirect_uris": [SITE], "token_endpoint_auth_method": "none"}))
     text, sections = json.dumps(content, separators=(",", ":")), listed(content)
     written = [*PLAIN, *(a for _, rows in sections for _, a, _ in rows if not a.startswith("https:"))]  # the routes written plain
     pages, template = drawn(text, ["home", *written, "missing"]), Template((WEB / "page.html").read_text())

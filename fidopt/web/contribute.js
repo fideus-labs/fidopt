@@ -70,7 +70,7 @@ let loadHub = () => import("/npm/-huggingface/hub-2.17.10/esm.js");
 // Hugging Face's OAuth scopes (huggingface.co/docs/hub/oauth): write-discussions opens a pull request, read-repos lets it
 // open one on the corpus and read its pull requests where the corpus asks for an account, profile names the reader.
 const SCOPES = "openid profile read-repos write-discussions";
-// The reader signed in with Hugging Face, for the app whose client id the build names (site.py): the token, held in
+// The reader signed in with Hugging Face, for the client the build declares (site/__init__.py): the token, held in
 // this tab only and sent to huggingface.co alone.
 const HF_SIGNED = "fidopt-hf-signed";
 let hfHeld = null, hfSaid = "";  // hfSaid: why the last sign-in did not complete
@@ -103,7 +103,7 @@ function hfSignOut() {
   if (pick("corrections")) drawCorrections();
 }
 // Where a correction goes, under its form: its button once the reader is signed in with Hugging Face, or the sign-in;
-// without the app's client id, the way to open the pull request by hand.
+// elsewhere than at the site's own address, the way to open the pull request by hand.
 function sendArea(dataset) {
   const who = hfSigned();
   return `<div id="hf-send"><div class="actions">`
@@ -149,7 +149,7 @@ async function openCorrection(said, files, changes) {
 }
 const opened = url => `<b>Opened</b>: ${String(url).startsWith(`${HUB}/`) ? `<a href="${esc(url)}" rel="noopener">its pull request on Hugging Face</a>` : "its pull request on Hugging Face"}. `
   + "The maintainers review it there; no score changes before they accept it.";
-// Without the app's client id, the reader opens the pull request on Hugging Face: what to upload, where. `files`: the
+// Without that sign-in, the reader opens the pull request on Hugging Face: what to upload, where. `files`: the
 // reader's under the names they are sent by (packaged), those correction.json lists.
 const byHand = (said, files, changes) => { const pr = correction(said, files, "", changes), names = Object.entries(files).map(([name, file]) => `<a download="${esc(name)}" href="${URL.createObjectURL(file)}">${esc(name)}</a>`);
   return `<p>Three steps on Hugging Face, with a free account:</p><ol>`
@@ -353,7 +353,7 @@ function checkCorrection(form) {
     + (form.elements.at.value ? ` <a download="${esc(files[0].name)}" href="${URL.createObjectURL(files[0])}">Save what you drew, .nii.gz</a>` : ""); });
 }
 
-// A corrected file sent: its pull request opened, or, without the app's client id, the way to open it by hand.
+// A corrected file sent: its pull request opened, or, without the sign-in, the way to open it by hand.
 async function sendCorrection(form) {
   const state = pick("correction-state"), {dataset, case: pair} = form.dataset, kind = form.elements.kind.value;
   const replaces = caseFiles(dataset, pair)[CASE_FILES[SETS[dataset].task][kind]];  // the corpus's file it corrects
