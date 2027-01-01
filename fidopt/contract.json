@@ -300,7 +300,7 @@
       },
       "not_annotated": {
        "type": "object",
-       "description": "The structures a case shows and its label map leaves out, under any name, by case: `{\"case_7\": [\"vertebrae_T12\"]}`. A method that writes one there is not counted wrong. Seen on the image, never taken from what the methods write.",
+       "description": "The structures a case shows and its label map leaves out, under any name, by case: `{\"case_7\": [\"vertebrae_T12\"]}`. A method that writes one there is not counted wrong. PROTOCOL.md, Segmentation, says how the list is made.",
        "additionalProperties": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "description": ""}
       },
       "dynamic_range": {"type": "number", "description": "The range PSNR and SSIM take (CT's 4095 by default). A CT that gives one is not in Hounsfield units: only a method whose `datasets` names the dataset runs there."},
