@@ -177,7 +177,7 @@ async function tryCase(select) {
   const set = SETS[dataset], have = set.channels, want = have && factsOf(box.dataset.config).channels, current = () => box.querySelector("[data-try=case]").value === pair;
   state.textContent = `Reading ${pair} from Hugging Face…`;
   // a development case is scored here, and a test case for a method whose score on it is already on the board
-  const app = box.querySelector("konfai-app"), scored = !app.hasAttribute("prompts") && (set.development?.includes(pair) || linesOf(set).some(line => line.method === box.dataset.config));
+  const app = box.querySelector("konfai-app"), line = lineOf(dataset, box.dataset.config), scored = !app.hasAttribute("prompts") && (set.development?.includes(pair) || line);
   const [images, truth] = await Promise.all([Promise.all((set.task === "registration" ? ["fixed", "moving"] : ["image"]).map(file => readWhole(dataset, pair, file, null))), scored && truthOf(dataset, pair, box.dataset.config), loaded()]);
   if (!current()) return;  // another was chosen meanwhile
   if (images.some(image => !image)) throw new Error("this case is not on Hugging Face");
@@ -190,5 +190,8 @@ async function tryCase(select) {
   app.addEventListener("case", () => app.inference.addEventListener("inputs", () => { scoring(app, false); app.references = {}; box.querySelector("[data-try=case]").value = ""; }, {once: true, signal}), {once: true, signal});
   scoring(app, truth);
   app.case = {inputs: images.map((image, i) => asFile(want ? read(image) : image, ["image.nii", "moving.nii"][i])), references: truth || [], name: `${set.title}, ${pair}`};
-  state.textContent = "";
+  await rowsRead();
+  const key = mainMetric(dataset), value = scored && line?.rows?.[pair]?.[key];
+  if (current()) state.textContent = value == null || value === false ? "" : `On the leaderboard, this case has a ${label(key, dataset)} of ${shown(key, value)}.`
+    + (set.task === "segmentation" ? " A structure drawn where the ground truth has none counts 0 there, and is left out of the score here." : "");
 }
