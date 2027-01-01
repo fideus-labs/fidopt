@@ -5,7 +5,7 @@
 const look = {dataset: null, index: 0, nv: null, origin: "", shown: 0};
 const pick = id => document.getElementById(id);
 // The ground truth in green, a result in magenta, where they agree in white: told apart by a color-blind reader too.
-const COLORS = {fixed: ["truth", "#2ecc71"], moving: ["result", "#e04fd8"], both: ["both", "#ffffff"]};
+const COLORS = {fixed: ["truth", "#2ecc71"], moving: ["result", "#e04fd8"], both: ["both", "#ffffff"], other: ["other", "#ffd21f"]};
 const PHONE = globalThis.matchMedia?.("(max-width: 640px)").matches;
 
 // NiiVue itself, once: it draws, and reads the files a reader gives.
@@ -23,7 +23,9 @@ async function planes(canvas) {
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), ramp = (name, colors) => { const stops = [[0, "#000000"], ...colors], [R, G, B] = [0, 1, 2].map(c => stops.map(([, hex]) => rgb(hex)[c]));
     nv.addColormap(name, {R, G, B, A: stops.map(([at]) => at && 255), I: stops.map(([at]) => at)}); };  // nothing under the threshold
   for (const [name, hex] of Object.values(COLORS)) ramp(name, [[1, hex], [255, hex]]);
-  ramp("compared", [[1, 0], [100, 0], [101, 1], [200, 1], [201, 2], [255, 2]].map(([at, k]) => [at, Object.values(COLORS)[k][1]]));  // 1, 2, 3: truth alone, result alone, both
+  // 1, 2, 3: the truth alone, the result alone, then both, or another structure in each (the differences)
+  for (const [name, third] of [["compared", "both"], ["differences", "other"]])
+    ramp(name, [[1, 100, "fixed"], [101, 200, "moving"], [201, 255, third]].flatMap(([from, to, k]) => [[from, COLORS[k][1]], [to, COLORS[k][1]]]));
   nv.setSliceType(nv.sliceTypeMultiplanar);
   return nv;
 }
@@ -610,13 +612,13 @@ const colors = (nv, named) => { const lut = nv.colormap("nih"), at = v => 4 * Ma
 // The label maps on screen. One structure: the first map's alone in green, the second's alone in magenta, white where they agree.
 // All of them: each structure in its own color, the second map's when there are two (a method's, not the ground truth's).
 // The differences: where the two maps disagree, of the structures Dice counts: the truth alone in green, the result alone in
-// magenta, another structure in each in white.
+// magenta, another structure in each in yellow.
 function structure() {
   const k = pick("look-structure").value, [a, b] = look.labels || [];
   if (!a) return;
   if (k === "differences") {
     const counted = v => look.uncounted.has(v) ? 0 : v;
-    paint(a, i => { const ours = counted(a.values[i]), theirs = counted(b.values[i]); return ours === theirs ? 0 : !theirs ? 1 : !ours ? 2 : 3; }, "compared", 3, 0.6);
+    paint(a, i => { const ours = counted(a.values[i]), theirs = counted(b.values[i]); return ours === theirs ? 0 : !theirs ? 1 : !ours ? 2 : 3; }, "differences", 3, 0.6);
     paint(b, () => 0, COLORS.moving[0], 1, 0);
   } else if (k !== "all") {
     paint(a, i => (a.values[i] === Number(k)) + 2 * (b?.values[i] === Number(k)), "compared", 3, 0.5);
@@ -635,7 +637,7 @@ function viewWords() {
   const named = [...choice.options].filter(o => o.value > 0).map(o => [Number(o.value), o.text]);
   const left = [...look.uncounted].map(v => esc((SETS[look.dataset].truth.labels?.[v] ?? `structure ${v}`).replaceAll("_", " ")));
   pick("look-mode").innerHTML = (look.region ? "The region this dataset does not score is left out. " : "")
-    + (k === "differences" ? `Where the two label maps disagree: green only ${first}, magenta only ${esc(second)}, white another structure in each.` + (left.length ? ` Not compared, one side having none: ${series(left)}.` : "")
+    + (k === "differences" ? `Where the two label maps disagree: green only ${first}, magenta only ${esc(second)}, yellow another structure in each.` + (left.length ? ` Not compared, one side having none: ${series(left)}.` : "")
     : k !== "all" ? `Structure ${esc(choice.selectedOptions[0].text)}: ${b ? `white where both have it, green only ${first}, magenta only ${esc(second)}` : `in green, from ${first}`}.${pick("look-row").querySelector("b") ? " The scores are the means over every structure." : ""}`
     : !(b ?? a).values.some(v => v) ? `${esc((second ?? first).replace(/^./, c => c.toUpperCase()))} is empty: nothing was found on this image.`
     : `Each structure in its own color, from ${esc(second ?? first)}${named.length > 24 ? "." : `: ${colors(look.nv, named)}.`}${b ? ` Choose a structure, or the differences, to see it against ${esc(first)}.` : ""}`);

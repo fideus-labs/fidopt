@@ -308,8 +308,8 @@ details.more .scroll { border: 0; border-top: 1px solid var(--line); border-radi
 .d.up { color: var(--good); } .d.dn { color: var(--bad); }
 td.n .d { margin-left: 6px; }
 
-/* the three tasks on the home page, the ways to contribute: three columns of one band, not cards */
-.tasks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--line); }
+/* the three tasks on the home page, the ways to contribute: the columns of one band, not cards */
+.tasks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-block: 1px solid var(--line); }
 .tasks article { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 26px 28px 28px; }
 .tasks article:first-child { padding-left: 0; }
 .tasks article + article { border-left: 1px solid var(--line); }
@@ -318,7 +318,7 @@ td.n .d { margin-left: 6px; }
 .tasks .holds { color: var(--ink); font-size: 14.5px; }
 .tasks .holds b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .tasks .btn { margin-top: auto; }
-@media (max-width: 860px) { .tasks { grid-template-columns: minmax(0, 1fr); } .tasks article, .tasks article:first-child { padding: 22px 0; }
+@media (max-width: 860px) { .tasks { grid-auto-flow: row; } .tasks article, .tasks article:first-child { padding: 22px 0; }
   .tasks article + article { border-left: 0; border-top: 1px solid var(--line); } }
 /* the card of the home page's window is one link, to its dataset, and a method's to its page: the whole card answers the pointer */
 .card, .method { position: relative; transition: border-color 0.15s, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
