@@ -262,7 +262,16 @@ document.addEventListener("change", event => {
   box.replaceWith(next);
   next.querySelector(".which").focus();
 });
-const scoring = (app, on) => app.setAttribute("chain", on ? "inference evaluation" : "inference");  // is what it writes scored too
+// Another preset chosen in the app at work: the case given is read again, for the channels it takes and the score it has.
+document.addEventListener("preset", ({target, detail: {preset}}) => {
+  const box = target.closest?.("#over .run"), config = box && `${box.dataset.config.split("#")[0]}${preset ? `#${preset.split("#").pop()}` : ""}`;
+  if (!box || !configurations(box.dataset.method).some(([, method]) => method === config)) return;
+  box.dataset.config = config;
+  const chosen = box.querySelector("[data-try=case]");
+  if (chosen?.value) chosen.dispatchEvent(new Event("change", {bubbles: true}));
+});
+// Is what the app writes scored too; when not, the truth given goes.
+const scoring = (app, on) => { app.setAttribute("chain", on ? "inference evaluation" : "inference"); if (!on) app.references = {}; };
 document.addEventListener("click", event => { const {to} = event.target.closest?.("a[data-to]")?.dataset ?? {}; if (to) LINKED[known(to)] = to; }, true);  // from a ranking: its line's preset
 document.addEventListener("click", event => {
   const pressed = event.target.closest("[data-here]"), box = pressed && (pressed.closest(".run") ?? pick("run"));

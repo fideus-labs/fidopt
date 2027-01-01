@@ -143,6 +143,9 @@ outlined). It is scored under the set's name (`dice_<set>`) and never ranked, bu
 - **`organs`**, what a public segmentation network outlines on both images, counts next to the labels people made or
   checked. One organ outlined by hand says little of the rest of the image. The two Dice are
   [one measure between them](#rank), half each.
+  Only whole organs count: one that comes within 1.5 mm, a pixel of the network, of the edge of either image is left
+  out, since its overlap would tell where a scan stops. So is every structure people outlined. Both are taken out when
+  the maps are made.
 - A method that registers on that network's own features is scored by its own network: its line is to be read with that
   in mind.
 

@@ -23,8 +23,8 @@ function ownSection(dataset) {
 // Files under their names, [name, Blob] of each, as one .tar: folders, for a browser that lets a page choose none.
 function tar(files) {
   return new Blob([...files.flatMap(([name, blob]) => {
-    const head = new Uint8Array(512), put = (at, text) => head.set(new TextEncoder().encode(text), at), octal = (n, digits) => n.toString(8).padStart(digits, "0");
-    put(0, name); put(100, "0000644"); put(108, "0000000"); put(116, "0000000"); put(124, octal(blob.size, 11)); put(136, octal(Math.floor(Date.now() / 1000), 11)); put(156, "0"); put(257, "ustar\0" + "00");
+    const cut = name.indexOf("/"), head = new Uint8Array(512), put = (at, text) => head.set(new TextEncoder().encode(text), at), octal = (n, digits) => n.toString(8).padStart(digits, "0");
+    put(0, name.slice(cut + 1)); put(345, name.slice(0, cut)); put(100, "0000644"); put(108, "0000000"); put(116, "0000000"); put(124, octal(blob.size, 11)); put(136, octal(Math.floor(Date.now() / 1000), 11)); put(156, "0"); put(257, "ustar\0" + "00");
     put(148, " ".repeat(8));  // its checksum, counted as spaces
     put(148, `${octal(head.reduce((sum, byte) => sum + byte), 6)}\0`);
     return [head, blob, new Uint8Array(-blob.size & 511)];
@@ -44,7 +44,10 @@ async function takeCases(button) {
       for (const [file, key] of Object.entries(CASE_FILES[set.task]).filter(([file]) => hasFile(dataset, file))) {
         const points = key.startsWith("points"), name = `${file}${points ? ".csv" : ".nii.gz"}`;
         const image = points ? await fetch(HF(dataset).corpus + caseFiles(dataset, pair)[key]) : await readWhole(dataset, pair, file, null);
-        if (points ? !image.ok : !image) continue;  // a pair has labels, landmarks or both
+        if (points ? !image.ok : !image) {
+          if (set.task === "registration" && /labels|landmarks/.test(file)) continue;  // a pair has labels, landmarks or both
+          throw new Error(`its ${file} is not on Hugging Face`);
+        }
         const blob = points ? await image.blob() : await gzipped(image);
         if (!into) kept.push([`${dataset}/${slug(pair)}/${name}`, blob]);
         else await blob.stream().pipeTo(await (await into.getFileHandle(name, {create: true})).createWritable());
@@ -172,13 +175,13 @@ async function truthOf(dataset, pair, method) {
 }
 // The case chosen, whole, its images in the order the app takes them, of its channels those the method reads.
 async function tryCase(select) {
-  const box = select.closest(".run"), [dataset, pair] = [...box.querySelectorAll("[data-try]")].map(each => each.value), state = box.querySelector(".try small");
+  const box = select.closest(".run"), asked = () => [...box.querySelectorAll("[data-try]")].map(each => each.value).concat(box.dataset.config), [dataset, pair, config] = asked(), state = box.querySelector(".try small");
   if (!pair) return;
-  const set = SETS[dataset], have = set.channels, want = have && factsOf(box.dataset.config).channels, current = () => box.querySelector("[data-try=case]").value === pair;
+  const set = SETS[dataset], have = set.channels, want = have && factsOf(config).channels, current = () => `${asked()}` === `${[dataset, pair, config]}`;
   state.textContent = `Reading ${pair} from Hugging Face…`;
   // a development case is scored here, and a test case for a method whose score on it is already on the board
-  const app = box.querySelector("konfai-app"), line = lineOf(dataset, box.dataset.config), scored = !app.hasAttribute("prompts") && (set.development?.includes(pair) || line);
-  const [images, truth] = await Promise.all([Promise.all((set.task === "registration" ? ["fixed", "moving"] : ["image"]).map(file => readWhole(dataset, pair, file, null))), scored && truthOf(dataset, pair, box.dataset.config), loaded()]);
+  const app = box.querySelector("konfai-app"), line = lineOf(dataset, config), scored = !app.hasAttribute("prompts") && (set.development?.includes(pair) || line);
+  const [images, truth] = await Promise.all([Promise.all((set.task === "registration" ? ["fixed", "moving"] : ["image"]).map(file => readWhole(dataset, pair, file, null))), scored && truthOf(dataset, pair, config), loaded()]);
   if (!current()) return;  // another was chosen meanwhile
   if (images.some(image => !image)) throw new Error("this case is not on Hugging Face");
   const read = image => { const size = image.data.length / image.components, of = want.map(name => have.indexOf(name) * size), data = new image.data.constructor(size * of.length);
@@ -187,7 +190,7 @@ async function tryCase(select) {
   // an image given after it is not this case: its truth goes, and its name
   box.given?.abort();
   const {signal} = box.given = new AbortController();
-  app.addEventListener("case", () => app.inference.addEventListener("inputs", () => { scoring(app, false); app.references = {}; box.querySelector("[data-try=case]").value = ""; }, {once: true, signal}), {once: true, signal});
+  app.addEventListener("case", () => app.inference.addEventListener("inputs", () => { scoring(app, false); box.querySelector("[data-try=case]").value = ""; }, {once: true, signal}), {once: true, signal});
   scoring(app, truth);
   app.case = {inputs: images.map((image, i) => asFile(want ? read(image) : image, ["image.nii", "moving.nii"][i])), references: truth || [], name: `${set.title}, ${pair}`};
   await rowsRead();

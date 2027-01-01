@@ -571,6 +571,7 @@ def test_a_result_scored_in_the_page_has_the_rows_of_fidopt_score():
         scored = evaluation.rows_segmentation("Set", report, {c: {"present": present[c], "written": written[c]} for c in present})
     own = {n for row in scored.values() for n in row["per_structure"] if n not in row["missing"]}
     assert own == {"a", "b"}
+    assert list(rows) == ["x", "y"]
     for page, row in zip(rows.values(), (tables.on_own(row, own) for row in scored.values())):
         structures = {labels[i]: [v["dice"], v["hd95"], v["sdice"]] for i, v in page.pop("structures").items()}
         assert structures == {name: values for name, values in row["per_structure"].items() if name in own and name not in row["spurious"]}

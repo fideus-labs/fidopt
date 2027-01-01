@@ -223,7 +223,7 @@ function patch(drawn, [nx, ny, nz], said, [x, y, z], structure, adds) {
 
 // What is drawn, as the corrected file of the case's form, on the page it goes back to.
 async function keepDrawing() {
-  const {draw} = look, {dataset, pair, kind, grid, ids} = draw, name = `${slug(pair)}_${kind}.nii.gz`, note = pick("look-note");
+  const {draw} = look, {dataset, pair, kind, grid, ids} = draw, name = `${slug(pair)}_${kind}.nii.gz`, note = pick("look-note"), at = JSON.stringify(aim());  // where it is opened again
   look.nv.opts.drawingEnabled = !(pick("look-side").inert = pick("draw-keep").disabled = true);  // what is kept is what is seen
   note.hidden = false;
   note.textContent = "Keeping what you drew...";
@@ -235,7 +235,7 @@ async function keepDrawing() {
   fields.set("file", new File([await gzipped({...grid, data})], name));
   if (draw.remark) { fields.set("severity", draw.remark.severity); say(draw.remark, "right"); }
   fields.set("helped", [...draw.helped].join(", "));  // for its reviewer
-  fields.set("at", JSON.stringify(aim()));  // where it is opened again
+  fields.set("at", at);
   if (!fields.get("note") && draw.remark) fields.set("note", `KonfAI Scout noted: ${uncited(draw.remark.text)}`);
   await keepDraft(dataset, pair, fields);
   if (look.draw !== draw) return;  // left meanwhile: the draft has it
