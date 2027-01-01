@@ -150,7 +150,6 @@
      "items": {"type": "string", "minLength": 1}
     },
     "datasets": {"type": "array", "description": "The only datasets it is run on, where it was configured for them.", "items": {"type": "string", "minLength": 1}},
-    "max_side": {"type": "integer", "description": "The longest axis its tool takes: a large image is given at a level within it."},
     "monomodal": {"const": true, "description": "It compares intensities directly: never run on two modalities or two contrasts."},
     "rigid": {
      "const": true,

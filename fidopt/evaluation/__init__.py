@@ -75,9 +75,16 @@ def configuration(task: str, blocks: list[tuple[str, dict]]) -> dict[str, tuple[
     return runs
 
 
-def _stage(source: Path, destination: Path) -> None:
-    """The image written uncompressed: KonfAI reads a compressed file whole for every region it serves."""
-    sitk.WriteImage(store.read(source), str(destination), False)
+def _stage(source: Path, folder: Path, name: str) -> None:
+    """The image as KonfAI reads it by region: a MetaImage or a store as it is, the stores in a root of their own (one
+    format each), any other file written uncompressed."""
+    stored = store.stored(source)
+    target = folder.parents[1] / "Stores" / folder.name / f"{name}.ome.zarr" if stored else folder / f"{name}.mha"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if stored or source.suffix == ".mha":
+        target.symlink_to(source.resolve())
+    else:
+        sitk.WriteImage(store.read(source), str(target), False)
 
 
 def _landmarks(path: Path, points: np.ndarray) -> None:
@@ -91,10 +98,10 @@ def stage(case: Case, field: Path, folder: Path) -> None:
     """One case's folder for KonfAI, as stored: the field, the fixed image and its mask, the label maps, the
     landmarks. What the evaluation derives from them is its own stages (evaluation/registration.yml)."""
     folder.mkdir(parents=True)
-    _stage(field, folder / "DVF.mha")
-    _stage(case.fixed, folder / "FIXED.mha")
+    _stage(field, folder, "DVF")
+    _stage(case.fixed, folder, "FIXED")
     if case.fixed_mask:
-        _stage(case.fixed_mask, folder / "FIXED_MASK.mha")
+        _stage(case.fixed_mask, folder, "FIXED_MASK")
     sets = {"": case.labels, **{f"_{name}": pair for name, pair in case.other_labels.items()}}
     for suffix, pair in sets.items():
         if pair:
@@ -306,7 +313,7 @@ def _konfai(runs: dict, outputs: dict[Case, Path], gpu: str, work: Path) -> tupl
             "metrics": {output: {"targets_criterions": {target: {"criterions_loader": criteria} for target, criteria in targets.items()}}
                         for output, targets in metrics.items()},
             "Dataset": {
-                "dataset_filenames": [f"{folder}:a:mha" for folder in (work / "Dataset", work / "Warped") if folder.exists()],
+                "dataset_filenames": [f"{work / name}:a:{form}" for name, form in (("Dataset", "mha"), ("Stores", "omezarr"), ("Warped", "mha")) if (work / name).exists()],
                 "groups_src": sources,
                 "memory_budget": "auto"}}}, Dumper=_Plain, sort_keys=False))
         import torch  # a CPU build scores on the CPU whatever GPU the method ran on

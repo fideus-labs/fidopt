@@ -64,7 +64,7 @@ import psutil
 import SimpleITK as sitk
 from scipy import ndimage
 
-from .. import evaluation
+from .. import TIMEOUT, evaluation
 from ..corpus import fields, store, Case, descriptor, label_map_flaw, slug
 
 PROTOCOLS = ("box", "click")
@@ -385,7 +385,7 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
     A step that fails counts as an empty mask, as in the challenge, and its error is kept (``step_errors``). The case
     fails (``error``) only when no step produced a mask.
     """
-    from . import channels, method_info
+    from . import channels, limited, method_info
     info = descriptor(case.dataset)
     truth_image = store.read(case.truth_labels)
     truth = sitk.GetArrayFromImage(truth_image)
@@ -404,7 +404,7 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
     try:
         session = _started(method, case.dataset, gpu, timeout, work.parent / ".session")
     except RuntimeError as error:
-        return {"targets": len(found), "error": str(error)}, None
+        return {"targets": len(found), "error": limited(str(error), timeout >= TIMEOUT and "no answer after" in str(error))}, None
     session.reset()
     given, shared = work / "given", session.work / work.name  # made apart, then moved in whole: the method is running
     given.mkdir()
@@ -484,7 +484,8 @@ def _produce(method: str, case: Case, work: Path, gpu: str, timeout: float, prot
            "seconds": round(sum(seconds), 2), "step_seconds": seconds, "load_seconds": session.load_seconds,
            **{k: round(v) for k, v in session.peaks.items()}}
     if errors:  # a step that failed scored as an empty mask; the case failed when none produced one
-        row["error" if not produced else "step_errors"] = "; ".join(errors)[:300]
+        said = "; ".join(errors)
+        row |= {"step_errors": said[:300]} if produced else {"error": limited(said, timeout >= TIMEOUT and "no answer after" in said)[:300]}
     return row, shown
 
 

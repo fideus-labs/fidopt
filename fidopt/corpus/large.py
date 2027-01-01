@@ -14,12 +14,12 @@ of the format places the image, KonfAI's among them. store.py reads and writes a
 A large dataset (``"large": true`` in its descriptor) is one whose images do not fit in memory: built block by block
 here, its array axes the world's.
 
-A method reads the level it can hold and returns its field on a grid of its choice that covers the fixed image
-(``fields.read``). It is given each image and mask at its finest level within MAX_VOXELS, and ``"max_side"`` along any
-axis when its app.json names such a limit, as NIfTI. The landmarks are scored at full resolution, the field read at each of them; the label maps at their finest level within LABEL_VOXELS, the same for every method; the field's
-regularity on its own grid.
+A method is given the stores, at full resolution, and returns its field on the fixed grid, or on a coarser one that covers
+the fixed image (``fields.read``). The landmarks are scored at full resolution, the field read at each of them; the label
+maps at their finest level within LABEL_VOXELS, the same for every method; the field's regularity on its own grid.
 
-Building never holds a level 0 whole: images are read, aligned and downsampled block by block (dask).
+Neither building nor scoring holds a level 0 whole: images are read, aligned and downsampled block by block (dask), a
+field and its fixed image copied and measured slab by slab (KonfAI).
 """
 import os
 import shutil
@@ -35,10 +35,10 @@ from konfai.utils.dataset import data_to_image
 from konfai.utils.ome_zarr import clear_ome_zarr_cache, get_ome_zarr_info
 from konfai_apps.app import read_volume
 
-from . import build, store, Case
+from . import build, fields, store, Case
 
 CHUNKS = {2: (512, 4096), 3: (64, 256)}  # the side of a chunk and of a shard: few files, each shard written once
-MAX_VOXELS = 2**24     # what a method is given at most
+MAX_VOXELS = 2**24     # building aligns a pair and draws points at the finest level within this
 LABEL_VOXELS = 2**26   # the label maps are scored at their finest level within this, whatever the method
 # lossless, and smaller than a gzipped NIfTI with its levels: the bytes of each value side by side before zstd
 CODEC = zarr.codecs.BloscCodec(cname="zstd", clevel=5, shuffle="shuffle")
@@ -282,41 +282,25 @@ def warp(dataset: str, name: str, folder: Path, spec: dict, secret: str | None =
     build.warp_points(dataset, name, folder, transform, spec, read(image, level(image, MAX_VOXELS)), fixed)
 
 
-def inputs(case: Case, folder: Path, info: dict) -> list[str]:
-    """What the runner is given for a large case, fixed, moving and their masks: each image and its mask at the finest
-    level within MAX_VOXELS, and ``"max_side"`` along any axis when a tool has such a limit, as NIfTI in ``folder``."""
-    paths = {"fixed": case.fixed, "moving": case.moving, "fixed_mask": case.fixed_mask, "moving_mask": case.moving_mask}
-    folder.mkdir(parents=True, exist_ok=True)
-    out = []
-    for name, path in paths.items():
-        if path:  # a mask at its image's level: the same grid
-            image = paths[name.removesuffix("_mask")]
-            k = level(image, MAX_VOXELS, info.get("max_side", np.inf))
-            sitk.WriteImage(read(path, k), str(folder / f"{name}.nii.gz"))
-        out.append(str(folder / f"{name}.nii.gz") if path else "")
-    return out
-
-
 def labels_level(case: Case) -> int:
     """The level a case's label maps are scored at: their finest within LABEL_VOXELS, the same for every method."""
     return level((case.labels or next(iter(case.other_labels.values())))[0], LABEL_VOXELS)
 
 
 def scored(case: Case, field: Path, folder: Path) -> Case:
-    """The case as evaluation.stage reads one, at the levels its field is scored at: the fixed image and its mask
-    brought onto the field's own grid from their level nearest it (the field's regularity, inside the body and the
-    mask), the label maps at the case's label level, the landmarks as they are, at full resolution."""
+    """The case as evaluation.stage reads one, at the levels its field is scored at: the fixed image and its mask as they
+    are, or brought onto the grid of a coarser field from their level nearest it (the field's regularity, inside the body
+    and the mask), the label maps at the case's label level, the landmarks as they are, at full resolution."""
     out = folder / case.slug
     (out / "truth").mkdir(parents=True)
-    reader = store.geometry(field)
-    grid = sitk.Image(reader.GetSize(), sitk.sitkUInt8)
-    grid.SetSpacing(reader.GetSpacing()), grid.SetOrigin(reader.GetOrigin()), grid.SetDirection(reader.GetDirection())
-    near = level(case.fixed, np.prod(reader.GetSize()))
+    own = store.geometry(field)
     for name, path, nearest in (("fixed", case.fixed, False), ("fixed_mask", case.fixed_mask, True)):
-        if path:
-            image = read(path, near)
-            store.write(sitk.Resample(image, grid, sitk.Transform(), sitk.sitkNearestNeighbor if nearest else sitk.sitkLinear,
-                                      0.0, image.GetPixelID()), out / f"{name}.ome.zarr")
+        if path and not fields.off_grid(own, store.geometry(path), name):
+            (out / f"{name}.ome.zarr").symlink_to(path.resolve())
+        elif path:
+            image = read(path, level(case.fixed, np.prod(own.GetSize())))
+            store.write(sitk.Resample(image, own.GetSize(), sitk.Transform(), sitk.sitkNearestNeighbor if nearest else sitk.sitkLinear,
+                                      own.GetOrigin(), own.GetSpacing(), own.GetDirection(), 0.0, image.GetPixelID()), out / f"{name}.ome.zarr")
     k = labels_level(case) if case.labels or case.other_labels else 0
     for path in [*(case.labels or ()), *(p for pair in case.other_labels.values() for p in pair)]:
         store.write(read(path, k), out / "truth" / path.name)

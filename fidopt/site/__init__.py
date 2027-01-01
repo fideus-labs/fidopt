@@ -81,7 +81,7 @@ PARTS = ("truth",)  # the parts of a page an address can name: #/dataset/NAME/tr
 # What no page, the API nor this file reads, left out of the data: of a dataset's descriptor (its family stays: FidLab
 # reads it), of an app's facts or a preset's.
 UNREAD = {"descriptor": {"source", "draw", "shared_subjects", "large", "warp", "development_source"},
-          "app": {"monomodal", "rigid", "max_side", "datasets", "box", "tuned"}}
+          "app": {"monomodal", "rigid", "datasets", "box", "tuned"}}
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
 const fs = require("fs"), vm = require("vm"), {data, routes} = JSON.parse(fs.readFileSync(0, "utf8"));
@@ -131,7 +131,7 @@ def data() -> dict:
             rows, own = loaded[(method, machine)], tables.covered(method, name) if task(info) == "segmentation" else None
             if own is not None:  # each case scored on the structures the method writes, as its line's mean
                 rows = {case: tables.on_own(row, own) for case, row in rows.items()}
-            if all("error" in row for row in rows.values()):  # failed on every case it ran: it says nothing, and is not shown
+            if all(map(published.broken, rows.values())):  # failed on every case it ran: it says nothing, and is not shown
                 continue
             entry = shown_line((method, machine), line, rows, name, name)
             if "challenge_measures" in info:
@@ -159,7 +159,7 @@ def data() -> dict:
         for p in PROTOCOLS:  # each line with its cases' rows, as a board's: the viewer draws their result images
             ran = tables.load(name, protocol=p)
             prompts[p] = [shown_line(key, line, ran[key], name, published.named(name, p))
-                          for key, line in tables.board(name, p) if not all("error" in row for row in ran[key].values())]
+                          for key, line in tables.board(name, p) if not all(map(published.broken, ran[key].values()))]
         if any(prompts.values()):
             sets[name]["prompted"] = {p: lines for p, lines in prompts.items() if lines}
         if truth.versions(info):  # the version of the truth its leaderboard ranks

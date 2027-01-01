@@ -42,6 +42,8 @@ SEVERITIES = ("minor", "moderate", "major", "critical")
 NUMBERS = ("dice", "sdice", "dice_first", "dice_auc", "sdice_auc", "hd95", "tre", "sdlogj", "mae", "psnr", "ssim", "rtre", "seg_dice", "seg_hd95", "folds",
            "seconds", "ram_mb", "vram_mb")
 TEXTS = ("error", "date", "built", "truth")
+#: How the error of a case past what a run is given begins: the method's own limit, the one failure a published line holds
+LIMITS = TOO_LARGE, NO_RAM, TOO_LONG = "out of GPU memory", "out of RAM", "out of time"
 #: {(machine, method, dataset, case): row}, a prompted method's dataset named ``<dataset>.<protocol>`` (``board``)
 Rows = dict[tuple[str, str, str, str], dict]
 
@@ -49,6 +51,11 @@ Rows = dict[tuple[str, str, str, str], dict]
 def named(dataset: str, protocol: str | None) -> str:
     """The name of a dataset's board, or of a prompted method's ``protocol`` on it: what ``board`` reads back."""
     return f"{dataset}.{protocol}" if protocol else dataset
+
+
+def broken(row: dict) -> bool:
+    """Whether a row's failure says nothing of the method: any but a case past the memory of its machine or its time."""
+    return "error" in row and not row["error"].startswith(LIMITS)
 
 
 def board(name: str) -> tuple[str, str | None]:
@@ -310,12 +317,12 @@ def _refuse_unpublished(found: Rows) -> None:
 
 
 def _refuse_partial(found: Rows, held: Rows) -> None:
-    """Stop at a line that is not whole, with the rows the hub holds of it, or that has a failed case, or whose cases
+    """Stop at a line that is not whole, with the rows the hub holds of it, or that has a failed case (``broken``), or whose cases
     did not run the same app with the same KonfAI: a mean over them would be no version's."""
     for line in sorted({key[:3] for key in found}):
         cases = descriptor(board(line[2])[0])["cases"]
         rows = {c: found.get((*line, c), held.get((*line, c), {"error": ""})) for c in cases}
-        if left := [c for c, row in rows.items() if "error" in row]:
+        if left := [c for c, row in rows.items() if broken(row)]:
             raise SystemExit(f"{'/'.join(line)}: {len(left)} of its {len(cases)} cases missing or failed, {left[0]} the first: only a "
                              "whole line is published, nothing sent; run it again (fidopt run)")
         if len({tuple(row.get(k) for k in ("app", "version", "app_revision", "konfai")) for row in rows.values()}) > 1:
