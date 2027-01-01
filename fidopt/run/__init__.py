@@ -340,16 +340,16 @@ def method_info(method: str) -> dict:
     said, preset = written(path), split(method)[2]
     if preset and preset not in (said.get("presets") or {}):
         raise SystemExit(f"{split(method)[0]} has no preset {preset}: {', '.join(said.get('presets') or {}) or 'it has none'}")
-    own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], "summary": " ".join(re.sub(r"<[^>]+>", " ", said.get("short_description") or "").split()), "about": said.get("description"),  # HTML: the page keeps what it knows of it (web/view.js, rich)
+    entry = said["presets"][preset] if preset else {}
+    own = {"title": entry.get("display_name") or said.get("display_name") or split(method)[0].rpartition(":")[2], "summary": " ".join(re.sub(r"<[^>]+>", " ", said.get("short_description") or "").split()), "about": said.get("description"),  # HTML: the page keeps what it knows of it (web/view.js, rich)
            "task": said.get("task"), "modalities": said.get("modalities"), "tta": said.get("tta"),
            "structures": [x["name"] if isinstance(x, dict) else x for x in (said.get("terminology") or {}).values()],
            "labels": {k: x["name"] if isinstance(x, dict) else x for k, x in (said.get("terminology") or {}).items()},  # by the value it writes
            "masks": "required" if ((said.get("inputs") or {}).get("FixedMask") or {}).get("required") else None,
            "previous": True if "Previous" in (said.get("inputs") or {}) else None}  # a prompted app that corrects its last mask
-    entry = said["presets"][preset] if preset else {}
     return {**{k: v for k, v in own.items() if v}, **{k: said[k] for k in FACTS if k in said},
             **({"summary": entry.get("description", ""),
-                **{k: v for k, v in entry.items() if k not in ("description", "set", "tiles")}} if preset else {})}
+                **{k: v for k, v in entry.items() if k not in ("display_name", "description", "set", "tiles")}} if preset else {})}
 
 
 def undeclared(method: str) -> bool:

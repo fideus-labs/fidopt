@@ -13,6 +13,7 @@
    "type": "object",
    "description": "What a preset says beside the keys of its app.",
    "properties": {
+    "display_name": {"type": "string", "minLength": 1, "description": "The name of its app under this preset, where it differs."},
     "description": {"type": "string", "minLength": 1, "description": "One sentence on it."},
     "masks": {"const": "required", "description": "It runs only on the pairs that have masks."},
     "structures": {"type": "array", "description": "The structures it writes.", "items": {"type": "string", "minLength": 1}},
