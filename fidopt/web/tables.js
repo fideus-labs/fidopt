@@ -383,6 +383,7 @@ function structureTable(name) {
 
 // Sorting a dataset's results by a column: the table is drawn again, its order kept in the data.
 function sortable() {
+  fit();
   document.querySelectorAll("table.sortable th[data-key]").forEach(th => {
     const button = document.createElement("button");
     [button.type, button.title] = ["button", "Sort by it"];

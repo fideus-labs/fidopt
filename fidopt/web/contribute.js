@@ -21,8 +21,8 @@ const slug = name => name.replaceAll("/", "__");  // a case's name in an address
 // A dataset's ground truth, at the bottom of its page (#/dataset/NAME/truth[/CASE]): its versions and the one the
 // leaderboard ranks, a correction to send, and the corrections proposed.
 function truthSection(name, part) {
-  return `<section id="truth"><h2>The ground truth <span class="dim">Its versions, and where it may be wrong.</span></h2>`
-    + versionsOf(name) + scouted(name)
+  return `<section id="truth"><h2>The ground truth <span class="dim">Its versions and their corrections.</span></h2>`
+    + versionsOf(name)
     + `<h3>Correct a case <span class="dim">Say where it is wrong and send the corrected file.</span></h3><div id="correcting">${correcting(name, part)}</div>`
     + `<h3>Corrections proposed <span class="dim">Pull requests on the corpus on Hugging Face: open, accepted, or not accepted.</span></h3><div id="corrections" data-dataset="${esc(name)}"><p class="small">The interactive view reads them from Hugging Face.</p></div></section>`;
 }
@@ -209,6 +209,7 @@ async function drawCorrections() {
   const {dataset} = host.dataset, list = await corrections();
   const shown = !list || [dataset, ...sharing(dataset)].some(d => list.unread.includes(corpusOf(d))) ? null : list.filter(c => concerns(c, dataset));  // a dataset's page needs the corpus repositories of its files read
   if (pick("corrections") === host) host.innerHTML = correctionsTable(shown);
+  fit();
 }
 
 // The datasets on the same ground truth files as this one, which a correction counts for too.
@@ -235,8 +236,8 @@ function correcting(dataset, part) {
   // what the form says is wrong joins it when the link is followed (app.js)
   const wrong = new URLSearchParams({title: `${dataset}, case ${name}: the ground truth is wrong`,
     description: `Case: https://fidopt.io/#/dataset/${dataset}/truth/${slug(name)}\n\nWhat is wrong, and where:\n`});
-  const drawn = drawable(dataset), doubts = gathered(Object.entries(set.scout ?? []).filter(([, r]) => r.truth && r.case === name && !setAside(r)));
-  return chooser + (doubts.length ? `<p class="small">KonfAI Scout doubts it here:</p>${findings(dataset, doubts)}` : "") + `<form class="form-card" id="correction" data-dataset="${esc(dataset)}" data-case="${esc(name)}"><input type="hidden" name="helped"><input type="hidden" name="severity"><input type="hidden" name="at">
+  const drawn = drawable(dataset);
+  return chooser + `<form class="form-card" id="correction" data-dataset="${esc(dataset)}" data-case="${esc(name)}"><input type="hidden" name="helped"><input type="hidden" name="severity"><input type="hidden" name="at">
       <div class="actions" data-script>${drawn.map((kind, i) => `<button class="btn${i ? "" : " primary"}" type="button" data-retouch="${kind}">Draw ${esc(DRAWN_BY[kind])} here</button>`).join("")}<a ${viewAttrs(dataset, name)}>Look at the ${word}</a></div>
       <details class="more"${drawn.length ? "" : " open"}><summary>Corrected in another tool (3D Slicer, ITK-SNAP)</summary><div class="read">
         <fieldset><legend>1. Take the ${word}'s files</legend><div class="chips">${take.join("")}</div>

@@ -19,8 +19,9 @@ function keepAnswers() {
 const GRAVE = {critical: "bad", major: "bad", moderate: "warn"}, VERDICTS = {acceptable: ["Holds up", "good"], defective: ["Defective", "bad"], insufficient_evidence: ["Cannot tell", "warn"]};
 const DEFECTS = {reference_error: "the ground truth may be wrong", under_segmentation: "a part is missed", over_segmentation: "too much is taken", boundary_error: "its border is off", missing_structure: "missing",
                  hallucinated_structure: "not in the image", spurious_structure: "an extra piece", leak: "leaks into its neighbor", holes: "has holes", fragmentation: "in pieces", blur: "blurred", intensity_bias: "intensities are off", artifact: "an artifact", geometry_error: "its geometry is off"};
-// The pictures of a place, the first one shown: the two contours over the image, or a synthesis beside what it was made from.
-const SHOTS = {synthesis: [["synthetic", "Result"], ["target", "Target"], ["source", "Source"]]}, shots = dataset => SHOTS[SETS[dataset].task] ?? [["contours", "Contours"], ["image", "Image"]];
+// The pictures of a place, the first one shown: the two contours over the image, or a synthesis beside what it was made from;
+// then the whole slice, the place framed on it.
+const SHOTS = {synthesis: [["synthetic", "Result"], ["target", "Target"], ["source", "Source"]]}, shots = dataset => [...SHOTS[SETS[dataset].task] ?? [["contours", "Contours"], ["image", "Image"]], ["whole", "Whole slice"]];
 const reportAt = r => `${HUB}/datasets/${encodeURI(r.report)}`, shotAt = (r, shot) => `${reportAt(r)}/judge/${r.id}-${shot}.png`;
 const structureOf = r => r.structure.replaceAll("_", " ");
 // A text without what it cites of its own report (v012, m003, l01, o002).
@@ -48,21 +49,25 @@ function finding(dataset, i, r, times = 1) {
       ${!rest ? "" : i === null ? `<p>${esc(rest)}</p>` : `<details><summary>Read on</summary><p>${esc(rest)}</p></details>`}
       <p class="sure">${Math.round(100 * r.confidence)}% sure${times > 1 ? ` · seen on ${times} results` : ""}</p>
       ${question(dataset, r)}
-      ${i === null ? "" : `<p class="acts">${r.truth ? `<a class="btn" data-plain href="#/dataset/${esc(dataset)}/truth/${esc(slug(r.case))}">Repair</a>` : ""}${r.truth && drawable(dataset).length ? `<button class="btn primary" data-script type="button" data-remark="${at}" data-correct>Repair <small>+${worth(r.severity)}</small></button>` : ""}<button class="btn" data-script type="button" data-remark="${at}">Look</button><button class="btn" data-script type="button" data-remark="${at}" data-report>Report</button></p>`}</div></li>`;
+      ${i === null ? "" : `<p class="acts">${r.truth && drawable(dataset).length ? `<button class="btn primary" data-script type="button" data-remark="${at}" data-correct>Repair <small>+${worth(r.severity)}</small></button>` : ""}<button class="btn" data-script type="button" data-remark="${at}">Look</button><button class="btn" data-script type="button" data-remark="${at}" data-report>Report</button></p>`}</div></li>`;
 }
 const CONTOURS = `<p class="key contours"><span><i class="truth"></i> ground truth</span><span><i class="result"></i> result</span><span><i class="place"></i> the place</span></p>`;
 const findings = (dataset, lines) => `${SHOTS[SETS[dataset].task] ? "" : CONTOURS}<ul class="finds">${lines.map(line => finding(dataset, ...line)).join("")}</ul>`;
-// A dataset's ground truth, where it may be wrong.
-function scouted(name) {
-  const all = gathered(Object.entries(SETS[name].scout ?? []).filter(([, r]) => r.truth)), left = all.filter(([, r]) => !setAside(r));
-  return !all.length ? "" : `<div id="scouted" data-dataset="${esc(name)}"><h3>${left.length ? `${left.length} place${left.length > 1 ? "s" : ""} where it may be wrong` : "Where it may be wrong"} <span class="dim">Found by KonfAI Scout, a vision model, as it read results: to be judged by a person.</span></h3>`
-    + findings(name, left) + (all.length > left.length ? fold(`${all.length - left.length} you found right as they are`, findings(name, all.filter(([, r]) => setAside(r)))) : "") + answersLine() + `</div>`;
+// The dialog of the reports and of the remarks, with this in it. Its body is a new one each time: a report read late finds
+// another there.
+function inDialog(html) {
+  const box = pick("report"), body = document.createElement("div");
+  body.innerHTML = html;
+  box.querySelector("div").replaceWith(body);
+  if (!box.open) box.showModal();
+  box.scrollTop = 0;
+  return body;
 }
-// A method's results Scout read, on its page: where it found them wrong.
-function scoutOn(name) {
-  const read = Object.keys(SETS).flatMap(d => Object.entries(SETS[d].scout ?? []).filter(([, r]) => !r.truth && known(r.method) === name).map(([i, r]) => [d, i, r]));
-  return !read.length ? "" : `<section id="scout"><h2>Where it goes wrong <span class="dim">Found by KonfAI Scout, a vision model that read some of its results.</span></h2>`
-    + Object.entries(Object.groupBy(read, ([d]) => d)).map(([d, list]) => fold(`${esc(SETS[d].title)} <span class="dim">${list.length} remark${list.length > 1 ? "s" : ""}</span>`, findings(d, list.map(([, i, r]) => [i, r])))).join("") + answersLine() + `</section>`;
+// The places of one dataset's ground truth that may be wrong, chosen on the Contribute page: their cards, in the dialog.
+function doubts(dataset) {
+  const of = aside => places(aside).filter(([d]) => d === dataset).map(([, ...line]) => line), list = of(false), right = of(true);
+  inDialog(`<div class="eyebrow">${esc(SETS[dataset].title)}</div><h2 id="report-title">${list.length} place${list.length === 1 ? "" : "s"} where the ground truth may be wrong</h2>`
+    + findings(dataset, list) + (right.length ? fold(`${right.length} you found right as they are`, `<ul class="finds">${right.map(line => finding(dataset, ...line)).join("")}</ul>`) : "") + answersLine());
 }
 // A remark's buttons: the case opened where it is, to look at with the result Scout read or to correct; its whole report.
 function onRemark(button) {
@@ -79,10 +84,7 @@ function onShot(button) {
 
 // The report a remark comes from, whole, in a dialog: what Scout concludes, everything it saw, and how it read.
 async function readReport(dataset, r) {
-  const box = pick("report"), body = document.createElement("div"), folder = reportAt(r);  // its own: a report read late finds another in the dialog
-  box.querySelector("div").replaceWith(body);
-  body.innerHTML = `<p class="small">Reading the report from Hugging Face...</p>`;
-  box.showModal();
+  const folder = reportAt(r), body = inDialog(`<p class="small">Reading the report from Hugging Face...</p>`);
   try {
     const reply = await fetch(`${folder}/report.json`);
     if (!reply.ok) throw Error(reply.status);
@@ -109,11 +111,9 @@ function onSay(button) {
 // which ones readers like. Neither the method nor how sure Scout is are shown: they would answer for the reader.
 const unanswered = () => ORDER.flatMap(d => Object.entries(SETS[d].scout ?? []).filter(([, r]) => !saidOf(r)).map(([i, r]) => [d, i, r]));
 function judge() {
-  const box = pick("report"), left = unanswered(), [d, i, r] = left[Math.floor(Math.random() * left.length)] ?? [];
-  box.querySelector("div").innerHTML = `<div class="judging"><div class="eyebrow">${d ? `${esc(SETS[d].title)} · ${left.length.toLocaleString("en")} to go` : "Done"}</div><h2 id="report-title">Is KonfAI Scout right?</h2>`
-    + (d ? findings(d, [[i, r]]) + `<p class="actions"><button class="btn" type="button" data-play="judge">Skip</button></p>` : `<p>You answered every one of its remarks: thank you.</p>`) + answersLine() + `</div>`;
-  if (!box.open) box.showModal();
-  box.scrollTop = 0;
+  const left = unanswered(), [d, i, r] = left[Math.floor(Math.random() * left.length)] ?? [];
+  inDialog(`<div class="judging"><div class="eyebrow">${d ? `${esc(SETS[d].title)} · ${left.length.toLocaleString("en")} to go` : "Done"}</div><h2 id="report-title">Is KonfAI Scout right?</h2>`
+    + (d ? findings(d, [[i, r]]) + `<p class="actions"><button class="btn" type="button" data-play="judge">Skip</button></p>` : `<p>You answered every one of its remarks: thank you.</p>`) + answersLine() + `</div>`);
 }
 
 // What is not sent yet, and the way to send it: a pull request with one file, under the reader's name.

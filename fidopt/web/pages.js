@@ -262,7 +262,7 @@ const pages = {
     return banner("", "Methods", `Each one is a <a href="${DOCS("read", "using-a-method")}" rel="noopener">KonfAI app</a>, the model with what runs it, at a fixed version and held to its authors' own results. Open one to run it yourself.`,
         taskTabs(choice.task, t => link({...choice, task: t}), t => methodsMatching({...choice, task: t}).length, "All tasks"))
       + `<div class="wrap">${browse("methods", seek("find", "Search an organ, a scan, a method"), choice, facets, link, next => methodsMatching(next).length,
-        `<section><p class="small sortby"><span id="found">${found.length}</span> method${found.length === 1 ? "" : "s"} · sorted by ${Object.entries(SORTS).map(([k, text]) => `<a class="chip${choice.sort === k ? " on" : ""}" href="${link({...choice, sort: k})}">${text}</a>`).join(" ")}${choice.task === "all" && choice.sort === "ranked" ? ", each task in turn" : ""}</p>
+        `<section><p class="small sortby"><span id="found">${found.length}</span> method${found.length === 1 ? "" : "s"} · sorted by <span>${Object.entries(SORTS).map(([k, text]) => `<a class="chip${choice.sort === k ? " on" : ""}" href="${link({...choice, sort: k})}">${text}</a>`).join(" ")}${choice.task === "all" && choice.sort === "ranked" ? ", each task in turn" : ""}</span></p>
       <div class="methods">${found.map(card).join("")}</div>
       <p class="small">A method of yours can stand here too: <a href="#/contribute">how to bring it</a>.</p></section>`)}</div>`;
   },
@@ -277,13 +277,13 @@ const pages = {
     // many, and its score on the dataset's main measure
     const standing = lines.map(([d, l]) => [d, l, ranked(d)]).sort((a, b) => (place(a[2], a[1]) ?? Infinity) - (place(b[2], b[1]) ?? Infinity));
     // a line's row: its dataset (and preset), then these cells, then the time and the day it ran
-    const lineRow = (d, l, cells) => `<tr class="${l.rank == null ? "off" : ""}"><td class="name">${setLink(d)}${l.cases < l.of ? tag(`${l.cases}/${noun(d, l.of)}`, "warn") : ""}</td>`
+    const lineRow = (d, l, cells, says = "") => `<tr class="${l.rank == null ? "off" : ""}"><td class="name">${setLink(d)}${l.cases < l.of ? tag(`${l.cases}/${noun(d, l.of)}`, "warn") : ""}${says}</td>`
       + `${several ? `<td>${esc(l.method.split("#")[1] ?? "Default")}</td>` : ""}${cells}${costCells(l)}<td class="small">${esc(l.date)}</td></tr>`;
     const lineHead = cells => `<thead><tr><th>Dataset</th>${several ? `<th>Preset</th>` : ""}${cells}${costHead}<th>Date</th></tr></thead>`;
     const row = ([d, l, ranks]) => { const key = mainMetric(d); return lineRow(d, l, ""
-      + `<td class="c">${l.rank == null ? `not ranked<small class="ci why">${esc(why(d, l))}</small>` : `${heldPlace(ranks, l)}<small class="ci">of ${ranks.length}</small>`}</td>`
+      + `<td class="c">${heldPlace(ranks, l)}${l.rank == null ? "" : `<small class="ci">of ${ranks.length}</small>`}</td>`
       + `<td class="n">${shown(key, l[key])}</td><td class="small">${esc(label(key, d))} ${arrow(METRIC[key].better)}</td>`
-      + (reg ? `<td class="n">${change(d, key, l[key])}</td><td class="n">${num(l.sdlogj, 3)}</td>` : "")); };
+      + (reg ? `<td class="n">${change(d, key, l[key])}</td><td class="n">${num(l.sdlogj, 3)}</td>` : ""), l.rank == null ? `<small class="why">Not ranked: ${esc(why(d, l))}.</small>` : ""); };
     // its lines on the boards of the prompted protocols: its place on each, among the lines ranked there
     const prompted = Object.keys(SETS).flatMap(d => Object.entries(SETS[d].prompted ?? {}).flatMap(([p, board]) =>
       board.filter(l => known(l.method) === name && (l.rank != null || !board.some(b => b.method === l.method && b.rank != null))).map(l => [d, p, l, board])));  // a later run took the place of the one unranked
@@ -300,7 +300,6 @@ const pages = {
       ${standing.length || !prompted.length ? `<section><h2>On each dataset <span class="dim">Its place and its score. A range is a tie.</span></h2>${standing.length ? scroll(lineHead(`<th class="c">Place</th><th class="n">Score</th>`
         + `<th>Measure</th>${reg ? `<th class="n">Change</th><th class="n">SDlogJ</th>` : ""}`) + `<tbody>${standing.map(row).join("")}</tbody>`) : `<p class="small">No result yet.</p>`}</section>` : ""}
       ${fromPrompts}
-      ${scoutOn(name)}
       <section><h2>About</h2>${m.about && m.about !== m.summary ? `<p class="about">${rich(m.about)}</p>` : ""}${facts([["Version", esc(m.version)], ["Source", `${links([m.source])}<br><a href="${APPS}${esc(appAt(name))}" rel="noopener">This app on KonfAI Apps</a><br><a href="${esc(appOf(appAt(name)).url)}" rel="noopener">Its files on Hugging Face</a>`], ["Reference", m.paper && reference(m)],
         ["Related publications", m.related?.map(r => (web(r.url) ? `<a href="${esc(r.url)}" rel="noopener">${esc(r.title)}</a>` : esc(r.title)) + (r.note ? `: ${esc(r.note)}` : "")).join("<br>")],
         ["Structures", m.labels && `<details><summary>${Object.keys(m.labels).length}, each with its number in the result</summary>${Object.entries(m.labels).map(([k, n]) => `${esc(k)} ${esc(n.replaceAll("_", " "))}`).join(", ")}</details>`], ["Training data", [trainedOn(m), ![undefined, "NONE"].includes(m.training_license) && `Its license: ${licenseOf({license: m.training_license})}`].filter(Boolean).join("<br>")],
