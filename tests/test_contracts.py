@@ -2407,6 +2407,7 @@ def test_a_segmentation_is_scored_by_named_structure_with_the_missing_ones_at_ze
     # the liver the case shows and its truth does not annotate: no false positive; the spleen it holds is scored whatever the list says
     shown = tables.annotated(row, {"truth": {"not_annotated": {"p1/fixed": ["liver", "spleen"]}}})
     assert shown["dice"] == shown["sdice"] == 0.5 and shown["spurious"] == [] and set(shown["per_structure"]) == {"kidneys", "spleen"}
+    assert "liver" in tables.covered("maps", "SegTest", {"p1/fixed": shown})  # maps computed elsewhere: it writes the liver, and answers for it on the other cases
     assert tables.annotated(row, {"truth": {}}) is row
     assert tables.load("SegTest")[("blobs", "test")]["p1/fixed"] == tables.annotated(row, {"truth": {"not_annotated": {"p1/fixed": ["liver"]}}})  # where the boards and the pages read every row
     # the check on that case: every structure it writes is where the reference has it; one that is elsewhere is said; none, refused
