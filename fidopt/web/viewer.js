@@ -84,11 +84,11 @@ function caseFiles(dataset, pair) {
   if (from) {
     const [name, side] = from.images ? [pair.slice(0, pair.lastIndexOf("/")), pair.slice(pair.lastIndexOf("/") + 1)] : [pair, from.source];
     const root = `${from.dataset}/${split}/${name}/`, extra = from.labels ? `_${from.labels}` : "";
-    return from.images ? {base: `${root}${side}.ome.zarr`, labels_fixed: `${root}truth/${side}_labels${extra}.ome.zarr`, ignore: set.ignore && `${root}truth/${side}_ignore.ome.zarr`}
+    return from.images ? {base: `${root}${side}.ome.zarr`, mask: `${root}${side}_mask.ome.zarr`, labels_fixed: `${root}truth/${side}_labels${extra}.ome.zarr`, ignore: set.ignore && `${root}truth/${side}_ignore.ome.zarr`}
                        : {base: `${root}${from.target}.ome.zarr`, moving: `${root}${from.source}.ome.zarr`, mask: `${root}${from.source}_mask.ome.zarr`};
   }
   const root = `${dataset}/${split}/${pair}/`;
-  if (task === "segmentation") return {base: `${root}image.ome.zarr`, labels_fixed: `${root}truth/labels.ome.zarr`, ignore: set.ignore && `${root}truth/ignore.ome.zarr`};
+  if (task === "segmentation") return {base: `${root}image.ome.zarr`, mask: `${root}mask.ome.zarr`, labels_fixed: `${root}truth/labels.ome.zarr`, ignore: set.ignore && `${root}truth/ignore.ome.zarr`};
   if (task === "synthesis") return {base: `${root}truth/target.ome.zarr`, moving: `${root}image.ome.zarr`, mask: `${root}mask.ome.zarr`};
   return {base: `${root}fixed.ome.zarr`, moving: `${root}moving.ome.zarr`, labels_fixed: `${root}truth/fixed_labels.ome.zarr`,
           labels_moving: `${root}truth/moving_labels.ome.zarr`, points_fixed: `${root}truth/fixed_landmarks.csv`,
