@@ -129,9 +129,9 @@ const csvLink = (datasets, byCase) => `<button class="chip" type="button" data-s
 function csvOf(datasets, byCase) {
   const lines = datasets.flatMap(d => SETS[d].board.map(l => [d, l])), measures = Object.keys(METRIC).filter(k => lines.some(([, l]) => l[k] != null));
   const cost = Object.keys(COSTS), head = measures.map(k => [...new Set(datasets.map(d => label(k, d)))].join(" or "));
-  const who = (d, l) => [d, title(l.method, d), l.method, l.version, [factsOf(l.method)?.license, l.restriction].filter(Boolean).join("; "), D.machines[l.machine]?.title ?? l.machine, l.date];
+  const who = (d, l, date = l.date) => [d, title(l.method, d), l.method, l.version, [factsOf(l.method)?.license, l.restriction].filter(Boolean).join("; "), D.machines[l.machine]?.title ?? l.machine, date];
   return csvText([["dataset", "name", "method", "version", "license", "machine", "date", ...(byCase ? ["case", ...head, "error"] : ["cases", "of", "place", ...head.flatMap(text => [text, `± ${text}`]), ...cost])],
-    ...lines.flatMap(([d, l]) => byCase ? SETS[d].cases.filter(pair => l.rows[pair]).map(pair => [...who(d, l), pair, ...measures.map(k => l.rows[pair][k]), l.rows[pair].error])
+    ...lines.flatMap(([d, l]) => byCase ? SETS[d].cases.filter(pair => l.rows[pair]).map(pair => [...who(d, l, l.rows[pair].date), pair, ...measures.map(k => l.rows[pair][k]), l.rows[pair].error])
       : [[...who(d, l), l.cases, l.of, place(SETS[d].board, l), ...measures.flatMap(k => [l[k], l.ci?.[k]]), ...cost.map(k => l[k])]])]);
 }
 const csvText = rows => rows.map(row => row.map(v => /[",\n]/.test(v ?? "") ? `"${String(v).replaceAll('"', '""')}"` : v ?? "").join(",")).join("\n") + "\n";

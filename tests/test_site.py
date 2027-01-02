@@ -496,9 +496,9 @@ def test_a_table_kept_and_what_beats_the_leader_name_each_method_as_it_ran(drawn
     csv, best = value(json.dumps(content), '[csvOf(["SetA"]).split("\\n").map(l => l.split(",").slice(2, 4).join(" ")), beyond("SetA")]')
     assert csv[1:5] == ["alpha 1.0", "beta 2.0", "beta 2.1", "pi 3.0"]
     assert best.count("beta") == 1 and "1.5" in best and "pi" in best
-    content["datasets"]["SetA"]["cases"], content["datasets"]["SetA"]["board"][0]["rows"] = ["p0", "p1"], {"p0": {"tre": 2.5, "sdlogj": 0.1}, "p1": {"error": "out of memory"}}
-    assert [row.split(",")[7:] for row in value(json.dumps(content), 'csvOf(["SetA"], true)').splitlines()] == [
-        ["case", "TRE mm", "SDlogJ", "error"], ["p0", "2.5", "0.1", ""], ["p1", "", "", "out of memory"]]
+    content["datasets"]["SetA"]["cases"], content["datasets"]["SetA"]["board"][0]["rows"] = ["p0", "p1"], {"p0": {"tre": 2.5, "sdlogj": 0.1, "date": "2026-12-16"}, "p1": {"error": "out of memory", "date": "2026-12-18"}}
+    assert [row.split(",")[6:] for row in value(json.dumps(content), 'csvOf(["SetA"], true)').splitlines()] == [
+        ["date", "case", "TRE mm", "SDlogJ", "error"], ["2026-12-16", "p0", "2.5", "0.1", ""], ["2026-12-18", "p1", "", "", "out of memory"]]
 
 
 def test_a_round_of_practice_is_scored_and_only_an_accepted_correction_earns_points():
