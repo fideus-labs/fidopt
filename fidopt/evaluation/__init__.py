@@ -82,10 +82,7 @@ def _stage(source: Path, folder: Path, name: str) -> None:
     target = folder.parents[1] / "Stores" / folder.name / f"{name}.ome.zarr" if stored else folder / f"{name}.mha"
     target.parent.mkdir(parents=True, exist_ok=True)
     if stored or source.suffix == ".mha":
-        try:
-            target.symlink_to(source.resolve())
-        except OSError:  # Windows allows a link to an administrator, or in its developer mode
-            (shutil.copytree if source.is_dir() else shutil.copyfile)(source, target)
+        store.link(source, target)
     else:
         sitk.WriteImage(store.read(source), str(target), False)
 

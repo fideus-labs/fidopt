@@ -288,8 +288,8 @@ document.addEventListener("change", event => {  // a case of the benchmark, in t
   if (target.dataset.try === "dataset") box.querySelector("[data-try=case]").innerHTML = casesFor(target.value);
   const state = box.querySelector("small");
   state.textContent = "";
-  const read = tryCase(target), said = state.textContent;
-  read.catch(error => { if (state.textContent === said) state.textContent = `Not read: ${failed(error)}.`; });  // not once another is chosen
+  const read = state.read = tryCase(target);
+  read.catch(error => { if (state.read === read) state.textContent = `Not read: ${failed(error)}.`; });  // not once another is read
 });
 document.addEventListener("input", event => { if (event.target.matches(".scene input")) event.target.parentElement.style.setProperty("--x", `${event.target.value}%`); });
 document.addEventListener("click", event => { if (event.target.id === "over" || event.target.closest("#over .shut, #over a[href^='#/']")) pick("over").close(); });  // its ground, the cross, or a link to the page under it

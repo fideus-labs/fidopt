@@ -515,8 +515,8 @@ def evaluate(dataset: str, outputs: dict, gpu: str = "cpu") -> tuple[dict[str, d
             for step in range(CORRECTIONS + 1) if found[case] else ():
                 folder = work / "Dataset" / f"{case.slug}__s{step}"
                 folder.mkdir(parents=True)
-                (folder / "PRED.mha").symlink_to((path.parent / f"STEP{step}.mha").resolve())
-                (folder / "TRUTH.mha").symlink_to((path.parent / "TARGETS.mha").resolve())
+                store.link(path.parent / f"STEP{step}.mha", folder / "PRED.mha")
+                store.link(path.parent / "TARGETS.mha", folder / "TRUTH.mha")
         blocks = [("labels", {"labels": sorted(set().union(*labels.values()))}),
                   *(("surface", {"tolerance_mm": mm, "labels": sorted(labels[mm])}) for mm in sorted(labels))]
         report, record = evaluation._konfai(evaluation.configuration("prompted", blocks) if labels else {}, {}, gpu, work)

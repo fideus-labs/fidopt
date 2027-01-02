@@ -296,7 +296,7 @@ def scored(case: Case, field: Path, folder: Path) -> Case:
     own = store.geometry(field)
     for name, path, nearest in (("fixed", case.fixed, False), ("fixed_mask", case.fixed_mask, True)):
         if path and not fields.off_grid(own, store.geometry(path), name):
-            (out / f"{name}.ome.zarr").symlink_to(path.resolve())
+            store.link(path, out / f"{name}.ome.zarr")
         elif path:
             image = read(path, level(case.fixed, np.prod(own.GetSize())))
             store.write(sitk.Resample(image, own.GetSize(), sitk.Transform(), sitk.sitkNearestNeighbor if nearest else sitk.sitkLinear,
