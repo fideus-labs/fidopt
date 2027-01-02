@@ -74,8 +74,7 @@ async function retouch(kind, at = aim(), remark = null, harm = null) {
     if (overtaken()) return free();
     await nv.loadVolumes(volumes).catch(error => { free(); throw error; });
     if (overtaken()) { free(); return pick("look").open && show(); }
-    const pixel = [...nv.back.pixDimsRAS].slice(1, 4), far = pixel.indexOf(Math.max(...pixel));
-    pick("look-plane").lastElementChild.value = pixel[far] > 1.5 * Math.min(...pixel) ? [2, 1, 0][far] : 0;  // the finest plane, large; the axial one when all are alike
+    pick("look-plane").lastElementChild.value = finest(nv);
     sliced(nv, n === 2);
     nv.setDrawingEnabled(true);
     const painted = await niivue.NVImage.loadFromUrl(drawn).finally(free);
@@ -111,10 +110,9 @@ async function retouch(kind, at = aim(), remark = null, harm = null) {
     pick("draw-task").innerHTML = task(harm, remark);
     pick("look-side").inert = pick("draw-keep").disabled = false;
     pick("look-blending").hidden = !source;
-    pick("look-shown").textContent = source ? "source image" : "";
-    windows(set, source ? 2 : 1);
+    [pick("look-base").textContent, pick("look-shown").textContent] = ["target image", "source image"];
+    windows(set);
     pen();
-    nv.setCrosshairColor([0.55, 0.75, 1, 0.45]);  // red says what is wrong; faint, over what is drawn
     const left = at ?? JSON.parse(begun?.size && draft.get("at") || null);
     if (!left) nv.scene.crosshairPos = within(nv, painted) ?? [0.5, 0.5, 0.5];
     goTo(nv, left);
@@ -129,11 +127,9 @@ function penned(on) {
   look.draw?.model?.remove();
   look.draw = null;
   if (look.nv) {
-    look.nv.setCrosshairColor([1, 0, 0, 1]);
     look.nv.setDrawingEnabled(false);
     if (look.nv.drawBitmap) look.nv.closeDrawing();
     look.nv.opts.clickToSegment = false;
-    look.nv.opts.dragMode = look.nv.dragModes[on ? "pan" : "contrast"];
   }
 }
 // What there is to repair, at the top of the tools: a round of practice (game.js), or what KonfAI Scout doubts.
@@ -337,12 +333,12 @@ function wireRetouch() {
   window.addEventListener("beforeunload", event => { if (look.draw?.touched) event.preventDefault(); });
   document.querySelectorAll("#look [data-zoom-by]").forEach(button => { button.onclick = () => look.nv?.volumes.length && zoom(look.nv, Number(button.dataset.zoomBy)); });
   // the wheel moves through the slices, drawn on too, where NiiVue's own zooms; with Ctrl, as a trackpad's pinch says it, it zooms
-  canvas.addEventListener("wheel", event => {
-    const {nv} = look, up = event.deltaY < 0, drawn = dialog.matches(".drawing") && nv?.back?.dimsRAS?.[3] > 1;
-    if (!nv?.volumes.length || !(event.ctrlKey || drawn)) return;
+  pick("look-images").addEventListener("wheel", event => {
+    const {nv} = look, up = event.deltaY < 0;
+    if (!nv?.volumes.length || !(event.ctrlKey || nv.back.dimsRAS[3] > 1)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    const {left, top} = canvas.getBoundingClientRect();
+    const {left, top} = event.target.getBoundingClientRect();
     event.ctrlKey ? zoom(nv, up ? 1.15 : 1 / 1.15) : nv.mouseClick(event.clientX - left, event.clientY - top, up ? -0.01 : 0.01);
   }, {capture: true, passive: false});
 }

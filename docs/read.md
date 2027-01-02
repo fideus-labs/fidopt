@@ -64,9 +64,10 @@ quote a result, give the date and the page's address.
 
 - **Look at the worst cases.** A good mean can hide a failed one: *Case by case*, or
   *Pair by pair*, under the ranking, shows them all.
-- **Look at the images.** *Look at the images* opens the cases with their ground truth. Choose one structure: white
-  where the method and the ground truth agree, green what only the ground truth has, magenta what only the method has. A
-  method's own result is shown where its image was kept.
+- **Look at the images.** *Look at the images* opens the cases with their ground truth outlined in green, the method's
+  result in magenta, and white where the two meet. For a registration or a synthesis, go from *Before* to *After*, and
+  lay the two images over one another, in a checkerboard, behind a curtain or side by side. A method's own result is
+  shown where its image was kept.
 - **Read the limits.** *Read before comparing*, at the top of a dataset's page, says where its ground truth falls short.
   If it is the ground truth that is wrong, [say so](review.md).
 - **Try it on your own images**, a few whose answer you know. Put the result over the image and go through the slices: a

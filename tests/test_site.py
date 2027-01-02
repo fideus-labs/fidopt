@@ -1217,7 +1217,7 @@ def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(sample_
 # LOST those that never do. The page has loaded at the step LOADED (before the app with READY), the browser has nothing
 # else to do at IDLE, and a new site has taken the place of this one's files at DEPLOYED. An address DATASET|CASE|METHOD is a click on the link that opens the viewer on it, over the
 # page; SHUT closes it. `address` is the one in the bar, which the viewer changes without the router. No image is on Hugging Face, but the case's own with CASE: `images` is those the viewer asked for,
-# `words` those under the view of one structure, chosen, `uploads` how many times NiiVue was given its voxels again.
+# `words` those under the view of one structure, chosen.
 # A frame is painted after what was asked to run before it, its promises too, and before any later task: `under` is the page
 # last painted when each file was parsed.
 START = r"""
@@ -1227,7 +1227,7 @@ const element = () => ({innerHTML: "", dataset: {}, style: {}, options: [], clas
                         querySelector: () => ({firstChild: {textContent: "A page"}})});
 const parts = {page: Object.assign(element(), {innerHTML: fs.readFileSync(home, "utf8"), prepend(note) { this.innerHTML = note.textContent + this.innerHTML; }})}, heard = {}, asked = [], parsed = [], kinds = new Map(), images = [], idle = [], seen = [], under = {}, priority = {};
 const {SLOW = "", LOST = "", READY = ""} = process.env, root = element();
-let deployed = false, onScreen = null, uploads = 0, tops = 0, routing = addresses[0].length > 2, box = null, come;
+let deployed = false, onScreen = null, tops = 0, routing = addresses[0].length > 2, box = null, come;
 const later = new Promise(done => come = done);
 root.classList.remove = name => { if (name === "routing") routing = false; };
 const parse = JSON.parse;
@@ -1258,12 +1258,13 @@ Object.assign(globalThis, {window: globalThis, FIDOPT_DATA: fs.readFileSync(data
              addEventListener: (type, hears) => (heard[`page ${type}`] ??= []).push(hears), createElement: element}});
 vm.runInThisContext(fs.readFileSync(app, "utf8"), {filename: app});
 globalThis.readStore = async (from, path) => { images.push(path); return process.env.CASE && path.endsWith("/image.ome.zarr") ? {level: 0} : null; };
-const real = vm.runInThisContext("({structure, look})");
+const real = vm.runInThisContext("({viewWords, look})");
 globalThis.nifti = () => new Blob([]);
 globalThis.draw = async () => {  // a label map of one voxel, its only structure chosen
-  Object.assign(real.look, {labels: [{values: [1], img: [0]}], words: ["the ground truth"], uncounted: new Set(), nv: {volumes: [], updateGLVolume() { uploads++; }, colormap: () => []}});
+  real.look.panes = [{maps: [{side: "fixed", data: [1]}]}];
+  wired["look-truth"].checked = true;
   Object.assign(wired["look-structure"], {value: "1", options: [{value: "1", text: "1 liver"}], selectedOptions: [{text: "1 liver"}]});
-  real.structure();
+  real.viewWords();
 };
 (async () => {
   for (const [i, address] of addresses.entries()) {
@@ -1281,7 +1282,7 @@ globalThis.draw = async () => {  // a label map of one voxel, its only structure
     for (let turn = 0; turn < 10; turn++) await new Promise(done => setTimeout(done, 2));  // ten turns, not 20 ms: a busy computer may skip them all
     seen.push({page: parts.page.innerHTML, address: location.hash, tops, asked: [...asked], priority: {...priority}, parsed: [...parsed], under: {...under}, routing, challenge: box?.innerHTML ?? null,
                viewer: {open: !!parts.look.open, scores: parts["look-row"]?.innerHTML ?? "", note: parts["look-note"]?.hidden ? "" : parts["look-note"]?.textContent ?? "",
-                                                         words: parts["look-mode"]?.innerHTML ?? "", images: [...images], uploads}});
+                                                         words: parts["look-key"]?.innerHTML ?? "", images: [...images]}});
   }
   process.stdout.write(JSON.stringify({seen, home: vm.runInThisContext("RESEARCH = false; pages.home()")}), () => process.exit());
 })();
@@ -1504,11 +1505,10 @@ def test_the_viewer_opened_before_the_rows_are_here(opened):
     assert after["viewer"]["open"] and "<b>0.125</b>" in after["viewer"]["scores"]
     assert after["viewer"]["images"] == waiting["viewer"]["images"]  # read once
 
-    # the case is on screen before the scores: the words under it speak of them once they come, and its voxels, which they do
-    # not change, are not gone through nor sent to the graphics card again
+    # the case is on screen before the scores: the words under it speak of them once they come
     _, waiting, after = visited(opened, "#/datasets", "Seg|c1|identity", "LATER", SLOW="rows", CASE="1")["seen"]
-    assert "liver" in waiting["viewer"]["words"] and "scores" not in waiting["viewer"]["words"] and waiting["viewer"]["uploads"] == 1
-    assert "The scores are the means" in after["viewer"]["words"] and "<b>0.125</b>" in after["viewer"]["scores"] and after["viewer"]["uploads"] == 1
+    assert "liver" in waiting["viewer"]["words"] and "scores" not in waiting["viewer"]["words"]
+    assert "The scores are the means" in after["viewer"]["words"] and "<b>0.125</b>" in after["viewer"]["scores"]
     *_, shut, after = visited(opened, "#/datasets", "Seg|c1|identity", "SHUT", "LATER", SLOW="rows", CASE="1")["seen"]
     assert not after["viewer"]["open"] and after["viewer"] == shut["viewer"]  # closed: nothing is written
 

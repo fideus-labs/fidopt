@@ -383,10 +383,22 @@ dialog .controls { padding: 0 20px 12px; }
 #report { width: min(1120px, 96vw); overflow-y: auto; } #report > div { padding: 26px 30px 24px; } #report h2 { margin: 0 44px 12px 0; } #report h3 { margin: 26px 0 0; } #report .finds { grid-template-columns: none; } #report .facts { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); } #report .lead { max-width: 45.6em; margin: 0 0 18px; font-size: 16.5px; line-height: 1.55; }
 #report .shut { position: sticky; float: right; z-index: 3; top: 14px; margin: 14px 14px 0 0; width: 36px; height: 36px; padding: 0; border-radius: 50%; font: 20px/1 var(--display); } @media (min-width: 761px) { #report .find { flex-direction: row; } #report .find figure { flex: none; width: 400px; } #report .find > div { padding: 20px 24px; } } @media (max-width: 760px) { #report > div { padding: 20px 16px; } }
 dialog.drawing [data-looking], dialog:not(.drawing) :is(#look-side, #draw-ends) { display: none; }  /* looked at, or drawn on (retouch.js) */
+/* looked at: the images take the height the controls leave. Each holder has an image of its own, and #look-view the picture made of them (compose, viewer.js) */
+#look:not(.drawing)[open] { display: flex; flex-direction: column; height: 96dvh; } #look:not(.drawing) > :not(.viewer) { flex: none; } #look:not(.drawing) > .viewer { flex: 1; min-height: 220px; }
+#look-images { position: relative; display: grid; grid-auto-columns: minmax(0, 1fr); } #look-images > div { min-width: 0; min-height: 0; grid-area: 1 / 1; } #look-images > div[hidden] { display: none; }
+#look-images:not(.side-by-side) > div ~ div { visibility: hidden; } #look-images.side-by-side { grid-auto-flow: column; } .side-by-side > div { grid-area: auto !important; }
+#look-view { position: absolute; inset: 0; pointer-events: none; } dialog.drawing :is(#look-view, #look-rail, div ~ div > canvas) { display: none; }
+#look-rail { position: absolute; inset-block: 0; width: 24px; margin-left: -12px; cursor: ew-resize; touch-action: none; background: linear-gradient(#fff 0 0) center / 2px 100% no-repeat; }
+#look-rail::after { content: "↔"; position: absolute; top: 50%; left: 50%; width: 30px; translate: -50% -50%; border-radius: 15px; background: #fff; color: #05060a; font: 500 17px/30px var(--sans); text-align: center; }
+#look .zooms { margin-left: auto; } #look-blend { width: 110px; } #look-blending span { white-space: nowrap; } #look-dataset, #look-method { max-width: min(310px, 60vw); } #look-more::after { content: " ▾"; } #look-more[aria-expanded="true"]::after { content: " ▴"; }
+#look:not(.drawing) #look-options { flex: 1 0 100%; padding: 0; } #look:not(.drawing) [aria-expanded="false"] + #look-options { display: none; } dialog.drawing #look-options { display: contents; }
+/* one of a few, side by side */
+.either { display: flex; margin: 0; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); } .either label { position: relative; } .either input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.either span { padding: 5px 12px; border-radius: 7px; color: var(--ink); font-weight: 500; } .either :checked + span { background: var(--chosen); color: var(--chosen-ink); box-shadow: 0 0 0 1px var(--chosen-line); } .either :disabled + span { color: var(--faint); } .either :focus-visible + span { outline: 2px solid var(--accent); }
 /* drawn on: the task, the tools and the structures on the left, the images on all the rest */
 dialog.drawing[open] { display: grid; width: min(1680px, 97vw); height: 95dvh; overflow: hidden; grid: "head head" auto "side bar" auto "side view" minmax(0, 1fr) "side key" auto / 288px minmax(0, 1fr); }
 dialog.drawing > header { grid-area: head; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line); } dialog.drawing > header h2 { font-size: 19px; margin: 0; }
-dialog.drawing > .controls { grid-area: bar; margin: 0; padding: 8px 16px; } dialog.drawing > .controls .zooms { margin-left: auto; }
+dialog.drawing > .controls { grid-area: bar; margin: 0; padding: 8px 16px; } dialog.drawing .zooms { order: 1; }
 dialog.drawing > .viewer { position: relative; overflow: hidden; grid-area: view; height: auto; min-height: 0; } dialog.drawing > #look-key { grid-area: key; }
 dialog.drawing > #look-key { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 9px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 kbd { font: 500 11px var(--mono); padding: 1px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--raised); color: var(--muted); }
@@ -421,11 +433,11 @@ dialog.drawing:has([value="model-take"]:checked) #look-canvas { cursor: url("dat
 dialog.drawing > #look-note { grid-area: view; align-self: end; justify-self: center; z-index: 1; margin: 0 16px 18px; max-width: 36em; padding: 9px 16px; border: 1px solid var(--band-edge); border-radius: 12px; background: var(--band-glass); color: var(--band-ink); font-size: 14px; text-align: center; }
 @media (max-width: 860px) { dialog.drawing[open] { grid: "head" auto "bar" auto "view" 52dvh "key" auto "side" auto / minmax(0, 1fr); overflow-y: auto; } #look-side { border: 0; } #draw-structure div { max-height: 220px; } dialog.drawing > header { flex-wrap: wrap; } .tools kbd, dialog.drawing > #look-key { display: none; } }
 dialog #look-note { margin: 0 20px 12px; max-width: none; padding: 10px 12px; border: 1px solid var(--warn); border-radius: 10px; color: var(--warn); font-weight: 500; }
-dialog #look-row + p { padding: 0 20px 18px; margin: 0; max-width: none; }
-dialog #look-row { padding: 10px 20px 8px; margin: 0; max-width: none; font-size: 14px; color: var(--muted); }
+#look-slice:not(:empty), #look-through { margin-right: 14px; color: var(--ink); } #look-through:not([hidden]) { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; } #look-through input { width: min(260px, 50vw); } @media (pointer: coarse) { #look-how { display: none; } } dialog #look-key + p { padding: 4px 20px 14px; margin: 0; max-width: none; }
+dialog #look-row { padding: 0 20px 12px; margin: 0; max-width: none; font-size: 14px; color: var(--muted); }
 dialog #look-row b { color: var(--ink); font: 500 13px var(--mono); }
 dialog #look-row .d { min-width: 0; }
-@media (max-width: 600px) { #look:not(.drawing)[open] { display: flex; flex-direction: column; } #look > :is(header, #look-row) { order: -1; } #look > .controls { order: 1; } #look:not(.drawing) > * { flex: none; } }  /* on a phone the scores stand over the image, and what changes it under */
+@media (max-width: 600px) { #look:not(.drawing)[open] { display: flex; flex-direction: column; } #look > :is(header, #look-row) { order: -1; } #look > #look-row + .controls { order: 1; padding-top: 12px; } #look > #look-key + p { order: 2; } #look > #look-key { order: 3; padding-bottom: 14px; } .either span { padding-inline: 8px; white-space: nowrap; } #look > .controls { order: 4; } #look:not(.drawing) > .viewer { flex: none; height: 52dvh; } #look-images.side-by-side { grid-auto-flow: row; } }  /* on a phone the scores stand over the image, and what changes it under */
 .viewer { background: var(--scope); height: min(56vh, 620px); }
 .viewer canvas { display: block; width: 100%; height: 100%; outline: none; } .viewer canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 main button, dialog button { font: 500 13px var(--sans); color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 9px; padding: 6px 12px; cursor: pointer; }
