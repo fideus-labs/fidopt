@@ -95,6 +95,10 @@
      "description": "The datasets on whose test cases it cannot be judged, its weights having seen them: it is never run there. `[]` when they saw none. Without the key, `fidopt run` takes development cases only. Required of a method.",
      "items": {"type": "string", "minLength": 1}
     },
+    "learning": {
+     "enum": ["training-free", "pretrained features", "unsupervised", "supervised", "synthetic training"],
+     "description": "How it learned, written under its name on the leaderboards, the first of these that fits: `training-free`, it learned nothing; `pretrained features`, a network trained before gives the features an optimization compares; `synthetic training`, from images made out of label maps; `unsupervised`, from images alone; `supervised`, from references too: segmentations, points, transformations, target images. Without the key: not declared."
+    },
     "cost": {
      "type": "object",
      "description": "What the method takes beside its authors' own program, on one computer, the mean of the runs, a table on its page. A side or a number not measured is left out.",

@@ -108,9 +108,20 @@ const orderedBy = d => { const keys = orderedOn(d), names = series(keys.map(k =>
 const tieLine = (lines, dataset) => { const first = lines.find(tied);
   return first ? `<p class="small">${first.places[0]}–${first.places[1]}: a tie. Of two tied methods, the test does not find the one placed higher better on ${esc(label(mainMetric(dataset), dataset))}${orderedOn(dataset).length > 1 ? ", where it can even score worse: its place counts the other measures too" : ""}.</p>` : ""; };
 
+// How a method learned, as its app.json says it: under its name on a board, with the choice of one way over a board that
+// holds several. The others' lines are hidden (learnedSo), and the places stay those among all.
+const learned = method => method === "identity" ? null : factsOf(method)?.learning ?? "not declared";
+const learnedTag = method => learned(method) ? `<small class="learning">${esc(learned(method))}</small>` : "";
+const learnedPick = lines => { const ways = [...new Set(lines.map(l => learned(l.method)).filter(Boolean))].sort();
+  return ways.length < 2 ? "" : `<div class="controls" data-script><label>Learning <select id="learning"><option value="">all</option>${ways.map(way => `<option>${esc(way)}</option>`).join("")}</select></label></div>`; };
+function learnedSo() {
+  const way = pick("learning")?.value;
+  for (const line of document.querySelectorAll("tr[data-learning]")) line.hidden = !!way && line.dataset.learning !== way;
+}
+
 // A dataset's leaderboard, on its page and on that of a problem it is alone in: how it is ordered, who leads, its results.
 const datasetBoard = d => { const lines = ranked(d);
-  return (lines.length ? orderedBy(d) + answer(lines, d) + beyond(d) : "") + `<div id="results">${resultsTable(d)}</div>${lines.length ? `<p>${csvLink([d])}</p>` : ""}`; };
+  return (lines.length ? orderedBy(d) + answer(lines, d) + beyond(d) + learnedPick(SETS[d].board) : "") + `<div id="results">${resultsTable(d)}</div>${lines.length ? `<p>${csvLink([d])}</p>` : ""}`; };
 
 // The results of these datasets' boards as a table to keep, or each case's: each number with its method's version and
 // license, its machine and its date.
@@ -136,11 +147,11 @@ function placesTable(datasets, lines) {
     + (provisional ? `<th class="n" title="The datasets this method is ranked on">Datasets ${arrow(1)}</th>` : "")
     + datasets.map(d => `<th class="wrap">${setLink(d)}<br>${esc(label(mainMetric(d), d))} ${arrow(METRIC[mainMetric(d)].better)}${SETS[d].admitted ? "" : `<br>${apart(d)}`}</th>`).join("") + `</tr></thead>`;
   const row = (line, i) => { const r = provisional ? "" : range(datasets, line);
-    return `<tr><td class="c">${provisional ? `<span class="pos">${i + 1}</span>` : pos(place(lines, line))}</td>`
-      + `<td class="name">${methodLink(line.method, datasets[0], false)}${unopen(datasets.map(d => lineOf(d, line.method)?.restriction).find(Boolean))}</td><td class="n${provisional ? " soft" : ""}">${num(meanPlace(line), 2)}${r ? ` <small class="range">${r}</small>` : ""}</td>`
+    return `<tr${attrs({"data-learning": learned(line.method)})}><td class="c">${provisional ? `<span class="pos">${i + 1}</span>` : pos(place(lines, line))}</td>`
+      + `<td class="name">${methodLink(line.method, datasets[0], false)}${unopen(datasets.map(d => lineOf(d, line.method)?.restriction).find(Boolean))}${learnedTag(line.method)}</td><td class="n${provisional ? " soft" : ""}">${num(meanPlace(line), 2)}${r ? ` <small class="range">${r}</small>` : ""}</td>`
       + (provisional ? `<td class="n soft">${covered(line)} of ${datasets.length}</td>` : "")
       + datasets.map(d => scoreCell(d, line.method, best[d])).join("") + `</tr>`; };
-  const table = rows => scroll(head + `<tbody>${rows.map(row).join("")}</tbody>`, "places")
+  const table = rows => learnedPick(rows) + scroll(head + `<tbody>${rows.map(row).join("")}</tbody>`, "places")
     + `<p class="small">A number: the method's score there, in brackets when it is not ranked. 6/10: it ran on 6 of the 10 cases. n/a: it does not apply. Blank: not run yet. ${csvLink(datasets)}</p>`;
   if (provisional)
     return (shownLines.length ? `<div class="note small">Provisional: no method has run on every dataset here yet. The methods `
@@ -278,9 +289,9 @@ function resultsTable(name, lines = SETS[name].board) {
   ].filter(Boolean).join("");
   const row = byMachine => l => {
     const identity = l.method === "identity";
-    return `<tr class="${identity ? "ref" : l.rank == null && !l.tuned ? "off" : ""}">`
+    return `<tr${attrs({"data-learning": learned(l.method)})} class="${identity ? "ref" : l.rank == null && !l.tuned ? "off" : ""}">`
       + `<td class="c">${pos(place(lines, l))}${spread(l)}</td><td>${imagesLink(name, l)}</td>`
-      + `<td class="name">${methodLink(l.method, name, false)}${tags(l)}</td>`
+      + `<td class="name">${methodLink(l.method, name, false)}${tags(l)}${learnedTag(l.method)}</td>`
       + `<td class="n${mark(l, main)}">${shown(main, l[main])}${ci(l, main)}</td>${reference ? `<td class="n">${identity ? "" : change(name, main, l[main])}</td>` : ""}`
       + others.map(k => `<td class="n${mark(l, k)}">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
       + [...smooth, ...Object.keys(COSTS)].map(k => `<td class="n${mark(l, k)}">${cellText(k, l[k])}</td>`).join("")
@@ -316,7 +327,7 @@ function promptedTables(name) {
     const row = l => `<tr class="${l.rank == null ? "off" : ""}"><td class="c">${pos(place(lines, l))}${spread(l)}</td>`
       + `<td class="name">${methodLink(l.method, name, false)}${l.cases < l.of ? tag(`${l.cases}/${noun(name, l.of)}`, "warn") : ""}`
       + `${factsOf(l.method)?.corrections === false ? tag("no corrective click", "", "It takes the first prompt alone: its first mask is scored at every step.") : ""}`
-      + `${unopen(l.restriction)}${l.failed ? tag(`${l.failed} failed`, "bad") : ""}</td>`
+      + `${unopen(l.restriction)}${l.failed ? tag(`${l.failed} failed`, "bad") : ""}${learnedTag(l.method)}</td>`
       + columns.map(k => `<td class="n">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
       + costCells(l) + `</tr>`;
     return `<h3 style="margin-top:8px">${esc(PROMPTS[protocol] ?? protocol)}</h3><p class="small">Each lesion segmented from its own `
@@ -384,6 +395,8 @@ function structureTable(name) {
 // Sorting a dataset's results by a column: the table is drawn again, its order kept in the data.
 function sortable() {
   fit();
+  learnedSo();
+  if (pick("learning")) pick("learning").onchange = learnedSo;
   document.querySelectorAll("table.sortable th[data-key]").forEach(th => {
     const button = document.createElement("button");
     [button.type, button.title] = ["button", "Sort by it"];

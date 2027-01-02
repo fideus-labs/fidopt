@@ -260,6 +260,7 @@ td.c, th.c { text-align: center; width: 1%; }
 td.name { position: sticky; left: 0; z-index: 1; background: var(--surface); }  /* whose numbers these are, however far the table is scrolled */
 td.name a { color: var(--ink); font-weight: 500; }
 td.name a:hover { color: var(--accent); }
+.learning { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
 tr.off td, tr.off td.name a { color: var(--faint); font-weight: 400; }
 tr.ref td { background: var(--raised); color: var(--muted); }
 td.na { color: var(--faint); text-align: center; }

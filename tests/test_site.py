@@ -335,6 +335,22 @@ def test_a_license_that_is_not_open_is_marked_wherever_its_method_is_ranked(draw
     assert '<td class="n best">1</td>' in a and '<td class="n best">1</td>' not in b
 
 
+def test_how_a_method_learned_is_under_its_name_and_filters_its_boards(drawn_data):
+    """A board says under each method how it learned, in its app.json's words or as not declared, and offers the choice of
+    one way where it holds several; the zero field learned nothing and is not counted."""
+    content = json.loads(drawn_data)
+    base, app = plain(content, "registration"), next(iter(content["known"]))
+    of, said = content["known"][app]["app"], lambda page: re.findall(r'<small class="learning">([^<]+)</small>', page)
+    content["methods"][of]["learning"] = "training-free"
+    content["datasets"] = {n: {**base, "title": n, "admitted": True, "previews": {}, "board": [line(of, 1.0, 1, [1, 1]), *more]}
+                           for n, more in (("SetA", [line("beta", 2.0, 2, [2, 2])]), ("SetB", [line("beta", 2.0, 2, [2, 2])]), ("Alone", [line("identity", 9.0, None, None)]))}
+    a, together, alone = site.drawn(json.dumps(content), ["dataset/SetA", "registration/together/SetA+SetB", "dataset/Alone"]).values()
+    for page in (a, together):
+        assert said(page) == ["training-free", "not declared"]
+        assert '<select id="learning"><option value="">all</option><option>not declared</option><option>training-free</option></select>' in page
+    assert said(alone) == ["training-free"] and 'id="learning"' not in alone
+
+
 def test_a_line_no_better_than_the_zero_field_is_shown_marked_and_not_ranked(drawn_data):
     content = json.loads(drawn_data)
     name = next(n for n, s in content["datasets"].items() if s["task"] == "registration" and len(s["cases"]) > 1)
