@@ -134,9 +134,9 @@ function gallery(task, datasets, words) {
   const most = list => list.toSorted((a, b) => told(b) - told(a) || has(b) - has(a)), favorites = datasets.filter(d => FAVORITES.has(d));
   const main = most(datasets.filter(d => has(d) && !apartOf(d))), apart = most(datasets.filter(d => has(d) && apartOf(d))), waiting = datasets.filter(d => !has(d));
   const kind = t => { const on = entered(TRACKS[t].datasets);
-    return `<li><a href="${esc(trackLink(t))}">${esc(TRACKS[t].title)}</a>${answer(trackBoard(t).filter(l => l.rank != null), on[0], on.length)
+    return `<li${attrs({"data-sets": TRACKS[t].datasets.join("+"), hidden: !TRACKS[t].datasets.some(d => seen.has(d))})}><a href="${esc(trackLink(t))}">${esc(TRACKS[t].title)}</a>${answer(trackBoard(t).filter(l => l.rank != null), on[0], on.length)
       || `<p>No method has a result on all ${on.length} datasets yet.</p>`}</li>`; };
-  const kinds = tracksOf(task).filter(t => entered(TRACKS[t].datasets).length > 1 && TRACKS[t].datasets.some(d => seen.has(d))).sort((a, b) => !!rankedOn(b) - !!rankedOn(a));
+  const kinds = tracksOf(task).filter(t => entered(TRACKS[t].datasets).length > 1).sort((a, b) => !!rankedOn(b) - !!rankedOn(a));
   return !datasets.length ? `<section><p class="small">No dataset matches this choice.</p></section>`
     : (favorites.length ? `<section><h2>Your favorites</h2>${cards(favorites)}</section>` : "")
     + (main.length ? `<section><h2>Ranked challenges</h2><p class="small">A card shows the main measure, ↓ when lower is better; its order averages the ranks on every measure. ${CLOSE}</p>${cards(main)}</section>` : "")

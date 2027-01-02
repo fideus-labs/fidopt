@@ -141,7 +141,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     # those a method is ranked on, then those that wait for one, small; then the kinds of problem over several datasets
     ranked, waiting = task.split('<div class="gallery challenges waiting">')
     assert all(f'data-dataset="{d}"' in ranked for d in ("SetA", "SetB", "SetC")) and 'data-dataset="SetD"' in waiting
-    assert '<li><a href="#/registration/two">Two</a><p class="answer"><b>pi</b> leads, with the best mean rank over the 2 datasets.</p></li>' in task and "Its 2 datasets ranked together" not in task
+    assert '><a href="#/registration/two">Two</a><p class="answer"><b>pi</b> leads, with the best mean rank over the 2 datasets.</p></li>' in task and "Its 2 datasets ranked together" not in task
     assert "<table" not in task
     assert re.search(r'The official board leaves out \d+ registration datasets?, .*?href="#/registration\?research">The research board</a> ranks (it|them) too', task)
     # a problem's page: its datasets ranked together

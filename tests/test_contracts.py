@@ -714,6 +714,17 @@ def test_every_channel_of_an_image_is_read_in_the_type_asked_for(tmp_path):
     assert np.allclose(read.GetSpacing(), image.GetSpacing()) and np.allclose(read.GetDirection(), image.GetDirection())
 
 
+def test_a_case_is_staged_where_no_link_is_allowed(monkeypatch, tmp_path):
+    """Windows refuses a link to who is no administrator: the image is then copied, a store or a MetaImage."""
+    def refused(*_): raise OSError("a required privilege is not held by the client")
+    monkeypatch.setattr(Path, "symlink_to", refused)
+    for name, write in (("image.ome.zarr", store.write), ("image.mha", sitk.WriteImage)):
+        write(color_image(), str(tmp_path / name))
+        evaluation._stage(tmp_path / name, tmp_path / "Cases" / name / "P000", "FIXED")
+    assert np.array_equal(sitk.GetArrayFromImage(store.read(tmp_path / "Cases" / "Stores" / "P000" / "FIXED.ome.zarr")), sitk.GetArrayFromImage(color_image())) \
+        and (tmp_path / "Cases" / "image.mha" / "P000" / "FIXED.mha").read_bytes() == (tmp_path / "image.mha").read_bytes()
+
+
 def test_konfai_scores_a_2d_case_as_the_reference_scorer_does(monkeypatch, tmp_path):
     """A color 2D case with a field that folds: KonfAI's rows equal score.py's on every measure, and the landmark error
     is the one the field was built to leave (an 8 mm sine along the first index axis, landmarks on voxel centers)."""

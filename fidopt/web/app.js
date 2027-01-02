@@ -23,7 +23,7 @@ async function route(event) {
   // Back, or another address, while one is looked at: closed before the wait for the rows, during which its own close would put the former address back
   if (!looked && pick("look").open) { look.origin = location.hash; pick("look").close(); }
   if (due) {
-    const listing = of => pick("find") || ["", "filter"].includes(of?.split("/")[1]), same = drawn?.startsWith(`${page}/`) && listing(drawn) && listing(key) && pick("filters"), sought = same && pick("find")?.value, held = same && document.activeElement?.closest("#page a")?.firstChild?.textContent;  // a filter or an order chosen: what was typed stays, and the place in the page
+    const listing = of => pick("find") || ["", "filter"].includes(of?.split("/")[1]), same = drawn?.startsWith(`${page}/`) && listing(drawn) && listing(key) && pick("filters"), sought = same && (history.state?.find ?? pick("find")?.value), held = same && document.activeElement?.closest("#page a")?.firstChild?.textContent;  // a filter or an order chosen: what was typed stays, and the place in the page
     if (page === "dataset") boardsRead(name);
     const asked = location.hash, unread = (page === "dataset" || needsRows(page, name, part)) && await rowsRead();
     if (!due || location.hash !== asked) return;  // drawn meanwhile, or the reader went elsewhere
@@ -209,6 +209,7 @@ document.addEventListener("input", event => {
   if (input.id !== "named") return;
   const {task, values} = input.dataset, words = typed(input.value), list = shownBy(input);
   for (const card of document.querySelectorAll("#page .challenge")) card.hidden = !list.includes(card.dataset.dataset);
+  for (const kind of document.querySelectorAll("#page .kinds li")) kind.hidden = !kind.dataset.sets.split("+").some(d => list.includes(d));
   const at = (path, board) => galleryLink(path.split("/")[1], path.split("/")[3]?.split("+") ?? [], words) + (board ? `?${board}` : "");
   for (const a of document.querySelectorAll("#filters a, #page .browse .under a, #page .tabs a")) a.setAttribute("href", at(...a.getAttribute("href").split("?")));
   pick("shown").outerHTML = shownLine(task, list, words.length > 0 || values.split("+").some(v => v !== "all"), words);
