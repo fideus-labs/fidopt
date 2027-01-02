@@ -72,7 +72,7 @@ function evaluation(set) {
 }
 const mean = values => values.length ? values.reduce((sum, v) => sum + v, 0) / values.length : null;
 // KonfAI's report as fidopt's rows (evaluation.rows_segmentation, tables.on_own): the means over the structures the case's
-// truth holds and those written where it has none, one missed or written for nothing at 0, the distance over those
+// truth holds and those written where it has none (but those it does not annotate), one missed or written for nothing at 0, the distance over those
 // produced; a structure no result holds is left out.
 function ownRows(set, report, cases) {
   const read = cases.map((_, at) => {
@@ -83,11 +83,12 @@ function ownRows(set, report, cases) {
       else if (id in set.truth.labels && Number.isFinite(values[name])) (per[id] ??= {})[kind] = values[name];
     }
     const held = Object.keys(per).filter(id => "Dice" in per[id]);
-    return {per, held, made: held.filter(id => !lacks.Result.has(id)), extra: [...lacks.Truth]};
+    const extra = [...lacks.Truth], unannotated = set.truth.not_annotated?.[cases[at]] ?? [];
+    return {per, held, made: held.filter(id => !lacks.Result.has(id)), extra, wrong: extra.filter(id => !unannotated.includes(set.truth.labels[id]))};
   });
   const written = new Set(read.flatMap(({made, extra}) => [...made, ...extra]));
-  return Object.fromEntries(read.map(({per, held, made, extra}, at) => {
-    const over = key => mean([...held.filter(id => written.has(id)).map(id => per[id][key]), ...extra.map(() => 0)]);
+  return Object.fromEntries(read.map(({per, held, made, wrong}, at) => {
+    const over = key => mean([...held.filter(id => written.has(id)).map(id => per[id][key]), ...wrong.map(() => 0)]);
     return [cases[at], {dice: over("Dice"), sdice: over("SurfaceDice"), hd95: mean(made.map(id => per[id].HD95)),
       structures: Object.fromEntries(held.filter(id => written.has(id)).map(id => [id, {dice: per[id].Dice, sdice: per[id].SurfaceDice, hd95: made.includes(id) ? per[id].HD95 : null}]))}];
   }));

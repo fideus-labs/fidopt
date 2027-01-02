@@ -571,9 +571,10 @@ const bytes = async commit => ({...commit, files: await Promise.all(commit.files
 """
 
 
-def test_a_result_scored_in_the_page_has_the_rows_of_fidopt_score():
+@pytest.mark.parametrize("left", [{}, {"y": ["b"]}])
+def test_a_result_scored_in_the_page_has_the_rows_of_fidopt_score(left):
     """own.js's ownRows is the twin of rows_segmentation and on_own: a structure missed on a case counts 0 and has no
-    distance, one written where the truth has none counts 0, one no result holds is left out."""
+    distance, one written where the truth has none counts 0 (unless the case does not annotate it), one no result holds is left out."""
     labels = {"1": "a", "2": "b", "3": "c"}
     case = {"Result:Truth:Dice:1": [0.8, 0.0], "Result:Truth:Dice:2": [0.6, None], "Result:Truth:Dice:3": [0.0, 0.0],
             "Result:Truth:HD95:1": [2.0, 99.0], "Result:Truth:HD95:2": [4.0, None], "Result:Truth:HD95:3": [99.0, 99.0],
@@ -581,7 +582,7 @@ def test_a_result_scored_in_the_page_has_the_rows_of_fidopt_score():
             "Result:Truth:MissingLabels": [0, 1], "Result:Truth:MissingLabels#2": [0, 0], "Result:Truth:MissingLabels#3": [1, 1],
             "Truth:Result:MissingLabels": [0, 0], "Truth:Result:MissingLabels#2": [0, 1], "Truth:Result:MissingLabels#3": [0, 0]}
     report = {"case": {key: dict(zip(("P000", "P001"), values)) for key, values in case.items()}}
-    script = (WEB / "own.js").read_text() + f"\nconsole.log(JSON.stringify(ownRows({json.dumps({'truth': {'labels': labels}})}, {json.dumps(report)}, ['x', 'y'])))"
+    script = (WEB / "own.js").read_text() + f"\nconsole.log(JSON.stringify(ownRows({json.dumps({'truth': {'labels': labels, 'not_annotated': left}})}, {json.dumps(report)}, ['x', 'y'])))"
     rows = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
     present, written = {"P000": [1, 2, 3], "P001": [1, 3]}, {"P000": [1, 2], "P001": [2]}
     with pytest.MonkeyPatch.context() as patched:
@@ -590,7 +591,7 @@ def test_a_result_scored_in_the_page_has_the_rows_of_fidopt_score():
     own = {n for row in scored.values() for n in row["per_structure"] if n not in row["missing"]}
     assert own == {"a", "b"}
     assert list(rows) == ["x", "y"]
-    for page, row in zip(rows.values(), (tables.on_own(row, own) for row in scored.values())):
+    for page, row in zip(rows.values(), (tables.on_own(tables.annotated({**row, "case": case}, {"truth": {"not_annotated": left}}), own) for case, row in zip("xy", scored.values()))):
         structures = {labels[i]: [v["dice"], v["hd95"], v["sdice"]] for i, v in page.pop("structures").items()}
         assert structures == {name: values for name, values in row["per_structure"].items() if name in own and name not in row["spurious"]}
         assert page == {k: row[k] if row[k] is None else pytest.approx(row[k]) for k in ("dice", "sdice", "hd95")}
