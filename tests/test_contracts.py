@@ -1048,10 +1048,12 @@ def test_a_method_that_compares_intensities_runs_on_one_intensity_space(monkeypa
 
 def test_a_method_that_needs_masks_runs_where_the_cases_have_them(monkeypatch, tmp_path):
     pair = {"anatomy": ["lung"], "modalities": ["ct", "ct"]}
-    hub(monkeypatch, tmp_path, {"Masked": pair, "Bare": pair}, {"keypoints": {"masks": "required"}})
+    hub(monkeypatch, tmp_path, {"Masked": pair, "Bare": pair}, {"keypoints": {"masks": "required"}, "either": {"masks": "optional"}, "images": {}})
     (tmp_path / "datasets" / "Masked" / "checksums.json").write_text(json.dumps({"c1/fixed_mask.ome.zarr": "x"}))
     (tmp_path / "datasets" / "Bare" / "checksums.json").write_text(json.dumps({"c1/fixed.ome.zarr": "x"}))
     assert run.applies("keypoints", "Masked") and not run.applies("keypoints", "Bare")
+    assert run.applies("either", "Masked") and run.applies("either", "Bare")
+    assert [run.method_info(m).get("masks") for m in ("keypoints", "either", "images")] == ["required", "optional", None]  # what the page gives an app goes by it
 
 
 def test_a_contained_run_sees_its_files_alone_and_writes_its_folder_alone(tmp_path):

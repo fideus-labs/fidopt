@@ -323,7 +323,7 @@ def method_info(method: str) -> dict:
     """What the method is, the device it needs, what it applies to, all read in its app.json: its name, summary, what
     it says of itself at length, license and task (``display_name``, ``short_description``, ``description``, ``license``, ``task``), the
     modalities it takes, the structures it writes (``terminology``), its test-time copies (``tta``), whether it needs
-    masks (a required ``FixedMask`` input), whether it corrects its last mask (a ``Previous`` input), and the keys of FACTS. A preset is described by its own ``description``
+    masks or takes them (its ``FixedMask``, ``MovingMask`` or ``Mask`` inputs), whether it corrects its last mask (a ``Previous`` input), and the keys of FACTS. A preset is described by its own ``description``
     and by what it says differs for it, beside the ``set`` and ``tiles`` konfai-apps runs it by: the datasets it was
     configured for, its tier."""
     if method == "identity":
@@ -342,13 +342,13 @@ def method_info(method: str) -> dict:
     said, preset = written(path), split(method)[2]
     if preset and preset not in (said.get("presets") or {}):
         raise SystemExit(f"{split(method)[0]} has no preset {preset}: {', '.join(said.get('presets') or {}) or 'it has none'}")
-    entry = said["presets"][preset] if preset else {}
+    entry, inputs = said["presets"][preset] if preset else {}, said.get("inputs") or {}
     own = {"title": entry.get("display_name") or said.get("display_name") or split(method)[0].rpartition(":")[2], "summary": " ".join(re.sub(r"<[^>]+>", " ", said.get("short_description") or "").split()), "about": said.get("description"),  # HTML: the page keeps what it knows of it (web/view.js, rich)
            "task": said.get("task"), "modalities": said.get("modalities"), "tta": said.get("tta"),
            "structures": [x["name"] if isinstance(x, dict) else x for x in (said.get("terminology") or {}).values()],
            "labels": {k: x["name"] if isinstance(x, dict) else x for k, x in (said.get("terminology") or {}).items()},  # by the value it writes
-           "masks": "required" if ((said.get("inputs") or {}).get("FixedMask") or {}).get("required") else None,
-           "previous": True if "Previous" in (said.get("inputs") or {}) else None}  # a prompted app that corrects its last mask
+           "masks": "required" if (inputs.get("FixedMask") or {}).get("required") else "optional" if any(k.endswith("Mask") for k in inputs) else None,
+           "previous": True if "Previous" in inputs else None}  # a prompted app that corrects its last mask
     return {**{k: v for k, v in own.items() if v}, **{k: said[k] for k in FACTS if k in said},
             **({"summary": entry.get("description", ""),
                 **{k: v for k, v in entry.items() if k not in ("display_name", "description", "set", "tiles")}} if preset else {})}

@@ -92,7 +92,7 @@ function caseFiles(dataset, pair) {
   if (task === "synthesis") return {base: `${root}truth/target.ome.zarr`, moving: `${root}image.ome.zarr`, mask: `${root}mask.ome.zarr`};
   return {base: `${root}fixed.ome.zarr`, moving: `${root}moving.ome.zarr`, labels_fixed: `${root}truth/fixed_labels.ome.zarr`,
           labels_moving: `${root}truth/moving_labels.ome.zarr`, points_fixed: `${root}truth/fixed_landmarks.csv`,
-          points_moving: `${root}truth/moving_landmarks.csv`};
+          points_moving: `${root}truth/moving_landmarks.csv`, mask_fixed: `${root}fixed_mask.ome.zarr`, mask_moving: `${root}moving_mask.ome.zarr`};
 }
 
 // The steps of a level's transformation, or of the store's to the world (NGFF 0.6), by their type.

@@ -174,6 +174,12 @@ async function truthOf(dataset, pair, method) {
   const [labels, ignored] = await Promise.all([readWhole(dataset, pair, "labels"), region(files.ignore)]);
   return [asFile({...labels, data: Int32Array.from(labels.data, v => to[v] ?? 0)}, "labels.nii"), ignored && asFile({...ignored, data: ignored.data.map(v => v ? 0 : 1)}, "scored.nii")];
 }
+// A case's masks, which an app that declares some is given after the images, as fidopt run does: all of them, or none.
+async function masksOf(dataset, pair) {
+  const {corpus} = HF(dataset), {mask, mask_fixed, mask_moving} = caseFiles(dataset, pair);
+  const masks = await Promise.all([mask, mask_fixed, mask_moving].filter(Boolean).map(path => readStore(corpus, path, [], WHOLE)));
+  return masks.every(Boolean) ? masks : [];
+}
 // The case chosen, whole, its images in the order the app takes them, of its channels those the method reads.
 async function tryCase(select) {
   const box = select.closest(".run"), asked = () => [...box.querySelectorAll("[data-try]")].map(each => each.value).concat(box.dataset.config), [dataset, pair, config] = asked(), state = box.querySelector(".try small");
@@ -182,7 +188,7 @@ async function tryCase(select) {
   state.textContent = `Reading ${pair} from Hugging Face…`;
   // a development case is scored here, and a test case for a method whose score on it is already on the board
   const app = box.querySelector("konfai-app"), line = lineOf(dataset, config), scored = !app.hasAttribute("prompts") && (set.development?.includes(pair) || line);
-  const [images, truth] = await Promise.all([Promise.all((set.task === "registration" ? ["fixed", "moving"] : ["image"]).map(file => readWhole(dataset, pair, file, null))), scored && truthOf(dataset, pair, config), loaded()]);
+  const [images, masks, truth] = await Promise.all([Promise.all((set.task === "registration" ? ["fixed", "moving"] : ["image"]).map(file => readWhole(dataset, pair, file, null))), factsOf(config).masks ? masksOf(dataset, pair) : [], scored && truthOf(dataset, pair, config), loaded()]);
   if (!current()) return;  // another was chosen meanwhile
   if (images.some(image => !image)) throw new Error("this case is not on Hugging Face");
   const read = image => { const size = image.data.length / image.components, of = want.map(name => have.indexOf(name) * size), data = new image.data.constructor(size * of.length);
@@ -193,7 +199,7 @@ async function tryCase(select) {
   const {signal} = box.given = new AbortController();
   app.addEventListener("case", () => app.inference.addEventListener("inputs", () => { scoring(app, false); box.querySelector("[data-try=case]").value = ""; }, {once: true, signal}), {once: true, signal});
   scoring(app, truth);
-  app.case = {inputs: images.map((image, i) => asFile(want ? read(image) : image, ["image.nii", "moving.nii"][i])), references: truth || [], name: `${set.title}, ${pair}`};
+  app.case = {inputs: images.map((image, i) => asFile(want ? read(image) : image, ["image.nii", "moving.nii"][i])).concat(masks.map((mask, i) => asFile(mask, ["mask.nii", "moving_mask.nii"][i]))), references: truth || [], name: `${set.title}, ${pair}`};
   await rowsRead();
   const key = mainMetric(dataset), value = scored && line?.rows?.[pair]?.[key];
   if (current()) state.textContent = value == null || value === false ? "" : `On the leaderboard, this case has a ${label(key, dataset)} of ${shown(key, value)}.`
