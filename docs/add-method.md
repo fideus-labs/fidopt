@@ -100,6 +100,7 @@ Everything fidopt knows of a method is in its `app.json`. A whole one, for a seg
   "description": "What it does.<br><br><b>How it works.</b> ...<br><br><b>Before you run it.</b> ...<br><br><b>What you get.</b> ...<br><br><b>How to cite:</b><br><cite>...</cite>",
   "license": "MIT",
   "training_license": "CC-BY-4.0",
+  "learning": "supervised",
   "task": "segmentation",
   "trained_on": [],
   "source": "https://github.com/me/mymethod",
@@ -119,9 +120,10 @@ Everything fidopt knows of a method is in its `app.json`. A whole one, for a seg
 
 The two descriptions follow [one format](app-folder.md#its-text), the same for every method.
 
-`trained_on` names the fidopt datasets whose test cases the weights saw, `[]` when there are none. `training_license` is
-the license of the data they learned from, `NONE` when they learned from none. [The other keys](files.md), and [what
-else the folder may hold](app-folder.md).
+`trained_on` names the fidopt datasets whose test cases the weights saw, `[]` when there are none. `training_license`
+is the license of the data they learned from, `NONE` when they learned from none. `learning` is how they learned, one
+of five words the leaderboards show under the name: [which one](files.md). [The other keys](files.md), and [what else
+the folder may hold](app-folder.md).
 
 ```bash
 # every default written in it: the check asks for them

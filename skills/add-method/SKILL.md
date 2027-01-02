@@ -40,6 +40,10 @@ the truth: such a method is "prompted", and is ranked on the boards of its proto
    covered the test cases is not run on that dataset: name it in `"trained_on"`. A corpus dataset may hold the same
    subjects as another (its descriptor's `shared_subjects` names them): check those too. The key is required, `[]` when the
    weights saw no test case: write it only once you have looked, and say in the pull request where you looked.
+   Say in the same place how the method learned, `"learning"`, the first that fits: `training-free`, `pretrained features`
+   (a network trained before gives what an optimization compares), `synthetic training` (images made from label maps),
+   `unsupervised` (images alone), `supervised` (references too). Read it in the paper or the card, never guess: without
+   the key the boards say "not declared". A preset that learned otherwise says its own.
 3. **Pin everything.** A commit or a release of the code, exact package versions, weights checked by SHA-256 in the
    app. When the authors' environment no longer installs
    (old Python, old CUDA), make one with `uv venv -p <version>`; when their CUDA kernels do not build for the GPU, run
