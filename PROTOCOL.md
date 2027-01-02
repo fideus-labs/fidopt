@@ -532,8 +532,13 @@ Many datasets have ten test cases, so many ranks are noise, and the boards say s
 - **Two lines are tied** when a paired Wilcoxon signed-rank test on their ranks case by case (two-sided, 5%) does not
   find the upper one better. A line's rank on a case is its mean rank there, on the same measures. The two need
   not be neighbors.
-- **The places a line could hold**, such as `1–4`, are its own and those of every line it is tied with.
+- **The places a line could hold**, such as `1–4`, go from the first to the last of its own and those of the lines it is
+  tied with. A line between them can be told from it.
+- **The order and the test read two things**: the ranks of the means, and the ranks case by case. Where the cases favor
+  the lower line, the two are shown as tied.
 - **Under six cases** the test cannot reach 5%: every line is tied with all the others.
+- **What the test does not correct.** Each pair of lines is tested at 5%, whatever their number, and two pairs of images
+  of one patient count as two cases.
 
 A leaderboard of several datasets shows, beside each mean place, the mean of those places, low and high. It is in the
 spirit of challengeR's rank ranges (Wiesenfarth et al., 2021), without its bootstrap.

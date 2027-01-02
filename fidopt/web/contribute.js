@@ -10,7 +10,7 @@ const WAYS = [["Bring a method", "Its port to a KonfAI app at a fixed version, g
 pages.contribute = () => banner("", "Contribute", "Bring a method or a dataset, or audit the ground truth that results are checked against: under the same rules for everyone.")
   + `<div class="wrap contribute"><section><div class="tasks">${WAYS.map(([title, what, go]) =>
       `<article><h3>${title}</h3><p>${what}</p>${go}</article>`).join("")}</div></section>
-    <section><h2>From a pull request to the leaderboards <span class="dim">Everything is decided on Hugging Face, by its maintainers, at Fideus Labs.</span></h2><div class="steps">
+    <section><h2>From a pull request to the leaderboards <span class="dim">Everything is decided in the open, on Hugging Face, by fidopt's maintainers at Fideus Labs.</span></h2><div class="steps">
         <div><b>1 · Brought</b><h3>The pull request is open</h3><p>Nothing runs yet. The maintainers read what was brought: the license of the code and the weights, what it was trained on, the annotations of a dataset.</p></div>
         <div><b>2 · Checked</b><h3>Read, then run</h3><p>A method is checked to run as every method is, without network and without the annotations. A dataset is built and shown tagged unofficial, on the research board only.</p></div>
         <div><b>3 · Accepted</b><h3>Ranked as every other</h3><p>The method is ranked; the dataset joins the official board when its license is open, such as CC BY 4.0; under another, it stays on the research board. A pull request closed unmerged says why. To have yours changed or taken out later, <a href="mailto:info@fideus.io">write to us</a>.</p></div></div></section>
@@ -229,18 +229,18 @@ function correcting(dataset, part) {
   const chooser = `<div class="pickers"><label data-script>${word === "pair" ? "Pair" : "Case"} <select id="truth-case" data-dataset="${esc(dataset)}"><option value="">Choose one</option>${set.cases.map(c =>
       `<option value="${esc(slug(c))}"${c === name ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>`;
   if (!name) return chooser + `<p class="small">In ${TASKS[set.task].toLowerCase()}, the ground truth is ${corrects.is}. Choose a ${word}, or <a href="#/dataset/${esc(dataset)}/truth/${esc(slug(set.cases[0]))}">open the first one</a>: its form comes here. `
-    + `It becomes a pull request on the corpus on Hugging Face, reviewed there before anything changes.</p>`;
+    + `It becomes a pull request on the corpus on Hugging Face, reviewed there before anything changes. Only the test cases are corrected here.</p>`;
   const files = caseFiles(dataset, name), same = sharing(dataset), ids = typeof set.truth.labels === "object" ? Object.entries(set.truth.labels) : [];
-  const take = Object.entries(CASE_FILES[set.task]).filter(([file]) => hasFile(dataset, file)).map(([file, key]) => key.startsWith("points")
+  const take = Object.entries(CASE_FILES[set.task]).filter(([file]) => onHub(dataset) && hasFile(dataset, file)).map(([file, key]) => key.startsWith("points")
     ? `<a class="chip" href="${esc(HF(dataset).corpus + files[key])}?download=true">${file}.csv</a>` : `<button class="chip" type="button" data-save="${file}">${file}.nii.gz</button>`);
   // what the form says is wrong joins it when the link is followed (app.js)
   const wrong = new URLSearchParams({title: `${dataset}, case ${name}: the ground truth is wrong`,
     description: `Case: https://fidopt.io/#/dataset/${dataset}/truth/${slug(name)}\n\nWhat is wrong, and where:\n`});
-  const drawn = drawable(dataset);
+  const drawn = onHub(dataset) ? drawable(dataset) : [];
   return chooser + `<form class="form-card" id="correction" data-dataset="${esc(dataset)}" data-case="${esc(name)}"><input type="hidden" name="helped"><input type="hidden" name="severity"><input type="hidden" name="at">
-      <div class="actions" data-script>${drawn.map((kind, i) => `<button class="btn${i ? "" : " primary"}" type="button" data-retouch="${kind}">Draw ${esc(DRAWN_BY[kind])} here</button>`).join("")}<a ${viewAttrs(dataset, name)}>Look at the ${word}</a></div>
+      <div class="actions" data-script>${drawn.map((kind, i) => `<button class="btn${i ? "" : " primary"}" type="button" data-retouch="${kind}">Draw ${esc(DRAWN_BY[kind])} here</button>`).join("")}${onHub(dataset) ? `<a ${viewAttrs(dataset, name)}>Look at the ${word}</a>` : ""}</div>
       <details class="more"${drawn.length ? "" : " open"}><summary>Corrected in another tool (3D Slicer, ITK-SNAP)</summary><div class="read">
-        <fieldset><legend>1. Take the ${word}'s files</legend><div class="chips">${take.join("")}</div>
+        <fieldset><legend>1. Take the ${word}'s files</legend><div class="chips">${take.join("") || "Its terms keep them off Hugging Face: fidopt builds them on your computer."}</div>
           ${set.channels?.length > 1 ? `<p class="small">The image is its ${sequence(set.channels).toUpperCase()} alone.</p>` : ""}${ids.length ? `<p class="small">Labels: ${ids.map(([id, text]) => `<b>${esc(id)}</b>&nbsp;${esc(text)}`).join(" · ")}</p>` : ""}</fieldset>
         <fieldset><legend>2. Give the corrected one</legend>${Object.entries(corrects.kinds).filter(([kind]) => hasFile(dataset, kind)).map(([kind, text], i) =>
           `<label class="choice"><input type="radio" name="kind" value="${kind}"${i ? "" : " checked"}> <span>${esc(text)}</span></label>`).join("")}
@@ -250,7 +250,7 @@ function correcting(dataset, part) {
       <div class="small" id="correction-check" role="status"></div>
       ${sendArea(dataset)}
       <div class="small" id="correction-state" role="status"></div>
-      <p class="small">No corrected file? <a id="correction-say" href="${HUB}/datasets/${corpusOf(dataset)}/discussions/new?${esc(wrong)}" target="_blank" rel="noopener">Say it in a discussion</a>: what you wrote goes with you.</p></form>`;
+      <p class="small">No corrected file? <a id="correction-say" href="${HUB}/datasets/${corpusOf(dataset)}/discussions/new?${esc(wrong)}" target="_blank" rel="noopener">Say it in a discussion</a>, with a Hugging Face account: what you wrote goes with you. Or <a href="mailto:info@fideus.io">write to us</a>.</p></form>`;
 }
 
 // A file made here handed to the reader's downloads.
@@ -303,7 +303,7 @@ function inOrder(grid, image) {
   return out;
 }
 // What a corrected file is, read before it is sent: {wrong}, why it cannot be, or {said}, what it changes.
-async function checked(dataset, pair, kind, files) {
+async function checked(dataset, pair, kind, files, drawn) {
   const set = SETS[dataset], n = set.dimension ?? 3;
   if (kind === "landmarks") {
     const sides = ["fixed", "moving"].map(side => files.find(f => f.name.toLowerCase().includes(side)));
@@ -340,7 +340,7 @@ async function checked(dataset, pair, kind, files) {
   if (!differ) return {wrong: "it is the current ground truth: no pixel differs"};
   const many = v => v.toLocaleString("en"), told = [...changes].sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1]).map(([v, [lost, won]]) => `${names[v] ?? v} (${[won && `+${many(won)}`, lost && `−${many(lost)}`].filter(Boolean).join(", ")})`);
   const found = `${many(differ)} pixel${differ > 1 ? "s" : ""}: ${series(told)}`;
-  return {changes: found, said: `It changes ${found}.${changes.size > 1 ? " If you did not mean to change one of these structures, your tool renumbered the labels: 3D Slicer does when a segment is deleted." : ""}`};
+  return {changes: found, said: `It changes ${found}.${changes.size > 1 && !drawn ? " If you did not mean to change one of these structures, your tool renumbered the labels: 3D Slicer does when a segment is deleted." : ""}`};
 }
 // The file checked as soon as it is chosen, and said; `form.checking`: what it found, which the sending waits for.
 function checkCorrection(form) {
@@ -348,7 +348,7 @@ function checkCorrection(form) {
   pick("correction-state").textContent = "";  // what was said of the former file
   if (!files.length) { form.checking = null; state.textContent = ""; return; }
   state.textContent = "Reading your file…";
-  const mine = form.checking = checked(form.dataset.dataset, form.dataset.case, form.elements.kind.value, files)
+  const mine = form.checking = checked(form.dataset.dataset, form.dataset.case, form.elements.kind.value, files, !!form.elements.at.value)
     .catch(error => ({said: `Your file was not checked: ${failed(error)}.`}));
   mine.then(({wrong, said}) => { if (form.checking === mine) state.innerHTML = wrong ? `${tag("to fix", "bad")} ${esc(files.length > 1 ? "Your files" : files[0].name)}: ${esc(wrong)}.` : esc(said)
     + (form.elements.at.value ? ` <a download="${esc(files[0].name)}" href="${URL.createObjectURL(files[0])}">Save what you drew, .nii.gz</a>` : ""); });

@@ -96,7 +96,9 @@ const MADE = new Set(["automatic", "synthetic"]);
 const APART_TRUTHS = new Set([...MADE, "provider", "unverified"]);
 const isApart = t => APART_TRUTHS.has(TRACKS[t].truth) || !!TRACKS[t].apart;
 const BY_TRUTH = Object.keys(TRACKS).sort((a, b) => isApart(a) - isApart(b));  // those ranked apart last
-const ORDER = [...new Set(BY_TRUTH.flatMap(t => TRACKS[t].datasets))].filter(d => SETS[d]?.cases.length);
+// Whether its cases are on Hugging Face: terms that forbid it leave its scores alone here (licenses.json, `ask`).
+const onHub = d => !(SETS[d].license ?? "").split(" AND ").some(part => D.licenses?.[part]?.use === "ask");
+const ORDER = [...new Set(BY_TRUTH.flatMap(t => TRACKS[t].datasets))].filter(d => SETS[d]?.cases.length && onHub(d));
 const trackOf = dataset => Object.keys(TRACKS).find(t => TRACKS[t].datasets.includes(dataset));
 // A task's leaderboards, those ranked apart last.
 const tracksOf = task => BY_TRUTH.filter(t => taskOf(t) === task);
@@ -123,10 +125,13 @@ const structuresOf = d => typeof SETS[d].truth?.labels === "object" ? Object.val
 // The words a dataset is found by: its name, its anatomy, its images and its structures. A leaderboard of registrations is found by its
 // structures only when no other holds the words (narrowed): they check it, a pelvis's labels can hold a lung.
 // A word typed, as it is looked for: lungs finds lung, nuclei finds nucleus, synthetic finds synthesis.
-const stem = word => word.replace(/^synth.*/, "synth").replace(/(?<=....)(ies|ei|eus|ae)$|(?<=...)s$/, "");
-const wordsOf = (d, deep = true) => { const set = SETS[d]; return `${d} ${set.title} ${set.anatomy.join(" ")} ${set.modalities.join(" ")} ${deep ? structuresOf(d).join(" ") : ""}`.toLowerCase(); };
+// What is typed and what is read are spelled one way, and the word of a doctor finds the plain one: tumour, tumor; cardiac, heart.
+const PLAIN = {tumour: "tumor", cardiac: "heart", hepatic: "liver", renal: "kidney", pulmonary: "lung"};
+const spelled = text => text.toLowerCase().replace(/tumour|\b(cardiac|hepatic|renal|pulmonary)\b/g, word => PLAIN[word]);
+const stem = word => spelled(word).replace(/^synth.*/, "synth").replace(/(?<=....)(ies|ei|eus|ae)$|(?<=...)s$/, "");
+const wordsOf = (d, deep = true) => { const set = SETS[d]; return spelled(`${d} ${set.title} ${set.anatomy.join(" ")} ${set.modalities.join(" ")} ${deep ? structuresOf(d).join(" ") : ""}`); };
 // ... and what it is said to be, looked into when nothing is found by these: a challenge's full name.
-const toldOf = d => `${SETS[d].description} ${SETS[d].credit}`.toLowerCase();
+const toldOf = d => spelled(`${SETS[d].description} ${SETS[d].credit}`);
 // The grades of what a board ranks: its labels and landmarks, not the other label sets it only shows.
 const rankedGrades = d => ["labels", "landmarks", "target"].map(k => SETS[d].truth.quality?.[k]).filter(Boolean);
 // Do its terms let anyone use it, whatever the use (its corpus repository follows).

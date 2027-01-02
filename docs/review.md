@@ -53,9 +53,9 @@ what you drew is kept in this browser until then.
 | Grow | takes the pixels alike around the pointer: scroll to take more or fewer, click to keep them |
 | Model adds, model removes | click on a part that is missing, or that is too much: a model draws it. Only the part you point at changes |
 
-The models run on your machine's GPU, and the first click downloads the one you use: nnInteractive for any structure,
-IMPACT-Seg-Lesion for lesions, both for non-commercial use, and SAM-Med3D, under an open license, which only adds. A 2D
-image has no model.
+The models run on your machine's GPU, and the first click downloads the one you use. nnInteractive draws any structure,
+IMPACT-Seg-Lesion lesions; SAM 2.1 and SAM-Med3D are there too. Some are for non-commercial use: the page of each
+method gives its license. A 2D image has no model.
 
 For a synthesis, you mark where the synthetic image must not be compared with the real one. Landmarks are not drawn
 here: send their files.

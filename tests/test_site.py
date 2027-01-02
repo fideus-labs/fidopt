@@ -158,13 +158,13 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     assert ": me/Reg:New (two)." in waiting  # its other preset still is
     content["datasets"]["SetA"]["cases"] = [f"p{i}" for i in range(6)]  # enough for the test to tell two methods apart
     assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test does not find it better." in value(json.dumps(content), 'answer(SETS.SetA.board, "SetA")')
-    tie = board.index("1–2: a tie. Of two tied methods, a test on their ranks case by case does not find the one placed higher better.")
+    tie = board.index("1–2: the places it could hold, from the first to the last of the methods that a test on their ranks, case by case, does not tell from it.")
     assert board.index("Checked against") < ordered < said < table < tie and "?research" not in board  # one dataset: the same lines on both boards
     assert board.count("<table") == 1 and 'class="sortable"' in board
     assert re.search(r"No result here yet: me/Reg:New \(2 settings\)\.", board)
     assert board.count("<summary>How it is ranked</summary>") == 1
     assert '<img class="face" src="thumbs/SetA.webp"' in one and f'<div class="titled"><h1>SetA</h1>{unstarred.format("SetA")}' in one  # its star beside its title
-    held = '<span class="pos p{}">{}</span><small class="ci" title="Tied with the methods in these places: of two, the test does not find the higher better. It could hold any of them">{}</small>'
+    held = '<span class="pos p{}">{}</span><small class="ci" title="The places it could hold: a test does not tell it from the methods at both ends">{}</small>'
     assert held.format(1, 1, "1–2") in board and held.format(2, 2, "1–2") in board and '<span class="pos p3">3</span></td>' in board
     assert f"TRE mm {lower}" in board and f"SDlogJ {lower}" in board and board.count(">View</a>") == 2 and '<tr class="ref">' in board  # alpha's and the reference's
     # a method's page: its place on each dataset, a tie as the places it could hold
@@ -332,7 +332,7 @@ def test_a_license_that_is_not_open_is_marked_wherever_its_method_is_ranked(draw
     for page in (a, b, together, home):
         assert page.count("CC BY-NC 4.0") >= 1
     assert "CC BY-NC 4.0" in home.split('<ol class="podium">')[1].split("</li>")[0] and "2026-12-01" in method and "Run from 2026-12-01 to 2026-12-01." in a
-    assert '<td class="n best">1</td>' in a and '<td class="n best">1</td>' not in b
+    assert '<td class="n best">1.0</td>' in a and '<td class="n best">1.0</td>' not in b
 
 
 def test_how_a_method_learned_is_under_its_name_and_filters_its_boards(drawn_data):
@@ -496,9 +496,9 @@ def test_a_table_kept_and_what_beats_the_leader_name_each_method_as_it_ran(drawn
     csv, best = value(json.dumps(content), '[csvOf(["SetA"]).split("\\n").map(l => l.split(",").slice(2, 4).join(" ")), beyond("SetA")]')
     assert csv[1:5] == ["alpha 1.0", "beta 2.0", "beta 2.1", "pi 3.0"]
     assert best.count("beta") == 1 and "1.5" in best and "pi" in best
-    content["datasets"]["SetA"]["cases"], content["datasets"]["SetA"]["board"][0]["rows"] = ["p0", "p1"], {"p0": {"tre": 2.5, "sdlogj": 0.1, "date": "2026-12-16"}, "p1": {"error": "out of memory", "date": "2026-12-18"}}
+    content["datasets"]["SetA"]["cases"], content["datasets"]["SetA"]["board"][0]["rows"] = ["p0", "p1"], {"p0": {"tre": 2.5, "sdlogj": 0.1, "case_rank": 1.5, "date": "2026-12-16"}, "p1": {"error": "out of memory", "date": "2026-12-18"}}
     assert [row.split(",")[6:] for row in value(json.dumps(content), 'csvOf(["SetA"], true)').splitlines()] == [
-        ["date", "case", "TRE mm", "SDlogJ", "error"], ["2026-12-16", "p0", "2.5", "0.1", ""], ["2026-12-18", "p1", "", "", "out of memory"]]
+        ["date", "case", "TRE mm", "SDlogJ", "Rank", "error"], ["2026-12-16", "p0", "2.5", "0.1", "1.5", ""], ["2026-12-18", "p1", "", "", "", "out of memory"]]
 
 
 def test_a_round_of_practice_is_scored_and_only_an_accepted_correction_earns_points():

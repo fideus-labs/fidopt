@@ -23,7 +23,7 @@ async function route(event) {
   // Back, or another address, while one is looked at: closed before the wait for the rows, during which its own close would put the former address back
   if (!looked && pick("look").open) { look.origin = location.hash; pick("look").close(); }
   if (due) {
-    const listing = of => ["", "filter"].includes(of?.split("/")[1]), same = drawn?.startsWith(`${page}/`) && listing(drawn) && listing(key) && pick("filters"), sought = same && pick("find")?.value, held = same && document.activeElement?.closest("#page a")?.firstChild?.textContent;  // a filter or an order chosen: what was typed stays, and the place in the page
+    const listing = of => pick("find") || ["", "filter"].includes(of?.split("/")[1]), same = drawn?.startsWith(`${page}/`) && listing(drawn) && listing(key) && pick("filters"), sought = same && pick("find")?.value, held = same && document.activeElement?.closest("#page a")?.firstChild?.textContent;  // a filter or an order chosen: what was typed stays, and the place in the page
     if (page === "dataset") boardsRead(name);
     const asked = location.hash, unread = (page === "dataset" || needsRows(page, name, part)) && await rowsRead();
     if (!due || location.hash !== asked) return;  // drawn meanwhile, or the reader went elsewhere
@@ -96,7 +96,9 @@ async function afterDraw(page, name, part, pair) {
     const n = show(false) || show(true);
     pick("found").textContent = n;
     pick("nothing").hidden = n > 0 || !words.length;
+    history.replaceState({find: find.value}, "");  // for Back
   };
+  if (history.state?.find) { find.value = history.state.find; find.oninput(); }
   const clear = document.querySelector("[data-clear]");
   if (clear && find) clear.onclick = () => { find.value = ""; find.oninput(); find.focus(); };
   const measure = pick("pair-metric");
@@ -207,8 +209,8 @@ document.addEventListener("input", event => {
   if (input.id !== "named") return;
   const {task, values} = input.dataset, words = typed(input.value), list = shownBy(input);
   for (const card of document.querySelectorAll("#page .challenge")) card.hidden = !list.includes(card.dataset.dataset);
-  const at = (path, board) => galleryLink(task, path.split("/")[3]?.split("+") ?? [], words) + (board ? `?${board}` : "");
-  for (const a of document.querySelectorAll("#filters a, #page .browse .under a")) a.setAttribute("href", at(...a.getAttribute("href").split("?")));
+  const at = (path, board) => galleryLink(path.split("/")[1], path.split("/")[3]?.split("+") ?? [], words) + (board ? `?${board}` : "");
+  for (const a of document.querySelectorAll("#filters a, #page .browse .under a, #page .tabs a")) a.setAttribute("href", at(...a.getAttribute("href").split("?")));
   pick("shown").outerHTML = shownLine(task, list, words.length > 0 || values.split("+").some(v => v !== "all"), words);
   history.replaceState(null, "", at(`#/${task}/filter/${values}`, location.hash.split("?")[1]));
   drawn = "";  // the address moved without the router: the next one draws its page
@@ -305,16 +307,16 @@ document.addEventListener("click", async event => {  // a command's Copy button
   setTimeout(() => { button.textContent = "Copy"; }, 1500);
 });
 // The search in the top bar: the methods, datasets and leaderboards a word of which begins with each word typed (a
-// dataset's kind of image and region too), then those that hold them anywhere, then the datasets whose structures do;
+// dataset's kind of image and region too), then those that hold them anywhere, then the datasets whose structures, description or cases do;
 // Enter opens the first, Escape clears.
 {
-  const plain = text => text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replaceAll("tumour", "tumor");  // IMPACT-Reg, impact_reg and ImpactReg are one name
+  const plain = text => spelled(text).replace(/[^\p{L}\p{N}\s]/gu, "");  // IMPACT-Reg, impact_reg and ImpactReg are one name
   const input = pick("search"), list = pick("search-list"), items = [
     ...KNOWN.map(k => ["Method", title(appAt(k)), k, `#/method/${k}`]),
-    ...Object.entries(SETS).map(([k, x]) => [TASKS[x.task], x.title, k, `#/dataset/${k}`, structuresOf(k), `${x.modalities.map(m => MODALITY[m] ?? m).join(" ")} ${x.anatomy.join(" ")}`]),
-    ...Object.entries(TRACKS).map(([k, t]) => ["Leaderboard", t.title, k, trackLink(k)]),
+    ...Object.entries(SETS).map(([k, x]) => [TASKS[x.task], x.title, k, `#/dataset/${k}`, [...structuresOf(k), toldOf(k), ...x.cases], `${x.modalities.map(m => MODALITY[m] ?? m).join(" ")} ${x.anatomy.join(" ")}`]),
+    ...Object.entries(TRACKS).map(([k, t]) => ["Leaderboard", t.title, k, trackLink(k), [], TASKS[taskOf(k)]]),
   ].map(([kind, text, key, href, holds = [], what = ""]) => ({kind, text, href, holds: plain(holds.join(" ")),
-    words: ` ${plain(`${key} ${text} ${key.replace(/[_-]|(?<=[a-z])(?=[A-Z])/g, " ")} ${what}`)}`}));  // LungCT is Lung CT too
+    words: ` ${plain(`${kind} ${key} ${text} ${key.replace(/[_-]|(?<=[a-z])(?=[A-Z])/g, " ")} ${what}`)}`}));  // LungCT is Lung CT too
   const show = () => {
     const words = typed(input.value).map(word => stem(plain(word))).filter(Boolean);
     const hits = !words.length ? [] : [...new Set([x => words.every(w => x.words.includes(` ${w}`)), x => words.every(w => x.words.includes(w)),
