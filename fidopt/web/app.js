@@ -79,7 +79,9 @@ function turn() {
 async function afterDraw(page, name, part, pair) {
   const at = page === "dataset" ? (part === "truth" && pair ? "correcting" : part)
     : null;
-  if (at) pick(at)?.scrollIntoView();
+  const to = at && pick(at), folded = to?.closest("details") ?? to?.querySelector(":scope > details");
+  if (folded) folded.open = true;
+  to?.scrollIntoView();
   if (page === "method" && part === "run" && pick("run")?.querySelector("[data-here]")) inWindow(name, LINKED[name]);
   restoreDraft();
   sortable();

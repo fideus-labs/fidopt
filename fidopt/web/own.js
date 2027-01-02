@@ -7,20 +7,19 @@ const scoredHere = set => set.task === "segmentation" && !set.ignore;
 function ownSection(dataset) {
   const set = SETS[dataset], cases = set.development, word = NOUN[set.task];
   if (!cases?.length) return "";
-  const title = `<section id="own" data-dataset="${esc(dataset)}" data-script><h2>Try your own method</h2>`, name = `In its commands, this dataset is <code>${esc(dataset)}</code>.`;
+  const section = body => `<section id="own" data-dataset="${esc(dataset)}" data-script>${fold("<h2>Try your own method</h2>", body)}</section>`, name = `In its commands, this dataset is <code>${esc(dataset)}</code>.`;
   if (!onHub(dataset))
-    return `${title}<p class="small">Its license keeps its cases off Hugging Face: <a href="${DOCS("evaluate")}">fidopt builds them on your computer</a> from the provider's files, and scores your results. ${name}</p></section>`;
+    return section(`<p class="small">Its license keeps its cases off Hugging Face: <a href="${DOCS("evaluate")}">fidopt builds them on your computer</a> from the provider's files, and scores your results. ${name}</p>`);
   const files = Object.keys(CASE_FILES[set.task]).filter(file => hasFile(dataset, file)).map(file => `<code>${file}${/landmarks/.test(file) ? ".csv" : ".nii.gz"}</code>`);
   const give = !scoredHere(set) ? `<p class="small">Then score your results <a href="${DOCS("evaluate")}">in a terminal</a>. ${name}</p>` : `<fieldset><legend>2. Give your results</legend>
       <p class="small">One label map a case, named after it: <code>${esc(slug(cases[0]))}.nii.gz</code>. Labels: ${Object.entries(set.truth.labels).map(([id, text]) => `<b>${esc(id)}</b>&nbsp;${esc(text)}`).join(" · ")}</p>
       <input type="file" multiple data-own aria-label="Your results">
       <p class="small" role="status"></p><div class="scroll" data-scores></div></fieldset>`;
-  return `${title}
-    <p class="small">On ${inWords(cases.length, `development ${word}`)}, kept for tuning. ${scoredHere(set) ? "Your results are scored in this page: nothing is sent, nothing to install." : ""}</p>
+  return section(`<p class="small">On ${inWords(cases.length, `development ${word}`)}, kept for tuning. ${scoredHere(set) ? "Your results are scored in this page: nothing is sent, nothing to install." : ""}</p>
     <div class="form-card"><fieldset><legend>${scoredHere(set) ? "1. " : ""}Take the ${word}s</legend>
       <p class="small">Each in a folder of its name: ${series(files)}.</p>
       <button class="btn primary" type="button" data-take>Save the ${inWords(cases.length, word)}</button>
-      <p class="small" role="status"></p></fieldset>${give}</div></section>`;
+      <p class="small" role="status"></p></fieldset>${give}</div>`);
 }
 
 // Files under their names, [name, Blob] of each, as one .tar: folders, for a browser that lets a page choose none.

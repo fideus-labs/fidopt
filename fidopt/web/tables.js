@@ -232,7 +232,8 @@ const formatted = (k, v) => v == null ? "" : (FORMAT[k] ?? (x => shown(k, x)))(v
 const cellText = (k, v) => k.endsWith("_mb") && !v ? "" : formatted(k, v);
 // What a method took on its largest case, the same three columns on every table.
 const COSTS = {seconds: ["Time s"], ram_mb: ["RAM GB", "Peak RAM of the method's processes on its largest case"], vram_mb: ["GPU GB", "Peak GPU memory of the method's processes on its largest case"]};
-const costHead = Object.entries(COSTS).map(([k, [name, title]]) => `<th data-key="${k}" class="n"${title ? ` title="${title}"` : ""}>${name}</th>`).join("");
+const extra = k => k === "seconds" ? "" : " extra";  // in a dataset's table, shown with "All columns"
+const costHead = Object.entries(COSTS).map(([k, [name, title]]) => `<th data-key="${k}" class="n${extra(k)}"${title ? ` title="${title}"` : ""}>${name}</th>`).join("");
 const costCells = l => Object.keys(COSTS).map(k => `<td class="n">${cellText(k, l[k])}</td>`).join("");
 // What a method takes beside its authors' own program, on one image and one computer: the `cost` of its app.json.
 const SIDES = {authors: "The authors' program", konfai: "KonfAI", edge: "KonfAI Edge", page: "KonfAI Edge, in this page"};
@@ -272,12 +273,12 @@ function resultsTable(name, lines = SETS[name].board) {
   const top3 = bestOf(top, [main, ...others, ...smooth, ...(machines.length > 1 ? [] : Object.keys(COSTS))]);  // a cost compares on one machine
   const mark = (l, k) => top.includes(l) && isBest(top3, k, l) ? " best" : "";
 
-  const head = byMachine => `<thead><tr class="grp"><th colspan="3"></th><th colspan="${1 + (reference ? 1 : 0) + others.length}">Accuracy</th>${reg ? `<th colspan="2">Smoothness</th>` : ""}`
+  const head = byMachine => `<thead><tr class="grp extra"><th colspan="3"></th><th colspan="${1 + (reference ? 1 : 0) + others.length}">Accuracy</th>${reg ? `<th colspan="2">Smoothness</th>` : ""}`
     + `<th colspan="3">Cost</th>${byMachine ? `<th></th>` : ""}</tr><tr><th class="c" title="Place by the mean of the method's ranks">#</th><th>Images</th>`
     + `<th data-key="method">Method</th><th data-key="${main}" class="n">${esc(label(main, name))} ${arrow(METRIC[main].better)}</th>${reference ? `<th class="n" title="Against ${esc(title("identity", name).toLowerCase())}">Change</th>` : ""}`
-    + others.map(k => `<th data-key="${k}" class="n">${esc(label(k, name))} ${arrow(METRIC[k].better)}${starred.includes(k) ? " *" : ""}</th>`).join("")
-    + (reg ? `<th data-key="sdlogj" class="n">SDlogJ ${arrow(-1)}</th><th data-key="folds" class="n">Folds %</th>` : "")
-    + `${costHead}${byMachine ? `<th data-key="machine">Machine</th>` : ""}</tr></thead>`;
+    + others.map(k => `<th data-key="${k}" class="n${starred.includes(k) ? " extra" : ""}">${esc(label(k, name))} ${arrow(METRIC[k].better)}${starred.includes(k) ? " *" : ""}</th>`).join("")
+    + (reg ? `<th data-key="sdlogj" class="n">SDlogJ ${arrow(-1)}</th><th data-key="folds" class="n extra">Folds %</th>` : "")
+    + `${costHead}${byMachine ? `<th data-key="machine" class="extra">Machine</th>` : ""}</tr></thead>`;
   const tags = l => [
     l.cases < l.of && tag(`${l.cases}/${noun(name, l.of)}`, "warn"),
     l.tuned && tag("challenge settings", "", presetOf(l.method)?.summary),
@@ -293,13 +294,13 @@ function resultsTable(name, lines = SETS[name].board) {
       + `<td class="c"${attrs({title: l.rank != null && `Mean rank ${num(l.rank, 2)}`})}>${pos(place(lines, l))}${spread(l)}</td><td>${imagesLink(name, l)}</td>`
       + `<td class="name">${methodLink(l.method, name, false)}${tags(l)}${learnedTag(l.method)}</td>`
       + `<td class="n${mark(l, main)}">${shown(main, l[main])}${ci(l, main)}</td>${reference ? `<td class="n">${identity ? "" : change(name, main, l[main])}</td>` : ""}`
-      + others.map(k => `<td class="n${mark(l, k)}">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
-      + [...smooth, ...Object.keys(COSTS)].map(k => `<td class="n${mark(l, k)}">${cellText(k, l[k])}</td>`).join("")
-      + (byMachine ? `<td class="small" title="${esc(D.machines[l.machine]?.title ?? "")}">${identity ? "" : esc(short(l.machine))}</td>` : "") + `</tr>`;
+      + others.map(k => `<td class="n${mark(l, k)}${starred.includes(k) ? " extra" : ""}">${shown(k, l[k])}${ci(l, k)}</td>`).join("")
+      + [...smooth, ...Object.keys(COSTS)].map(k => `<td class="n${mark(l, k)}${k === "sdlogj" ? "" : extra(k)}">${cellText(k, l[k])}</td>`).join("")
+      + (byMachine ? `<td class="small extra" title="${esc(D.machines[l.machine]?.title ?? "")}">${identity ? "" : esc(short(l.machine))}</td>` : "") + `</tr>`;
   };
   const table = (rows, byMachine) => scroll(head(byMachine) + `<tbody>${rows.map(row(byMachine)).join("")}</tbody>`, "sortable").replace("<table", `<table data-set="${esc(name)}"`);
   const several = machines.length > 1;
-  return (top.length ? table([...top, ...(reference && reference.rank == null ? [reference] : [])], several) + tieLine(top)
+  return (top.length ? `<label class="columns"><input type="checkbox"> All columns</label>` + table([...top, ...(reference && reference.rank == null ? [reference] : [])], several) + tieLine(top)
       + (several || machines[0] === "none" ? "" : `<p class="small">Time is per case; orders of magnitude, as other work could run beside, and a smaller card often needs less. On <span title="${esc(D.machines[machines[0]]?.title ?? "")}">${esc(short(machines[0] ?? ""))}</span>.</p>`)
       : `<p class="small">${set.prompted ? "Every method here starts from a click or a box: their leaderboards are below, under From prompts." : `No method has a result on every ${word} of this dataset yet.`}</p>` + (reference ? table([reference], false) : ""))
     + (set.saw.length ? `<p class="small">Not run here, their weights saw its cases: ${series(set.saw.map(m => methodLink(m, name, false)))}.</p>` : "")
@@ -354,8 +355,8 @@ function challengeTables(name) {
     + `<p class="small">Source: ${web(b.url) ? `<a href="${esc(b.url)}" rel="noopener">${esc(b.source ?? b.url)}</a>` : esc(b.source ?? "")}.</p>`;
   const said = b => `${b.on ? "" : "Its cases and its measures are the challenge's. "}Its entries, some trained or tuned for the task, are not ranked with the lines above.${b.note ? ` ${esc(b.note)}` : ""}</p>`;
   const theirs = (set.leaderboards ?? []).filter(b => b.rows), [live, papers] = [theirs.filter(b => b.fetched), theirs.filter(b => !b.fetched)];
-  return live.map(b => `<section><h2>${esc(b.title)} <span class="dim">The challenge's official leaderboard.</span></h2>`
-      + `<p class="small">Its ${b.rows.length} entries${b.on ? `, on ${esc(b.on)}` : ""}, copied from its page on ${esc(b.fetched)}. ${said(b)}${rows(b)}</section>`).join("")
+  return live.map(b => `<section>${fold(`<h2>${esc(b.title)} <span class="dim">The challenge's official leaderboard.</span></h2>`,
+      `<p class="small">Its ${b.rows.length} entries${b.on ? `, on ${esc(b.on)}` : ""}, copied from its page on ${esc(b.fetched)}. ${said(b)}${rows(b)}`)}</section>`).join("")
     + ours + papers.map(b => `<section>${fold(esc(b.title), `<p class="small">${b.on ? `On ${esc(b.on)}. ` : ""}${said(b)}${rows(b)}`)}</section>`).join("");
 }
 

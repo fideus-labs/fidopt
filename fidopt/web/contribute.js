@@ -21,10 +21,9 @@ const slug = name => name.replaceAll("/", "__");  // a case's name in an address
 // A dataset's ground truth, at the bottom of its page (#/dataset/NAME/truth[/CASE]): its versions and the one the
 // leaderboard ranks, a correction to send, and the corrections proposed.
 function truthSection(name, part) {
-  return `<section id="truth"><h2>The ground truth <span class="dim">Its versions and their corrections.</span></h2>`
-    + versionsOf(name)
+  return `<section id="truth">${fold(`<h2>The ground truth <span class="dim">Its versions and their corrections.</span></h2>`, versionsOf(name)
     + `<h3>Correct a case <span class="dim">Say where it is wrong and send the corrected file.</span></h3><div id="correcting">${correcting(name, part)}</div>`
-    + `<h3>Corrections proposed <span class="dim">Pull requests on the corpus on Hugging Face: open, accepted, or not accepted.</span></h3><div id="corrections" data-dataset="${esc(name)}"><p class="small">The interactive view reads them from Hugging Face.</p></div></section>`;
+    + `<h3>Corrections proposed <span class="dim">Pull requests on the corpus on Hugging Face: open, accepted, or not accepted.</span></h3><div id="corrections" data-dataset="${esc(name)}"><p class="small">The interactive view reads them from Hugging Face.</p></div>`)}</section>`;
 }
 // The versions of a dataset's ground truth (PROTOCOL.md, "The ground truth's versions"), the newest first: each a UUIDv7, with what
 // changed and the corrections it took; the leaderboard ranks the newest some method has been scored on.

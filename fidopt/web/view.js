@@ -199,6 +199,10 @@ const sections = content => `<div class="wrap"><div class="rows">${content}</div
 // What a page says only when asked: a quiet line that opens. The first sight of a page is what answers its question;
 // how to read it, what its measures are, its finer choices wait here.
 const fold = (summary, body, open = false) => `<details class="more"${open ? " open" : ""}><summary>${summary}</summary><div class="read">${body}</div></details>`;
-// A note box, folded: unfolded, it would push the results down.
-const notesBox = notes => !notes.length ? ""
-  : `<details class="notes"><summary><span>Read before comparing (${notes.length}) <small>${esc(notes.map(n => n.split(".")[0]).filter(topic => topic.length < 30).join(" · "))}</small></span></summary><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>`;
+// A note box, folded: unfolded, it would push the results down. What the truth says, and does not, is read before any
+// number: it alone stays in sight.
+const notesBox = notes => {
+  const {truth = [], rest = []} = Object.groupBy(notes, n => n.startsWith("Truth. ") ? "truth" : "rest");
+  return truth.map(n => `<p class="truth"><b>What is measured.</b> ${esc(n.slice("Truth. ".length))}</p>`).join("") + (!rest.length ? ""
+    : `<details class="notes"><summary><span>Read before comparing (${rest.length}) <small>${esc(rest.map(n => n.split(".")[0]).filter(topic => topic.length < 30).join(" · "))}</small></span></summary><ul>${rest.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>`);
+};

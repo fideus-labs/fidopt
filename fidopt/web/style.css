@@ -486,7 +486,7 @@ details.notes summary small { display: block; margin-top: 4px; color: var(--fain
 details.notes ul { margin: 0; padding: 0 20px 16px 36px; display: flex; flex-direction: column; gap: 6px; max-width: 57.6em; }
 ul.plain { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; max-width: 48em; }
 .key { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 8px 20px 0; font-size: 13px; color: var(--muted); }
-.key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; box-shadow: 0 0 0 1px var(--line); margin-right: 6px; vertical-align: -1px; }
 .key span span { margin-left: 12px; white-space: nowrap; }
 td.wide { white-space: normal; min-width: 240px; max-width: 380px; }
 
@@ -834,3 +834,8 @@ details.more > .read > :is(p, ul:not(.finds)) { margin: 0; max-width: 60em; }
 
 /* index.html: an address of another page than home shows nothing until the app draws it, never home first */
 .routing #page { visibility: hidden; }
+/* a dataset's page at first sight: the measures that rank and the time; the rest on demand */
+.columns { align-self: flex-end; margin-bottom: -8px; color: var(--muted); font-size: 13px; cursor: pointer; }
+.columns:has(:not(:checked)) + .scroll .extra { display: none; }
+details.more > summary h2 { margin: 0; font-size: 20px; }
+p.truth { margin: 0; max-width: 60em; }

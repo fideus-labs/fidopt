@@ -47,6 +47,8 @@ A score is the mean over the test cases. The number after `±` is its 95% interv
 - **`restricted`, `CC BY-NC 4.0`, `trained on restricted data`.** The license of the method, or that of the data it
   learned from, does not allow every use. Its page says which.
 - **`no corrective click`.** The method takes the first click or box alone.
+- **All columns**, above a dataset's table, adds the folds, the memory, the machine and the measures shown and not
+  ranked.
 - **SDlogJ and Folds**, on a registration: how irregular the deformation is, 0 for a smooth one, and the share of the
   image it folds.
 - **Time, RAM and GPU** are orders of magnitude: other work could run on the machine, and a method can take less memory

@@ -161,6 +161,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     tie = board.index("1–2: the places it could hold, from the first to the last of the methods that a test on their ranks, case by case, does not tell from it.")
     assert board.index("Checked against") < ordered < said < table < tie and "?research" not in board  # one dataset: the same lines on both boards
     assert board.count("<table") == 1 and 'class="sortable"' in board
+    assert "All columns</label>" in board and re.search(r'class="n extra"[^>]*>Folds', board) and re.search(r'data-key="sdlogj" class="n"', board)  # what does not rank waits
     assert re.search(r"No result here yet: me/Reg:New \(2 settings\)\.", board)
     assert board.count("<summary>How it is ranked</summary>") == 1
     assert '<img class="face" src="thumbs/SetA.webp"' in one and f'<div class="titled"><h1>SetA</h1>{unstarred.format("SetA")}' in one  # its star beside its title
