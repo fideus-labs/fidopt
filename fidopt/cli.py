@@ -98,7 +98,6 @@ def get(dataset: str, count: int | None = None, train: bool = False, avoid: Path
     prepare.py where the descriptor says it fetches what it prepares (``source.fetch``: ``prepare.py RAW OUT [CASE ...]``,
     OUT the folder it writes one folder a case into, RAW one it keeps what it downloads in; ``--pool`` lists the
     provider's cases). A case already there is kept."""
-    import subprocess  # nosec B404
     import tempfile
 
     from .corpus.build import build

@@ -406,8 +406,7 @@ def served(path: str) -> str:
 
 def vendor(out: Path) -> None:
     """OUT/npm/: the libraries and fonts of VENDOR, a module's imports of the others to where they are served."""
-    for top in {path.split("/")[0] for path in VENDOR}:
-        shutil.rmtree(out / top, ignore_errors=True)
+    shutil.rmtree(out / "npm", ignore_errors=True)
     for path, digest in VENDOR.items():
         body = fetched(path, digest)
         if path.endswith("/+esm"):
@@ -433,9 +432,6 @@ def headers(page: str) -> str:
 
 
 def build(out: Path) -> Path:
-    if missing := [path for path in VENDOR if not path.startswith("npm/") and not (WEB / path).exists()]:  # said first, not after the scores are read
-        raise SystemExit(f"{WEB / missing[0]} is missing: the site is built from a clone of the repository, "
-                         "python -m fidopt site OUT in it (git clone https://github.com/fideus-labs/fidopt)")
     if not shutil.which("node"):
         raise SystemExit("fidopt site draws its pages with Node.js (21 or later): node is not on PATH")
     out.mkdir(parents=True, exist_ok=True)
