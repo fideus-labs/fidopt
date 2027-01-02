@@ -529,8 +529,8 @@ Shown and not ranked:
 Many datasets have ten test cases, so many ranks are noise, and the boards say so.
 
 - **The interval** beside each mean is its 95% t interval over the cases.
-- **Two lines are tied** when a paired Wilcoxon signed-rank test on their cases (two-sided, 5%) does not find the upper
-  one better on the dataset's main measure: the first of Dice, TRE, HD95, MAE, PSNR and SSIM that it ranks. The two need
+- **Two lines are tied** when a paired Wilcoxon signed-rank test on their ranks case by case (two-sided, 5%) does not
+  find the upper one better. A line's rank on a case is its mean rank there, on the same measures. The two need
   not be neighbors.
 - **The places a line could hold**, such as `1–4`, are its own and those of every line it is tied with.
 - **Under six cases** the test cannot reach 5%: every line is tied with all the others.

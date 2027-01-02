@@ -119,9 +119,9 @@ def data() -> dict:
     def shown_line(key: tuple[str, str], line: dict, rows: dict, dataset: str, board: str) -> dict:
         """A line of a board as the pages read it: its rows by case, each saying whether its result's image can be looked at."""
         (method, machine), at = key, f"{key[1]}/{slug(key[0])}/{board}"
-        said = [k for k in ROW if k not in tables.left_out(method, dataset)]
+        said, ranks = [k for k in ROW if k not in tables.left_out(method, dataset)], line.pop("case_ranks", {})
         return {"method": method, "machine": machine, "version": " + ".join(sorted({row["version"] for row in rows.values() if row.get("version")})), **line, "notes": tables.notes(method, dataset), "rows": {
-            case: {**{k: row[k] for k in said if k in row}, **({"image": True} if f"{at}/{case.replace('/', '__')}" in seen else {})}
+            case: {**{k: row[k] for k in said if k in row}, **({"case_rank": round(ranks[case], 2)} if case in ranks else {}), **({"image": True} if f"{at}/{case.replace('/', '__')}" in seen else {})}
             for case, row in rows.items()}}
 
     for name in datasets():

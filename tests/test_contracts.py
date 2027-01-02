@@ -2722,6 +2722,13 @@ def test_lines_a_paired_test_cannot_tell_apart_are_tied():
     rows = {"a": 0.80 + 0.001 * steps, "b": 0.79 + np.where(steps < 5, 0.03, -0.03), "c": 0.78 + 0.001 * steps}
     lines = {(m, "x"): {"cases": 10, "of": 10, "failed": 0, "dice": float(v.mean()), "_cases": {"dice": dict(enumerate(v))}} for m, v in rows.items()}
     assert [(k[0], v["places"]) for k, v in tables.ranked(lines)] == [("a", [1, 2]), ("b", [1, 3]), ("c", [2, 3])]
+    # the test is on what ranks: a, worse on Dice but better on the two other measures of every case, is told apart from b
+    lines = {(m, "x"): {"cases": 6, "of": 6, "failed": 0, **{k: v + gap for k, v in values.items()},
+                        "_cases": {k: {c: v + gap + c / 100 for c in range(6)} for k, v in values.items()}}
+             for m, gap, values in (("a", 0, {"dice": .8, "hd95": 4., "sdlogj": .1}), ("b", .01, {"dice": .8, "hd95": 4., "sdlogj": .1}))}
+    board = dict(tables.ranked(lines))
+    assert [board[(m, "x")]["places"] for m in "ab"] == [[1, 1], [2, 2]]
+    assert board[("a", "x")]["case_ranks"] == dict.fromkeys(range(6), pytest.approx(4 / 3))
     # equal mean ranks share a place, the better on the main measure first
     lines = {(m, "x"): {"cases": 1, "of": 1, "failed": 0, "dice": d, "sdlogj": s} for m, d, s in (("a", 0.6, 0.1), ("b", 0.9, 0.2))}
     assert [k[0] for k, _ in tables.ranked(lines)] == ["b", "a"]

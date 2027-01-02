@@ -34,8 +34,8 @@ A score is the mean over the test cases. The number after `±` is its 95% interv
 - **The order** averages a method's ranks on every measure ranked. So the first may have a lower Dice than the second:
   it did better on the others.
 - **`1–4` is a tie.** On these cases, a statistical test cannot tell the method from others placed between 1 and 4: its
-  true place could be any of those. The test compares case by case: a tiny gap seen on every case is sure, a large one
-  that a single case makes is not.
+  true place could be any of those. The test compares their ranks case by case: a tiny gap seen on every case is sure, a
+  large one that a single case makes is not. Under the leaderboard, *Rank* in the list of measures shows these ranks.
 - **Not ranked.** The method lacks a case, was set for this very challenge, does no better than no registration, or does
   not outline the structures the others do. Its line says which.
 

@@ -54,6 +54,7 @@ const METRIC = {
   ssim: {name: "SSIM", better: 1, digits: 3, unit: ""},
   seg_dice: {name: "Anatomy Dice", better: 1, digits: 3, unit: ""},
   seg_hd95: {name: "Anatomy HD95", better: -1, digits: 2, unit: "mm"},
+  case_rank: {name: "Rank", better: -1, digits: 1, unit: ""},  // of a case alone: the mean of a method's ranks there
 };
 // Shown, never ranked, and why.
 const SHOWN = new Map([["rtre", "it is the TRE again, over a length"],

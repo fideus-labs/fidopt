@@ -180,8 +180,8 @@ SCHEMAS = {
         "place": {"type": ["integer", "null"], "description": "Its place on the board: 1 for the lowest `rank`; null when this line is not ranked."},
         "rank": {"type": ["number", "null"], "description": "What `place` orders by, not a place: the mean of its ranks on the measures every ranked line has; null when not ranked: a case is missing, it is "
                                                             "tuned or below_zero, another machine's run of it is ranked, or the lines ranked are of other structures (coverage)."},
-        "places": {"type": ["array", "null"], "items": _int, "description": "The best and worst place it could hold: its own and those of every line it is tied with: of the two, the test does not find the higher better on the main measure."},
-        "tied": {**_bool, "description": "Tied with the line above: the test does not find that line better on the main measure."},
+        "places": {"type": ["array", "null"], "items": _int, "description": "The best and worst place it could hold: its own and those of every line it is tied with: of the two, the test does not find the higher better."},
+        "tied": {**_bool, "description": "Tied with the line above: the test does not find that line better."},
         "tuned": {**_bool, "description": "Run with settings chosen for the task: shown, never ranked."},
         "below_zero": {**_bool, "description": "A registration whose main measure does not beat the zero field's: shown, never ranked."},
         "restriction": RESTRICTION,

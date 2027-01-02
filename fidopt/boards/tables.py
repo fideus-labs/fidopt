@@ -1,8 +1,8 @@
 """From the result rows to the boards.
 
 The rows are read through published.py. A dataset's board: one line per method and machine, the mean of each metric over the dataset's test cases with its
-95% interval. Two lines are tied when a paired test on their cases does not find the upper one better on the dataset's
-main measure (``separated``); a line could hold any of the places of the lines it is tied with. A case a
+95% interval. Two lines are tied when a paired test on their ranks case by case does not find the upper one better
+(``separated``); a line could hold any of the places of the lines it is tied with. A case a
 method failed on is scored as the unregistered pair (the ``identity`` row of that case), as challenges do with a
 missing submission: dropping it would reward the failure; its SDlogJ is the line's worst, the zero field's being
 perfect. A row of another build of its case than the one its dataset records (``built``) is stale: it is left out,
@@ -172,7 +172,7 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
             out[metric] = float(np.mean(values))
             if len(values) > 1:  # the 95% t interval of the mean over the cases: its half-width
                 out.setdefault("ci", {})[metric] = float(stats.t.ppf(0.975, len(values) - 1) * np.std(values, ddof=1) / np.sqrt(len(values)))
-            if metric in METRICS:  # each case's value, for the paired test between two lines (ranked); not published
+            if metric in METRICS:  # each case's value, for the ranks case by case (ranked); not published
                 out.setdefault("_cases", {})[metric] = by_case
     for key in ("folds", "seconds", "ram_mb", "vram_mb"):
         values = [rows[c][key] for c in cases if c in rows and key in rows[c] and c not in failed]
@@ -223,37 +223,37 @@ def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = 
     least = min(sorted(set(lacks.values())), key=lambda s: (len(s), -list(lacks.values()).count(s)), default=())
     complete = {k: v for k, v in complete.items() if lacks[k] == least}
     shared = [m for m in METRICS if m not in unranked and complete and all(m in v for v in complete.values())]
-    for metric in shared:
-        worse = np.array([-METRICS[metric][1] * complete[k][metric] for k in complete], dtype=float)
-        for key, position in zip(complete, stats.rankdata(np.nan_to_num(worse, nan=np.inf))):
-            complete[key].setdefault("ranks", []).append(position)
     both = {"dice", "dice_organs"}
     votes = [.5 if m in both and both <= set(shared) else 1 for m in shared]
-    for value in complete.values():
-        if "ranks" in value:
-            value["rank"] = float(np.average(value.pop("ranks"), weights=votes))
+
+    def mean_rank(of) -> list[float]:
+        """Each complete line's mean rank over the shared metrics, ``of(line, metric)`` its value."""
+        worse = [-METRICS[m][1] * np.array([of(v, m) for v in complete.values()], dtype=float) for m in shared]
+        return np.average([stats.rankdata(np.nan_to_num(w, nan=np.inf)) for w in worse], axis=0, weights=votes).tolist()
+    if shared:
+        for value, rank in zip(complete.values(), mean_rank(lambda v, m: v[m])):
+            value["rank"] = rank
+        for case in next(iter(complete.values())).get("_cases", {}).get(shared[0], ()):  # the same on each case, for the test
+            for value, rank in zip(complete.values(), mean_rank(lambda v, m: v["_cases"][m].get(case))):
+                value.setdefault("case_ranks", {})[case] = rank
     worse = lambda v: -METRICS[measure][1] * v.get(measure, np.nan) if measure else 0.0  # of equal ranks, the best on the main measure first
     order = sorted(lines.items(), key=lambda item: (item[1].get("rank", float("inf")), item[0][0] == "identity", np.nan_to_num(worse(item[1]), nan=np.inf), item[0]))
     places = [v for _, v in order if "rank" in v]
-    main = next((m for m in MAIN if m in shared), None)
     for above, below in zip(places, places[1:]):
-        below["tied"] = not separated(above, below, main)
+        below["tied"] = not separated(above, below)
     held = [1 + sum(other["rank"] < value["rank"] - 1e-9 for other in places) for value in places]  # equal ranks share one
     for i, value in enumerate(places):  # the places a line could hold: those of every line it is not told apart from
-        alike = [held[j] for j, other in enumerate(places) if j == i or not separated(*((value, other) if i < j else (other, value)), main)]
+        alike = [held[j] for j, other in enumerate(places) if j == i or not separated(*((value, other) if i < j else (other, value)))]
         value["places"] = [min(alike), max(alike)]
     return [(key, public(value)) for key, value in order]
 
 
-def separated(better: dict, worse: dict, metric: str | None, alpha: float = 0.05) -> bool:
-    """Is the line above told apart from the line below on the dataset's main measure: a paired Wilcoxon signed-rank
-    test on the cases they share, two-sided at ``alpha`` (one-sided at half of it), finds the line above better. Else
-    the two are tied, and their order is noise at this number of cases."""
-    a, b = better.get("_cases", {}).get(metric, {}), worse.get("_cases", {}).get(metric, {})
-    pairs = np.array([(a[c], b[c]) for c in a if c in b and a[c] is not None and b[c] is not None], dtype=float)
-    if metric is None or len(pairs) < 2:
-        return False
-    gain = METRICS[metric][1] * (pairs[:, 0] - pairs[:, 1])
+def separated(better: dict, worse: dict, alpha: float = 0.05) -> bool:
+    """Is the line above told apart from the line below: a paired Wilcoxon signed-rank test on their ranks case by case
+    (``case_ranks``), two-sided at ``alpha`` (one-sided at half of it), finds the line above better. Else the two are
+    tied, and their order is noise at this number of cases."""
+    ours, theirs = better.get("case_ranks", {}), worse.get("case_ranks", {})
+    gain = np.round([theirs[c] - ours[c] for c in ours], 9)  # a mean of ranks is no exact number: equal gains stay equal
     return bool(np.any(gain != 0) and stats.wilcoxon(gain, alternative="greater").pvalue < alpha / 2)
 
 
@@ -413,7 +413,7 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     if any("rank" in v for _, v in lines):
         print("  rank: the mean of a method's ranks on each measure ranked; the site shows the places it gives")
     if any(v.get("tied") for _, v in lines):
-        print("  =: tied with the line above, which the test does not find better on the main measure")
+        print("  =: tied with the line above, which the test does not find better")
     for (method, _), v in lines:
         if v.get("coverage", [0, 0])[0] < v.get("coverage", [0, 0])[1]:
             print(f"  {method}: scored on the {v['coverage'][0]} of {v['coverage'][1]} structures it writes (--structures: one by one)")

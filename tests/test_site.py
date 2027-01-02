@@ -157,14 +157,14 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     waiting = value(json.dumps(content), 'notRunYet("SetA")')
     assert ": me/Reg:New (two)." in waiting  # its other preset still is
     content["datasets"]["SetA"]["cases"] = [f"p{i}" for i in range(6)]  # enough for the test to tell two methods apart
-    assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test does not find it better on TRE." in value(json.dumps(content), 'answer(SETS.SetA.board, "SetA")')
-    tie = board.index("1–2: a tie. Of two tied methods, the test does not find the one placed higher better on TRE mm")
+    assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test does not find it better." in value(json.dumps(content), 'answer(SETS.SetA.board, "SetA")')
+    tie = board.index("1–2: a tie. Of two tied methods, a test on their ranks case by case does not find the one placed higher better.")
     assert board.index("Checked against") < ordered < said < table < tie and "?research" not in board  # one dataset: the same lines on both boards
     assert board.count("<table") == 1 and 'class="sortable"' in board
     assert re.search(r"No result here yet: me/Reg:New \(2 settings\)\.", board)
     assert board.count("<summary>How it is ranked</summary>") == 1
     assert '<img class="face" src="thumbs/SetA.webp"' in one and f'<div class="titled"><h1>SetA</h1>{unstarred.format("SetA")}' in one  # its star beside its title
-    held = '<span class="pos p{}">{}</span><small class="ci" title="Tied with the methods in these places: of two, the test does not find the higher better on the main measure. It could hold any of them">{}</small>'
+    held = '<span class="pos p{}">{}</span><small class="ci" title="Tied with the methods in these places: of two, the test does not find the higher better. It could hold any of them">{}</small>'
     assert held.format(1, 1, "1–2") in board and held.format(2, 2, "1–2") in board and '<span class="pos p3">3</span></td>' in board
     assert f"TRE mm {lower}" in board and f"SDlogJ {lower}" in board and board.count(">View</a>") == 2 and '<tr class="ref">' in board  # alpha's and the reference's
     # a method's page: its place on each dataset, a tie as the places it could hold
@@ -350,6 +350,19 @@ def test_how_a_method_learned_is_under_its_name_and_filters_its_boards(drawn_dat
         assert '<select id="learning"><option value="">all</option><option>not declared</option><option>training-free</option></select>' in page
         assert 'id="learning"' not in site.rooted(page, "../", set())  # a page without script cannot filter
     assert said(alone) == ["training-free"] and 'id="learning"' not in alone
+
+
+def test_the_ranks_on_each_case_are_one_of_the_measures_case_by_case(drawn_data):
+    content = json.loads(drawn_data)
+    base = plain(content, "registration")
+    ranks = lambda *values: {"rows": {pair: {"tre": 1.0, "case_rank": v} for pair, v in zip(("p0", "p1"), values)}}
+    content["datasets"] = {"SetA": {**base, "title": "SetA", "admitted": True, "previews": {}, "cases": ["p0", "p1"], "board": [
+        {**line("alpha", 2.0, 1, [1, 2]), **ranks(1, 2.5)}, {**line("beta", 3.0, 2, [1, 2]), **ranks(2, 1.5)}]}}
+    page = site.drawn(json.dumps(content), ["dataset/SetA"])["dataset/SetA"]
+    assert '<option value="tre">TRE mm</option><option value="case_rank">Rank</option>' in page
+    table = value(json.dumps(content), 'pairTable("SetA", "case_rank")')
+    assert re.findall(r">([\d.]+)</a></td>", table) == ["1.0", "2.5", "2.0", "1.5"] and "--good" in table and "--bad" in table
+    assert "The mean of a method's ranks on TRE and SDlogJ, on each pair alone: the lower the better." in table
 
 
 def test_a_line_no_better_than_the_zero_field_is_shown_marked_and_not_ranked(drawn_data):
