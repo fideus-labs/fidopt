@@ -113,7 +113,7 @@ const tieLine = (lines, dataset) => { const first = lines.find(tied);
 const learned = method => method === "identity" ? null : factsOf(method)?.learning ?? "not declared";
 const learnedTag = method => learned(method) ? `<small class="learning">${esc(learned(method))}</small>` : "";
 const learnedPick = lines => { const ways = [...new Set(lines.map(l => learned(l.method)).filter(Boolean))].sort();
-  return ways.length < 2 ? "" : `<div class="controls" data-script><label>Learning <select id="learning"><option value="">all</option>${ways.map(way => `<option>${esc(way)}</option>`).join("")}</select></label></div>`; };
+  return ways.length < 2 ? "" : `<p class="controls" data-script><label>Learning <select id="learning"><option value="">all</option>${ways.map(way => `<option>${esc(way)}</option>`).join("")}</select></label></p>`; };
 function learnedSo() {
   const way = pick("learning")?.value;
   for (const line of document.querySelectorAll("tr[data-learning]")) line.hidden = !!way && line.dataset.learning !== way;

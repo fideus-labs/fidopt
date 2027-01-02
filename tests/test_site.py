@@ -348,6 +348,7 @@ def test_how_a_method_learned_is_under_its_name_and_filters_its_boards(drawn_dat
     for page in (a, together):
         assert said(page) == ["training-free", "not declared"]
         assert '<select id="learning"><option value="">all</option><option>not declared</option><option>training-free</option></select>' in page
+        assert 'id="learning"' not in site.rooted(page, "../", set())  # a page without script cannot filter
     assert said(alone) == ["training-free"] and 'id="learning"' not in alone
 
 
