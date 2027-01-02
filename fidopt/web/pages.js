@@ -240,7 +240,7 @@ const pages = {
         ${measures.length ? `<section id="cases"><div class="head"><h2>${reg ? "Pair by pair" : "Case by case"}</h2><div class="controls"><label>Measure <select id="pair-metric">${measures.map(k => `<option value="${k}">${esc(label(k, name))}</option>`).join("")}</select></label></div></div>
           <div id="pairs">${pairTable(name, measures[0])}</div>
           <p class="small">${onHub(name) ? `<b>Click a score to look at its ${NOUN[set.task]}</b>, with the result where its image is kept. ` : ""}The hardest ${NOUN[set.task]}s come first.</p><p>${csvLink([name], true)}</p>${structureTable(name)}</section>` : ""}
-        ${later(ownSection(name))}${about()}${later(truthSection(name, part === "truth" ? pair : null))}`);
+        ${ownSection(name)}${about()}${truthSection(name, part === "truth" ? pair : null)}`);
   },
 
   methods(encoded) {
