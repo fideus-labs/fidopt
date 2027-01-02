@@ -25,7 +25,6 @@ says ``"rigid": true`` is run on it.
 """
 import contextlib
 import datetime
-import fcntl
 import functools
 import hashlib
 import json
@@ -47,6 +46,7 @@ import huggingface_hub
 import numpy as np
 import psutil
 import SimpleITK as sitk
+from filelock import FileLock, Timeout
 from konfai.utils.errors import EXIT_OUT_OF_MEMORY, KonfAIError
 
 from .. import TIMEOUT, __version__, evaluation
@@ -245,7 +245,6 @@ def _apps_of(local: str | None) -> dict[str, Path]:
             continue
         found |= {f"{repository}:{p.parent.name}": p for p in root.glob("*/app.json")}
         elsewhere = json.loads((root / "apps.json").read_text()) if (root / "apps.json").exists() else {}
-        elsewhere = elsewhere if isinstance(elsewhere, dict) else dict.fromkeys(elsewhere)  # names alone, as before 0.1.3
         for app, sha in elsewhere.items():
             if not re.fullmatch("[0-9a-f]{40}", str(sha)):
                 print(f"fidopt: the apps.json of {repository} gives no commit for {app}: it is left out", file=sys.stderr)
@@ -895,13 +894,16 @@ def work_folder(machine: str, method: str, dataset: str, configuration: dict) ->
 def alone(kept: Path):
     """Wait until no other command runs the line whose work is kept there: two of them would each delete the other's."""
     kept.parent.mkdir(parents=True, exist_ok=True)
-    with open(f"{kept}.lock", "w") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            print(f"another command runs this line, with its work in {kept}: waiting for it", flush=True)
-            fcntl.flock(lock, fcntl.LOCK_EX)
+    lock = FileLock(f"{kept}.lock")
+    try:
+        lock.acquire(blocking=False)
+    except Timeout:
+        print(f"another command runs this line, with its work in {kept}: waiting for it", flush=True)
+        lock.acquire()
+    try:
         yield
+    finally:
+        lock.release()
 
 
 def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float,

@@ -30,6 +30,8 @@ dependencies = [
     # the corpus, the apps and the scores are read from Hugging Face
     "huggingface_hub",
     "requests",
+    # one command at a time on a line, on every system
+    "filelock",
     # the scores' one copy is read as Parquet from Hugging Face (published.py)
     "pyarrow",
     # what a descriptor or an app.json says is checked against fidopt/contract.json

@@ -3023,8 +3023,6 @@ def test_an_app_of_another_repository_runs_at_the_commit_apps_json_gives(monkeyp
     run._fetched.cache_clear()
     assert run._apps_of.__wrapped__(None) == {"me/Apps:A": Path(f"/hub/{sha}/A/app.json")}
     assert "no commit for me/Apps:B" in capsys.readouterr().err
-    (tmp_path / "apps.json").write_text('["me/Apps:A"]')  # as before 0.1.3
-    assert run._apps_of.__wrapped__(None) == {}
 
 
 @pytest.mark.skipif((sys.platform, platform.machine()) != ("linux", "x86_64"), reason="the sandbox runs on Linux, on x86-64")
