@@ -326,14 +326,17 @@ document.addEventListener("click", async event => {  // a command's Copy button
   };
   const clear = () => { input.value = ""; show(); input.blur(); };
   input.oninput = show;
-  input.onkeydown = event => {
-    if (event.key === "Enter") { const first = list.querySelector("a"); if (first) location.hash = first.getAttribute("href"); clear(); }
+  input.onkeydown = list.onkeydown = event => {
+    const all = [input, ...list.querySelectorAll("a")], to = all[all.indexOf(event.target) + {ArrowDown: 1, ArrowUp: -1}[event.key]];  // the arrows walk the results, as Tab does
+    if (to) { event.preventDefault(); to.focus(); }
+    if (event.target === input && event.key === "Enter") { const first = list.querySelector("a"); if (first) location.hash = first.getAttribute("href"); clear(); }
     if (event.key === "Escape") clear();
   };
   list.onclick = event => { if (event.target.closest("a")) clear(); };
   document.addEventListener("click", event => { if (!event.target.closest(".search")) list.hidden = true; });
 }
 pick("menu").onclick = event => event.currentTarget.setAttribute("aria-expanded", String(pick("nav").classList.toggle("open")));
+document.addEventListener("keydown", event => { if (event.key === "Escape" && pick("nav").classList.contains("open")) { pick("menu").click(); pick("menu").focus(); } });
 window.addEventListener("hashchange", route);
 window.addEventListener("resize", drawGrid);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) drawGrid(); });

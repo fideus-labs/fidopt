@@ -77,7 +77,7 @@ function notRunYet(name) {
 function answer(lines, dataset, over) {
   const name = l => `<b>${esc(named(l.method, dataset)[0])}</b>`, first = lines.filter(l => place(lines, l) === 1), one = first.length === 1, ran = lines.filter(l => l.method !== "identity");
   if (!first.length) return "";
-  if (!ran.length) return `<p class="answer">No method is ranked here yet, only ${name(first[0])}, the floor to beat.</p>`;  // a synthesis
+  if (!ran.length) return `<p class="answer">No method is ranked here yet, only the source as given.</p>`;  // a synthesis
   if (ran.length === 1) return `<p class="answer">${name(ran[0])} is the only method ranked ${over ? `on all ${over} datasets` : "here"}: nothing to compare it with yet${lines.length > 1 ? " but the source as given" : ""}.</p>`;
   if (!over && dataset && SETS[dataset].cases.length < 6) return `<p class="answer">${series(first.map(name))} ${one ? "comes" : "come"} first, over ${noun(dataset, SETS[dataset].cases.length)}: too few for the test to tell any two methods apart.</p>`;  // Wilcoxon's smallest p-value is then over 2.5%
   if (over) return `<p class="answer">${series(first.map(name))} ${one ? "leads, with" : "share"} the best mean rank over the ${over} datasets.</p>`;
