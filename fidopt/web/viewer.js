@@ -355,7 +355,7 @@ async function liveImages(dataset, pair, method, stage, drawn = "") {
   // after the field, a landmark of the moving image is as far from the fixed one's as the error there: what the field does not explain
   const at = warped && fixedPoints?.length === movingPoints?.length && fixedPoints && fieldSampler(field), carried = at && movingPoints.map((point, i) => { const shift = at(fixedPoints[i]); return point.map((v, axis) => v - shift[axis]); });
   const over = async (image, ...maps) => image ? {image: await onGrid(base, image, false), maps: maps.flat()} : null;
-  return {levels, region: !!region, kept: !!kept, refine: images.some(image => image?.refinable), panes: [
+  return {levels, region: !!region, kept: !!kept, moved: moves && movingLabels && distinct(movingLabels.data), refine: images.some(image => image?.refinable), panes: [
     {image: base, maps: [...await map("fixed", fixedLabels), ...balled("fixed", fixedPoints), ...await map("moving", maps && kept)]},
     await over(moving, await map("moving", movingLabels), balled("moving", movingPoints)),
     warped ? await over((await warped).image, await map("moving", (await warped).labels), balled("moving", carried)) : maps ? null : await over(kept)]};
@@ -490,7 +490,7 @@ const structureName = v => v ? String(SETS[look.dataset].truth.labels?.[v] ?? `s
 // The images on screen: the case's own, and with it the one before the method, the one after, or both side by side.
 function inSight() {
   const [own, before, after] = look.panes;
-  return [own, ...look.way === "side-by-side" ? [before, after] : [look.after && after || before]].filter(Boolean);
+  return [own, ...look.way === "side-by-side" ? [before, after] : [look.after && after || before || after]].filter(Boolean);
 }
 // The maps outlined on an image: the case's own with its own, the last one on screen unless told.
 const outlined = (pane = inSight().at(-1)) => !pane || !pick("look-truth").checked ? [] : pane === look.panes[0] ? pane.maps : [...look.panes[0].maps, ...pane.maps];
@@ -580,7 +580,7 @@ function saveView() {
 }
 
 // The images of a case on screen, and the structures to choose from.
-async function draw(set, {panes, region, kept}, turn) {
+async function draw(set, {panes, region, kept, moved}, turn) {
   const here = `${look.dataset}/${look.index}`, place = look.placed === here && look.nv ? {crosshairPos: [...look.nv.scene.crosshairPos], pan2Dxyzmm: [...look.nv.scene.pan2Dxyzmm]} : null;
   // a 2D image is its own slice, shown as stored: first row on top, first column on the left, no anatomical letters
   const flat = set.dimension === 2, holders = document.querySelectorAll("#look-images > div"), {times} = WORDS[set.task];
@@ -617,7 +617,8 @@ async function draw(set, {panes, region, kept}, turn) {
   pick("look-how").textContent = flat ? "Scroll to zoom; drag with the right button to move the image." : "Scroll, or press ↑ ↓, to move through the slices; Ctrl and scroll to zoom; drag with the right button to move the image.";
   look.region = region;
   look.empty = set.task === "segmentation" && kept && ![...held("moving")].some(Boolean);
-  look.uncounted = held("fixed") && held("moving") ? [...uncounted(set, held("fixed"), held("moving"), lineIn(look.dataset, pick("look-method").value)?.structures)] : [];  // a registration's first moving map is the one before its field
+  const other = moved || held("moving");  // a registration's as given: what its field, or the fixed image's box, loses counts 0
+  look.uncounted = held("fixed") && other ? [...uncounted(set, held("fixed"), other, lineIn(look.dataset, pick("look-method").value)?.structures)] : [];
   if (times) [["look-before", times[0], before], ["look-after", times[1], after]].forEach(([id, name, pane]) => { pick(id).disabled = !pane; pick(id).nextElementSibling.textContent = name; });
   look.panes = panes;
   arrange();

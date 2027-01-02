@@ -338,7 +338,7 @@ function wireRetouch() {
     if (!nv?.volumes.length || !(event.ctrlKey || nv.back.dimsRAS[3] > 1)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    const {left, top} = event.target.getBoundingClientRect();
+    const {left, top} = (event.target.closest("canvas") ?? nv.canvas).getBoundingClientRect();  // over the curtain's handle, the one picture it cuts
     event.ctrlKey ? zoom(nv, up ? 1.15 : 1 / 1.15) : nv.mouseClick(event.clientX - left, event.clientY - top, up ? -0.01 : 0.01);
   }, {capture: true, passive: false});
 }

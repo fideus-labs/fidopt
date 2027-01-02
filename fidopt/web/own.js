@@ -42,7 +42,7 @@ async function takeCases(button) {
   for (const [at, pair] of cases.entries()) {
     state.textContent = `${pair}: ${at + 1} of ${cases.length}…`;
     try {
-      const into = await home?.getDirectoryHandle(slug(pair), {create: true});
+      const whole = [];  // a case is kept once every file of it is read
       for (const [file, key] of Object.entries(CASE_FILES[set.task]).filter(([file]) => hasFile(dataset, file))) {
         const points = key.startsWith("points"), name = `${file}${points ? ".csv" : ".nii.gz"}`;
         const image = points ? await fetch(HF(dataset).corpus + caseFiles(dataset, pair)[key]) : await readWhole(dataset, pair, file, null);
@@ -51,9 +51,12 @@ async function takeCases(button) {
           throw new Error(`its ${file} is not on Hugging Face`);
         }
         const blob = points ? await image.blob() : await gzipped(image);
+        whole.push([name, blob]);
+      }
+      const into = await home?.getDirectoryHandle(slug(pair), {create: true});
+      for (const [name, blob] of whole)
         if (!into) kept.push([`${dataset}/${slug(pair)}/${name}`, blob]);
         else await blob.stream().pipeTo(await (await into.getFileHandle(name, {create: true})).createWritable());
-      }
     } catch (error) { failures.push(`${pair}: ${failed(error)}`); }
   }
   if (kept.length) download(tar(kept), `${dataset}.tar`);

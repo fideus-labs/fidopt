@@ -836,6 +836,6 @@ details.more > .read > :is(p, ul:not(.finds)) { margin: 0; max-width: 60em; }
 .routing #page { visibility: hidden; }
 /* a dataset's page at first sight: the measures that rank and the time; the rest on demand */
 .columns { align-self: flex-end; margin-bottom: -8px; color: var(--muted); font-size: 13px; cursor: pointer; }
-.columns:has(:not(:checked)) + .scroll .extra { display: none; }
+.columns:has(:not(:checked)) + #results .extra { display: none; }
 details.more > summary h2 { margin: 0; font-size: 20px; }
 p.truth { margin: 0; max-width: 60em; }

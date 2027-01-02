@@ -121,7 +121,7 @@ function learnedSo() {
 
 // A dataset's leaderboard, on its page and on that of a problem it is alone in: how it is ordered, who leads, its results.
 const datasetBoard = d => { const lines = ranked(d);
-  return (lines.length ? orderedBy(d) + answer(lines, d) + beyond(d) + learnedPick(SETS[d].board) : "") + `<div id="results">${resultsTable(d)}</div>${lines.length ? `<p>${csvLink([d])}</p>` : ""}`; };
+  return (lines.length ? orderedBy(d) + answer(lines, d) + beyond(d) + learnedPick(SETS[d].board) + `<label class="columns"><input type="checkbox"> All columns</label>` : "") + `<div id="results">${resultsTable(d)}</div>${lines.length ? `<p>${csvLink([d])}</p>` : ""}`; };
 
 // The results of these datasets' boards as a table to keep, or each case's: each number with its method's version and
 // license, its machine and its date.
@@ -300,7 +300,7 @@ function resultsTable(name, lines = SETS[name].board) {
   };
   const table = (rows, byMachine) => scroll(head(byMachine) + `<tbody>${rows.map(row(byMachine)).join("")}</tbody>`, "sortable").replace("<table", `<table data-set="${esc(name)}"`);
   const several = machines.length > 1;
-  return (top.length ? `<label class="columns"><input type="checkbox"> All columns</label>` + table([...top, ...(reference && reference.rank == null ? [reference] : [])], several) + tieLine(top)
+  return (top.length ? table([...top, ...(reference && reference.rank == null ? [reference] : [])], several) + tieLine(top)
       + (several || machines[0] === "none" ? "" : `<p class="small">Time is per case; orders of magnitude, as other work could run beside, and a smaller card often needs less. On <span title="${esc(D.machines[machines[0]]?.title ?? "")}">${esc(short(machines[0] ?? ""))}</span>.</p>`)
       : `<p class="small">${set.prompted ? "Every method here starts from a click or a box: their leaderboards are below, under From prompts." : `No method has a result on every ${word} of this dataset yet.`}</p>` + (reference ? table([reference], false) : ""))
     + (set.saw.length ? `<p class="small">Not run here, their weights saw its cases: ${series(set.saw.map(m => methodLink(m, name, false)))}.</p>` : "")
