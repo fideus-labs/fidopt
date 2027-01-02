@@ -73,6 +73,14 @@ def test_results_computed_elsewhere_are_never_published(hub):
     assert (local / "submitted" / "mine" / "x.json").exists()
 
 
+@pytest.mark.parametrize("limit", published.LIMITS)
+def test_a_case_the_machine_could_not_hold_is_published_as_a_failure(hub, limit):
+    """A limit of the method, which its line shows; any other failure stops the line (the refusals below)."""
+    row = {"case": "a", "error": f"{limit}: it needs at least 40.1 GiB", "vram_mb": 31000}
+    published.publish(tree(hub / "local", {("m", "ants", "x", "a"): row, ("m", "ants", "x", "b"): {"case": "b", "tre": 1.0}}))
+    assert published.rows("x")[("ants", "m")]["a"]["error"] == row["error"]
+
+
 def test_a_line_whose_cases_ran_two_versions_is_not_published(hub):
     """One case run again after the app or KonfAI changed: the line's mean would be neither version's."""
     line = lambda case, konfai: {("m", "ants", "x", case): {"case": case, "tre": 1.0, "konfai": konfai}}

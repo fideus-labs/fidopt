@@ -1,5 +1,7 @@
 // What the page knows: the data the generator wrote beside it (index.html fetches it), and the few values every part derives from it.
 const D = JSON.parse(globalThis.FIDOPT_DATA);  // index.html fetched it; node hands it over
+// Hugging Face sends a reader who signs in back to the site's own address: a preview or a copy says how to do it by hand
+if (globalThis.location?.origin && !D.hf_client?.startsWith(`${location.origin}/`)) D.hf_client = "";
 // the rows of the challenges' own leaderboards, which a dataset's page alone shows, come after the rest, their file named in
 // their place (app.js fetches it): a board without its rows waits
 const THEIRS = typeof D.leaderboards === "string" ? D.leaderboards : null;
@@ -38,6 +40,7 @@ const nounOf = datasets => datasets.length && datasets.every(d => SETS[d].task =
 // unit, mm unless its descriptor names another). rTRE is shown and never ranked: the TRE over the image's diagonal.
 const METRIC = {
   dice: {name: "Dice", better: 1, digits: 3, unit: ""},
+  dice_organs: {name: "Organs Dice", better: 1, digits: 3, unit: ""},
   sdice: {name: "Surface Dice", better: 1, digits: 3, unit: ""},
   dice_first: {name: "First Dice", better: 1, digits: 3, unit: ""},
   dice_auc: {name: "Dice AUC", better: 1, digits: 3, unit: ""},
@@ -51,6 +54,7 @@ const METRIC = {
   ssim: {name: "SSIM", better: 1, digits: 3, unit: ""},
   seg_dice: {name: "Anatomy Dice", better: 1, digits: 3, unit: ""},
   seg_hd95: {name: "Anatomy HD95", better: -1, digits: 2, unit: "mm"},
+  case_rank: {name: "Rank", better: -1, digits: 1, unit: ""},  // of a case alone: the mean of a method's ranks there
 };
 // Shown, never ranked, and why.
 const SHOWN = new Map([["rtre", "it is the TRE again, over a length"],
@@ -58,6 +62,7 @@ const SHOWN = new Map([["rtre", "it is the TRE again, over a length"],
 // What each measure says, for a legend of the measures a page shows.
 const MEANS = {
   dice: "<b>Dice</b>: how much the organ contours overlap, 1 is perfect.",
+  dice_organs: "<b>Organs Dice</b>: the same on the other organs, outlined by a program on both images.",
   sdice: "<b>Surface Dice</b>: the share of the contours' surfaces within a tolerance of each other (1 mm, or the dataset's own, which its page gives), 1 is perfect.",
   dice_first: "<b>First Dice</b>: the Dice of a lesion's first mask, from its box or its click alone.",
   dice_auc: "<b>Dice AUC</b> and <b>SDice AUC</b>: the area under the Dice or surface Dice curve over the five corrective clicks, 4 is perfect.",
@@ -91,7 +96,9 @@ const MADE = new Set(["automatic", "synthetic"]);
 const APART_TRUTHS = new Set([...MADE, "provider", "unverified"]);
 const isApart = t => APART_TRUTHS.has(TRACKS[t].truth) || !!TRACKS[t].apart;
 const BY_TRUTH = Object.keys(TRACKS).sort((a, b) => isApart(a) - isApart(b));  // those ranked apart last
-const ORDER = [...new Set(BY_TRUTH.flatMap(t => TRACKS[t].datasets))].filter(d => SETS[d]?.cases.length);
+// Whether its cases are on Hugging Face: terms that forbid it leave its scores alone here (licenses.json, `ask`).
+const onHub = d => !(SETS[d].license ?? "").split(" AND ").some(part => D.licenses?.[part]?.use === "ask");
+const ORDER = [...new Set(BY_TRUTH.flatMap(t => TRACKS[t].datasets))].filter(d => SETS[d]?.cases.length && onHub(d));
 const trackOf = dataset => Object.keys(TRACKS).find(t => TRACKS[t].datasets.includes(dataset));
 // A task's leaderboards, those ranked apart last.
 const tracksOf = task => BY_TRUTH.filter(t => taskOf(t) === task);
@@ -118,10 +125,13 @@ const structuresOf = d => typeof SETS[d].truth?.labels === "object" ? Object.val
 // The words a dataset is found by: its name, its anatomy, its images and its structures. A leaderboard of registrations is found by its
 // structures only when no other holds the words (narrowed): they check it, a pelvis's labels can hold a lung.
 // A word typed, as it is looked for: lungs finds lung, nuclei finds nucleus, synthetic finds synthesis.
-const stem = word => word.replace(/^synth.*/, "synth").replace(/(?<=....)(ies|ei|eus|ae)$|(?<=...)s$/, "");
-const wordsOf = (d, deep = true) => { const set = SETS[d]; return `${d} ${set.title} ${set.anatomy.join(" ")} ${set.modalities.join(" ")} ${deep ? structuresOf(d).join(" ") : ""}`.toLowerCase(); };
+// What is typed and what is read are spelled one way, and the word of a doctor finds the plain one: tumour, tumor; cardiac, heart.
+const PLAIN = {tumour: "tumor", cardiac: "heart", hepatic: "liver", renal: "kidney", pulmonary: "lung"};
+const spelled = text => text.toLowerCase().replace(/tumour|\b(cardiac|hepatic|renal|pulmonary)\b/g, word => PLAIN[word]);
+const stem = word => spelled(word).replace(/^synth.*/, "synth").replace(/(?<=....)(ies|ei|eus|ae)$|(?<=...)s$/, "");
+const wordsOf = (d, deep = true) => { const set = SETS[d]; return spelled(`${d} ${set.title} ${set.anatomy.join(" ")} ${set.modalities.join(" ")} ${deep ? structuresOf(d).join(" ") : ""}`); };
 // ... and what it is said to be, looked into when nothing is found by these: a challenge's full name.
-const toldOf = d => `${SETS[d].description} ${SETS[d].credit}`.toLowerCase();
+const toldOf = d => spelled(`${SETS[d].description} ${SETS[d].credit}`);
 // The grades of what a board ranks: its labels and landmarks, not the other label sets it only shows.
 const rankedGrades = d => ["labels", "landmarks", "target"].map(k => SETS[d].truth.quality?.[k]).filter(Boolean);
 // Do its terms let anyone use it, whatever the use (its corpus repository follows).
@@ -185,7 +195,7 @@ function leaderboard(datasets) {
 
 // A method's KonfAI app, which its name is (<repository>:<App>[#<preset>], as konfai-apps takes it): its folder on
 // Hugging Face, and what runs it on one case at the benchmark's settings ("set" and "tta" in its app.json): the package to install,
-// the command for a terminal and the lines for Python. A registration app runs through impact-reg-konfai, which refuses
+// the command for a terminal and the lines for Python. A registration app runs through konfai-reg, which refuses
 // one of 2-D images only.
 function appOf(method) {
   const info = factsOf(method), ref = base(method), [repo, folder] = ref.split(":");
@@ -196,9 +206,9 @@ function appOf(method) {
   const register = pair && String(info.dimensions) !== "2";
   const prompts = info.protocols?.length ? ["points.fcsv"] : [], kind = String(info.dimensions) === "2" ? "png" : "nii.gz", files = !pair ? [`image.${kind}`, ...prompts]
     : [`fixed.${kind}`, `moving.${kind}`, ...(masks ? ["fixed_mask.nii.gz", "moving_mask.nii.gz"] : [])];
-  const run = register ? `impact-reg-konfai register ${method} -f fixed.nii.gz -m moving.nii.gz${masks ? " --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz" : ""}`
+  const run = register ? `konfai-reg register ${method} -f fixed.nii.gz -m moving.nii.gz${masks ? " --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz" : ""}`
     : `konfai-apps infer ${method} ${files.map(f => `-i ${f}`).join(" ")}`;
-  return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`, pip: register ? "impact-reg-konfai" : "konfai-apps",
+  return {ref, url: `https://huggingface.co/${repo}/tree/main/${folder}`, pip: register ? "konfai-reg" : "konfai-apps",
           command: `${run} -o out${gpu ? " --gpu 0" : ""}${info.tta ? ` --tta ${info.tta}` : ""}${set.map(x => ` --set=${x}`).join("")}`,
           python: `from pathlib import Path\nfrom konfai_apps import KonfAIApp\n\nif __name__ == "__main__":  # its workers import this file\n    app = KonfAIApp("${method}", download=False, force_update=False)\n`
             + `    app.infer(\n        [${files.map(f => `[Path("${f}")]`).join(", ")}],\n        output=Path("out"),${gpu ? " gpu=[0]," : ""}${info.tta ? ` tta=${info.tta},` : ""}`
@@ -243,12 +253,12 @@ const methodsMatching = choice => KNOWN.filter(k => Object.entries(METHOD_FACETS
   .every(([f, facet]) => choice[f] === "all" || facet.of(about(k), k).includes(choice[f])));
 
 // A method by its name and how it is run, [name, how]. Its app names it (app.json's display_name, whose words after
-// the last comma say how it is run: "…, KonfAI port"), with its preset's name where it is run through one; a method
-// that is no app the catalog knows keeps the name its rows give it.
+// the last comma say how it is run: "…, KonfAI port"), or the preset it is run through where that one gives a name,
+// with the preset's own after it; a method that is no app the catalog knows keeps the name its rows give it.
 function named(method, dataset) {
   // The reference: the zero field, within one modality the source as given; a segmentation has none, only its ground truth.
   if (method === "identity") return [{synthesis: "Source as given", segmentation: "No method"}[SETS[dataset]?.task] ?? "No registration", ""];
-  const app = METHODS[base(method)]?.title, preset = method.split("#")[1];
+  const app = factsOf(method)?.title, preset = method.split("#")[1];
   if (!app) return [method, ""];
   // its task's name before it ("Segmentation: …"), which the page it stands on says, is left out; before a kind of
   // image alone ("Synthesis: MR"), its repository's name stands for it

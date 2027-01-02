@@ -18,7 +18,7 @@ import referencing.jsonschema
 
 from conftest import SAMPLE, boarded, described, hub, sample_hub
 from fidopt.boards import published, tables
-from fidopt import run, site
+from fidopt import evaluation, run, site
 from fidopt.corpus import slug
 from fidopt.site import SCRIPTS, WEB
 
@@ -73,6 +73,17 @@ def test_an_app_of_any_repository_is_on_the_boards_under_its_own_name(tmp_path, 
     monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: {} if protocol else {(APP, "m"): rows, ("me/Apps:Elsewhere", "m"): rows})
     assert [key for key, _ in tables.board("ProstateMRUS")] == [(APP, "m")]
     assert run.command(APP) == ([run.python(), str(run.RUNNER / "app.py"), "registration"], {"FIDOPT_APP": APP, "FIDOPT_APP_SET": ""})
+
+
+def test_a_method_the_machine_could_not_hold_on_any_case_is_on_its_board(tmp_path, monkeypatch):
+    """Its line says it failed on them all, where a line that failed for another reason says nothing and is left out."""
+    sample_hub(monkeypatch, tmp_path)
+    failed = lambda why: {case: {"case": case, "error": why} for case in ("c1", "c2")}  # noqa: E731
+    rows = {("me/Apps:Reg", "large"): {"c1": {"case": "c1", "error": "out of GPU memory: it needs 40 GiB"}, "c2": {"case": "c2", "error": "out of RAM: it held 60 GiB"}},
+            ("me/Apps:Reg", "broken"): failed("no such file")}
+    monkeypatch.setattr(tables, "load", lambda dataset, cases=None, protocol=None: rows if dataset == "RegOpen" and not protocol else {})
+    board = site.data()["datasets"]["RegOpen"]["board"]
+    assert [(line["machine"], line["failed"], line["of"]) for line in board] == [("large", 2, 2)]
 
 
 def line(method: str, tre: float, rank: float | None = None, places: list | None = None) -> dict:
@@ -130,7 +141,7 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
     # those a method is ranked on, then those that wait for one, small; then the kinds of problem over several datasets
     ranked, waiting = task.split('<div class="gallery challenges waiting">')
     assert all(f'data-dataset="{d}"' in ranked for d in ("SetA", "SetB", "SetC")) and 'data-dataset="SetD"' in waiting
-    assert '<li><a href="#/registration/two">Two</a><p class="answer"><b>pi</b> leads, with the best mean rank over the 2 datasets.</p></li>' in task and "Its 2 datasets ranked together" not in task
+    assert '><a href="#/registration/two">Two</a><p class="answer"><b>pi</b> leads, with the best mean rank over the 2 datasets.</p></li>' in task and "Its 2 datasets ranked together" not in task
     assert "<table" not in task
     assert re.search(r'The official board leaves out \d+ registration datasets?, .*?href="#/registration\?research">The research board</a> ranks (it|them) too', task)
     # a problem's page: its datasets ranked together
@@ -144,16 +155,17 @@ def test_a_challenge_answers_before_its_numbers(drawn_data):
                                                        "<b>alpha</b> comes first, over 2 pairs: too few for the test to tell any two methods apart.", "<table"))
     content["datasets"]["SetA"]["board"].append(line("me/Reg@0a1b:New#one", 8.0))  # run at a revision of its repository: run all the same
     waiting = value(json.dumps(content), 'notRunYet("SetA")')
-    assert ": me/Reg:New." in waiting and "settings" not in waiting  # its other preset still is
+    assert ": me/Reg:New (two)." in waiting  # its other preset still is
     content["datasets"]["SetA"]["cases"] = [f"p{i}" for i in range(6)]  # enough for the test to tell two methods apart
-    assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test does not find it better on the main measure." in value(json.dumps(content), 'answer(SETS.SetA.board, "SetA")')
-    tie = board.index("1–2: a tie. Of two tied methods, the test does not find the one placed higher better on TRE mm")
+    assert "<b>alpha</b> leads; <b>beta</b> is tied with it: the test does not find it better." in value(json.dumps(content), 'answer(SETS.SetA.board, "SetA")')
+    tie = board.index("1–2: the places it could hold, from the first to the last of the methods that a test on their ranks, case by case, does not tell from it.")
     assert board.index("Checked against") < ordered < said < table < tie and "?research" not in board  # one dataset: the same lines on both boards
     assert board.count("<table") == 1 and 'class="sortable"' in board
+    assert "All columns</label>" in board and re.search(r'class="n extra"[^>]*>Folds', board) and re.search(r'data-key="sdlogj" class="n"', board)  # what does not rank waits
     assert re.search(r"No result here yet: me/Reg:New \(2 settings\)\.", board)
     assert board.count("<summary>How it is ranked</summary>") == 1
     assert '<img class="face" src="thumbs/SetA.webp"' in one and f'<div class="titled"><h1>SetA</h1>{unstarred.format("SetA")}' in one  # its star beside its title
-    held = '<span class="pos p{}">{}</span><small class="ci" title="Tied with the methods in these places: of two, the test does not find the higher better on the main measure. It could hold any of them">{}</small>'
+    held = '<span class="pos p{}">{}</span><small class="ci" title="The places it could hold: a test does not tell it from the methods at both ends">{}</small>'
     assert held.format(1, 1, "1–2") in board and held.format(2, 2, "1–2") in board and '<span class="pos p3">3</span></td>' in board
     assert f"TRE mm {lower}" in board and f"SDlogJ {lower}" in board and board.count(">View</a>") == 2 and '<tr class="ref">' in board  # alpha's and the reference's
     # a method's page: its place on each dataset, a tie as the places it could hold
@@ -321,7 +333,37 @@ def test_a_license_that_is_not_open_is_marked_wherever_its_method_is_ranked(draw
     for page in (a, b, together, home):
         assert page.count("CC BY-NC 4.0") >= 1
     assert "CC BY-NC 4.0" in home.split('<ol class="podium">')[1].split("</li>")[0] and "2026-12-01" in method and "Run from 2026-12-01 to 2026-12-01." in a
-    assert '<td class="n best">1</td>' in a and '<td class="n best">1</td>' not in b
+    assert '<td class="n best">1.0</td>' in a and '<td class="n best">1.0</td>' not in b
+
+
+def test_how_a_method_learned_is_under_its_name_and_filters_its_boards(drawn_data):
+    """A board says under each method how it learned, in its app.json's words or as not declared, and offers the choice of
+    one way where it holds several; the zero field learned nothing and is not counted."""
+    content = json.loads(drawn_data)
+    base, app = plain(content, "registration"), next(iter(content["known"]))
+    of, said = content["known"][app]["app"], lambda page: re.findall(r'<small class="learning">([^<]+)</small>', page)
+    content["methods"][of]["learning"] = "training-free"
+    content["datasets"] = {n: {**base, "title": n, "admitted": True, "previews": {}, "board": [line(of, 1.0, 1, [1, 1]), *more]}
+                           for n, more in (("SetA", [line("beta", 2.0, 2, [2, 2])]), ("SetB", [line("beta", 2.0, 2, [2, 2])]), ("Alone", [line("identity", 9.0, None, None)]))}
+    a, together, alone = site.drawn(json.dumps(content), ["dataset/SetA", "registration/together/SetA+SetB", "dataset/Alone"]).values()
+    for page in (a, together):
+        assert said(page) == ["training-free", "not declared"]
+        assert '<select id="learning"><option value="">all</option><option>not declared</option><option>training-free</option></select>' in page
+        assert 'id="learning"' not in site.rooted(page, "../", set())  # a page without script cannot filter
+    assert said(alone) == ["training-free"] and 'id="learning"' not in alone
+
+
+def test_the_ranks_on_each_case_are_one_of_the_measures_case_by_case(drawn_data):
+    content = json.loads(drawn_data)
+    base = plain(content, "registration")
+    ranks = lambda *values: {"rows": {pair: {"tre": 1.0, "case_rank": v} for pair, v in zip(("p0", "p1"), values)}}
+    content["datasets"] = {"SetA": {**base, "title": "SetA", "admitted": True, "previews": {}, "cases": ["p0", "p1"], "board": [
+        {**line("alpha", 2.0, 1, [1, 2]), **ranks(1, 2.5)}, {**line("beta", 3.0, 2, [1, 2]), **ranks(2, 1.5)}]}}
+    page = site.drawn(json.dumps(content), ["dataset/SetA"])["dataset/SetA"]
+    assert '<option value="tre">TRE mm</option><option value="case_rank">Rank</option>' in page
+    table = value(json.dumps(content), 'pairTable("SetA", "case_rank")')
+    assert re.findall(r">([\d.]+)</a></td>", table) == ["1.0", "2.5", "2.0", "1.5"] and "--good" in table and "--bad" in table
+    assert "The mean of a method's ranks on TRE and SDlogJ, on each pair alone: the lower the better." in table
 
 
 def test_a_line_no_better_than_the_zero_field_is_shown_marked_and_not_ranked(drawn_data):
@@ -345,7 +387,7 @@ def test_the_about_page_leaves_the_rules_to_the_documentation(drawn_data):
 def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
     """A search by name stands before the gallery, in sight, and beside it the filters, folded: a row of chips a facet,
     the address keeping both. A card the name leaves out is hidden (to come back as the search changes), and the count and the filter's own
-    link follow. Each card has a Compare box beside its star, and a bar at the
+    link follow. Each card has a box beside its star, and a bar at the
     bottom of the screen says how many are ticked and, from two of them, ranks them together on the together page."""
     text = three_a_task(json.loads(drawn_data))
     pages = site.drawn(text, ["registration", "registration/filter/all+all+all+all/registration1", "registration/filter/intra+all+all+all/registration",
@@ -377,9 +419,9 @@ def test_a_reader_ticks_challenges_to_rank_them_together(drawn_data):
     evil = site.drawn(text, ['registration/filter/all+all+all+all/x"style="position:fixed"onmouseover="alert(1)'])
     evil = next(iter(evil.values()))
     assert 'onmouseover="' not in evil and 'style="position' not in evil and '"style=' not in evil
-    # a Compare box a card, distinct from its star; the bar at the bottom hidden while nothing is ticked
+    # a box a card to rank it with others, distinct from its star; the bar at the bottom hidden while nothing is ticked
     card = every.split('data-dataset="registration0">')[1].split("</article>")[0]
-    assert '<label class="compare" data-script><input type="checkbox" name="compare" aria-label="Compare registration0" value="registration0">Compare</label>' in card and '<button class="star"' in card
+    assert '<label class="compare" data-script><input type="checkbox" name="compare" aria-label="Rank registration0 with others" value="registration0">Rank with others</label>' in card and '<button class="star"' in card
     assert '<aside class="tray" id="tray" aria-label="Challenges ticked" data-script hidden>' in every
     # ticked, the bar says how many and ranks them together from two
     drawn = value(text, '{one, ticked: pages.registration()}',
@@ -412,9 +454,9 @@ def test_a_dataset_s_page_ends_with_its_truth_to_audit(drawn_data):
     assert not [page for page, drawn in pages.items() if "scout" in drawn.lower()]
 
 
-def test_what_scout_found_is_on_the_truth_it_blames_and_on_the_method_it_blames(drawn_data):
-    """A remark on a ground truth is on its dataset's page, once however many results it was seen on, with the way to
-    correct it; one on a result is on its method's page."""
+def test_what_scout_found_is_on_the_contribute_page_alone(drawn_data):
+    """A dataset's page and a method's say nothing of it. The Contribute page counts the places of a ground truth, each
+    once however many results it was seen on, and opens their cards, with the way to correct each."""
     content = json.loads(drawn_data)
     name, entry = next((k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and len(s["cases"]) > 1)
     of, info = next((k, m) for k, m in content["methods"].items() if m.get("task") == "segmentation")
@@ -423,13 +465,16 @@ def test_what_scout_found_is_on_the_truth_it_blames_and_on_the_method_it_blames(
     remark = {"case": case, "method": method, "structure": "liver_tip", "date": "2026-11-24", "truth": True, "severity": "moderate", "confidence": 0.7, "defect": "reference_error", "text": "The top is cut <flat> (m001, v02; 12 mm). It goes on for three slices (l04).",
               "report": "fideus-labs/fidopt-results/resolve/main/scout/m/a method/x.scout/c--liver_tip", "id": "o002", "box": [[0, 0, 0], [10, 10, 10]]}
     entry["scout"] = [remark, {**remark, "box": [[1, 1, 1], [12, 12, 12]], "text": "the same again"}, {**remark, "truth": False, "defect": "under_segmentation", "text": "the result misses a part"}]
-    pages = site.drawn(json.dumps(content), [f"dataset/{name}", f"method/{slug(of)}", "contribute"])
-    truth, result = pages[f"dataset/{name}"].split('<section id="truth">')[1], pages[f"method/{slug(of)}"]
+    pages = site.drawn(json.dumps(content), [f"dataset/{name}", f"dataset/{name}/truth/{slug(case)}", f"method/{slug(of)}", "contribute"])
+    assert [page for page, drawn in pages.items() if "scout" in drawn.lower()] == ["contribute"]
+    assert re.search(rf'data-play="{name}">[^<]*<small>1</small>', pages["contribute"])
+    draw = site.DRAW.split("process.stdout")[0] + "process.stdout.write(vm.runInThisContext('n => JSON.stringify([findings(n, places().map(([, ...line]) => line)), findings(n, [[2, SETS[n].scout[2]]])])')(routes[0]));"
+    done = subprocess.run(["node", "-e", draw, "--", *(str(WEB / n) for n in site.SCRIPTS if n != "app.js")], input=json.dumps({"data": json.dumps(content), "routes": [name]}), capture_output=True, text=True, check=True)
+    truth, result = json.loads(done.stdout)
     assert "<h4>The top is cut &lt;flat&gt; (12 mm)</h4>" in truth and "<p>It goes on for three slices.</p>" in truth and "seen on 2 results" in truth and "liver tip" in truth and "the same again" not in truth and "misses a part" not in truth
     assert truth.count("data-correct") == 1 and "The result misses a part" in result and "data-correct" not in result and "liver tip · a part is missed" in result
-    assert "/datasets/fideus-labs/fidopt-results/resolve/main/scout/m/a%20method/x.scout/c--liver_tip/judge/o002-contours.png" in truth and truth.count("data-report") == 1
+    assert "/datasets/fideus-labs/fidopt-results/resolve/main/scout/m/a%20method/x.scout/c--liver_tip/judge/o002-contours.png" in truth and truth.count("data-report") == 1 and 'data-shot="whole"' in truth
     assert "Is the ground truth wrong here?" in truth and "Is the result wrong here?" in result and truth.count("data-say") == 3
-    assert f'href="#/dataset/{name}/truth"' in pages["contribute"]
 
 
 def test_the_page_never_says_a_shown_measure_is_ranked():
@@ -449,9 +494,12 @@ def test_a_table_kept_and_what_beats_the_leader_name_each_method_as_it_ran(drawn
     run = lambda method, value, version, **more: {**line(method, value), "rank": None, "version": version, **more}
     content["datasets"]["SetA"] = {**plain(content, "registration"), "title": "SetA", "admitted": True, "previews": {}, "board": [
         {**line("alpha", 3.0, 1.0, [1, 1]), "version": "1.0"}, run("beta", 2.0, "2.0"), run("beta", 1.5, "2.1", machine="other"), run("pi", 2.5, "3.0"), run("beta", 1.2, "2.2", coverage=[1, 5])]}
-    csv, best = value(json.dumps(content), '[csvOf(["SetA"]).split("\\n").map(l => l.split(",").slice(1, 3).join(" ")), beyond("SetA")]')
+    csv, best = value(json.dumps(content), '[csvOf(["SetA"]).split("\\n").map(l => l.split(",").slice(2, 4).join(" ")), beyond("SetA")]')
     assert csv[1:5] == ["alpha 1.0", "beta 2.0", "beta 2.1", "pi 3.0"]
     assert best.count("beta") == 1 and "1.5" in best and "pi" in best
+    content["datasets"]["SetA"]["cases"], content["datasets"]["SetA"]["board"][0]["rows"] = ["p0", "p1"], {"p0": {"tre": 2.5, "sdlogj": 0.1, "case_rank": 1.5, "date": "2026-12-16"}, "p1": {"error": "out of memory", "date": "2026-12-18"}}
+    assert [row.split(",")[6:] for row in value(json.dumps(content), 'csvOf(["SetA"], true)').splitlines()] == [
+        ["date", "case", "TRE mm", "SDlogJ", "Rank", "error"], ["2026-12-16", "p0", "2.5", "0.1", "1.5", ""], ["2026-12-18", "p1", "", "", "", "out of memory"]]
 
 
 def test_a_round_of_practice_is_scored_and_only_an_accepted_correction_earns_points():
@@ -472,12 +520,16 @@ def test_a_model_s_click_changes_only_the_part_pointed_at():
     """patch (retouch.js): what a model's answer adds to a structure, or takes from it, where the reader clicked."""
     source = (site.WEB / "retouch.js").read_text()
     patch = source[source.index("function patch("):source.index("// What is drawn, as the corrected file of")]
-    said = """const row = s => Uint8Array.from(s, c => +c), on = (drawn, said, x, adds) => { const d = row(drawn), n = patch(d, [10, 1, 1], row(said), [x, 0, 0], 1, adds); return d.join("") + " " + n; };
+    said = """const row = s => Uint8Array.from(s, c => +c), on = (drawn, said, x, adds) => { const d = row(drawn), n = patch(d, [10, 1, 1], row(said), [x, 0, 0], 1, adds, [1, 1, 1]); return d.join("") + " " + n; };
       const cube = new Uint8Array(27);
+      // a structure of 60 x 60 with a square of 9 too many on its side; the model leaves out the square and the structure's whole edge
+      const w = 80, inside = (i, x, y, side) => i % w >= x && i % w < x + side && Math.floor(i / w) >= y && Math.floor(i / w) < y + side, all = f => Uint8Array.from({length: w * w}, (_, i) => +f(i));
+      const drawn = all(i => inside(i, 5, 5, 60) || inside(i, 65, 30, 9)), model = all(i => inside(i, 6, 6, 58)), square = d => d.reduce((n, v, i) => n + (v && inside(i, 65, 30, 9)), 0);
+      const taken = [[69, 34], [66, 31]].map(at => { const d = drawn.slice(), n = patch(d, [w, w, 1], model, [...at, 0], 1, false, [1, 1, 5]); return [square(d), n - 81 + square(d)]; });
       console.log(JSON.stringify([on("0011002200", "0011110110", 4, true), on("1111000011", "1100000000", 3, false), on("0000000000", "0011100000", 8, true),
-                                  on("0022200000", "0011110000", 3, true), patch(cube, [3, 3, 3], new Uint8Array(27).fill(1), [1, 1, 1], 7, true)]))"""
+                                  on("0022200000", "0011110000", 3, true), patch(cube, [3, 3, 3], new Uint8Array(27).fill(1), [1, 1, 1], 7, true), taken]))"""
     ran = subprocess.run(["node", "-e", patch + said], capture_output=True, text=True, check=True)
-    assert json.loads(ran.stdout) == ["0011112200 2", "1100000011 2", "0000000000 0", "0011110000 4", 27]
+    assert json.loads(ran.stdout) == ["0011112200 2", "1100000011 2", "0000000000 0", "0011110000 4", 27, [[0, 29], [0, 29]]]  # 29 of the 236 voxels of its edge
 
 
 def test_a_truth_s_versions_are_shown_and_the_one_ranked_is_said(drawn_data):
@@ -550,6 +602,32 @@ const bytes = async commit => ({...commit, files: await Promise.all(commit.files
 """
 
 
+@pytest.mark.parametrize("left", [{}, {"y": ["b"]}])
+def test_a_result_scored_in_the_page_has_the_rows_of_fidopt_score(left):
+    """own.js's ownRows is the twin of rows_segmentation and on_own: a structure missed on a case counts 0 and has no
+    distance, one written where the truth has none counts 0 (unless the case does not annotate it), one no result holds is left out."""
+    labels = {"1": "a", "2": "b", "3": "c"}
+    case = {"Result:Truth:Dice:1": [0.8, 0.0], "Result:Truth:Dice:2": [0.6, None], "Result:Truth:Dice:3": [0.0, 0.0],
+            "Result:Truth:HD95:1": [2.0, 99.0], "Result:Truth:HD95:2": [4.0, None], "Result:Truth:HD95:3": [99.0, 99.0],
+            "Result:Truth:SurfaceDice:1": [0.5, 0.0], "Result:Truth:SurfaceDice#2:2": [0.7, None], "Result:Truth:SurfaceDice:3": [0.0, 0.0],
+            "Result:Truth:MissingLabels": [0, 1], "Result:Truth:MissingLabels#2": [0, 0], "Result:Truth:MissingLabels#3": [1, 1],
+            "Truth:Result:MissingLabels": [0, 0], "Truth:Result:MissingLabels#2": [0, 1], "Truth:Result:MissingLabels#3": [0, 0]}
+    report = {"case": {key: dict(zip(("P000", "P001"), values)) for key, values in case.items()}}
+    script = (WEB / "own.js").read_text() + f"\nconsole.log(JSON.stringify(ownRows({json.dumps({'truth': {'labels': labels, 'not_annotated': left}})}, {json.dumps(report)}, ['x', 'y'])))"
+    rows = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    present, written = {"P000": [1, 2, 3], "P001": [1, 3]}, {"P000": [1, 2], "P001": [2]}
+    with pytest.MonkeyPatch.context() as patched:
+        patched.setattr(evaluation, "descriptor", lambda _: {"truth": {"labels": labels}})
+        scored = evaluation.rows_segmentation("Set", report, {c: {"present": present[c], "written": written[c]} for c in present})
+    own = {n for row in scored.values() for n in row["per_structure"] if n not in row["missing"]}
+    assert own == {"a", "b"}
+    assert list(rows) == ["x", "y"]
+    for page, row in zip(rows.values(), (tables.on_own(tables.annotated({**row, "case": case}, {"truth": {"not_annotated": left}}), own) for case, row in zip("xy", scored.values()))):
+        structures = {labels[i]: [v["dice"], v["hd95"], v["sdice"]] for i, v in page.pop("structures").items()}
+        assert structures == {name: values for name, values in row["per_structure"].items() if name in own and name not in row["spurious"]}
+        assert page == {k: row[k] if row[k] is None else pytest.approx(row[k]) for k in ("dice", "sdice", "hd95")}
+
+
 def correction_pr(num: int, status: str, by: str, dataset: str, case: str, note: str) -> tuple[dict, list]:
     """A pull request as Hugging Face lists it, and its files: a correction.json under corrections/."""
     folder = f"corrections/{dataset}/{case}/20261120T100000-{by}"
@@ -615,7 +693,7 @@ def test_a_correction_is_a_pull_request_on_the_corpus_and_the_corpus_lists_them(
     assert all("hf_oauth_reader" not in token for address, token in seen["asked"] if not address.startswith("https://huggingface.co/"))
     assert seen["unread"].startswith('<p class="small">The corrections cannot be read just now')
     assert seen["partial"] == {"datasets": ["Set", "Set", "Other"], "unread": ["fideus-labs/fidopt-restrictive"]}
-    # without the app's client id: where to upload, and what
+    # without the sign-in: where to upload, and what
     hand = seen["hand"]
     assert re.search(r'href="https://huggingface.co/datasets/fideus-labs/fidopt/upload/main/corrections/Set/c2/\d{14}-reader"', hand)
     said = json.loads(unquote(re.search(r'download="correction.json" href="data:application/json,([^"]+)"', hand)[1]))
@@ -676,8 +754,8 @@ def test_the_viewer_keeps_the_last_images_read():
 
 
 def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_client_id(drawn_data):
-    """Without the OAuth app's client id the case's form shows how to open the pull request on Hugging Face; with one,
-    it asks for the sign-in first. Each says where the
+    """Without a client the case's form shows how to open the pull request on Hugging Face; with one, it asks for the
+    sign-in first, at the site's own address alone: Hugging Face sends a reader back nowhere else. Each says where the
     correction goes and that the maintainers review it there. Nothing keeps a correction on the site's host any more."""
     content = json.loads(drawn_data)
     dataset, info = next((k, s) for k, s in content["datasets"].items() if s["task"] == "segmentation" and s["cases"])
@@ -686,9 +764,14 @@ def test_a_correction_is_sent_signed_in_with_hugging_face_or_by_hand_without_a_c
     case, page = (alone[r] for r in routes)
     goes = 'It goes to <a href="https://huggingface.co/datasets/fideus-labs/fidopt" rel="noopener">fideus-labs/fidopt</a> on Hugging Face, as a pull request under your account.'
     assert goes in case and "The maintainers review it there; no score changes before they accept it." in case
-    assert 'id="correction-send">Show how to open it on Hugging Face</button>' in case and 'id="hf-sign-in"' not in case
+    assert 'id="correction-send">See how to propose it</button>' in case and 'id="hf-sign-in"' not in case
     assert 'id="corrections" data-dataset="' + dataset + '"' in page and "Pull requests on the corpus on Hugging Face: open, accepted, or not accepted." in page
-    assert 'id="hf-sign-in">Sign in with Hugging Face</button>' in signing[routes[0]] and goes in signing[routes[0]] and "Show how to open it" not in signing[routes[0]]
+    assert 'id="hf-sign-in">Sign in with Hugging Face</button>' in signing[routes[0]] and goes in signing[routes[0]] and "See how to propose it" not in signing[routes[0]]
+    client, kept = f"{site.SITE}oauth-client.json", []
+    for origin in (site.SITE.rstrip("/"), f"{site.SITE.rstrip('/')}.example.org", "http://localhost:8000"):
+        with unittest.mock.patch.object(site, "DRAW", f"globalThis.location = {{origin: '{origin}', hash: '', search: ''}}; {site.DRAW}"):
+            kept.append(value(json.dumps({"datasets": {}, "tracks": {}, "methods": {}, "known": {}, "hf_client": client}), "D.hf_client"))
+    assert kept == [client, "", ""]
 
 
 def test_a_line_s_structures_are_its_method_s_own_and_its_kept_images_are_listed(monkeypatch):
@@ -785,10 +868,13 @@ def test_a_method_shows_the_picture_its_app_carries(monkeypatch, tmp_path, capsy
     assert cards.split("</head>")[0].count(preload) == 1 and 'as="image"' not in (out / "about/index.html").read_text()  # the list's first picture, early on a wide screen
     page = (out / "method/me--Apps--Reg/index.html").read_text()  # the result, and the same in gray past the line: this app carries one picture
     assert page.count('<img src="../../thumbs/me/Apps/Reg.webp"') == 2 and 'class="scene' not in (out / "method/me--Apps--Seg/index.html").read_text()
-    # a registration app through impact-reg-konfai, the others through konfai-apps; an option with its value
-    assert "pip install impact-reg-konfai\nimpact-reg-konfai register me/Apps:Reg <span>-f fixed.nii.gz</span> <span>-m moving.nii.gz</span> <span>-o out</span>" in page
+    # a registration app through konfai-reg, the others through konfai-apps; an option with its value
+    assert "pip install konfai-reg\nkonfai-reg register me/Apps:Reg <span>-f fixed.nii.gz</span> <span>-m moving.nii.gz</span> <span>-o out</span>" in page
     assert "pip install konfai-apps\nkonfai-apps infer me/Apps:Seg <span>-i image.nii.gz</span>" in (out / "method/me--Apps--Seg/index.html").read_text()
-    assert '<details name="way" open><summary>Terminal</summary>' in page and "data-script" not in page and "Run it in this page" not in page  # the choices are the app's: a plain page gives the command
+    # a plain page has no script: it gives the commands, and links to the app at work where KonfAI Edge runs the method
+    assert '<details name="way" open><summary>Browser</summary>' in page and page.count('href="../../#/method/me--Apps--Reg/run"') == 1 and "data-script" not in page
+    seg = (out / "method/me--Apps--Seg/index.html").read_text()
+    assert '<details name="way" open><summary>Terminal</summary>' in seg and "Run it in your browser" not in seg
     cards = json.loads(next(out.glob("data.*.json")).read_text())["known"]
     (tmp_path / "held" / "Reg" / "preview_input.webp").write_bytes(b"WEBP")  # what the result was made from, beside it
     assert site.previews(cards, out) == {"me/Apps:Reg": True}  # a build run again writes over the former one's
@@ -875,11 +961,7 @@ def test_a_font_has_its_stand_in():
     assert not re.search(r"\d(ch|ex)\b", css), "a width that changes when the font comes"
     phone = "".join(re.findall(r"^@media \(max-width: 600px\) \{\n(.*?)^\}", css, re.S | re.M))
     # the sort of the methods takes 357 px, and a phone 390 px wide leaves it 358: a chip would go to a line of its own and back
-    assert re.search(r"^  \.sortby \{[^}]*white-space: nowrap; overflow-x: auto;", phone, re.M)
-    # a row that scrolls clips what is outside its padding: the focused chip's outline has to fit in it
-    outline = re.search(r"^:focus-visible \{ outline: (\d+)px [^;]*; outline-offset: (\d+)px;", css, re.M)
-    padding = re.search(r"^  \.sortby \{[^}]*padding: (\d+)px ", phone, re.M)
-    assert int(padding[1]) >= int(outline[1]) + int(outline[2])
+    assert re.search(r"^  \.sortby > span:last-child \{ display: block;", phone, re.M)
 
 
 def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
@@ -910,7 +992,8 @@ def test_the_libraries_are_the_sites_own(monkeypatch, tmp_path):
 
 def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     sample_hub(monkeypatch, tmp_path)
-    hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "javascript:alert(1)", "version": "1", "paper": "Someone (doi:10.1002/(SICI)1097<1::A&B>3;2-2), arXiv:2612.48856v1, 10.5555/a, https://doi.org/10.5555/b%23c, arXiv:hep-th/9901001v3.", "license": "MIT", "original": {"memory": "3 GB, <b>10 GB</b> with theirs.", "result": "The same labels."},
+    hub(monkeypatch, tmp_path, methods={"me/Apps:Two": {"title": "Two", "device": "cpu", "summary": "", "source": "javascript:alert(1)", "version": "1", "paper": "Someone (doi:10.1002/(SICI)1097<1::A&B>3;2-2), arXiv:2612.48856v1, 10.5555/a, https://doi.org/10.5555/b%23c, arXiv:hep-th/9901001v3.", "license": "MIT", "original": {"result": "The same labels."}, "cost": {"machine": "A <GPU>", "case": "A chest CT", "runs": {
+                                                            "authors": {"device": "gpu", "seconds": 30, "seconds_next": 12, "ram_gb": 4, "vram_gb": 2}, "konfai": {"device": "gpu", "seconds": 10, "seconds_next": 4, "ram_gb": 6, "vram_gb": 2}}},
                                                         "trained_on": [], "presets": {"a": {}, "b": {"trained_on": ["Seg"]}},
                                                         "related": [{"title": "Before <two>", "url": "https://doi.org/1", "note": "the network it starts from"}, {"title": "Odd", "url": "javascript:alert(1)"}]}})
     pages = site.drawn(json.dumps(site.data()), ["method/me--Apps--Reg", "method/me--Apps--Seg", "method/me--Apps--Two"])
@@ -922,7 +1005,9 @@ def test_a_method_s_page_says_what_its_weights_saw(monkeypatch, tmp_path):
     assert "Related publications" not in pages["method/me--Apps--Reg"]
     assert 'href="https://doi.org/10.1002/(SICI)1097%3C1%3A%3AA%26B%3E3%3B2-2" rel="noopener">doi:10.1002/(SICI)1097&lt;1::A&amp;B&gt;3;2-2</a>), <a href="https://arxiv.org/abs/2612.48856v1"' in two
     assert '<a href="https://doi.org/10.5555/a" rel="noopener">10.5555/a</a>, <a href="https://doi.org/10.5555/b%23c" rel="noopener">https://doi.org/10.5555/b%23c</a>, <a href="https://arxiv.org/abs/hep-th/9901001v3" rel="noopener">arXiv:hep-th/9901001v3</a>.' in two
-    assert "<dd>The same labels.<br>3 GB, &lt;b&gt;10 GB&lt;/b&gt; with theirs.</dd>" in two and "authors' own tool" not in pages["method/me--Apps--Reg"].replace("&#39;", "'")
+    assert "The same labels" not in two and "Beside its authors" not in pages["method/me--Apps--Reg"]  # a port's trace stays with its files
+    beside = re.sub(r"<[^>]+>", " ", two[two.index("Beside its authors"):]).split("On each dataset")[0]
+    assert "A &lt;GPU&gt;" in beside and re.search(r"KonfAI\s+graphics card\s+10.0\s+3.0× faster\s+4.0\s+3.0× faster\s+6.0\s+1.5× more\s+2.0\s+the same", beside), beside
     assert "no test case of the corpus" in two and "b: saw" in two and "a: " not in two and "not declared" not in two
 
 
@@ -938,7 +1023,7 @@ def test_a_page_says_what_its_app_needs_and_which_starts_were_redone(monkeypatch
     monkeypatch.setattr(tables, "dataset_file", lambda name, file: checked if (name, file) == ("RegOpen", "alignment/checked.json") else read(name, file))
     pages = site.drawn(json.dumps(site.data()), ["method/me--Apps--Reg", "dataset/RegOpen"])
     assert ('Needs <b>make</b><br>&plusmn;1 <a href="HTTPS://a.b/?c&amp;d" rel="noopener">it\nis</a> &lt;a href=\'javascript:x\'&gt;no&lt;/a&gt; '
-            "&lt;img src=x onerror=y&gt; &lt;b onclick=z&gt;</div>") in pages["method/me--Apps--Reg"]
+            "&lt;img src=x onerror=y&gt; &lt;b onclick=z&gt;</p>") in pages["method/me--Apps--Reg"]
     assert "; 1 of 2 redone from the ground truth" in pages["dataset/RegOpen"]
 
 
@@ -952,7 +1037,7 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
         "me/Apps:Lungs": {**facts, "title": "Lung mask, KonfAI port", "summary": "The lungs.", "masks": "required",
                           "presets": {"fast": {"description": "A coarser grid.", "set": ["grid=4"], "tuned": True, "license": "CC-BY-NC-4.0"}}},
         "me/Apps:Prompted": {**facts, "title": "Prompted", "summary": "A structure by its name.", "presets_only": True,
-                             "presets": {"eye": {"description": "The eye.", "set": ["structure=eye"]}}},
+                             "presets": {"eye": {"display_name": "Eye finder", "description": "The eye.", "set": ["structure=eye"]}}},
         "me/Apps:Flat": {**facts, "title": "Flat", "summary": "Pairs of photographs.", "dimensions": [2]}})
     content = site.data()
     assert content["known"]["me--Apps--Lungs"] == {"app": "me/Apps:Lungs", "runs": ["me/Apps:Lungs", "me/Apps:Lungs#fast"]}
@@ -965,13 +1050,13 @@ def test_a_card_is_a_konfai_app_named_by_its_app_json_with_its_presets(monkeypat
     assert '<h3><a href="#/method/me--Apps--Lungs">Lung mask</a></h3>' not in cards and '">Lung mask</a> <small>KonfAI port</small></h3>' in cards
     lungs, prompted = pages["method/me--Apps--Lungs"], pages["method/me--Apps--Prompted"]  # a card's choices: the app as it is, and its presets
     assert "<h1>Lung mask</h1>" in lungs and '<option value="me/Apps:Lungs#fast">fast</option>' in lungs and ">Default</option>" in lungs
-    assert 'aria-label="Preset"' not in prompted and "impact-reg-konfai register me/Apps:Prompted#eye" in prompted  # its one preset, no choice
+    assert 'aria-label="Preset"' not in prompted and "konfai-reg register me/Apps:Prompted#eye" in prompted  # its one preset, no choice
     assert pages["method/me--Apps--Nope"] == pages["missing"]
-    assert value(json.dumps(content), '[appOf("me/Apps:Lungs#fast").command, title("me/Apps:Lungs#fast"), known("me/Apps@abc:Lungs#fast")]') == [
-        "impact-reg-konfai register me/Apps:Lungs#fast -f fixed.nii.gz -m moving.nii.gz --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz -o out --gpu 0",
-        "Lung mask · fast", "me--Apps--Lungs"]
-    windows = value(json.dumps(content), '["", "#fast"].map(preset => runBox("me--Apps--Lungs", "me/Apps:Lungs" + preset, true))')
-    assert ["CC BY-NC" in window for window in windows] == [False, True]  # the license of the preset it shows
+    assert value(json.dumps(content), '[appOf("me/Apps:Lungs#fast").command, title("me/Apps:Lungs#fast"), title("me/Apps:Prompted#eye"), known("me/Apps@abc:Lungs#fast")]') == [
+        "konfai-reg register me/Apps:Lungs#fast -f fixed.nii.gz -m moving.nii.gz --fixed-mask fixed_mask.nii.gz --moving-mask moving_mask.nii.gz -o out --gpu 0",
+        "Lung mask · fast", "Eye finder · eye", "me--Apps--Lungs"]  # a preset may name its app its own way
+    boxes = value(json.dumps(content), '["", "#fast"].map(preset => runBox("me--Apps--Lungs", "me/Apps:Lungs" + preset))')
+    assert ["CC BY-NC" in box for box in boxes] == [False, True]  # the license of the preset it shows
     assert value(json.dumps(content), '[appOf("me/Apps:Flat").pip, appOf("me/Apps:Flat").command]') == [  # register refuses an app of 2D images only
         "konfai-apps", "konfai-apps infer me/Apps:Flat -i fixed.png -i moving.png -o out --gpu 0"]
     content["methods"]["me/Apps:Flat"]["set"] = ["a=1", "Window.modality={modality}", "fixed={fixed_modality}"]  # a pair's is the app's own default
@@ -1121,9 +1206,6 @@ def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(sample_
     assert "'self'" in connect and not any("cloudflare" in host for host in connect)  # it reports to the site's own address
     for headers in (out / "_headers", site.WEB.parents[1] / "docs/_headers"):  # a report's Referer: Cloudflare asks for one, and it holds no search and no sign-in's code
         assert re.findall(r"^  Referrer-Policy: (.*)$", headers.read_text(), re.M) == ["strict-origin"], headers
-    for page in ("index.html", "about/index.html"):  # the app's footer, and the plain pages'
-        footer = (out / page).read_text().split('<footer class="end">')[1]
-        assert '<a href="https://fideus.io/terms" rel="noopener">Terms of Use</a>' in footer, page
     llms = (out / "llms.txt").read_text()
     assert "\n## When to use\n" in llms and "\n## How to use\n" in llms and "Accept: text/markdown" in llms
     assert (out / "index.md").read_text().startswith("# fidopt\n") and (out / "404.md").read_text().startswith("# Nothing here")
@@ -1136,7 +1218,7 @@ def test_an_agent_finds_what_the_site_is_who_keeps_it_and_when_to_use_it(sample_
 # LOST those that never do. The page has loaded at the step LOADED (before the app with READY), the browser has nothing
 # else to do at IDLE, and a new site has taken the place of this one's files at DEPLOYED. An address DATASET|CASE|METHOD is a click on the link that opens the viewer on it, over the
 # page; SHUT closes it. `address` is the one in the bar, which the viewer changes without the router. No image is on Hugging Face, but the case's own with CASE: `images` is those the viewer asked for,
-# `words` those under the view of one structure, chosen, `uploads` how many times NiiVue was given its voxels again.
+# `words` those under the view of one structure, chosen.
 # A frame is painted after what was asked to run before it, its promises too, and before any later task: `under` is the page
 # last painted when each file was parsed.
 START = r"""
@@ -1146,7 +1228,7 @@ const element = () => ({innerHTML: "", dataset: {}, style: {}, options: [], clas
                         querySelector: () => ({firstChild: {textContent: "A page"}})});
 const parts = {page: Object.assign(element(), {innerHTML: fs.readFileSync(home, "utf8"), prepend(note) { this.innerHTML = note.textContent + this.innerHTML; }})}, heard = {}, asked = [], parsed = [], kinds = new Map(), images = [], idle = [], seen = [], under = {}, priority = {};
 const {SLOW = "", LOST = "", READY = ""} = process.env, root = element();
-let deployed = false, onScreen = null, uploads = 0, tops = 0, routing = addresses[0].length > 2, box = null, come;
+let deployed = false, onScreen = null, tops = 0, routing = addresses[0].length > 2, box = null, come;
 const later = new Promise(done => come = done);
 root.classList.remove = name => { if (name === "routing") routing = false; };
 const parse = JSON.parse;
@@ -1177,12 +1259,13 @@ Object.assign(globalThis, {window: globalThis, FIDOPT_DATA: fs.readFileSync(data
              addEventListener: (type, hears) => (heard[`page ${type}`] ??= []).push(hears), createElement: element}});
 vm.runInThisContext(fs.readFileSync(app, "utf8"), {filename: app});
 globalThis.readStore = async (from, path) => { images.push(path); return process.env.CASE && path.endsWith("/image.ome.zarr") ? {level: 0} : null; };
-const real = vm.runInThisContext("({structure, look})");
+const real = vm.runInThisContext("({viewWords, look})");
 globalThis.nifti = () => new Blob([]);
 globalThis.draw = async () => {  // a label map of one voxel, its only structure chosen
-  Object.assign(real.look, {labels: [{values: [1], img: [0]}], words: ["the ground truth"], uncounted: new Set(), nv: {volumes: [], updateGLVolume() { uploads++; }, colormap: () => []}});
+  real.look.panes = [{maps: [{side: "fixed", data: [1]}]}];
+  wired["look-truth"].checked = true;
   Object.assign(wired["look-structure"], {value: "1", options: [{value: "1", text: "1 liver"}], selectedOptions: [{text: "1 liver"}]});
-  real.structure();
+  real.viewWords();
 };
 (async () => {
   for (const [i, address] of addresses.entries()) {
@@ -1200,7 +1283,7 @@ globalThis.draw = async () => {  // a label map of one voxel, its only structure
     for (let turn = 0; turn < 10; turn++) await new Promise(done => setTimeout(done, 2));  // ten turns, not 20 ms: a busy computer may skip them all
     seen.push({page: parts.page.innerHTML, address: location.hash, tops, asked: [...asked], priority: {...priority}, parsed: [...parsed], under: {...under}, routing, challenge: box?.innerHTML ?? null,
                viewer: {open: !!parts.look.open, scores: parts["look-row"]?.innerHTML ?? "", note: parts["look-note"]?.hidden ? "" : parts["look-note"]?.textContent ?? "",
-                                                         words: parts["look-mode"]?.innerHTML ?? "", images: [...images], uploads}});
+                                                         words: parts["look-key"]?.innerHTML ?? "", images: [...images]}});
   }
   process.stdout.write(JSON.stringify({seen, home: vm.runInThisContext("RESEARCH = false; pages.home()")}), () => process.exit());
 })();
@@ -1423,11 +1506,10 @@ def test_the_viewer_opened_before_the_rows_are_here(opened):
     assert after["viewer"]["open"] and "<b>0.125</b>" in after["viewer"]["scores"]
     assert after["viewer"]["images"] == waiting["viewer"]["images"]  # read once
 
-    # the case is on screen before the scores: the words under it speak of them once they come, and its voxels, which they do
-    # not change, are not gone through nor sent to the graphics card again
+    # the case is on screen before the scores: the words under it speak of them once they come
     _, waiting, after = visited(opened, "#/datasets", "Seg|c1|identity", "LATER", SLOW="rows", CASE="1")["seen"]
-    assert "liver" in waiting["viewer"]["words"] and "scores" not in waiting["viewer"]["words"] and waiting["viewer"]["uploads"] == 1
-    assert "The scores are the means" in after["viewer"]["words"] and "<b>0.125</b>" in after["viewer"]["scores"] and after["viewer"]["uploads"] == 1
+    assert "liver" in waiting["viewer"]["words"] and "scores" not in waiting["viewer"]["words"]
+    assert "The scores are the means" in after["viewer"]["words"] and "<b>0.125</b>" in after["viewer"]["scores"]
     *_, shut, after = visited(opened, "#/datasets", "Seg|c1|identity", "SHUT", "LATER", SLOW="rows", CASE="1")["seen"]
     assert not after["viewer"]["open"] and after["viewer"] == shut["viewer"]  # closed: nothing is written
 
@@ -1571,6 +1653,10 @@ def test_the_api_is_every_file_its_openapi_description_says_and_nothing_else(sam
     assert method["datasets_ranked"] == len({r["dataset"] for r in results if r["rank"] is not None})
     catalog = json.loads((out / "api/catalog.json").read_text())["linkset"][0]  # served at /.well-known/api-catalog
     assert catalog["service-desc"] == [{"href": f"{site.SITE}openapi.json", "type": "application/openapi+json"}] and catalog["service-doc"]
+    # what Hugging Face reads when a reader signs in: its own address as the client's id, and 5 KB at most
+    client = json.loads((out / "oauth-client.json").read_text())
+    assert client["client_id"] == f"{site.SITE}oauth-client.json" == content["hf_client"] and client["redirect_uris"] == [site.SITE]
+    assert client["token_endpoint_auth_method"] == "none" and (out / "oauth-client.json").stat().st_size < 5120
     headers = (out / "_headers").read_text()
     # every file of the API, the catalog's own address (api/catalog.json) included, read from any origin
     assert "/api/*\n  Access-Control-Allow-Origin: *" in headers and 'rel="api-catalog"' in headers

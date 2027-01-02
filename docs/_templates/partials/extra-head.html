@@ -1,2 +1,9 @@
 {%- if sourcename %}<link rel="alternate" type="text/markdown" href="{{ pathto(pagename + '.md', 1) }}">{% endif %}
 <link rel="alternate" type="text/plain" href="{{ pathto('llms.txt', 1) }}" title="llms.txt">
+{#- The theme slides its side menus out of a narrow page and leaves them to the keyboard: closed, they are out of its
+    reach too, and Escape closes them. -#}
+<style>
+  @media (max-width: 767px) { #lside:not([aria-hidden=false]) { visibility: hidden; } }
+  @media (max-width: 1279px) { #rside:not([aria-hidden=false]) { visibility: hidden; } }
+</style>
+<script>addEventListener("keydown", event => { if (event.key === "Escape" && document.body.dataset.expanded) document.body.click(); });</script>

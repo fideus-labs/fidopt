@@ -1,5 +1,27 @@
 # Correct a reference
 
+## TLDR
+
+```bash
+cd /path/to/the/correction/folder
+# the Hugging Face CLI, and your account for the pull request
+curl -LsSf https://hf.co/cli/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
+hf auth login
+# fidopt's skills, for your agent (needs Node.js)
+npx skills add -y fideus-labs/fidopt
+```
+
+Then start your agent there (Claude Code, Codex) and ask:
+
+```text
+Use the correct-reference skill to propose <file> as a
+correction of <dataset>, case <case>: <what is wrong>. Show me
+the correction before you open the pull request.
+```
+
+## When a reference is wrong
+
 A low score has two possible causes: the method's result is wrong, or the reference it is checked against (the ground
 truth) is. If you find a wrong reference, send a corrected one, or only say what is wrong.
 
@@ -31,9 +53,9 @@ what you drew is kept in this browser until then.
 | Grow | takes the pixels alike around the pointer: scroll to take more or fewer, click to keep them |
 | Model adds, model removes | click on a part that is missing, or that is too much: a model draws it. Only the part you point at changes |
 
-The models run on your machine's GPU, and the first click downloads the one you use: nnInteractive for any structure,
-IMPACT-Seg-Lesion for lesions, both for non-commercial use, and SAM-Med3D, under an open license, which only adds. A 2D
-image has no model.
+The models run on your machine's GPU, and the first click downloads the one you use. nnInteractive draws any structure,
+IMPACT-Seg-Lesion lesions; SAM 2.1 and SAM-Med3D are there too. Some are for non-commercial use: the page of each
+method gives its license. A 2D image has no model.
 
 For a synthesis, you mark where the synthetic image must not be compared with the real one. Landmarks are not drawn
 here: send their files.
@@ -58,20 +80,19 @@ datasets a correction counts for.
 
 ## Where to look
 
-Some datasets show places where the reference may be wrong. KonfAI Scout, a vision model, found them as it read the
-methods' results, and it can be mistaken. Each has a picture: the reference in orange, the result in cyan, the place in
-yellow.
+The [Contribute](https://fidopt.io/#/contribute) page lists places where the reference may be wrong. KonfAI Scout, a
+vision model, found them as it read the methods' results, and it can be mistaken. Each has a picture: the reference in
+orange, the result in cyan, the place in yellow. *Whole slice* shows where it is in the body.
 
 - *Repair* opens the case there, to be drawn on. *Look* only shows it.
 - *Report* shows what KonfAI Scout concluded on that result.
 - Under each remark, say whether it is right: *Yes*, *No*, or that the result is wrong rather than the reference. Your
   answers stay in your browser until you send them, and KonfAI Scout is improved from them.
 
-The [Contribute](https://fidopt.io/#/contribute) page asks about one remark at a time, which suits a phone. There you
-can also practice, on label maps the page damages, and take a place nobody has corrected: it earns 10 to 50 points once
-the maintainers merge your correction.
+*Judge its remarks* asks about one at a time, which suits a phone. You can also practice, on label maps the page
+damages, and take a place nobody has corrected: it earns 10 to 50 points once the maintainers merge your correction.
 
-## From Python, or with an agent
+## From Python
 
 For an image too large for a browser, or many cases. The files of a case are OME-Zarr stores: write them as `.nii.gz`,
 correct them, then send them.
@@ -94,21 +115,7 @@ sitk.WriteImage(store.read(case.truth_labels), "labels.nii.gz")
 ```
 
 The [`correct-reference` skill](https://github.com/fideus-labs/fidopt/blob/main/skills/correct-reference/SKILL.md) has
-the script that opens the pull request. With a coding agent (Claude Code, Codex) and Node.js, in the folder of the
-corrected file:
-
-```bash
-npx skills add -y fideus-labs/fidopt
-hf auth login
-```
-
-Then ask it:
-
-```text
-Use the correct-reference skill to propose <file> as a
-correction of <dataset>, case <case>: <what is wrong>. Show me
-the correction before you open the pull request.
-```
+the script that opens the pull request. [The TLDR](#tldr) has an agent do it.
 
 ### What the pull request holds
 

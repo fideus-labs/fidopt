@@ -23,7 +23,7 @@ async function route(event) {
   // Back, or another address, while one is looked at: closed before the wait for the rows, during which its own close would put the former address back
   if (!looked && pick("look").open) { look.origin = location.hash; pick("look").close(); }
   if (due) {
-    const listing = of => ["", "filter"].includes(of?.split("/")[1]), same = drawn?.startsWith(`${page}/`) && listing(drawn) && listing(key) && pick("filters"), sought = same && pick("find")?.value, held = same && document.activeElement?.closest("#page a")?.firstChild?.textContent;  // a filter or an order chosen: what was typed stays, and the place in the page
+    const listing = of => pick("find") || ["", "filter"].includes(of?.split("/")[1]), same = drawn?.startsWith(`${page}/`) && listing(drawn) && listing(key) && pick("filters"), sought = same && (history.state?.find ?? pick("find")?.value), held = same && document.activeElement?.closest("#page a")?.firstChild?.textContent;  // a filter or an order chosen: what was typed stays, and the place in the page
     if (page === "dataset") boardsRead(name);
     const asked = location.hash, unread = (page === "dataset" || needsRows(page, name, part)) && await rowsRead();
     if (!due || location.hash !== asked) return;  // drawn meanwhile, or the reader went elsewhere
@@ -79,7 +79,10 @@ function turn() {
 async function afterDraw(page, name, part, pair) {
   const at = page === "dataset" ? (part === "truth" && pair ? "correcting" : part)
     : null;
-  if (at) pick(at)?.scrollIntoView();
+  const to = at && pick(at), folded = to?.closest("details") ?? to?.querySelector(":scope > details");
+  if (folded) folded.open = true;
+  to?.scrollIntoView();
+  if (page === "method" && part === "run" && pick("run")?.querySelector("[data-here]")) inWindow(name, LINKED[name]);
   restoreDraft();
   sortable();
   if (page === "home") { drawGrid(); turn(); }
@@ -95,11 +98,13 @@ async function afterDraw(page, name, part, pair) {
     const n = show(false) || show(true);
     pick("found").textContent = n;
     pick("nothing").hidden = n > 0 || !words.length;
+    history.replaceState({find: find.value}, "");  // for Back
   };
+  if (history.state?.find) { find.value = history.state.find; find.oninput(); }
   const clear = document.querySelector("[data-clear]");
   if (clear && find) clear.onclick = () => { find.value = ""; find.oninput(); find.focus(); };
   const measure = pick("pair-metric");
-  if (measure) measure.onchange = () => { pick("pairs").innerHTML = pairTable(name, measure.value); };
+  if (measure) measure.onchange = () => { pick("pairs").innerHTML = pairTable(name, measure.value); fit(); };
 }
 
 // Motion, where it is welcome; and a light follows a fine pointer over the cards. One pointer listener, read once a frame.
@@ -206,9 +211,10 @@ document.addEventListener("input", event => {
   if (input.id !== "named") return;
   const {task, values} = input.dataset, words = typed(input.value), list = shownBy(input);
   for (const card of document.querySelectorAll("#page .challenge")) card.hidden = !list.includes(card.dataset.dataset);
-  const at = (path, board) => galleryLink(task, path.split("/")[3]?.split("+") ?? [], words) + (board ? `?${board}` : "");
-  for (const a of document.querySelectorAll("#filters a, #page .browse .under a")) a.setAttribute("href", at(...a.getAttribute("href").split("?")));
-  pick("shown").outerHTML = shownLine(task, list, words.length > 0 || values.split("+").some(v => v !== "all"));
+  for (const kind of document.querySelectorAll("#page .kinds li")) kind.hidden = !kind.dataset.sets.split("+").some(d => list.includes(d));
+  const at = (path, board) => galleryLink(path.split("/")[1], path.split("/")[3]?.split("+") ?? [], words) + (board ? `?${board}` : "");
+  for (const a of document.querySelectorAll("#filters a, #page .browse .under a, #page .tabs a")) a.setAttribute("href", at(...a.getAttribute("href").split("?")));
+  pick("shown").outerHTML = shownLine(task, list, words.length > 0 || values.split("+").some(v => v !== "all"), words);
   history.replaceState(null, "", at(`#/${task}/filter/${values}`, location.hash.split("?")[1]));
   drawn = "";  // the address moved without the router: the next one draws its page
 });
@@ -234,67 +240,60 @@ document.addEventListener("click", event => {
 // goes on, or whose result waits (konfai-jobs, viewer.js), stays behind it; any other leaves.
 const boxOf = html => document.createRange().createContextualFragment(html).firstElementChild;
 const goesOn = app => app && (app.running || document.querySelector("konfai-jobs")?.has(app));
-function inWindow(name, config, focus) {
+function inWindow(name, config) {
   const over = pick("over"), boxes = [...over.querySelectorAll(".run")], at = {method: name, config};
   const box = boxes.find(box => Object.keys(at).every(key => !at[key] || box.dataset[key] === at[key])) ?? boxOf(runBox(name, config, true));
   for (const other of boxes) {
     if (other === box) continue;
     if (goesOn(other.querySelector("konfai-app"))) { other.hidden = true; continue; }
-    if (!box.isConnected && other.dataset.method === name) box.querySelector(".scene")?.replaceWith(other.querySelector(".scene"));  // the picture as the reader left it
     other.remove();
   }
   box.hidden = false;
+  for (const select of box.querySelectorAll("[data-try]")) select.disabled = false;
   if (!box.isConnected) {
     over.append(box);
-    if ("edge" in box.dataset) edge(box.querySelector(".edge")).catch(error => { box.querySelector("[data-edge-line]").textContent = failed(error); });
+    edge(box.querySelector(".edge")).catch(error => { box.querySelector("[data-edge-line]").textContent = failed(error); });
   }
   over.ariaLabel = box.querySelector("h2").textContent;
   if (!over.open) over.showModal();
-  if (focus) box.querySelector(focus).focus();
 }
 // A method's run box: another preset, the app at work in the window, and there what scores it too. Its picture stays as
 // the reader left it. The line over the picture follows the reader's hand.
 document.addEventListener("change", event => {
   const select = event.target.closest(".run .which"), box = select?.closest(".run");
   if (!box) return;
-  if (box.closest("dialog")) return inWindow(box.dataset.method, select.value, ".which");
   const next = boxOf(runBox(box.dataset.method, select.value));
   next.querySelector(".scene")?.replaceWith(box.querySelector(".scene"));
   box.replaceWith(next);
   next.querySelector(".which").focus();
 });
-const useAs = (box, use) => {
-  const app = box.querySelector("konfai-app"), buttons = box.querySelectorAll("[data-use]");
-  if (!app || app.running || !buttons.length) return;
-  for (const button of buttons) button.setAttribute("aria-pressed", button.dataset.use === use);
-  app.setAttribute("chain", use === "evaluation" ? "inference evaluation" : "inference");
-};
-// A preset chosen in the app at work: what runs it elsewhere follows.
+// Another preset chosen in the app at work: the case given is read again, for the channels it takes and the score it has.
 document.addEventListener("preset", ({target, detail: {preset}}) => {
-  const box = target.closest?.("#over .run[data-edge]"), {method, config} = box?.dataset ?? {}, asked = `${config?.split("#")[0]}${preset ? `#${preset.split("#").pop()}` : ""}`;
-  if (!box || asked === config || !configurations(method).some(([, m]) => m === asked)) return;
-  box.dataset.config = asked;
-  const next = boxOf(runBox(method, asked, true));
-  for (const part of [".foot", ".who > p"]) box.querySelector(part).replaceWith(next.querySelector(part));
+  const box = target.closest?.("#over .run"), config = box && `${box.dataset.config.split("#")[0]}${preset ? `#${preset.split("#").pop()}` : ""}`;
+  if (!box || !configurations(box.dataset.method).some(([, method]) => method === config)) return;
+  box.dataset.config = config;
+  const chosen = box.querySelector("[data-try=case]");
+  if (chosen?.value) chosen.dispatchEvent(new Event("change", {bubbles: true}));
 });
+// Is what the app writes scored too; when not, the truth given goes.
+const scoring = (app, on) => { app.setAttribute("chain", on ? "inference evaluation" : "inference"); if (!on) app.references = {}; };
 document.addEventListener("click", event => { const {to} = event.target.closest?.("a[data-to]")?.dataset ?? {}; if (to) LINKED[known(to)] = to; }, true);  // from a ranking: its line's preset
 document.addEventListener("click", event => {
-  const pressed = event.target.closest("[data-here], .run :is([data-use], [data-elsewhere])"), box = pressed && (pressed.closest(".run") ?? pick("run"));
+  const pressed = event.target.closest("[data-here]"), box = pressed && (pressed.closest(".run") ?? pick("run"));
+  if (!box || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  inWindow(box.dataset.method, box.dataset.config);
+});
+document.addEventListener("change", event => {  // a case of the benchmark, in the run window
+  const {target} = event, box = target.dataset?.try && target.closest(".try");
   if (!box) return;
-  if ("elsewhere" in pressed.dataset) { const ways = box.querySelector(".foot details"); ways.open = true; return ways.scrollIntoView({behavior: "smooth"}); }
-  if (pressed.dataset.use) useAs(box, pressed.dataset.use);
-  else inWindow(box.dataset.method, box.dataset.config);
+  if (target.dataset.try === "dataset") box.querySelector("[data-try=case]").innerHTML = casesFor(target.value);
+  const state = box.querySelector("small");
+  state.textContent = "";
+  const read = state.read = tryCase(target);
+  read.catch(error => { if (state.read === read) state.textContent = `Not read: ${failed(error)}.`; });  // not once another is read
 });
 document.addEventListener("input", event => { if (event.target.matches(".scene input")) event.target.parentElement.style.setProperty("--x", `${event.target.value}%`); });
-// A card of the methods' catalog opens its method over the page: its picture and where to run it, its page a link
-// away. A click that asks for another tab goes to that page. On a card, the line over the
-// picture follows the pointer.
-document.addEventListener("click", event => {
-  const name = event.target.closest(".methods .method")?.dataset.method;
-  if (!name || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest("footer a")) return;  // its license's text
-  event.preventDefault();
-  inWindow(name);
-});
 document.addEventListener("click", event => { if (event.target.id === "over" || event.target.closest("#over .shut, #over a[href^='#/']")) pick("over").close(); });  // its ground, the cross, or a link to the page under it
 window.addEventListener("hashchange", () => pick("over").close());
 document.addEventListener("click", event => { const link = event.target.closest("a[href^=http]"); if (link && !link.target && !event.defaultPrevented && [...document.querySelectorAll("konfai-app")].some(goesOn)) { event.preventDefault(); open(link.href, "_blank", "noopener"); } });  // a run, or its result, ends with its page
@@ -311,16 +310,16 @@ document.addEventListener("click", async event => {  // a command's Copy button
   setTimeout(() => { button.textContent = "Copy"; }, 1500);
 });
 // The search in the top bar: the methods, datasets and leaderboards a word of which begins with each word typed (a
-// dataset's kind of image and region too), then those that hold them anywhere, then the datasets whose structures do;
+// dataset's kind of image and region too), then those that hold them anywhere, then the datasets whose structures, description or cases do;
 // Enter opens the first, Escape clears.
 {
-  const plain = text => text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replaceAll("tumour", "tumor");  // IMPACT-Reg, impact_reg and ImpactReg are one name
+  const plain = text => spelled(text).replace(/[^\p{L}\p{N}\s]/gu, "");  // IMPACT-Reg, impact_reg and ImpactReg are one name
   const input = pick("search"), list = pick("search-list"), items = [
     ...KNOWN.map(k => ["Method", title(appAt(k)), k, `#/method/${k}`]),
-    ...Object.entries(SETS).map(([k, x]) => [TASKS[x.task], x.title, k, `#/dataset/${k}`, [...structuresOf(k), x.scout?.length ? "scout" : ""], `${x.modalities.map(m => MODALITY[m] ?? m).join(" ")} ${x.anatomy.join(" ")}`]),
-    ...Object.entries(TRACKS).map(([k, t]) => ["Leaderboard", t.title, k, trackLink(k)]),
+    ...Object.entries(SETS).map(([k, x]) => [TASKS[x.task], x.title, k, `#/dataset/${k}`, [...structuresOf(k), toldOf(k), ...x.cases], `${x.modalities.map(m => MODALITY[m] ?? m).join(" ")} ${x.anatomy.join(" ")}`]),
+    ...Object.entries(TRACKS).map(([k, t]) => ["Leaderboard", t.title, k, trackLink(k), [], TASKS[taskOf(k)]]),
   ].map(([kind, text, key, href, holds = [], what = ""]) => ({kind, text, href, holds: plain(holds.join(" ")),
-    words: ` ${plain(`${key} ${text} ${key.replace(/[_-]|(?<=[a-z])(?=[A-Z])/g, " ")} ${what}`)}`}));  // LungCT is Lung CT too
+    words: ` ${plain(`${kind} ${key} ${text} ${key.replace(/[_-]|(?<=[a-z])(?=[A-Z])/g, " ")} ${what}`)}`}));  // LungCT is Lung CT too
   const show = () => {
     const words = typed(input.value).map(word => stem(plain(word))).filter(Boolean);
     const hits = !words.length ? [] : [...new Set([x => words.every(w => x.words.includes(` ${w}`)), x => words.every(w => x.words.includes(w)),
@@ -330,14 +329,17 @@ document.addEventListener("click", async event => {  // a command's Copy button
   };
   const clear = () => { input.value = ""; show(); input.blur(); };
   input.oninput = show;
-  input.onkeydown = event => {
-    if (event.key === "Enter") { const first = list.querySelector("a"); if (first) location.hash = first.getAttribute("href"); clear(); }
+  input.onkeydown = list.onkeydown = event => {
+    const all = [input, ...list.querySelectorAll("a")], to = all[all.indexOf(event.target) + {ArrowDown: 1, ArrowUp: -1}[event.key]];  // the arrows walk the results, as Tab does
+    if (to) { event.preventDefault(); to.focus(); }
+    if (event.target === input && event.key === "Enter") { const first = list.querySelector("a"); if (first) location.hash = first.getAttribute("href"); clear(); }
     if (event.key === "Escape") clear();
   };
   list.onclick = event => { if (event.target.closest("a")) clear(); };
   document.addEventListener("click", event => { if (!event.target.closest(".search")) list.hidden = true; });
 }
 pick("menu").onclick = event => event.currentTarget.setAttribute("aria-expanded", String(pick("nav").classList.toggle("open")));
+document.addEventListener("keydown", event => { if (event.key === "Escape" && pick("nav").classList.contains("open")) { pick("menu").click(); pick("menu").focus(); } });
 window.addEventListener("hashchange", route);
 window.addEventListener("resize", drawGrid);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) drawGrid(); });
@@ -365,6 +367,7 @@ function boardsRead(dataset) {
     for (const [name, each] of Object.entries(rows)) SETS[name].leaderboards.forEach((board, i) => board.rows = each[i]);
     const box = document.getElementById("challenge");  // only that section: the rest of the page, the reader's input in it, stays
     if (box && SETS[box.dataset.set]) box.innerHTML = challengeTables(box.dataset.set);
+    fit();
   }).catch(() => {});
 }
 // A tab left open: the next deployment takes these files away. Their text is fetched once the page has loaded and the browser
@@ -386,25 +389,27 @@ document.addEventListener("click", event => {
     return;
   }
   if (event.target.matches?.("[data-save]")) return saveCaseFile(event.target);
-  if (event.target.matches?.("[data-csv]")) { const {csv} = event.target.dataset; return download(new Blob([csvOf(csv.split("+"))], {type: "text/csv"}), `fidopt-${csv.includes("+") ? "together" : csv}.csv`); }
+  if (event.target.matches?.("[data-take]")) return takeCases(event.target);
+  if (event.target.matches?.("[data-csv]")) { const {csv, byCase} = event.target.dataset; return download(new Blob([csvOf(csv.split("+"), byCase != null)], {type: "text/csv"}), `fidopt-${csv.includes("+") ? "together" : csv}${byCase != null ? "-cases" : ""}.csv`); }
   if (event.target.closest?.("[data-remark]")) return onRemark(event.target.closest("[data-remark]"));
   if (event.target.matches?.("[data-shot]")) return onShot(event.target);
   if (event.target.id === "report" || event.target.matches?.("#report .shut")) return pick("report").close();
   if (event.target.matches?.("[data-say]")) return onSay(event.target);
   if (event.target.matches?.("[data-answers]")) return sendAnswers();
-  if (event.target.matches?.("[data-play]")) return play(event.target.dataset.play);
+  if (event.target.closest?.("[data-play]")) return play(event.target.closest("[data-play]").dataset.play);
   if (event.target.matches?.("[data-retouch]")) {
     const {dataset, case: pair} = event.target.form.dataset;
-    return openViewer(dataset, pair, "identity", () => retouch(event.target.dataset.retouch));
+    return openViewer(dataset, pair, "identity", () => retouch(event.target.dataset.retouch, null));
   }
   if (event.target.id === "hf-sign-in") return keepForm(event.target.form).then(hfSignIn);
   if (event.target.id === "hf-sign-out") return hfSignOut();
 });
 const keepForm = form => keepDraft(form.dataset.dataset, form.dataset.case, new FormData(form));
 document.addEventListener("change", event => {
-  if (event.target.form?.id === "correction" && event.target.type === "file") event.target.form.elements.helped.value = "";  // a file of the reader's own
+  if (event.target.form?.id === "correction" && event.target.type === "file") event.target.form.elements.helped.value = event.target.form.elements.at.value = "";  // a file of the reader's own
   if (event.target.form?.id === "correction") keepForm(event.target.form);
   if (event.target.matches('#correction :is([name="file"], [name="kind"])')) return checkCorrection(event.target.form);
+  if (event.target.matches("[data-own]")) return scoreOwn(event.target);
   if (event.target.id !== "truth-case") return;  // the form follows in place, and the address with it
   const {dataset} = event.target.dataset, part = event.target.value;
   pick("correcting").innerHTML = correcting(dataset, part);

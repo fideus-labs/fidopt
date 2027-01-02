@@ -1,8 +1,8 @@
 """From the result rows to the boards.
 
 The rows are read through published.py. A dataset's board: one line per method and machine, the mean of each metric over the dataset's test cases with its
-95% interval. Two lines are tied when a paired test on their cases does not find the upper one better on the dataset's
-main measure (``separated``); a line could hold any of the places of the lines it is tied with. A case a
+95% interval. Two lines are tied when a paired test on their ranks case by case does not find the upper one better
+(``separated``); a line could hold any of the places of the lines it is tied with. A case a
 method failed on is scored as the unregistered pair (the ``identity`` row of that case), as challenges do with a
 missing submission: dropping it would reward the failure; its SDlogJ is the line's worst, the zero field's being
 perfect. A row of another build of its case than the one its dataset records (``built``) is stale: it is left out,
@@ -24,7 +24,7 @@ from ..corpus import truth, admitted, restriction, builds, descriptor, dataset_f
 from . import published
 
 #: metric: (column title, +1 when higher is better else -1)
-METRICS = {"dice": ("Dice", 1), "sdice": ("Surface Dice", 1),
+METRICS = {"dice": ("Dice", 1), "dice_organs": ("Organs Dice", 1), "sdice": ("Surface Dice", 1),
            # a segmentation from prompts (prompted.py): the first mask, the areas over the corrections
            "dice_first": ("First Dice", 1), "dice_auc": ("Dice AUC", 1), "sdice_auc": ("SDice AUC", 1), "hd95": ("HD95 mm", -1), "tre": ("TRE mm", -1), "sdlogj": ("SDlogJ", -1),
            "mae": ("MAE", -1), "psnr": ("PSNR dB", 1), "ssim": ("SSIM", 1)}
@@ -52,6 +52,7 @@ def load(dataset: str, cases: list[str] | None = None, protocol: str | None = No
                 key = (method, path.parent.parent.name)
                 out[key] = {**out.get(key, {}), **fresh(mine)}
     info = descriptor(dataset)
+    out = {key: {case: annotated(row, info) for case, row in rows.items()} for key, rows in out.items()}
     if truth.versions(info):  # the rows of one version of the truth: a leaderboard compares results scored against the same truth
         version = truth.ranked(info, [row for rows in out.values() for row in rows.values()])
         out = {key: kept for key, rows in out.items() if (kept := {case: row for case, row in rows.items() if truth.of(row, info) == version})}
@@ -73,6 +74,12 @@ def notes(method: str, dataset: str) -> list[dict]:
             if n["dataset"] == dataset and n["method"] in (method, method.partition("#")[0])]
 
 
+def left_out(method: str, dataset: str) -> set[str]:
+    """The measures a note says are no result of this method on this dataset."""
+    out = {metric for note in notes(method, dataset) for metric in note.get("exclude", [])}
+    return out | ({"rtre"} if "tre" in out else set())
+
+
 def covered(method: str, dataset: str, rows: dict[str, dict] | None = None) -> set[str] | None:
     """The dataset's structures a segmentation method writes, by its app.json's ``structures`` (names matched as in
     scoring, merges included), or, for maps computed elsewhere (fidopt score), those its ``rows`` found in one of them
@@ -81,7 +88,7 @@ def covered(method: str, dataset: str, rows: dict[str, dict] | None = None) -> s
     from ..run import described, method_info  # not at the top: run needs the scorer's heavy imports, a table does not
     if not described(method):
         scored = [r for r in (rows or {}).values() if "per_structure" in r]
-        return {n for r in scored for n in r["per_structure"] if n not in r["missing"]} if scored else None
+        return {n for r in scored for n in (*r["per_structure"], *r.get("unannotated", ())) if n not in r["missing"]} if scored else None
     if not method_info(method).get("structures"):
         return None
     if (named := descriptor(dataset)["truth"].get("labels")) is None:  # a synthesis's truth may name no structure
@@ -91,16 +98,30 @@ def covered(method: str, dataset: str, rows: dict[str, dict] | None = None) -> s
     return {labels[str(k)] for k, ids in found.items() if ids}
 
 
+def over(row: dict, names: set[str]) -> dict:
+    """A segmentation row's means over ``names`` of its structures."""
+    kept = [v for n, v in row["per_structure"].items() if n in names]
+    produced = [v[1] for v in kept if v[1] is not None]
+    return {**row, "dice": float(np.mean([v[0] for v in kept])) if kept else None,
+            "sdice": float(np.mean([v[2] for v in kept])) if kept and "sdice" in row else None,
+            "hd95": float(np.mean(produced)) if produced else None}
+
+
+def annotated(row: dict, info: dict) -> dict:
+    """A segmentation row without the structures its case shows and its truth does not annotate (``truth.not_annotated``
+    of the dataset's descriptor): one the method wrote there is not a false positive. ``unannotated`` names them: the
+    method writes them."""
+    left = set(row.get("spurious", ())) & set(info.get("truth", {}).get("not_annotated", {}).get(row["case"], ()))
+    if not left:
+        return row
+    scored = {n: v for n, v in row["per_structure"].items() if n not in left}
+    return over({**row, "per_structure": scored, "spurious": [n for n in row["spurious"] if n not in left], "unannotated": sorted(left)}, scored.keys())
+
+
 def on_own(row: dict, own: set[str]) -> dict:
     """A segmentation row scored on the structures its method writes (and any it wrote where the truth has none): the
     dataset's others are left out, not counted at 0; one it writes but missed on this case still counts 0."""
-    if "per_structure" not in row:
-        return row
-    kept = {n: v for n, v in row["per_structure"].items() if n in own or n in row.get("spurious", [])}
-    produced = [v[1] for v in kept.values() if v[1] is not None]
-    return {**row, "dice": float(np.mean([v[0] for v in kept.values()])) if kept else None,
-            "sdice": float(np.mean([v[2] for v in kept.values()])) if kept and "sdice" in row else None,
-            "hd95": float(np.mean(produced)) if produced else None}
+    return over(row, own | set(row.get("spurious", ()))) if "per_structure" in row else row
 
 
 def by_structure(rows: dict[str, dict], own: set[str], failed: int = 0) -> dict[str, list]:
@@ -137,11 +158,9 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
             out["coverage"], out["structures"] = [len(own & (held or named)), len(held or named)], by_structure(rows, own, len(failed))
             out["_lacks"] = sorted(named - own)
     out["date"] = max((r.get("date", "") for r in rows.values()), default="")
-    left_out = {m for n in notes(method, dataset) for m in n.get("exclude", [])}
-    left_out |= {"rtre"} if "tre" in left_out else set()
     counted = {c: zero.get(c, {}) if c in failed else rows[c] for c in cases if c in rows}
     scored = [r for r in counted.values() if r.keys() & set(MAIN)]
-    for metric in sorted((METRICS.keys() | SHOWN) - left_out):  # the same order at each call
+    for metric in sorted((METRICS.keys() | SHOWN) - left_out(method, dataset)):  # the same order at each call
         if metric in METRICS and any(metric not in r for r in scored):  # measured on a part of the cases: not the line's mean
             continue
         by_case = {c: r.get(metric) for c, r in counted.items()}
@@ -153,7 +172,7 @@ def line(dataset: str, method: str, rows: dict[str, dict], cases: list[str] | No
             out[metric] = float(np.mean(values))
             if len(values) > 1:  # the 95% t interval of the mean over the cases: its half-width
                 out.setdefault("ci", {})[metric] = float(stats.t.ppf(0.975, len(values) - 1) * np.std(values, ddof=1) / np.sqrt(len(values)))
-            if metric in METRICS:  # each case's value, for the paired test between two lines (ranked); not published
+            if metric in METRICS:  # each case's value, for the ranks case by case (ranked); not published
                 out.setdefault("_cases", {})[metric] = by_case
     for key in ("folds", "seconds", "ram_mb", "vram_mb"):
         values = [rows[c][key] for c in cases if c in rows and key in rows[c] and c not in failed]
@@ -168,7 +187,8 @@ def public(value: dict) -> dict:
 
 
 def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = False) -> list[tuple[tuple[str, str], dict]]:
-    """The lines ordered by their mean rank over the metrics every ranked line has, ``unranked`` metrics left out;
+    """The lines ordered by their mean rank over the metrics every ranked line has, ``unranked`` metrics left out, the
+    Dice of people's labels and the one of a program's organs (``dice_organs``) half a metric each;
     equal values share their mean rank, a missing one ranks last. One line a method is ranked: of its complete ones,
     the one that failed on the fewest cases, then the latest, when it was measured on several machines. The zero field
     is the reference, not a competitor: its perfect regularity would place it above methods that register. The source
@@ -203,35 +223,37 @@ def ranked(lines: dict[tuple[str, str], dict], unranked=(), zero_ranked: bool = 
     least = min(sorted(set(lacks.values())), key=lambda s: (len(s), -list(lacks.values()).count(s)), default=())
     complete = {k: v for k, v in complete.items() if lacks[k] == least}
     shared = [m for m in METRICS if m not in unranked and complete and all(m in v for v in complete.values())]
-    for metric in shared:
-        worse = np.array([-METRICS[metric][1] * complete[k][metric] for k in complete], dtype=float)
-        for key, position in zip(complete, stats.rankdata(np.nan_to_num(worse, nan=np.inf))):
-            complete[key].setdefault("ranks", []).append(position)
-    for value in complete.values():
-        if "ranks" in value:
-            value["rank"] = float(np.mean(value.pop("ranks")))
+    both = {"dice", "dice_organs"}
+    votes = [.5 if m in both and both <= set(shared) else 1 for m in shared]
+
+    def mean_rank(of) -> list[float]:
+        """Each complete line's mean rank over the shared metrics, ``of(line, metric)`` its value."""
+        worse = [-METRICS[m][1] * np.array([of(v, m) for v in complete.values()], dtype=float) for m in shared]
+        return np.average([stats.rankdata(np.nan_to_num(w, nan=np.inf)) for w in worse], axis=0, weights=votes).tolist()
+    if shared:
+        for value, rank in zip(complete.values(), mean_rank(lambda v, m: v[m])):
+            value["rank"] = rank
+        for case in next(iter(complete.values())).get("_cases", {}).get(shared[0], ()):  # the same on each case, for the test
+            for value, rank in zip(complete.values(), mean_rank(lambda v, m: v["_cases"][m].get(case))):
+                value.setdefault("case_ranks", {})[case] = rank
     worse = lambda v: -METRICS[measure][1] * v.get(measure, np.nan) if measure else 0.0  # of equal ranks, the best on the main measure first
     order = sorted(lines.items(), key=lambda item: (item[1].get("rank", float("inf")), item[0][0] == "identity", np.nan_to_num(worse(item[1]), nan=np.inf), item[0]))
     places = [v for _, v in order if "rank" in v]
-    main = next((m for m in MAIN if m in shared), None)
     for above, below in zip(places, places[1:]):
-        below["tied"] = not separated(above, below, main)
+        below["tied"] = not separated(above, below)
     held = [1 + sum(other["rank"] < value["rank"] - 1e-9 for other in places) for value in places]  # equal ranks share one
     for i, value in enumerate(places):  # the places a line could hold: those of every line it is not told apart from
-        alike = [held[j] for j, other in enumerate(places) if j == i or not separated(*((value, other) if i < j else (other, value)), main)]
+        alike = [held[j] for j, other in enumerate(places) if j == i or not separated(*((value, other) if i < j else (other, value)))]
         value["places"] = [min(alike), max(alike)]
     return [(key, public(value)) for key, value in order]
 
 
-def separated(better: dict, worse: dict, metric: str | None, alpha: float = 0.05) -> bool:
-    """Is the line above told apart from the line below on the dataset's main measure: a paired Wilcoxon signed-rank
-    test on the cases they share, two-sided at ``alpha`` (one-sided at half of it), finds the line above better. Else
-    the two are tied, and their order is noise at this number of cases."""
-    a, b = better.get("_cases", {}).get(metric, {}), worse.get("_cases", {}).get(metric, {})
-    pairs = np.array([(a[c], b[c]) for c in a if c in b and a[c] is not None and b[c] is not None], dtype=float)
-    if metric is None or len(pairs) < 2:
-        return False
-    gain = METRICS[metric][1] * (pairs[:, 0] - pairs[:, 1])
+def separated(better: dict, worse: dict, alpha: float = 0.05) -> bool:
+    """Is the line above told apart from the line below: a paired Wilcoxon signed-rank test on their ranks case by case
+    (``case_ranks``), two-sided at ``alpha`` (one-sided at half of it), finds the line above better. Else the two are
+    tied, and their order is noise at this number of cases."""
+    ours, theirs = better.get("case_ranks", {}), worse.get("case_ranks", {})
+    gain = np.round([theirs[c] - ours[c] for c in ours], 9)  # a mean of ranks is no exact number: equal gains stay equal
     return bool(np.any(gain != 0) and stats.wilcoxon(gain, alternative="greater").pvalue < alpha / 2)
 
 
@@ -254,11 +276,11 @@ def challenge_case(info: dict, row: dict) -> dict:
 
 def challenge_measures(dataset: str, method: str, rows: dict[str, dict]) -> dict:
     """{metric: {mean, std}} the board's way: std with the board's degrees of freedom. A metric a note says is no result of this method is left out, as on its line."""
-    info, left_out = descriptor(dataset), {m for n in notes(method, dataset) for m in n.get("exclude", [])}
+    info, without = descriptor(dataset), left_out(method, dataset)
     cases = [challenge_case(info, rows[c]) for c in info["cases"] if c in rows and "error" not in rows[c]]
     out = {}
     for metric, ours in (("DSC", "dice"), ("HD95", "hd95"), ("TRE", "tre"), ("SDlogJ", "sdlogj")):
-        values = np.array([c[metric] for c in cases if metric in c and ours not in left_out], dtype=float)
+        values = np.array([c[metric] for c in cases if metric in c and ours not in without], dtype=float)
         if len(values) and np.isfinite(values).any():
             with np.errstate(invalid="ignore"):  # an emptied label's infinite HD95 makes the std undefined, as theirs
                 out[metric] = {"mean": float(values.mean()), "std": float(values.std(ddof=info["challenge_measures"]["std_ddof"]))}
@@ -391,7 +413,7 @@ def _show(dataset: str, lines: list, dev: bool, protocol: str | None) -> None:
     if any("rank" in v for _, v in lines):
         print("  rank: the mean of a method's ranks on each measure ranked; the site shows the places it gives")
     if any(v.get("tied") for _, v in lines):
-        print("  =: tied with the line above, which the test does not find better on the main measure")
+        print("  =: tied with the line above, which the test does not find better")
     for (method, _), v in lines:
         if v.get("coverage", [0, 0])[0] < v.get("coverage", [0, 0])[1]:
             print(f"  {method}: scored on the {v['coverage'][0]} of {v['coverage'][1]} structures it writes (--structures: one by one)")

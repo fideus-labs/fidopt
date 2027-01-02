@@ -33,15 +33,26 @@ A score is the mean over the test cases. The number after `±` is its 95% interv
 
 - **The order** averages a method's ranks on every measure ranked. So the first may have a lower Dice than the second:
   it did better on the others.
-- **`1–4` is a tie.** On these cases, a statistical test cannot tell the method from others placed between 1 and 4: its
-  true place could be any of those. The test compares case by case: a tiny gap seen on every case is sure, a large one
-  that a single case makes is not.
+- **`1–4`: the places the method could hold.** They go from the first to the last of the methods that a statistical test
+  does not tell from it; one placed between them can still be surely better or worse. The test compares ranks case by
+  case: a tiny gap seen on every case is sure, a large one that a single case makes is not. Under the leaderboard,
+  *Rank* in the list of measures shows these ranks.
+- **The same place twice** is an equal mean rank. It does not say that the two are tied.
 - **Not ranked.** The method lacks a case, was set for this very challenge, does no better than no registration, or does
   not outline the structures the others do. Its line says which.
 
 ### Read the marks
 
-- **`1 of 2 structures`.** The method outlines one of the dataset's two structures, and its score is on that one.
+- **`without liver`, `1 of 2 structures`.** What the method does not outline: its score is on the others.
+- **`restricted`, `CC BY-NC 4.0`, `trained on restricted data`.** The license of the method, or that of the data it
+  learned from, does not allow every use. Its page says which.
+- **`no corrective click`.** The method takes the first click or box alone.
+- **All columns**, above a dataset's table, adds the folds, the memory, the machine and the measures shown and not
+  ranked.
+- **SDlogJ and Folds**, on a registration: how irregular the deformation is, 0 for a smooth one, and the share of the
+  image it folds.
+- **Time, RAM and GPU** are orders of magnitude: other work could run on the machine, and a method can take less memory
+  on a smaller card.
 - **\*** A measure shown and not ranked: the page says why.
 - **Provisional.** No method has a result on every dataset of the group yet.
 - **Official or research.** The official board ranks the datasets whose license is open, commercial use included, once
@@ -53,10 +64,12 @@ quote a result, give the date and the page's address.
 
 ## Look before you trust
 
-- **Look at the worst cases.** A good mean can hide a failed one: *Case by case*, under the ranking, shows them all.
-- **Look at the images.** *Look at the images* opens the cases with their ground truth. Choose one structure: white
-  where the method and the ground truth agree, green what only the ground truth has, magenta what only the method has. A
-  method's own result is shown where its image was kept.
+- **Look at the worst cases.** A good mean can hide a failed one: *Case by case*, or
+  *Pair by pair*, under the ranking, shows them all.
+- **Look at the images.** *Look at the images* opens the cases with their ground truth outlined in green, the method's
+  result in magenta, and white where the two meet. For a registration or a synthesis, go from *Before* to *After*, and
+  lay the two images over one another, in a checkerboard, behind a curtain or side by side. A method's own result is
+  shown where its image was kept.
 - **Read the limits.** *Read before comparing*, at the top of a dataset's page, says where its ground truth falls short.
   If it is the ground truth that is wrong, [say so](review.md).
 - **Try it on your own images**, a few whose answer you know. Put the result over the image and go through the slices: a
@@ -118,7 +131,7 @@ order given.
 |---|---|
 | Segmentation | one image of numbers, on your image's grid. The method's page says which structure each number is (*Structures*) |
 | Synthesis | the image, on your image's grid |
-| Registration, through `impact-reg-konfai register` | the moving image brought onto the fixed one (`Moved`), and the transform that does it (`Transform.h5`, or `DisplacementField.mha`) |
+| Registration, through `konfai-reg register` | the moving image brought onto the fixed one (`Moved`), and the transform that does it (`Transform.h5`, or `DisplacementField.mha`) |
 | Registration, through `konfai-apps` | the transform alone |
 
 `--output-format nii.gz` writes NIfTI in place of `.mha`.

@@ -8,13 +8,14 @@ it through konfai-apps, by one contract:
 
     app.py registration FIXED MOVING OUTDIR FIXED_MODALITY MOVING_MODALITY [FIXED_MASK MOVING_MASK]
 
-and writes OUTDIR/DVF.nii.gz, the benchmark's field (see fields.py). It is given the pair, its modalities
+and writes OUTDIR/DVF.mha, the benchmark's field (see fields.py). It is given the pair, its modalities
 (docs/contract.md names them) and the masks the dataset allows, never the ground truth. A 2D pair
 comes as the provider delivers it, a color photograph one vector a pixel: a method that needs one value a pixel makes
 it itself, and one whose app.json does not name 2D in ``"dimensions"`` is not run on it.
 ``identity`` is the zero field, the "no registration" row.
-On a large dataset (large.py) the app is given the levels of the pair it can hold, and its field may be on a coarser grid
-that covers the fixed image.
+A large dataset (large.py) is given as any other, at full resolution, and its field may be on a coarser grid that covers
+the fixed image. An app the machine cannot hold, in GPU memory or in RAM, or still running after TIMEOUT, fails the case
+(published.LIMITS).
 
 Every pair of the corpus is rigidly aligned, by its provider or by the corpus itself (build.py): a method runs its
 deformable stage from there, and no linear stage is put in front of it. A dataset scored as a rigid registration
@@ -24,7 +25,6 @@ says ``"rigid": true`` is run on it.
 """
 import contextlib
 import datetime
-import fcntl
 import functools
 import hashlib
 import json
@@ -46,8 +46,10 @@ import huggingface_hub
 import numpy as np
 import psutil
 import SimpleITK as sitk
+from filelock import FileLock, Timeout
+from konfai.utils.errors import EXIT_OUT_OF_MEMORY, KonfAIError
 
-from .. import __version__, evaluation
+from .. import TIMEOUT, __version__, evaluation
 from ..boards import published
 from ..corpus import fields, large, store, truth, RESULTS, Case, builds, dataset_file, descriptor, development_results, label_map_flaw, present, results, settings, slug, task, written
 from . import previews, prompted
@@ -60,13 +62,12 @@ REPOSITORIES = {task: f"fideus-labs/fidopt-{task}" for task in ("registration", 
 RUNNER = Path(__file__).resolve().parents[1] / "runners"
 #: Fence, the sandbox's program: its release and the archive's SHA-256
 FENCE = "0.1.70", "a9bc952cad6d4298e05816a220560284554c3d56e8f45e996a51fde659f2807e"
-#: The torch of the apps' environment, the one pyproject.toml pins for the benchmark's own: some apps' compiled code
-#: (itk-impact) loads with this version only
+#: The torch of the apps' environment, the one pyproject.toml pins for the benchmark's own
 TORCH = "2.14.1"
 
 
 def python() -> str:
-    """The Python the apps run in, with KonfAI and konfai-apps: fidopt setup's in the sandbox, or FIDOPT_APP_PYTHON."""
+    """The Python the apps run in, with KonfAI, konfai-apps and konfai-reg: fidopt setup's in the sandbox, or FIDOPT_APP_PYTHON."""
     return os.environ.get("FIDOPT_APP_PYTHON") or str(RUNNER / "sandbox")
 
 
@@ -92,10 +93,10 @@ def ready(arguments: list[str]) -> None:
             raise SystemExit("the apps' environment is not installed: run fidopt setup (or name a Python with FIDOPT_APP_PYTHON)")
         from importlib.metadata import distributions, version
         there = [str(p) for p in (RUNNER / "venv").glob("lib/python*/site-packages")]
-        for package in ("konfai", "konfai-apps"):
+        for package, wanted in (("konfai", version("konfai")), *((p, version("konfai-apps")) for p in ("konfai-apps", "konfai-reg"))):
             found = next((d.version for d in distributions(name=package, path=there)), "none")
-            if found != version(package):
-                raise SystemExit(f"the apps' environment ({RUNNER / 'venv'}) holds {package} {found}, fidopt {version(package)}: "
+            if found != wanted:
+                raise SystemExit(f"the apps' environment ({RUNNER / 'venv'}) holds {package} {found}, fidopt {wanted}: "
                                  "run fidopt setup again")
         if arguments[0] == str(RUNNER / "sandbox") and not starts():  # no method's failure: said before any case
             raise SystemExit("the apps' sandbox cannot start on this machine, no method runs: its error is above")
@@ -164,7 +165,8 @@ def setup() -> None:
     """The environment of the apps (runners/venv), apart from fidopt's: konfai-apps installs an app's requirements
     there on its first run, so an app's pins never change fidopt's own packages. TORCH, whatever fidopt's own, from PyPI (its
     CUDA build) on a machine with an NVIDIA GPU and PyTorch's CPU index elsewhere (TORCH_INDEX names another), with the
-    torchvision built for it; KonfAI and konfai-apps at fidopt's versions. Then the sandbox the apps run in."""
+    torchvision built for it; KonfAI and konfai-apps at fidopt's versions, konfai-reg at konfai-apps' (they are
+    released together). Then the sandbox the apps run in."""
     import venv
     from importlib.metadata import version
     home = RUNNER / "venv"
@@ -174,8 +176,8 @@ def setup() -> None:
     venv.create(home, clear=True, with_pip=True)
     pip = [str(home / "bin" / "python"), "-m", "pip", "install"]
     for said, arguments in ((f"1/2 torch {TORCH} from {index or 'PyPI'} into {home}", [f"torch=={TORCH}", "torchvision", *(["--index-url", index] if index else [])]),
-                            (f"2/2 KonfAI {version('konfai')} and konfai-apps {version('konfai-apps')}",
-                             [f"konfai[imaging,smp]=={version('konfai')}", f"konfai-apps=={version('konfai-apps')}"])):
+                            (f"2/2 KonfAI {version('konfai')}, konfai-apps and konfai-reg {version('konfai-apps')}",
+                             [f"konfai[imaging,smp]=={version('konfai')}", *(f"{p}=={version('konfai-apps')}" for p in ("konfai-apps", "konfai-reg"))])):
         print(said, flush=True)
         if subprocess.run([*pip, *arguments]).returncode:
             raise SystemExit(f"fidopt setup stopped: pip could not install {' '.join(arguments)}" + (
@@ -243,7 +245,6 @@ def _apps_of(local: str | None) -> dict[str, Path]:
             continue
         found |= {f"{repository}:{p.parent.name}": p for p in root.glob("*/app.json")}
         elsewhere = json.loads((root / "apps.json").read_text()) if (root / "apps.json").exists() else {}
-        elsewhere = elsewhere if isinstance(elsewhere, dict) else dict.fromkeys(elsewhere)  # names alone, as before 0.1.3
         for app, sha in elsewhere.items():
             if not re.fullmatch("[0-9a-f]{40}", str(sha)):
                 print(f"fidopt: the apps.json of {repository} gives no commit for {app}: it is left out", file=sys.stderr)
@@ -312,16 +313,16 @@ def described(method: str) -> bool:
 
 
 # what an app.json says for a benchmark, beside what describes the app to konfai-apps (docs/add-method.md)
-FACTS = ("trained_on", "license", "license_note", "training_license", "device", "source", "version", "paper", "related", "original", "dimensions", "anatomy", "channels", "monomodal",
-         "rigid", "max_side", "datasets", "set", "tuned", "presets_only",
-         "protocols", "corrections", "box")  # a prompted app's (prompted.py)
+FACTS = ("trained_on", "license", "license_note", "training_license", "learning", "device", "source", "version", "paper", "related", "cost", "dimensions", "anatomy", "channels", "monomodal",
+         "rigid", "datasets", "set", "tuned", "presets_only",
+         "protocols", "corrections", "strokes", "box")  # a prompted app's (prompted.py)
 
 
 def method_info(method: str) -> dict:
     """What the method is, the device it needs, what it applies to, all read in its app.json: its name, summary, what
     it says of itself at length, license and task (``display_name``, ``short_description``, ``description``, ``license``, ``task``), the
     modalities it takes, the structures it writes (``terminology``), its test-time copies (``tta``), whether it needs
-    masks (a required ``FixedMask`` input), whether it corrects its last mask (a ``Previous`` input), and the keys of FACTS. A preset is described by its own ``description``
+    masks or takes them (its ``FixedMask``, ``MovingMask`` or ``Mask`` inputs), whether it corrects its last mask (a ``Previous`` input), and the keys of FACTS. A preset is described by its own ``description``
     and by what it says differs for it, beside the ``set`` and ``tiles`` konfai-apps runs it by: the datasets it was
     configured for, its tier."""
     if method == "identity":
@@ -340,16 +341,16 @@ def method_info(method: str) -> dict:
     said, preset = written(path), split(method)[2]
     if preset and preset not in (said.get("presets") or {}):
         raise SystemExit(f"{split(method)[0]} has no preset {preset}: {', '.join(said.get('presets') or {}) or 'it has none'}")
-    own = {"title": said.get("display_name") or split(method)[0].rpartition(":")[2], "summary": " ".join(re.sub(r"<[^>]+>", " ", said.get("short_description") or "").split()), "about": said.get("description"),  # HTML: the page keeps what it knows of it (web/view.js, rich)
+    entry, inputs = said["presets"][preset] if preset else {}, said.get("inputs") or {}
+    own = {"title": entry.get("display_name") or said.get("display_name") or split(method)[0].rpartition(":")[2], "summary": " ".join(re.sub(r"<[^>]+>", " ", said.get("short_description") or "").split()), "about": said.get("description"),  # HTML: the page keeps what it knows of it (web/view.js, rich)
            "task": said.get("task"), "modalities": said.get("modalities"), "tta": said.get("tta"),
            "structures": [x["name"] if isinstance(x, dict) else x for x in (said.get("terminology") or {}).values()],
            "labels": {k: x["name"] if isinstance(x, dict) else x for k, x in (said.get("terminology") or {}).items()},  # by the value it writes
-           "masks": "required" if ((said.get("inputs") or {}).get("FixedMask") or {}).get("required") else None,
-           "previous": True if "Previous" in (said.get("inputs") or {}) else None}  # a prompted app that corrects its last mask
-    entry = said["presets"][preset] if preset else {}
+           "masks": "required" if (inputs.get("FixedMask") or {}).get("required") else "optional" if any(k.endswith("Mask") for k in inputs) else None,
+           "previous": True if "Previous" in inputs else None}  # a prompted app that corrects its last mask
     return {**{k: v for k, v in own.items() if v}, **{k: said[k] for k in FACTS if k in said},
             **({"summary": entry.get("description", ""),
-                **{k: v for k, v in entry.items() if k not in ("description", "set", "tiles")}} if preset else {})}
+                **{k: v for k, v in entry.items() if k not in ("display_name", "description", "set", "tiles")}} if preset else {})}
 
 
 def undeclared(method: str) -> bool:
@@ -573,6 +574,17 @@ class NothingRecorded(SystemExit):
 
 SHARED, WAIT = -16, 1800  # the code of a run stopped because another process took its GPU; how long a run waits for it
 OVERTIME = 124  # the code of a run stopped at its timeout
+NO_RAM = -17  # the code of a run that failed while the system killed a process for lack of memory
+#: What an error says when an allocation is refused: Python's, PyTorch's, ITK's, a C++ tool's, KonfAI's host budget
+#: (not PyTorch's OutOfMemoryError, a GPU's, nor a library the loader has no static TLS left for)
+REFUSED = re.compile(r"(?<!OutOf)MemoryError|(can't|cannot|failed to) allocate memory(?! in static TLS)|std::bad_alloc|budget leaves it on the host|the host's memory budget", re.I)
+
+
+def memory_kills() -> int:
+    """How many processes Linux has killed for lack of memory since it started; 0 where it does not say."""
+    counts = Path("/proc/vmstat")
+    found = re.search(r"^oom_kill (\d+)", counts.read_text(), re.M) if counts.exists() else None
+    return int(found[1]) if found else 0
 
 
 def shares() -> bool:
@@ -606,7 +618,7 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
     ``box`` is measured on the container's processes, and the container is stopped however the wait ends: it outlives
     its client."""
     peaks, stop, shared, inside, late = {"ram_mb": 0.0, "vram_mb": 0.0}, threading.Event(), [False], [0], [0.0]
-    start = time.time()
+    start, kills = time.time(), memory_kills()
     with open(log, "w") as stream:
         process = subprocess.Popen(tied(arguments), env=environment, stdout=stream, stderr=subprocess.STDOUT)
 
@@ -643,6 +655,8 @@ def measure(arguments: list[str], environment: dict[str, str], log: Path, timeou
                 subprocess.run(["docker", "kill", box], capture_output=True)
             stop.set()
             sampler.join(timeout=2)
+    if code not in (0, OVERTIME) and memory_kills() > kills:
+        code = NO_RAM
     return (SHARED if shared[0] else code), {"seconds": round(time.time() - start - late[0], 2), **{k: round(v) for k, v in peaks.items()}}
 
 
@@ -673,38 +687,58 @@ def _launch(method: str, inputs: list[str], work: Path, gpu: str, timeout: float
     return code, cost, log
 
 
+def limited(why: str, late: bool) -> str:
+    """An error, after the limit of the method it tells of (published.LIMITS), if any: its time once ``late``, the RAM or
+    the GPU's memory by its words."""
+    from konfai.utils.vram import device_out_of_memory  # torch with it
+    for limit, passed in ((published.TOO_LONG, late), (published.NO_RAM, REFUSED.search(why)), (published.TOO_LARGE, device_out_of_memory(why))):
+        if passed:
+            return f"{limit}: {why}"
+    return why
+
+
 def _failed(cost: dict, code: int, log: Path, timeout: float, what: str, output: str) -> tuple[dict, None]:
     """The cost of a run that returned nothing usable, and why: the timeout, or its log's first exception (the cause,
     which a wrapper's own error follows) and its last line."""
+    from konfai.utils.vram import device_out_of_memory  # torch with it
     lines = log.read_text(errors="replace").strip().splitlines()
+    # konfai-reg's own words after the app's error, which it does not repeat: where a work folder now gone was
+    lines = lines[:next((i for i, line in enumerate(lines) if i and "its own error is printed above" in line), None)]
     raised = [line.strip() for line in lines if re.match(r"\s*[\w.]*(Error|Exception)\b", line)]
     tail = " | ".join(line[:200] for line in dict.fromkeys(raised[:1] + lines[-1:] if raised else lines[-3:]))  # each said from its start
-    reason = f"no {what} after {timeout:.0f} s" if code == OVERTIME else tail or f"exit {code}, no {output}"
-    if code in (-9, 137):  # SIGKILL, from the system or in a container
+    reason = limited(f"no {what} after {timeout:.0f} s", timeout >= TIMEOUT) if code == OVERTIME else tail or f"exit {code}, no {output}"
+    said = [line[line.index(published.TOO_LARGE):] for line in lines if f"{published.TOO_LARGE}: " in line]
+    last = [line.strip() for line in lines[-20:]] if code not in (0, OVERTIME) else []  # its last words
+    refused, full = ([line for line in last if found(line)] for found in (REFUSED.search, device_out_of_memory))
+    if code == EXIT_OUT_OF_MEMORY and said:  # both are KonfAI's: another program may leave with this code for its own reason
+        reason = said[-1].strip()[:300]
+    elif full:  # the authors' own tool, which leaves with a code of its own
+        reason = f"{published.TOO_LARGE}: {full[-1][:200]}"
+    if code == NO_RAM or refused:
+        held = f"its processes held {cost.get('ram_mb', 0) / 1024:.1f} GiB of the machine's {psutil.virtual_memory().total / 2**30:.0f}"
+        reason = ": ".join([published.NO_RAM, held, *(line[:200] for line in refused[-1:])])
+    elif code in (-9, 137):  # SIGKILL, which the system did not count as its own (a memory watchdog, a person)
         reason = f"killed, most likely for lack of memory: {reason}"
     return {**cost, "error": reason}, None
 
 
 def register(method: str, case: Case, work: Path, gpu: str, timeout: float) -> tuple[dict, sitk.Image | None]:
-    """The method's field on the case, with what it cost; the cost and an error when it returns none. On a large case
-    the method is given the levels it can hold (large.inputs) and returns a field that covers the fixed
-    image; the zero field is on its coarsest level."""
+    """What the method's field on the case cost, and its grid, the field itself staying in ``work``; the cost and an error
+    when it returns none. The zero field of a large case is on its coarsest level."""
     fixed = store.geometry(case.fixed)  # its grid alone: the method holds the image, not this process
     if method == "identity":
         return {}, fields.zero(large.grid(case.fixed, -1) if case.large else fixed)
     modalities = descriptor(case.dataset)["modalities"]
-    given = work.parent / f"{work.name}_inputs"  # the levels of a large case it can hold; else the stores as they are
-    images = large.inputs(case, given, method_info(method)) if case.large else \
-        [str(path or "") for path in (case.fixed, case.moving, case.fixed_mask, case.moving_mask)]
+    images = [str(path or "") for path in (case.fixed, case.moving, case.fixed_mask, case.moving_mask)]
     rigid = {"FIDOPT_REGISTRATION": "rigid"} if descriptor(case.dataset).get("rigid") else {}
     masks = images[2:] if any(images[2:]) and takes(method, 4) else ["", ""]
     code, cost, log = _launch(method, [*images[:2], str(work), *modalities, *masks], work, gpu, timeout, rigid)
-    if code == 0 and (work / "DVF.nii.gz").exists():
+    if code == 0 and (work / "DVF.mha").exists():
         try:
-            return cost, fields.read(work / "DVF.nii.gz", fixed, coarse=case.large)
-        except (ValueError, RuntimeError) as error:  # RuntimeError: a file SimpleITK cannot read
+            return cost, fields.check(work / "DVF.mha", fixed, coarse=case.large)
+        except (ValueError, RuntimeError, KonfAIError) as error:  # the last two: a file SimpleITK or KonfAI cannot read
             return {**cost, "error": str(error)[-300:]}, None
-    return _failed(cost, code, log, timeout, "field", "DVF.nii.gz")
+    return _failed(cost, code, log, timeout, "field", "DVF.mha")
 
 
 def channels(path, have: list[str], want: list[str], folder: Path) -> Path:
@@ -860,13 +894,16 @@ def work_folder(machine: str, method: str, dataset: str, configuration: dict) ->
 def alone(kept: Path):
     """Wait until no other command runs the line whose work is kept there: two of them would each delete the other's."""
     kept.parent.mkdir(parents=True, exist_ok=True)
-    with open(f"{kept}.lock", "w") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            print(f"another command runs this line, with its work in {kept}: waiting for it", flush=True)
-            fcntl.flock(lock, fcntl.LOCK_EX)
+    lock = FileLock(f"{kept}.lock")
+    try:
+        lock.acquire(blocking=False)
+    except Timeout:
+        print(f"another command runs this line, with its work in {kept}: waiting for it", flush=True)
+        lock.acquire()
+    try:
         yield
+    finally:
+        lock.release()
 
 
 def run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: str, timeout: float,
@@ -936,7 +973,7 @@ def _run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: 
     warm = scratch / "fidopt-warm" / hashlib.sha1(app.encode()).hexdigest()[:16] if app else None
     for number, case in enumerate(pending, 1):
         work = kept / case.slug
-        if (work / "cost.json").exists():  # computed by a run interrupted before its evaluation: of this build and method?
+        if (work / "cost.json").exists() and (work / task.output).exists():  # computed by a run interrupted before its evaluation: of this build and method?
             cost = json.loads((work / "cost.json").read_text())
             if (cost.pop("_built", None), cost.pop("_defined", None)) == (now[case.name], defined) and "error" not in cost:  # a failure is tried again
                 costs[case.name] = cost
@@ -970,7 +1007,7 @@ def _run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: 
             print(f"{number}/{len(pending)} {case.name}: " + (f"FAILED {cost['error']}" + (f" (its log: {log})" if log.exists() else "") if "error" in cost else f"{cost.get('seconds', 0):.0f} s"), flush=True)
         errors = [c.get("error") for c in costs.values()]
         refused = errors[0] and "--set" in errors[0]  # konfai-apps refuses a setting the app does not have: on every case
-        if again and not source and (refused or (len(errors) == 3 and None not in errors and len(set(errors)) == 1)):
+        if again and not source and (refused or (len(errors) == 3 and len(set(errors)) == 1 and published.broken(cost))):
             shutil.rmtree(kept, ignore_errors=True)
             raise NothingRecorded(f"{'stopped' if refused else 'the same failure on the first three cases, stopped'}, nothing recorded: {errors[0]}")
     if unknown:
@@ -985,7 +1022,7 @@ def _run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: 
         raise SystemExit(f"{dataset}/{lost[0]} gives no score, nothing recorded: its reference is empty, or a file of the case is missing or "
                          f"damaged. fidopt verify {dataset}{' --dev' * (results() == development_results())} says which, fidopt get brings it back")
     truth_version = truth.current(descriptor(dataset))  # the truth these rows are scored against (truth.py)
-    from ..boards.tables import covered, on_own  # not at the top: tables reads run's
+    from ..boards.tables import annotated, covered, on_own  # not at the top: tables reads run's
     own = covered(method, dataset, scored) if task is TASKS["segmentation"] else None  # not a protocol's
     if source and own is not None and not own:  # scored on no structure, the line would stand beside the others with a Dice of 0
         shutil.rmtree(kept, ignore_errors=True)
@@ -995,8 +1032,9 @@ def _run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: 
         row = {"case": case.name, **costs[case.name], **scored.get(case.name, {}), **({"built": now[case.name]} if now[case.name] else {}), **configuration}
         row.update(**defined, **({"truth": truth_version} if truth_version else {}),
                    fidopt=__version__, date=datetime.date.today().isoformat())
-        row = on_own(row, own) if own is not None else row  # scored on the structures the method writes, as its board line
-        rows = [r for r in rows if (r["case"], r.get("set")) != (case.name, row.get("set"))] + [row]  # other settings' rows kept
+        # scored on the structures the method writes, as its board line; the file keeps what the truth does not annotate, a list that may be corrected
+        whole, row = (on_own(r, own) if own is not None else r for r in (row, annotated(row, descriptor(dataset))))
+        rows = [r for r in rows if (r["case"], r.get("set")) != (case.name, row.get("set"))] + [whole]  # other settings' rows kept
         shown = [f"{k} {100 * row[k]:.4g}%" if k.startswith("folds") else f"{k} {row[k]:.4g}" for k in published.NUMBERS
                  if isinstance(row.get(k), (int, float))]  # the numbers a row holds, as the board shows them; the whole row is in its file
         print(f"{settings(method, row.get('set'))} on {dataset}/{case.name}{f' ({protocol})' * bool(protocol)}: " + (f"FAILED {row['error']}" if "error" in row else ", ".join(shown))
@@ -1015,7 +1053,7 @@ def _run(method: str, dataset: str, names: list[str] | None, gpu: str, machine: 
         row["truth"] = truth_version
     # no result on any case asked for, with these settings: nothing is recorded, the rows it had are kept
     mine = [r for r in rows if ours(r)]
-    failed = bool(pending) and all("error" in r for r in mine)
+    failed = bool(pending) and all(published.broken(r) for r in mine)
     if (pending or carried) and not failed:
         (part := path.with_suffix(".part")).write_text(json.dumps(rows, indent=1) + "\n")
         part.replace(path)  # whole, for another run that reads it now
@@ -1037,7 +1075,7 @@ class Task:
 
 
 TASKS = {
-    "registration": Task("DVF.nii.gz", register, evaluation.evaluate_registration),
+    "registration": Task("DVF.mha", register, evaluation.evaluate_registration),
     "segmentation": Task("SEG.nii.gz", segment, evaluation.evaluate_segmentation),
     "synthesis": Task("SYN.nii.gz", synthesize, evaluation.evaluate_synthesis),
 }

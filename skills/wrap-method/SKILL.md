@@ -44,7 +44,7 @@ What an app is given and what it returns, task by task, is `docs/contract.md`: r
    `konfai-apps` that `fidopt setup` names at its end.
 5. **Write `app.json`** from `templates/<task>/app.json`: what runs, at which pin, with which settings, how to cite;
    the mask input says whether the method uses it; `"license"` is the SPDX identifiers of the authors' code and of their weights, `"training_license"` that of the data
-   the weights learned from (`NONE` when from none), `"dimensions"` the images it takes (`[3]`, `[2]`, `[2, 3]`); a
+   the weights learned from (`NONE` when from none), `"learning"` how they learned (`docs/files.md`), `"dimensions"` the images it takes (`[3]`, `[2]`, `[2, 3]`); a
    segmentation lists every label it writes in `terminology`. Write `requirements.txt` from
    `templates/requirements.txt`: the authors' packages, each at its exact version, which no command checks, and `SimpleITK`, which only
    reads and writes the images here, as the environment has it.

@@ -10,8 +10,8 @@ What a method's app is given and what it returns, task by task. `fidopt check` h
 | [Synthesis](#synthesis) | `Volume`, and `Mask` | `Synthetic` |
 | [Segmentation from prompts](#segmentation-from-prompts) | `Volume`, `Prompt`, and `Previous` | `Segmentation` |
 
-- **Images** are the corpus's OME-Zarr stores, as they are. Of a dataset too large for memory, they are a reduced level,
-  as NIfTI ([the protocol](protocol.md#images-too-large-for-memory)).
+- **Images** are the corpus's OME-Zarr stores, as they are: at full resolution, whatever their size ([the
+  protocol](protocol.md#images-too-large-for-memory)).
 - **Masks** are given when the dataset has them and `app.json` declares the input. An app never sees the ground truth.
 - **A failure** is an error, a missing or invalid output, or a timeout: it is recorded, and
   [scored](protocol.md#a-failed-case).

@@ -1300,6 +1300,7 @@ packages:
   - konfai-apps>=1.9.2
   - huggingface-hub
   - requests
+  - filelock
   - pyarrow
   - jsonschema>=4
   - nibabel ; extra == 'prepare'

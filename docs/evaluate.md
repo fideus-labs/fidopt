@@ -1,5 +1,23 @@
 # Evaluate your method
 
+## TLDR
+
+```bash
+cd /path/to/your/method
+# fidopt's skills, for your agent (needs Node.js)
+npx skills add -y fideus-labs/fidopt
+```
+
+Then start your agent there (Claude Code, Codex) and ask:
+
+```text
+Use the evaluate-method skill to evaluate the method in this
+folder on fidopt's development cases. Choose the datasets it
+applies to, and show me where it stands next to the baselines.
+```
+
+## How it works
+
 fidopt scores your method on your machine, with the scorer of the leaderboards. Nothing is sent, and you need no Hugging
 Face account.
 
@@ -9,6 +27,9 @@ Face account.
 
 There are two ways: score results you computed your own way, or [run your method as an app](#run-your-method-as-an-app),
 which measures its time and memory too.
+
+Without a terminal, a dataset's page saves its development cases and scores a segmentation's label maps, under "Try your
+own method", with the same numbers.
 
 (results-computed-elsewhere)=
 ## Score your own results
@@ -172,19 +193,3 @@ fidopt get <name> --train --avoid avoid.txt
 - **Where fidopt cannot fetch the data itself**, it says where to download it. Prepare it with the dataset's
   `prepare.py`, whose docstring says how, then give the folder to `fidopt build <name> --from /path/to/prepared`, with
   `--dev` or `--train`.
-
-## With a coding agent
-
-An agent such as Claude Code or Codex can do this with you. In the folder of your method, with Node.js:
-
-```bash
-npx skills add -y fideus-labs/fidopt
-```
-
-Then ask it:
-
-```text
-Use the evaluate-method skill to evaluate the method in this
-folder on fidopt's development cases. Choose the datasets it
-applies to, and show me where it stands next to the baselines.
-```

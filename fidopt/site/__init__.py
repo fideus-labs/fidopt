@@ -47,14 +47,14 @@ import huggingface_hub
 
 from .. import __version__
 from ..boards import published, tables
-from ..corpus import truth, LEADERBOARDS, admitted, archived, common, dataset_file, datasets, descriptor, licenses, restriction, slug, task, tracks
+from ..corpus import structures, truth, LEADERBOARDS, admitted, archived, common, dataset_file, datasets, descriptor, licenses, restriction, slug, task, tracks
 from ..run import applies, method_info, methods, refusal, split
 from ..run.prompted import PROTOCOLS, protocols
 from . import api, as_markdown
 
 ROW = (*api.SCORES, "error", "built", "date")  # the case's build and the run's date: the viewer draws a stored result of this row only
 WEB = Path(__file__).parents[1] / "web"
-SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "contribute.js", "scout.js", "retouch.js", "game.js", "app.js")
+SCRIPTS = ("model.js", "view.js", "tables.js", "viewer.js", "pages.js", "contribute.js", "own.js", "scout.js", "retouch.js", "game.js", "app.js")
 # The libraries the app loads and the fonts the pages are set in, served by the site itself, so that reading them tells no
 # other host of a reader, and no script of another host runs where a reader's Hugging Face token is kept, but that of
 # Cloudflare, which serves the site (CSP): {their path on cdn.jsdelivr.net: their sha256}. Each is served at its path
@@ -81,7 +81,7 @@ PARTS = ("truth",)  # the parts of a page an address can name: #/dataset/NAME/tr
 # What no page, the API nor this file reads, left out of the data: of a dataset's descriptor (its family stays: FidLab
 # reads it), of an app's facts or a preset's.
 UNREAD = {"descriptor": {"source", "draw", "shared_subjects", "large", "warp", "development_source"},
-          "app": {"monomodal", "rigid", "max_side", "datasets", "box", "channels", "tuned"}}
+          "app": {"monomodal", "rigid", "datasets", "box", "tuned"}}
 # {route: HTML} of the routes on stdin, drawn from the data on stdin by the scripts named after "--".
 DRAW = r"""
 const fs = require("fs"), vm = require("vm"), {data, routes} = JSON.parse(fs.readFileSync(0, "utf8"));
@@ -119,8 +119,9 @@ def data() -> dict:
     def shown_line(key: tuple[str, str], line: dict, rows: dict, dataset: str, board: str) -> dict:
         """A line of a board as the pages read it: its rows by case, each saying whether its result's image can be looked at."""
         (method, machine), at = key, f"{key[1]}/{slug(key[0])}/{board}"
+        said, ranks = [k for k in ROW if k not in tables.left_out(method, dataset)], line.pop("case_ranks", {})
         return {"method": method, "machine": machine, "version": " + ".join(sorted({row["version"] for row in rows.values() if row.get("version")})), **line, "notes": tables.notes(method, dataset), "rows": {
-            case: {**{k: row[k] for k in ROW if k in row}, **({"image": True} if f"{at}/{case.replace('/', '__')}" in seen else {})}
+            case: {**{k: row[k] for k in said if k in row}, **({"case_rank": round(ranks[case], 2)} if case in ranks else {}), **({"image": True} if f"{at}/{case.replace('/', '__')}" in seen else {})}
             for case, row in rows.items()}}
 
     for name in datasets():
@@ -130,7 +131,7 @@ def data() -> dict:
             rows, own = loaded[(method, machine)], tables.covered(method, name) if task(info) == "segmentation" else None
             if own is not None:  # each case scored on the structures the method writes, as its line's mean
                 rows = {case: tables.on_own(row, own) for case, row in rows.items()}
-            if all("error" in row for row in rows.values()):  # failed on every case it ran: it says nothing, and is not shown
+            if all(map(published.broken, rows.values())):  # failed on every case it ran: it says nothing, and is not shown
                 continue
             entry = shown_line((method, machine), line, rows, name, name)
             if "challenge_measures" in info:
@@ -146,6 +147,11 @@ def data() -> dict:
         read = [{**r, "case": folders[r["case"]]} for r in remarks if r["dataset"] == name and r["case"] in folders and not (r["truth"] and any(v["date"] >= r["date"] for v in truth.versions(info)))]
         if read:
             sets[name]["scout"] = [{k: v for k, v in r.items() if k != "dataset"} for r in read]
+        if task(info) == "segmentation" and (labels := info.get("truth", {}).get("labels")):
+            # each truth id under the id the app gives that structure, for a case's truth given to it in the page: a
+            # structure the app writes as several ids is left out, the truth holds it as one
+            sets[name]["matched"] = {app: {i: ids[0] for i, ids in structures.match(labels, terms).items() if len(ids) == 1}
+                                     for app in {split(m)[0] for m in sets[name]["applicable"]} if (terms := method_info(app).get("labels"))}
         if info.get("alignment", "provider") != "provider" and (n := tables.redone(name, info["cases"])):
             sets[name]["redone"] = n
         # the board of each protocol prompted methods ran under on it (prompted.py): their lines, never the board's
@@ -153,7 +159,7 @@ def data() -> dict:
         for p in PROTOCOLS:  # each line with its cases' rows, as a board's: the viewer draws their result images
             ran = tables.load(name, protocol=p)
             prompts[p] = [shown_line(key, line, ran[key], name, published.named(name, p))
-                          for key, line in tables.board(name, p) if not all("error" in row for row in ran[key].values())]
+                          for key, line in tables.board(name, p) if not all(map(published.broken, ran[key].values()))]
         if any(prompts.values()):
             sets[name]["prompted"] = {p: lines for p, lines in prompts.items() if lines}
         if truth.versions(info):  # the version of the truth its leaderboard ranks
@@ -274,7 +280,7 @@ def rooted(page: str, root: str, written: set) -> str:
     page = re.sub(r'href="#/([^"]*)"', address, page)
     page = page.replace('src="thumbs/', f'src="{root}thumbs/')
     # a favorite, a challenge ticked to compare and a search by name are kept by the app's script, which a plain page has not
-    return re.sub(r'<button class="star".*?</button>|<(button|label|p|aside)\b[^>]*\bdata-script\b.*?</\1>', "", page, flags=re.S)
+    return re.sub(r'<button class="star".*?</button>|<(button|label|p|aside|section)\b[^>]*\bdata-script\b.*?</\1>', "", page, flags=re.S)
 
 
 def plain(template: Template, footer: str, content: dict, route: str, page: str, root: str, written: set) -> str:
@@ -308,8 +314,8 @@ def listed(content: dict) -> list:
     ways to run a method, as index.html lists them where no script runs and llms.txt for agents."""
     run = [("konfai-apps", "https://pypi.org/project/konfai-apps/", "The command line that runs a method's KonfAI app: "
             "`pip install konfai-apps`, then the `konfai-apps infer` command on the method's page."),
-           ("impact-reg-konfai", "https://pypi.org/project/impact-reg-konfai/", "The command line that runs a 3D registration "
-            "method's app: `pip install impact-reg-konfai`, then the `impact-reg-konfai register` command on the method's page."),
+           ("konfai-reg", "https://pypi.org/project/konfai-reg/", "The command line that runs a 3D registration "
+            "method's app: `pip install konfai-reg`, then the `konfai-reg register` command on the method's page."),
            ("fidopt", "https://pypi.org/project/fidopt/", "The benchmark's own command line: `pip install fidopt`, then "
             f"`fidopt score` to score your method on a dataset's development cases ({DOCS}evaluate.html).")]
     run += [(repo, f"https://huggingface.co/{repo}", "KonfAI apps of the methods here.") for repo in repositories(content["known"])]
@@ -400,8 +406,7 @@ def served(path: str) -> str:
 
 def vendor(out: Path) -> None:
     """OUT/npm/: the libraries and fonts of VENDOR, a module's imports of the others to where they are served."""
-    for top in {path.split("/")[0] for path in VENDOR}:
-        shutil.rmtree(out / top, ignore_errors=True)
+    shutil.rmtree(out / "npm", ignore_errors=True)
     for path, digest in VENDOR.items():
         body = fetched(path, digest)
         if path.endswith("/+esm"):
@@ -427,9 +432,6 @@ def headers(page: str) -> str:
 
 
 def build(out: Path) -> Path:
-    if missing := [path for path in VENDOR if not path.startswith("npm/") and not (WEB / path).exists()]:  # said first, not after the scores are read
-        raise SystemExit(f"{WEB / missing[0]} is missing: the site is built from a clone of the repository, "
-                         "python -m fidopt site OUT in it (git clone https://github.com/fideus-labs/fidopt)")
     if not shutil.which("node"):
         raise SystemExit("fidopt site draws its pages with Node.js (21 or later): node is not on PATH")
     out.mkdir(parents=True, exist_ok=True)
@@ -441,9 +443,11 @@ def build(out: Path) -> Path:
             content["thumbs"].append(name)
     content["previews"] = previews(content["known"], out)
     content["edge"] = edged(content["known"])
-    # the Hugging Face OAuth app a reader signs in with to open a correction as a pull request (web/contribute.js): a client
-    # id is public; without one, the page says how to open it on Hugging Face by hand
-    content["hf_client"] = os.environ.get("FIDOPT_HF_CLIENT_ID", "")
+    # the site declares itself to Hugging Face, for a reader to sign in and open a correction as a pull request
+    # (web/contribute.js): the client's id is the address of this file (OAuth Client ID Metadata Documents), no app is registered
+    content["hf_client"] = f"{SITE}oauth-client.json"
+    (out / "oauth-client.json").write_text(json.dumps({"client_id": content["hf_client"], "client_name": "fidopt", "client_uri": SITE,
+                                                       "redirect_uris": [SITE], "token_endpoint_auth_method": "none"}))
     text, sections = json.dumps(content, separators=(",", ":")), listed(content)
     written = [*PLAIN, *(a for _, rows in sections for _, a, _ in rows if not a.startswith("https:"))]  # the routes written plain
     pages, template = drawn(text, ["home", *written, "missing"]), Template((WEB / "page.html").read_text())

@@ -1,5 +1,28 @@
 # Add a method
 
+## TLDR
+
+```bash
+cd /path/to/the/method
+# the Hugging Face CLI, and your account for the pull request
+curl -LsSf https://hf.co/cli/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
+hf auth login
+# fidopt's skills, for your agent (needs Node.js)
+npx skills add -y fideus-labs/fidopt
+npx skills add -y fideus-labs/KonfAI --skill konfai-port
+```
+
+Then start your agent there (Claude Code, Codex) and ask:
+
+```text
+Use the add-method skill to add the method in this folder to
+fidopt. Show me the checks and the comparison with the authors'
+code before you open the pull request.
+```
+
+## How a method joins
+
 A method joins fidopt as a KonfAI app: one folder that runs it at a fixed version. The app that is ranked is the app
 people then run on their own images. You make it on your machine, then propose it as a pull request on Hugging Face.
 
@@ -73,10 +96,11 @@ Everything fidopt knows of a method is in its `app.json`. A whole one, for a seg
 ```json
 {
   "display_name": "My method",
-  "short_description": "One sentence on what runs.",
-  "description": "What it does, what it was trained on.<br><br><b>How to cite:</b><br><cite>...</cite>",
+  "short_description": "Outlines the spleen on a CT, with My method.",
+  "description": "What it does.<br><br><b>How it works.</b> ...<br><br><b>Before you run it.</b> ...<br><br><b>What you get.</b> ...<br><br><b>How to cite:</b><br><cite>...</cite>",
   "license": "MIT",
   "training_license": "CC-BY-4.0",
+  "learning": "supervised",
   "task": "segmentation",
   "trained_on": [],
   "source": "https://github.com/me/mymethod",
@@ -94,9 +118,12 @@ Everything fidopt knows of a method is in its `app.json`. A whole one, for a seg
 }
 ```
 
-`trained_on` names the fidopt datasets whose test cases the weights saw, `[]` when there are none. `training_license` is
-the license of the data they learned from, `NONE` when they learned from none. [The other keys](files.md), and [what
-else the folder may hold](app-folder.md).
+The two descriptions follow [one format](app-folder.md#its-text), the same for every method.
+
+`trained_on` names the fidopt datasets whose test cases the weights saw, `[]` when there are none. `training_license`
+is the license of the data they learned from, `NONE` when they learned from none. `learning` is how they learned, one
+of five words the leaderboards show under the name: [which one](files.md). [The other keys](files.md), and [what else
+the folder may hold](app-folder.md).
 
 ```bash
 # every default written in it: the check asks for them
@@ -183,23 +210,6 @@ then propose its name and the commit to run, added to `apps.json` at the root of
 
 fidopt runs that commit, whatever your repository becomes. A new version is a new pull request, which changes the
 commit.
-
-## With a coding agent
-
-An agent such as Claude Code or Codex can do these steps with you. In the folder of the method, with Node.js:
-
-```bash
-npx skills add -y fideus-labs/fidopt
-npx skills add -y fideus-labs/KonfAI --skill konfai-port
-```
-
-Then ask it:
-
-```text
-Use the add-method skill to add the method in this folder to
-fidopt. Show me the checks and the comparison with the authors'
-code before you open the pull request.
-```
 
 (presets)=
 ## In detail

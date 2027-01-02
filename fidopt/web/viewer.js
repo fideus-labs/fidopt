@@ -1,11 +1,11 @@
-// The viewer: a case's image and, over it, what a method made of it: the moving image as its field left it, its
-// segmentation, its synthetic image; with the annotations the case is checked against. One NiiVue instance for the
-// page, in a dialog.
-// shown: which call of show() is the latest
-const look = {dataset: null, index: 0, nv: null, origin: "", shown: 0};
+// The viewer: a case's image and what a method made of it: the moving image as its field left it, its segmentation, its
+// synthetic image; one over the other, in squares, behind a curtain or side by side, with the annotations outlined. In a dialog.
+// shown: which call of show() is the latest. panes: the images on screen, all on the case's own grid, each with its
+// NiiVue: the case's own, then the one it is compared with, before the method and after it; null for one there is not
+const look = {dataset: null, index: 0, nv: null, made: [], panes: [], way: "overlay", after: true, origin: "", shown: 0};
 const pick = id => document.getElementById(id);
-// The ground truth in green, a result in magenta, where they agree in white: told apart by a color-blind reader too.
-const COLORS = {fixed: ["truth", "#2ecc71"], moving: ["result", "#e04fd8"], both: ["both", "#ffffff"]};
+// The ground truth in green, a result in magenta, white where the two outlines meet: told apart by a color-blind reader too.
+const COLORS = {fixed: "#2ecc71", moving: "#e04fd8"};
 const PHONE = globalThis.matchMedia?.("(max-width: 640px)").matches;
 
 // NiiVue itself, once: it draws, and reads the files a reader gives.
@@ -14,22 +14,19 @@ const library = async () => window.niivue || new Promise((resolve, reject) => {
   element.onerror = () => reject(new Error("could not load " + src));
   document.head.appendChild(element);
 });
-// A NiiVue on a canvas, its three planes in a row: the case viewer's and a run box's.
-async function planes(canvas) {
-  await library();
-  const nv = new niivue.Niivue({backColor: [0.03, 0.045, 0.06, 1], show3Dcrosshair: false, isColorbar: false, isRadiologicalConvention: true,  // the patient's left on the right, as radiologists read
-                                crosshairWidth: 0.5, multiplanarShowRender: 0, multiplanarLayout: PHONE ? 2 : 3});  // the planes in a row, two by two on a phone
-  await nv.attachToCanvas(canvas);
-  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), ramp = (name, colors) => { const stops = [[0, "#000000"], ...colors], [R, G, B] = [0, 1, 2].map(c => stops.map(([, hex]) => rgb(hex)[c]));
-    nv.addColormap(name, {R, G, B, A: stops.map(([at]) => at && 255), I: stops.map(([at]) => at)}); };  // nothing under the threshold
-  for (const [name, hex] of Object.values(COLORS)) ramp(name, [[1, hex], [255, hex]]);
-  ramp("compared", [[1, 0], [100, 0], [101, 1], [200, 1], [201, 2], [255, 2]].map(([at, k]) => [at, Object.values(COLORS)[k][1]]));  // 1, 2, 3: truth alone, result alone, both
-  nv.setSliceType(nv.sliceTypeMultiplanar);
-  return nv;
-}
-async function engine() {  // not named niivue: that is the library's global
-  look.made ??= planes(pick("look-canvas")).then(nv => { nv.onLocationChange = slices; return look.nv = nv; });  // one, however many ask while it loads
-  return look.made.catch(error => { look.made = null; throw error; });
+// The NiiVue of an image on screen: one, however many ask while it loads.
+function engine(k = 0) {
+  look.made[k] ??= library().then(async () => {
+    const nv = new niivue.Niivue({backColor: [0.03, 0.045, 0.06, 1], show3Dcrosshair: false, isColorbar: false, isRadiologicalConvention: true,  // the patient's left on the right, as radiologists read
+                                  crosshairWidth: 0.5, multiplanarShowRender: 0, multiplanarLayout: PHONE ? 2 : 3, dragMode: niivue.DRAG_MODE.pan});  // the planes in a row, two by two on a phone
+    await nv.attachToCanvas(document.querySelectorAll("#look-images > div > canvas")[k]);
+    nv.draws = nv.drawScene.bind(nv);
+    nv.drawScene = () => look.panes.some(pane => pane?.nv === nv) ? compose(nv) : nv.draws();
+    nv.onLocationChange = slices;
+    nv.setCrosshairColor([0.3, 0.45, 0.65, 1]);  // faint, over what is looked at or drawn
+    return k ? nv : look.nv = nv;
+  });
+  return look.made[k].catch(error => { look.made[k] = null; throw error; });
 }
 
 // Images read live from Hugging Face: the case's images from the corpus, a method's field from the scores, each in the
@@ -78,19 +75,19 @@ const hfRoot = async base => (live.zarr ??= await import(ZARRITA)).root(new HFSt
 
 // The case's files on Hugging Face: a derived dataset reads its source's pair, one side of it.
 function caseFiles(dataset, pair) {
-  const set = SETS[dataset], from = set.from, task = set.task;
+  const set = SETS[dataset], from = set.from, task = set.task, split = set.development?.includes(pair) ? "development" : "test";
   if (from) {
     const [name, side] = from.images ? [pair.slice(0, pair.lastIndexOf("/")), pair.slice(pair.lastIndexOf("/") + 1)] : [pair, from.source];
-    const root = `${from.dataset}/test/${name}/`, extra = from.labels ? `_${from.labels}` : "";
-    return from.images ? {base: `${root}${side}.ome.zarr`, labels_fixed: `${root}truth/${side}_labels${extra}.ome.zarr`, ignore: set.ignore && `${root}truth/${side}_ignore.ome.zarr`}
+    const root = `${from.dataset}/${split}/${name}/`, extra = from.labels ? `_${from.labels}` : "";
+    return from.images ? {base: `${root}${side}.ome.zarr`, mask: `${root}${side}_mask.ome.zarr`, labels_fixed: `${root}truth/${side}_labels${extra}.ome.zarr`, ignore: set.ignore && `${root}truth/${side}_ignore.ome.zarr`}
                        : {base: `${root}${from.target}.ome.zarr`, moving: `${root}${from.source}.ome.zarr`, mask: `${root}${from.source}_mask.ome.zarr`};
   }
-  const root = `${dataset}/test/${pair}/`;
-  if (task === "segmentation") return {base: `${root}image.ome.zarr`, labels_fixed: `${root}truth/labels.ome.zarr`, ignore: set.ignore && `${root}truth/ignore.ome.zarr`};
+  const root = `${dataset}/${split}/${pair}/`;
+  if (task === "segmentation") return {base: `${root}image.ome.zarr`, mask: `${root}mask.ome.zarr`, labels_fixed: `${root}truth/labels.ome.zarr`, ignore: set.ignore && `${root}truth/ignore.ome.zarr`};
   if (task === "synthesis") return {base: `${root}truth/target.ome.zarr`, moving: `${root}image.ome.zarr`, mask: `${root}mask.ome.zarr`};
   return {base: `${root}fixed.ome.zarr`, moving: `${root}moving.ome.zarr`, labels_fixed: `${root}truth/fixed_labels.ome.zarr`,
           labels_moving: `${root}truth/moving_labels.ome.zarr`, points_fixed: `${root}truth/fixed_landmarks.csv`,
-          points_moving: `${root}truth/moving_landmarks.csv`};
+          points_moving: `${root}truth/moving_landmarks.csv`, mask_fixed: `${root}fixed_mask.ome.zarr`, mask_moving: `${root}moving_mask.ome.zarr`};
 }
 
 // The steps of a level's transformation, or of the store's to the world (NGFF 0.6), by their type.
@@ -175,12 +172,13 @@ function indexer(image) {
 }
 const toIndex = (image, point) => indexer(image)(point, []);
 
-// The landmarks of a CSV (world coordinates, x,y[,z]) as small balls on an image's grid.
-function balls(text, image) {
-  const n = image.dims.length, rows = text.trim().split(/\r?\n/).map(line => line.split(",").map(Number)).filter(r => r.every(Number.isFinite) && r.length >= n);
+// The landmarks of a CSV (world coordinates, x,y[,z]), and landmarks as small balls on an image's grid.
+const landmarks = (text, n) => text.trim().split(/\r?\n/).map(line => line.split(",").map(Number)).filter(r => r.every(Number.isFinite) && r.length >= n).map(r => r.slice(-n));
+function balls(rows, image) {
+  const n = image.dims.length;
   const out = new Uint8Array(image.dims.reduce((a, b) => a * b, 1)), [nx, ny, nz = 1] = image.dims, radius = 2;
   for (const row of rows) {
-    const [x, y, z = 0] = toIndex(image, row.slice(-n)).map(Math.round);
+    const [x, y, z = 0] = toIndex(image, row).map(Math.round);
     for (let dz = n === 3 ? -radius : 0; dz <= (n === 3 ? radius : 0); dz++)
       for (let dy = -radius; dy <= radius; dy++)
         for (let dx = -radius; dx <= radius; dx++) {
@@ -328,57 +326,39 @@ const lineIn = (dataset, value) => { const {method, protocol} = chosen(value);
 const choiceTitle = value => { const {method, protocol} = chosen(value);
   return protocol ? `${title(method)} · ${(PROMPTS[protocol] ?? protocol).toLowerCase()}` : title(method); };
 
-// The volumes NiiVue loads for a case, read live, every file at once, each at the level of a stage: [base, over?,
-// label maps, landmarks], with what each shows, the levels read and whether a finer reading is to come; {same: true}
-// when every level is the one the former stage drew (``drawn``). The first stage also asks for the finest levels at
-// once, while the coarser ones are read and drawn: the bandwidth, not the stages one after the other, sets when the
-// full resolution is on screen.
-async function liveVolumes(dataset, pair, method, before, on, stage, drawn = "") {
-  const set = SETS[dataset], files = caseFiles(dataset, pair), channels = set.channels || [], hf = HF(dataset);
+// What is on screen for a case (look.panes), read live, every file at once, each at the level of a stage: each image with
+// its maps, the label maps and landmarks outlined on it, all on the grid of the case's own; with the levels read and
+// whether a finer reading is to come; {same: true} when every level is the one the former stage drew (``drawn``). The
+// first stage also asks for the finest levels at once, while the coarser ones are read and drawn: the bandwidth, not the
+// stages one after the other, sets when the full resolution is on screen.
+async function liveImages(dataset, pair, method, stage, drawn = "") {
+  const set = SETS[dataset], files = caseFiles(dataset, pair), channels = set.channels || [], hf = HF(dataset), moves = set.task === "registration", maps = set.task === "segmentation";
   const read = (base, path, ch) => path ? readStore(base, path, ch, stage) : null;
   const line = lineIn(dataset, method), row = line?.rows[pair], {method: app, protocol} = chosen(method);
-  const stem = row?.image && `${line.machine}/${methodSlug(app)}/${protocol ? `${dataset}.${protocol}` : dataset}/${slug(pair)}/`;
-  const stored = !before && stem && set.task !== "registration" ? `${stem}${set.task === "segmentation" ? "labels" : "image"}.ome.zarr` : null;
-  const fieldPath = !before && stem && set.task === "registration" && files.moving ? `${stem}field.ome.zarr` : null;
-  const sides = on ? (before ? ["fixed", "moving"] : ["fixed"]) : [];
-  if (!stage) [[hf.corpus, files.base, channels], [hf.corpus, files.moving, channels], [hf.corpus, on && files.labels_fixed],
-    [hf.corpus, on && files.labels_moving], [hf.results, stored, channels]].forEach(([from, path, ch]) => path && readStore(from, path, ch).catch(() => {}));  // a failure shows when its stage reads it
+  const stem = app !== "identity" && row?.image && `${line.machine}/${methodSlug(app)}/${protocol ? `${dataset}.${protocol}` : dataset}/${slug(pair)}/`;
+  const stored = stem && !moves ? `${stem}${maps ? "labels" : "image"}.ome.zarr` : null, fieldPath = stem && moves && files.moving ? `${stem}field.ome.zarr` : null;
+  if (!stage) [[hf.corpus, files.base, channels], [hf.corpus, files.moving, channels], [hf.corpus, files.labels_fixed],
+    [hf.corpus, files.labels_moving], [hf.results, stored, channels]].forEach(([from, path, ch]) => path && readStore(from, path, ch).catch(() => {}));  // a failure shows when its stage reads it
   const [base, moving, fixedLabels, movingLabels, result, ignored, field, ...csvs] = await Promise.all([
-    read(hf.corpus, files.base, channels), read(hf.corpus, files.moving, channels),
-    on ? read(hf.corpus, files.labels_fixed) : null, on ? read(hf.corpus, files.labels_moving) : null,
-    stored ? read(hf.results, stored, channels) : null, stored && on ? read(hf.corpus, files.ignore) : null, fieldPath ? readField(hf.results, fieldPath, row) : null,
-    ...sides.map(side => files[`points_${side}`] ? fetch(hf.corpus + files[`points_${side}`]).then(reply => reply.ok ? reply.text() : null) : null)]);
+    read(hf.corpus, files.base, channels), read(hf.corpus, files.moving, channels), read(hf.corpus, files.labels_fixed), read(hf.corpus, files.labels_moving),
+    stored ? read(hf.results, stored, channels) : null, stored ? read(hf.corpus, files.ignore) : null, fieldPath ? readField(hf.results, fieldPath, row) : null,
+    ...[files.points_fixed, files.points_moving].map(path => path ? fetch(hf.corpus + path).then(reply => reply.ok ? reply.text() : null) : null)]);
   if (!base) return null;
-  const levels = [base, moving, fixedLabels, movingLabels, result].map(image => image?.level ?? "").join();
+  const images = [base, moving, fixedLabels, movingLabels, result], levels = images.map(image => image?.level ?? "").join();
   if (levels === drawn) return {same: true, levels};
-  const out = {base: niftiUrl(base, "base.nii"), over: null, labels: [], points: [], result: !before, levels,
-               moved: movingLabels && distinct(movingLabels.data), refine: [base, moving, fixedLabels, movingLabels, result].some(image => image?.refinable)};
+  const kept = moves ? field : result?.row?.date === row?.date ? result : null;  // another run's is not this score's
+  const warped = moves && kept ? inWorker("warp", [base, moving, movingLabels, field]) : null;
   // beside a result, both maps as they are scored: without the region the dataset leaves out (evaluation.stage_segmentation)
   const region = ignored && (await onGrid(base, ignored, true)).data;
-  const scored = image => region ? {...image, data: image.data.map((v, i) => region[i] ? 0 : v)} : image;
-  if (fixedLabels) out.labels.push(["fixed", niftiUrl(scored(await onGrid(base, fixedLabels, true)), "labels_fixed.nii")]);
-  if (before) {
-    if (moving) out.over = niftiUrl(moving, "moving.nii");
-    if (movingLabels) out.labels.push(["moving", niftiUrl(await onGrid(base, movingLabels, true), "labels_moving.nii")]);  // compared voxel by voxel with the fixed one's
-  } else if (set.task !== "registration") {  // a segmentation's map or a synthetic image, stored as the row left it
-    out.result = !!result && result.row?.date === row.date;
-    if (out.result && set.task === "segmentation" && on) out.labels.push(["moving", niftiUrl(scored(await onGrid(base, result, true)), "labels_result.nii")]);
-    if (out.result && set.task === "synthesis") out.over = niftiUrl(result, "result.nii");
-  } else if (moving) {  // the moving image and its labels through the method's field, on the fixed image's grid
-    out.result = !!field;
-    if (field) {
-      const warped = await inWorker("warp", [base, moving, movingLabels, field]);
-      out.over = niftiUrl(warped.image, "result.nii");
-      if (warped.labels) out.labels.push(["moving", niftiUrl(warped.labels, "labels_result.nii")]);
-    }
-  }
-  sides.forEach((side, k) => {
-    const grid = side === "fixed" ? base : moving;
-    if (csvs[k] && grid) out.points.push([side, niftiUrl(balls(csvs[k], grid), `points_${side}.nii`)]);
-  });
-  out.region = !!region;
-  out.has = {labels: !!(files.labels_fixed && (fixedLabels || !on)), points: !!files.points_fixed};
-  return out;
+  const map = async (side, image) => { const data = image && (await onGrid(base, image, true)).data; return data ? [{side, data: region ? data.map((v, i) => region[i] ? 0 : v) : data}] : []; };
+  const [fixedPoints, movingPoints] = csvs.map(csv => csv && landmarks(csv, base.dims.length)), balled = (side, rows) => rows ? [{side, data: balls(rows, base).data, points: true}] : [];
+  // after the field, a landmark of the moving image is as far from the fixed one's as the error there: what the field does not explain
+  const at = warped && fixedPoints?.length === movingPoints?.length && fixedPoints && fieldSampler(field), carried = at && movingPoints.map((point, i) => { const shift = at(fixedPoints[i]); return point.map((v, axis) => v - shift[axis]); });
+  const over = async (image, ...maps) => image ? {image: await onGrid(base, image, false), maps: maps.flat()} : null;
+  return {levels, region: !!region, kept: !!kept, moved: moves && movingLabels && distinct(movingLabels.data), refine: images.some(image => image?.refinable), panes: [
+    {image: base, maps: [...await map("fixed", fixedLabels), ...balled("fixed", fixedPoints), ...await map("moving", maps && kept)]},
+    await over(moving, await map("moving", movingLabels), balled("moving", movingPoints)),
+    warped ? await over((await warped).image, await map("moving", (await warped).labels), balled("moving", carried)) : maps ? null : await over(kept)]};
 }
 
 // The values a label map holds: a run of one value is looked at once, for the millions of voxels of a map.
@@ -389,12 +369,15 @@ function distinct(values) {
   return found;
 }
 
-// Nothing to show, or not yet: no image of a former case or method left behind, no legend, no slider.
+// Nothing to show, or not yet: no image of a former case or method left behind, no legend.
 function clearView() {
-  if (look.nv) while (look.nv.volumes.length) look.nv.removeVolume(look.nv.volumes[0]);
-  look.labels = [];
-  pick("look-key").innerHTML = "";
-  pick("look-blending").hidden = pick("look-pick").hidden = pick("look-windowing").hidden = true;
+  look.panes = [];
+  pick("look-view").width = 0;
+  pick("look-images").classList.remove("side-by-side");
+  pick("look-key").innerHTML = pick("look-slice").textContent = "";
+  pick("look-through").hidden = true;
+  pick("look-blending").hidden = pick("look-rail").hidden = pick("look-pick").hidden = pick("look-windowing").hidden = true;
+  for (const made of look.made) made?.then(nv => { if (!look.panes.length) while (nv.volumes.length) nv.removeVolume(nv.volumes[0]); }, () => {});  // one that could not load says so when it draws
 }
 // Why the images are not on screen, and the way to ask for them again.
 function unseen(message, again) {
@@ -405,40 +388,37 @@ function unseen(message, again) {
   if (again) note.append(Object.assign(document.createElement("button"), {type: "button", textContent: "Try again", onclick: () => show()}));
 }
 
-// The scores of the chosen method on this pair, each with its change against no registration.
+// The scores of the chosen method on this pair, each after what it is without one.
 function scores(dataset, pair, method) {
   const result = lineIn(dataset, method)?.rows[pair], reference = zero(dataset)?.rows[pair];
   if (!result) return "";
   if (result.error) return `${tag("failed", "bad")} ${esc(result.error)}`;
   return Object.keys(METRIC).filter(k => result[k] != null).map(k => {
-    const unranked = (SETS[dataset].unranked || []).includes(k) ? ` <span class="small">(not ranked)</span>` : "";
-    return `${label(k, dataset)} <b>${shown(k, result[k])}</b>${unranked}`
-      + (k === "sdlogj" || method === "identity" || reference?.[k] == null ? "" : ` ${change(dataset, k, result[k], reference[k])}`);
+    const unranked = (SETS[dataset].unranked || []).includes(k) ? ` <span class="small">(this measure is not ranked)</span>` : "", from = k === "sdlogj" || method === "identity" ? null : reference?.[k];
+    return `${label(k, dataset)} ${from == null ? "" : `${shown(k, from)} → `}<b>${shown(k, result[k])}</b>${from == null ? "" : ` ${change(dataset, k, result[k], from)}`}${unranked}`;
   }).join("&emsp;");
 }
 
-// What the viewer calls the images of each task: the image under everything, the one shown over it before any method,
-// a method's result, and the two label maps it draws.
+// What the viewer calls the images of each task (look.panes), the choice between the last two, and whose outlines it draws.
 const WORDS = {
-  registration: {base: "fixed image", before: "moving image, before registration", after: m => `moving image, registered by ${choiceTitle(m)}`,
-                 truth: "the fixed image", other: "the moving image", carried: m => `the moving image, carried by ${choiceTitle(m)}`},
-  segmentation: {base: "image", before: "", after: () => "", truth: "the ground truth", other: "", carried: m => `${choiceTitle(m)}'s map`},
-  synthesis: {base: "target image", before: "source image", after: m => `synthetic image by ${choiceTitle(m)}`, truth: "", other: "", carried: () => ""},
+  registration: {images: ["fixed image", "moving image, before", "moving image, after"], times: ["Before", "After"], outlines: ["the fixed image", "the moving image"]},
+  segmentation: {images: ["image"], outlines: ["the ground truth", "the result"]},
+  synthesis: {images: ["target image", "source image", "synthetic image"], times: ["Source", "Synthetic"], outlines: ["the target image"]},
 };
 
 async function show() {
   const turn = ++look.shown;  // a slower former call that ends later must not draw over this one
-  const {dataset} = look, set = SETS[dataset], pair = set.cases[look.index], words = WORDS[set.task];
+  const {dataset} = look, set = SETS[dataset], pair = set.cases[look.index];
   const wanted = pick("look-method").value, at = ORDER.indexOf(dataset);
   pick("look-set").textContent = set.title;
   pick("look-title").textContent = `${set.task === "registration" ? "Pair" : "Case"} ${look.index + 1} of ${set.cases.length} · ${pair}`;
   pick("look-prev").disabled = look.index === 0 && at <= 0;
   pick("look-next").disabled = look.index === set.cases.length - 1 && at === ORDER.length - 1;
-  pick("look-base").textContent = words.base;
   pick("look-correct").href = `#/dataset/${dataset}/truth/${slug(pair)}`;
+  pick("look-run").hidden = !runsOn(dataset, chosen(wanted).method);
   history.replaceState(null, "", viewLink(dataset, pair, wanted));
   // the case read live from Hugging Face, and a method's field from fidopt-results when that row has one
-  const before = wanted === "identity", on = pick("look-truth").checked;
+  const before = wanted === "identity";
   pick("look-note").hidden = false;
   pick("look-note").textContent = "Reading the case from Hugging Face...";
   clearView();
@@ -450,26 +430,25 @@ async function show() {
     lost = said;
     if (turn !== look.shown || !pick("look").open) return;
     pick("look-row").innerHTML = lost ? esc(lost) : scores(dataset, pair, wanted);
-    viewWords();  // they speak of the scores
+    for (const option of pick("look-method").options) if (lineIn(dataset, option.value)) option.text = choiceTitle(option.value) + (option.value === "identity" || lost || lineIn(dataset, option.value).rows[pair]?.image ? "" : " (scores only)");
+    viewWords();  // it speaks of the scores
   });
   if (!before) await scored;
   if (turn !== look.shown || !pick("look").open) return;  // closed meanwhile: nothing to read
   let drawn = "";
   try {
     for (let stage = 0; stage < STAGES.length; stage++) {  // the coarsest levels first, drawn at once; then the finer ones
-      const volumes = await liveVolumes(dataset, pair, wanted, before, on, stage, drawn);
+      const read = await liveImages(dataset, pair, wanted, stage, drawn);
       if (turn !== look.shown) return;
-      if (volumes?.same) continue;
-      if (!volumes) return unseen("This case is not on Hugging Face: its dataset is not sent yet, or stays on the reference machine (unclear or no-derivatives terms, or a test set over 20 GB).");
-      const shownBefore = before && !!volumes.over, refining = volumes.refine;
-      pick("look-blending").hidden = !volumes.over;
-      pick("look-shown").textContent = !volumes.over ? "" : shownBefore ? words.before : words.after(wanted);
-      pick("look-note").hidden = !refining && (before || volumes.result);
-      pick("look-note").textContent = !before && !volumes.result ? `${lost ? "The image of this result could not be looked up" : "No image of this result was kept"}: what you see is the case and its ground truth.`
+      if (read?.same) continue;
+      if (!read) return unseen("This case is not on Hugging Face: its dataset is not sent yet, or stays on the reference machine (unclear or no-derivatives terms, or a test set over 20 GB).");
+      const refining = read.refine;
+      pick("look-note").hidden = !refining && (before || read.kept);
+      pick("look-note").textContent = !before && !read.kept ? `${lost ? "The image of this result could not be looked up" : "No image of this result was kept"}: what you see is the case and its ground truth.`
         : refining ? "A coarser view; the full resolution is on its way." : "";
-      await draw(set, volumes, words, wanted, before, volumes.has.labels || volumes.has.points, turn, stage > 0);
+      await draw(set, read, turn);
       if (!refining || turn !== look.shown) return;
-      drawn = volumes.levels;
+      drawn = read.levels;
     }
   } catch (error) {
     if (turn !== look.shown) return;
@@ -490,15 +469,100 @@ function sliced(nv, flat) {
   nv.opts.isOrientationTextVisible = !flat;
 }
 
-// The slice each plane shows, said beside them.
+// The plane with the finest pixels, the axial one when all are alike.
+const finest = nv => { const pixel = [...nv.back.pixDimsRAS].slice(1, 4), far = pixel.indexOf(Math.max(...pixel)); return pixel[far] > 1.5 * Math.min(...pixel) ? [2, 1, 0][far] : 0; };
+
+// The slice each plane shows, and the structures at the cross, said beside them.
 function slices() {
-  const {nv} = look, size = nv?.back?.dimsRAS, shown = Number(pick("look-plane").lastElementChild.value);
-  pick(look.draw ? "draw-slice" : "look-slice").textContent = !size || size[3] < 2 ? "" : [["axial", 2], ["coronal", 1], ["sagittal", 0]].filter((_, plane) => shown > 2 || plane === shown)
-    .map(([name, axis]) => `${name} ${Math.min(Math.floor(nv.scene.crosshairPos[axis] * size[axis + 1]) + 1, size[axis + 1])}/${size[axis + 1]}`).join(" · ");
+  const {nv} = look, size = nv?.back?.dimsRAS, plane = Number(pick("look-plane").lastElementChild.value);
+  if (!size) return;
+  const at = [0, 1, 2].map(axis => Math.min(Math.floor(nv.scene.crosshairPos[axis] * size[axis + 1]), size[axis + 1] - 1)), {img2RASstep: step, img2RASstart: start} = nv.back;
+  const said = size[3] < 2 ? [] : [["axial", 2], ["coronal", 1], ["sagittal", 0]].filter((_, k) => plane > 2 || k === plane).map(([name, axis]) => `${name} ${at[axis] + 1}/${size[axis + 1]}`);
+  const through = pick("look-through");
+  if (!(through.hidden = look.draw || said.length !== 1)) [through.firstChild.textContent, through.lastChild.max, through.lastChild.value] = [said.pop(), size[3 - plane], at[2 - plane] + 1];
+  const names = outlined().filter(map => !map.points).map(({side, data}) => [data[[0, 1, 2].reduce((sum, axis) => sum + start[axis] + at[axis] * step[axis], 0)], side]);
+  const whose = side => WORDS[SETS[look.dataset].task].outlines[side === "fixed" ? 0 : 1];
+  if (names.length) said.push(`at the cross: ${names.length > 1 && names[0][0] === names[1][0] ? `${structureName(names[0][0])} in both` : names.map(([v, side]) => `${structureName(v)} in ${whose(side)}`).join(", ")}`);
+  pick(look.draw ? "draw-slice" : "look-slice").textContent = said.join(" · ");
+}
+const structureName = v => v ? String(SETS[look.dataset].truth.labels?.[v] ?? `structure ${v}`).replaceAll("_", " ") : "nothing";
+
+// The images on screen: the case's own, and with it the one before the method, the one after, or both side by side.
+function inSight() {
+  const [own, before, after] = look.panes;
+  return [own, ...look.way === "side-by-side" ? [before, after] : [look.after && after || before || after]].filter(Boolean);
+}
+// The maps outlined on an image: the case's own with its own, the last one on screen unless told.
+const outlined = (pane = inSight().at(-1)) => !pane || !pick("look-truth").checked ? [] : pane === look.panes[0] ? pane.maps : [...look.panes[0].maps, ...pane.maps];
+
+// The picture on screen, drawn again at each move: the images over one another or side by side, all at the place of the
+// one the reader moves (`from`), then the outlines over them.
+function compose(from = look.nv) {
+  const panes = inSight(), view = pick("look-view"), pen = view.getContext("2d"), ink = look.ink ??= document.createElement("canvas"), lines = ink.getContext("2d"), {dpr} = look.nv.uiData, {way} = look, at = Number(pick("look-blend").value);
+  if (!view.clientWidth) return;  // closed, or drawn on
+  if (!panes.some(({nv}) => nv === from)) from = look.nv;
+  [view.width, view.height] = [ink.width, ink.height] = [view.clientWidth, view.clientHeight].map(side => Math.round(side * dpr));
+  Object.assign(lines, {globalCompositeOperation: "lighter", lineWidth: 1.5 * dpr});  // green and magenta make white where they meet
+  for (const [k, pane] of panes.entries()) {
+    const {nv} = pane, {canvas} = nv, [x, y] = [canvas.parentElement.offsetLeft, canvas.parentElement.offsetTop].map(side => Math.round(side * dpr)), {width, height} = canvas, shape = new Path2D(), square = Math.round(48 * dpr);
+    if (nv !== from) {
+      Object.assign(nv.scene, {crosshairPos: [...from.scene.crosshairPos], pan2Dxyzmm: [...from.scene.pan2Dxyzmm]});
+      nv.opts.crosshairWidth = from.opts.crosshairWidth;
+    }
+    nv.draws();
+    pen.save();
+    if (k && way === "overlay") pen.globalAlpha = at;
+    if (k && way === "curtain") shape.rect(at * width, 0, width, height);
+    if (k && way === "checkerboard") for (let i = 0; i * square < width; i++) for (let j = i % 2; j * square < height; j += 2) shape.rect(i * square, j * square, square, square);
+    if (k && /^c/.test(way)) pen.clip(shape);
+    pen.drawImage(canvas, x, y);  // at once: a WebGL canvas keeps its picture no longer
+    pen.restore();
+    if (panes.length > 1 && /^(curtain|side)/.test(way)) {  // what each is, on the left, or on its side of the curtain
+      const right = k && way === "curtain", text = [WORDS[SETS[look.dataset].task].images[look.panes.indexOf(pane)], right ? x + width - 12 * dpr : x + 12 * dpr, y + 24 * dpr];
+      Object.assign(pen, {font: `500 ${13 * dpr}px sans-serif`, fillStyle: "#fff", strokeStyle: "#05060a", lineWidth: 4 * dpr, lineJoin: "round", textAlign: right ? "right" : "left"});
+      pen.strokeText(...text);
+      pen.fillText(...text);
+    }
+    if (way === "side-by-side" || k === panes.length - 1) for (const map of outlined(pane)) outline(lines, nv, map, x, y);
+  }
+  pen.drawImage(ink, 0, 0);
+  pick("look-rail").style.left = `${100 * at}%`;
+  slices();
+}
+
+// The outlines of a map on the slices an image shows: in each square of four pixels, a line between the middles of the
+// sides two structures share, or from each of these to the center where three meet. Kept until the slice changes.
+function outline(pen, nv, map, x, y) {
+  const only = pick("look-structure").value, {dimsRAS, img2RASstep: step, img2RASstart: start} = nv.back, path = new Path2D(), tiles = new Path2D();
+  for (const {axCorSag, leftTopWidthHeight: [left, top, wide, high], leftTopMM, fovMM} of nv.screenSlices) {
+    if (axCorSag > 2) continue;
+    const [across, up, through] = [[0, 1, 2], [0, 2, 1], [1, 2, 0]][axCorSag], n = dimsRAS[across + 1], m = dimsRAS[up + 1], depth = dimsRAS[through + 1];
+    const slice = Math.min(Math.floor(nv.scene.crosshairPos[through] * depth), depth - 1), key = `${slice}/${only}`, kept = (map.kept ??= [])[axCorSag];
+    if (kept?.key !== key) {
+      const lines = new Path2D(), first = start[0] + start[1] + start[2] + slice * step[through];
+      const value = (i, j) => { const v = i < 0 || j < 0 || i >= n || j >= m ? 0 : map.data[first + i * step[across] + j * step[up]]; return map.points || only === "all" || v === Number(only) ? v : 0; };
+      for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) {
+        const a = value(i - 1, j - 1), b = value(i, j - 1), c = value(i - 1, j), d = value(i, j);
+        if (a === b && a === c && a === d) continue;
+        const sides = [a !== b && [i, j - 0.5], c !== d && [i, j + 0.5], a !== c && [i - 0.5, j], b !== d && [i + 0.5, j]].filter(Boolean);
+        for (const [from, to] of sides.length === 2 ? [sides] : sides.map(middle => [middle, [i, j]])) { lines.moveTo(...from); lines.lineTo(...to); }
+      }
+      map.kept[axCorSag] = {key, lines};
+    }
+    const corner = at => { const mm = nv.frac2mm([at, at, at]); return [x + left + (mm[across] - leftTopMM[0]) / fovMM[0] * wide, y + top + (1 - (mm[up] - leftTopMM[1]) / fovMM[1]) * high]; };
+    const [x0, y0] = corner(0), [x1, y1] = corner(1);
+    path.addPath(map.kept[axCorSag].lines, new DOMMatrix([(x1 - x0) / n, 0, 0, (y1 - y0) / m, x0, y0]));
+    tiles.rect(x + left, y + top, wide, high);
+  }
+  pen.save();
+  pen.clip(tiles);
+  pen.strokeStyle = COLORS[map.side];
+  pen.stroke(path);
+  pen.restore();
 }
 // What is on screen as a picture, with what it is and its legend under it.
 function saveView() {
-  const {nv} = look, from = pick("look-canvas"), to = document.createElement("canvas"), pen = to.getContext("2d"), size = Math.max(14, Math.round(from.width / 90)), font = `${size}px sans-serif`;
+  const {nv} = look, from = pick("look-view"), to = document.createElement("canvas"), pen = to.getContext("2d"), size = Math.max(14, Math.round(from.width / 90)), font = `${size}px sans-serif`;
   if (!nv?.volumes.length) return;
   pen.font = font;
   const lines = [[pick("look-set"), pick("look-title")].map(x => x.textContent).join(" · ") + ` · ${pick("look-method").selectedOptions[0].text}`, pick("look-key").innerText, pick("look-row").innerText].flatMap(text => {
@@ -509,81 +573,89 @@ function saveView() {
   [to.width, to.height] = [from.width, from.height + (1.5 * lines.length + 1) * size];
   pen.fillStyle = "#080b0f";
   pen.fillRect(0, 0, to.width, to.height);
-  nv.drawScene();
   pen.drawImage(from, 0, 0);
   [pen.fillStyle, pen.font] = ["#fff", font];
   lines.forEach((line, i) => pen.fillText(line, size, from.height + 1.5 * (i + 1) * size));
   to.toBlob(blob => download(blob, `${look.dataset}-${slug(SETS[look.dataset].cases[look.index])}.png`));
 }
 
-// NiiVue's volumes for one case, and the legend under them.
-async function draw(set, volumes, words, method, before, annotated, turn, refined = false) {
-  const nv = await engine();
-  if (turn !== look.shown) return;
-  // a finer reading of the case on screen keeps the visitor's place: the slices and the 2D zoom and pan
-  const place = refined && nv.volumes.length ? {crosshairPos: [...nv.scene.crosshairPos], pan2Dxyzmm: [...nv.scene.pan2Dxyzmm]} : null;
+// The images of a case on screen, and the structures to choose from.
+async function draw(set, {panes, region, kept, moved}, turn) {
+  const here = `${look.dataset}/${look.index}`, place = look.placed === here && look.nv ? {crosshairPos: [...look.nv.scene.crosshairPos], pan2Dxyzmm: [...look.nv.scene.pan2Dxyzmm]} : null;
   // a 2D image is its own slice, shown as stored: first row on top, first column on the left, no anatomical letters
-  const flat = set.dimension === 2;
-  sliced(nv, flat);
-  pick("look-how").hidden = flat;
-  const {labels, points} = volumes;
-  await nv.loadVolumes([
-    volumes.base,
-    ...(volumes.over ? [{...volumes.over, opacity: Number(pick("look-blend").value)}] : []),
-    ...labels.map(([side, v]) => ({...v, colormap: COLORS[side][0], cal_min: 0.5, cal_max: 1, opacity: 0.45})),
-    ...points.map(([side, v]) => ({...v, colormap: COLORS[side][0], cal_min: 0.5, cal_max: 1, opacity: 1})),
-  ]);
-  [volumes.base, volumes.over, ...labels.map(([, v]) => v), ...points.map(([, v]) => v)]  // NiiVue holds its own copy now
-    .forEach(v => v?.url.startsWith("blob:") && URL.revokeObjectURL(v.url));
-  if (turn !== look.shown) return show();  // overtaken while loading: draw the case asked for last
-  const here = `${look.dataset}/${look.index}`;
-  if (look.placed !== here) {  // another case is seen whole, on what its annotation holds; another method, at the same place
-    nv.scene.pan2Dxyzmm = [0, 0, 0, 1];
-    nv.scene.crosshairPos = !flat && labels.length && within(nv, nv.volumes[volumes.over ? 2 : 1]) || [0.5, 0.5, 0.5];
-    look.placed = here;
+  const flat = set.dimension === 2, holders = document.querySelectorAll("#look-images > div"), {times} = WORDS[set.task];
+  holders.forEach((holder, k) => { holder.hidden = k && !panes[k]; });
+  look.panes = [];  // the picture stays as it was until every image is there
+  for (const [k, pane] of panes.entries()) {
+    if (!pane) continue;
+    const nv = pane.nv = await engine(k);
+    if (turn !== look.shown) return;
+    const volume = niftiUrl(pane.image, "image.nii");
+    await nv.loadVolumes([volume]).finally(() => URL.revokeObjectURL(volume.url));  // NiiVue holds its own copy now
+    if (turn !== look.shown) return show();  // overtaken while loading: draw the case asked for last
   }
-  if (!place) { goTo(nv, look.at); look.at = null; }  // the place a link asks for (a remark of KonfAI Scout), once
-  if (place) { for (const [k, v] of Object.entries(place)) nv.scene[k]?.set ? nv.scene[k].set(v) : nv.scene[k] = v; nv.drawScene(); }
-  const first = volumes.over ? 2 : 1;
-  windows(set, first);
-  look.labels = nv.volumes.slice(first, first + labels.length);
-  look.labels.forEach(volume => { volume.values = volume.img.slice(); });
-  look.words = labels.length > 1 ? [words.truth, before ? words.other : words.carried(method)] : [words.truth];
-  const held = look.labels.map(volume => distinct(volume.values)), [ours, theirs] = held;
-  look.uncounted = theirs ? uncounted(set, ours, volumes.moved ?? theirs, !before && lineIn(look.dataset, method)?.structures) : new Set();
-  look.region = volumes.region;
-  const present = [...new Set(held.flatMap(values => [...values]))].filter(Boolean).sort((a, b) => a - b);
-  const names = typeof set.truth.labels === "object" ? set.truth.labels : {};
+  const {nv} = look, [own, before, after] = panes, nvs = panes.filter(Boolean).map(pane => pane.nv);
+  if (look.planed !== look.dataset) pick("look-plane").lastElementChild.value = finest(nv);
+  look.planed = look.dataset;
+  for (const nv of nvs) sliced(nv, flat);
+  if (place) Object.assign(nv.scene, place);  // a finer reading, or another method, keeps the reader's place
+  if (!place || look.at) {  // another case is seen whole, on what its annotation holds, or at the place a link asks for (a remark of KonfAI Scout), once
+    const held = !flat && own.maps.length && within(nv, nv.back, own.maps[0].data);
+    nv.scene.crosshairPos = held || [0.5, 0.5, 0.5];
+    look.placed = held === null ? null : here;  // a small structure is not in the coarsest reading: the finer one places it
+    goTo(nv, look.at);
+    look.at = null;
+  }
+  if (set.task === "registration" && after) for (const end of ["cal_min", "cal_max"]) after.nv.volumes[0][end] = before.nv.volumes[0][end];  // one image, moved: one contrast
+  windows(set, nvs);
+  const labels = panes.flatMap(pane => pane?.maps.filter(map => !map.points) ?? []).map(({side, data}) => [side, distinct(data)]), held = side => labels.find(([of]) => of === side)?.[1];
+  const present = [...new Set(labels.flatMap(([, values]) => [...values]))].filter(Boolean).sort((a, b) => a - b);
   const choice = pick("look-structure"), keep = choice.value;
-  choice.innerHTML = `<option value="all">all</option>` + (labels.length > 1 ? `<option value="differences">differences</option>` : "") + present.map(k => `<option value="${k}">${k}${names[k] ? " " + esc(names[k]) : ""}</option>`).join("");
-  choice.value = [...choice.options].some(option => option.value === keep) ? keep : "all";
-  pick("look-pick").hidden = choice.options.length < 3;
-  pick("look-key").innerHTML = (points.length ? points  // the landmarks' colors; the label maps' are said by the view (structure)
-      .map(([side]) => `<span><i style="background:${COLORS[side][1]}"></i>landmarks of ${esc(side === "fixed" ? words.truth : before ? words.other : words.carried(method))}</span>`).join("") : "")
-    + (annotated ? "" : `<span>No annotation to draw for this dataset.</span>`)
-    + (labels.length ? `<span id="look-mode"></span>` : "");
-  structure();
-  slices();
+  choice.innerHTML = `<option value="all">all</option>` + present.map(k => `<option value="${k}">${k}${set.truth.labels?.[k] ? " " + esc(structureName(k)) : ""}</option>`).join("");
+  choice.value = present.includes(Number(keep)) ? keep : "all";
+  pick("look-pick").hidden = present.length < 2;
+  pick("look-how").textContent = flat ? "Scroll to zoom; drag with the right button to move the image." : "Scroll, or press ↑ ↓, to move through the slices; Ctrl and scroll to zoom; drag with the right button to move the image.";
+  look.region = region;
+  look.empty = set.task === "segmentation" && kept && ![...held("moving")].some(Boolean);
+  const other = moved || held("moving");  // a registration's as given: what its field, or the fixed image's box, loses counts 0
+  look.uncounted = held("fixed") && other ? [...uncounted(set, held("fixed"), other, lineIn(look.dataset, pick("look-method").value)?.structures)] : [];
+  if (times) [["look-before", times[0], before], ["look-after", times[1], after]].forEach(([id, name, pane]) => { pick(id).disabled = !pane; pick(id).nextElementSibling.textContent = name; });
+  look.panes = panes;
+  arrange();
 }
 
-// A pixel of the map `volume`, the one half of its others come before; none in an empty map.
-function within(nv, volume) {
-  const {img, hdr} = volume, [, x, y] = hdr.dims;
-  let left = Math.ceil(img.reduce((sum, value) => sum + (value > 0), 0) / 2), at = -1;
+// The images laid out as the reader asks, with the controls that have a use for it.
+function arrange() {
+  const [own, before, after] = look.panes, {way} = look, two = before || after, beside = two && way === "side-by-side";
+  if (!own) return;
+  pick(look.after && after || !before ? "look-after" : "look-before").checked = true;
+  pick("look-times").hidden = !two || beside;
+  pick("look-ways").hidden = !two;
+  pick("look-blending").hidden = !two || !/overlay|curtain/.test(way);
+  pick("look-rail").hidden = !two || way !== "curtain";
+  pick("look-images").classList.toggle("side-by-side", !!beside);
+  for (const pane of look.panes) pane?.nv.resizeListener();  // which draws
+  viewWords();
+}
+
+// A pixel of a map, the one half of its others come before; none in an empty map. `volume`: the image it is on.
+function within(nv, volume, values = volume.img) {
+  const {hdr} = volume, [, x, y] = hdr.dims;
+  let left = Math.ceil(values.reduce((sum, value) => sum + (value > 0), 0) / 2), at = -1;
   if (!left) return null;
-  while (left) if (img[++at] > 0) left--;
+  while (left) if (values[++at] > 0) left--;
   return nv.mm2frac([...volume.vox2mm([at % x, Math.floor(at / x) % y, Math.floor(at / x / y)], hdr.affine.flat())].slice(0, 3), 0, true);
 }
 
-// What Dice does not count, so no difference either: a structure one image of a registration lacks (of the moving one
-// before its field: one the field erased counts 0), or one a segmentation method never writes.
+// What Dice does not count: a structure one image of a registration lacks (of the moving one before its field: one the
+// field erased counts 0), or one a segmentation method never writes.
 const uncounted = (set, truth, other, written) => new Set(set.task === "registration" ? [...truth.symmetricDifference(other)].filter(Boolean)
   : written ? [...truth.difference(other)].filter(k => k && !(set.truth.labels?.[k] in written)) : []);
 
-// The images among the first volumes, their contrast to choose: a CT's in Hounsfield units, an MR's its own or its whole range.
-function windows(set, first) {
-  look.scans = look.nv.volumes.slice(0, first).filter(v => ![128, 2304].includes(v.hdr.datatypeCode))
-    .map(volume => ({volume, own: [volume.cal_min, volume.cal_max], ct: set.modalities.some(m => /^(cb)?ct$/.test(m)) && volume.global_min < -200}));
+// The images on screen, their contrast to choose: a CT's in Hounsfield units, an MR's its own or its whole range.
+function windows(set, nvs = [look.nv]) {
+  look.scans = nvs.flatMap(nv => nv.volumes.filter(v => ![128, 2304].includes(v.hdr.datatypeCode))
+    .map(volume => ({nv, volume, own: [volume.cal_min, volume.cal_max], ct: set.modalities.some(m => /^(cb)?ct$/.test(m)) && volume.global_min < -200})));
   const choice = pick("look-window"), ct = look.scans.some(scan => scan.ct);
   for (const option of choice.options) option.hidden = !ct && option.value.includes(",");
   if (choice.selectedOptions[0].hidden) choice.value = "";
@@ -594,50 +666,23 @@ function windows(set, first) {
 function windowed() {
   const {value} = pick("look-window");
   for (const {volume, own, ct} of look.scans ?? []) [volume.cal_min, volume.cal_max] = value === "whole" ? [volume.global_min, volume.global_max] : ct && value ? value.split(",").map(Number) : own;
-  look.nv.updateGLVolume();
+  for (const nv of new Set(look.scans?.map(scan => scan.nv))) nv.updateGLVolume();
 }
 
 const scattered = v => 1 + (v * 97) % 255;  // a label's place in the colors, far from its neighbors'
-// A label map's structures, each in its own color, and the names of those colors: [value, name] of each.
-const paint = (volume, value, colormap, top, opacity) => {
-  for (let i = 0; i < volume.values.length; i++) volume.img[i] = value(i);
-  Object.assign(volume, {colormap, cal_min: 0.5, cal_max: top, opacity});
-};
-const painted = (volume, opacity) => paint(volume, i => volume.values[i] ? scattered(volume.values[i]) : 0, "nih", 256, opacity);
-const colors = (nv, named) => { const lut = nv.colormap("nih"), at = v => 4 * Math.round((scattered(v) - 0.5) / 255.5 * 255);
-  return named.map(([v, name]) => `<span><i style="background:rgb(${lut.slice(at(v), at(v) + 3).join(" ")})"></i>${esc(name)}</span>`).join(" "); };
-// The label maps on screen. One structure: the first map's alone in green, the second's alone in magenta, white where they agree.
-// All of them: each structure in its own color, the second map's when there are two (a method's, not the ground truth's).
-// The differences: where the two maps disagree, of the structures Dice counts: the truth alone in green, the result alone in
-// magenta, another structure in each in white.
-function structure() {
-  const k = pick("look-structure").value, [a, b] = look.labels || [];
-  if (!a) return;
-  if (k === "differences") {
-    const counted = v => look.uncounted.has(v) ? 0 : v;
-    paint(a, i => { const ours = counted(a.values[i]), theirs = counted(b.values[i]); return ours === theirs ? 0 : !theirs ? 1 : !ours ? 2 : 3; }, "compared", 3, 0.6);
-    paint(b, () => 0, COLORS.moving[0], 1, 0);
-  } else if (k !== "all") {
-    paint(a, i => (a.values[i] === Number(k)) + 2 * (b?.values[i] === Number(k)), "compared", 3, 0.5);
-    if (b) paint(b, () => 0, COLORS.moving[0], 1, 0);
-  } else {
-    if (b) paint(a, () => 0, COLORS.fixed[0], 1, 0);
-    painted(b ?? a, 0.4);
-  }
-  look.nv.updateGLVolume();
-  viewWords();
-}
-// What the label maps on screen show, in words, and what the scores beside them are, once these are there.
+
+// What is on screen, in words: the images the slider goes between, whose outlines are drawn, and what the scores are of.
 function viewWords() {
-  const choice = pick("look-structure"), k = choice.value, [a, b] = look.labels || [], [first, second] = look.words || [];
-  if (!a) return;
-  const named = [...choice.options].filter(o => o.value > 0).map(o => [Number(o.value), o.text]);
-  const left = [...look.uncounted].map(v => esc((SETS[look.dataset].truth.labels?.[v] ?? `structure ${v}`).replaceAll("_", " ")));
-  pick("look-mode").innerHTML = (look.region ? "The region this dataset does not score is left out. " : "")
-    + (k === "differences" ? `Where the two label maps disagree: green only ${first}, magenta only ${esc(second)}, white another structure in each.` + (left.length ? ` Not compared, one side having none: ${series(left)}.` : "")
-    : k !== "all" ? `Structure ${esc(choice.selectedOptions[0].text)}: ${b ? `white where both have it, green only ${first}, magenta only ${esc(second)}` : `in green, from ${first}`}.${pick("look-row").querySelector("b") ? " The scores are the means over every structure." : ""}`
-    : !(b ?? a).values.some(v => v) ? `${esc((second ?? first).replace(/^./, c => c.toUpperCase()))} is empty: nothing was found on this image.`
-    : `Each structure in its own color, from ${esc(second ?? first)}${named.length > 24 ? "." : `: ${colors(look.nv, named)}.`}${b ? ` Choose a structure, or the differences, to see it against ${esc(first)}.` : ""}`);
+  const panes = inSight(), maps = outlined(), {images, outlines} = WORDS[SETS[look.dataset].task], choice = pick("look-structure"), all = choice.value === "all";
+  if (!panes.length) return;
+  pick("look-base").textContent = images[0];
+  pick("look-shown").textContent = images[look.panes.indexOf(panes.at(-1))];
+  const drawn = ["fixed", "moving"].filter(side => maps.some(map => map.side === side)), what = maps.every(map => map.points) ? "landmarks" : all ? "structures" : esc(choice.selectedOptions[0].text);
+  pick("look-key").innerHTML = drawn.map(side => `<span><i style="background:${COLORS[side]}"></i>${what} of ${outlines[side === "fixed" ? 0 : 1]}</span>`).join("")
+    + (drawn.length > 1 ? `<span><i style="background:#fff"></i>where the two meet</span>` : "")
+    + [!look.panes.some(pane => pane?.maps.length) && "No annotation to draw for this dataset.", look.region && "The region this dataset does not score is left out.", look.empty && "The result is empty: nothing was found on this image.",
+       look.uncounted?.length && `Not scored, one side having none: ${series(look.uncounted.map(v => esc(structureName(v))))}.`,
+       drawn.length && !all && pick("look-row").querySelector("b") && "The scores are the means over every structure."].filter(Boolean).map(line => `<span>${line}</span>`).join("");
 }
 
 // `then`: what the viewer does with the case, show it unless told.
@@ -651,13 +696,17 @@ function openViewer(dataset, pair, method = "identity", then = show, at = null) 
     pick("look-dataset").innerHTML = ORDER.map(d => `<option value="${esc(d)}">${esc(SETS[d].title)}</option>`).join("");
   pick("look-dataset").value = dataset;
   const about = `${set.anatomy.join(" ")} ${set.title}`.toLowerCase();  // the CT window a dataset opens in, that of its picture (thumbs.py)
-  if (changed) pick("look-blend").value = set.task === "synthesis" ? 1 : 0.5;  // a synthetic image alone; two images to align, half and half
-  if (changed) pick("look-window").value = /\b(ears?|labyrinth|temporal bone|tooth|teeth|dental|implants?)\b/.test(about) ? "-400,1600" : /\b(lungs?|thorax|chest)\b/.test(about) ? "-1000,250" : "-175,275";
+  if (changed) pick("look-blend").value = 0.5;
+  if (look.task !== set.task) pick(`look-${look.way = set.task === "synthesis" ? "curtain" : "overlay"}`).checked = true;  // two images to align, or one to compare with the other
+  look.task = set.task;
+  if (changed) pick("look-window").value = /\b(ears?|labyrinth|temporal bone|tooth|teeth|dental|implants?)\b/.test(about) ? "-400,1600" : /\b(lungs?|thorax|chest)\b/.test(about) ? "-1000,250" : set.modalities.includes("cbct") ? "" : "-175,275";  // a CBCT's numbers are its scanner's own
   const methods = [...new Set(set.board.map(l => l.method))].filter(m => m !== "identity")
     .concat(Object.entries(set.prompted ?? {}).flatMap(([protocol, lines]) => [...new Set(lines.map(l => `${l.method}~${protocol}`))]));
+  const others = set.applicable.filter(m => !methods.includes(m) && runsOn(dataset, m));  // nothing kept of them: run in the page
   pick("look-method").innerHTML = `<option value="identity">${esc(title("identity", dataset))}</option>`
-    + methods.map(m => `<option value="${esc(m)}">${esc(choiceTitle(m))}${Object.values(lineIn(dataset, m)?.rows ?? {}).some(row => row.image) ? "" : " (scores only)"}</option>`).join("");
-  pick("look-method").value = methods.find(m => methodSlug(m) === methodSlug(method)) ?? "identity";  // named as a link or as an address names it
+    + methods.map(m => `<option value="${esc(m)}">${esc(choiceTitle(m))}</option>`).join("")
+    + (others.length ? `<optgroup label="Not on this leaderboard">${others.map(m => `<option value="${esc(m)}">${esc(title(m))}</option>`).join("")}</optgroup>` : "");
+  pick("look-method").value = [...methods, ...others].find(m => methodSlug(m) === methodSlug(method)) ?? "identity";  // named as a link or as an address names it
   if (!pick("look").open) {
     look.origin = under;
     look.pushed = !look.direct && look.origin === location.hash;  // from a page: Back closes the viewer on it. A drawing has no address of its own
@@ -690,8 +739,8 @@ async function edge(box) {
   saveAs(app);
   drops(box, files => app.take(files));  // anywhere in the box
 }
-// The app's images saved in the format the reader picks: KonfAI writes them again in this tab, what the page shows stays
-// as it is. An OME-Zarr store is a folder, which the reader chooses.
+// What follows a run: its result scored, or saved in the format the reader picks. KonfAI writes it again in this tab, what
+// the page shows stays as it is. An OME-Zarr store is a folder, which the reader chooses.
 function saveAs(app) {
   const row = document.createElement("div"), kind = ext => ext === "ome.zarr" ? "omezarr" : ext;
   const write = async ext => {
@@ -717,8 +766,15 @@ function saveAs(app) {
   };
   app.dataset.formats = "";
   [row.className, row.hidden, row.style.alignItems] = ["tabs", true, "center"];
-  row.innerHTML = `<small>Save as</small>${["mha", "nii.gz", ...window.showDirectoryPicker ? ["ome.zarr"] : []].map(ext => `<button type="button" data-ext="${ext}">.${ext}</button>`).join("")}<small role="status"></small>`;
-  row.onclick = async ({target: {dataset: {ext}}}) => {
+  const box = app.closest(".run");
+  row.innerHTML = `<button type="button" data-score style="font-weight: 600; border-color: currentColor">Score this result</button><small>Save as</small>${["mha", "nii.gz", ...window.showDirectoryPicker ? ["ome.zarr"] : []].map(ext => `<button type="button" data-ext="${ext}">.${ext}</button>`).join("")}<small role="status"></small>`;
+  row.onclick = async ({target}) => {
+    const {ext} = target.dataset;
+    if ("score" in target.dataset) {
+      scoring(app, true);
+      target.hidden = true;
+      return app.evaluation.scrollIntoView({block: "center", behavior: "smooth"});
+    }
     if (!ext) return;
     row.inert = true;
     await write(ext).catch(error => { row.lastChild.textContent = error.name === "AbortError" ? "" : error.message; });
@@ -727,7 +783,7 @@ function saveAs(app) {
   app.saving.after(row);
   app.saving.textContent = "All files";
   row.lastChild.before(app.saving);
-  new MutationObserver(() => { row.hidden = !app.ran; }).observe(app.saving, {attributes: true});  // set with each result
+  new MutationObserver(() => { row.hidden = !app.ran; row.firstChild.hidden = app.hasAttribute("prompts") || app.getAttribute("chain") !== "inference"; }).observe(app.saving, {attributes: true});  // set with each result
 }
 // What the page downloads to run the app, said before an image is given: its graph and its models.
 async function weigh(box) {
@@ -754,21 +810,29 @@ const asFile = (image, name) => new File([nifti(image)], name);
 const HELD = 2 ** 27;  // the pixels a page holds of an image: a CT of 512 x 512 x 300 fits
 
 function wireViewer() {
-  pick("look-method").onchange = pick("look-truth").onchange = () => show();
-  pick("look-structure").onchange = () => structure();
+  pick("look-method").onchange = () => { look.after = true; show(); };
+  pick("look-truth").onchange = pick("look-structure").onchange = () => { viewWords(); compose(); slices(); };
   pick("look-window").onchange = () => windowed();
-  pick("look-plane").onchange = () => { if (look.nv) { sliced(look.nv, false); slices(); } };
+  pick("look-plane").onchange = () => { for (const nv of look.panes.length ? look.panes.flatMap(pane => pane?.nv ?? []) : look.nv ? [look.nv] : []) sliced(nv, false); slices(); };
+  pick("look-times").onchange = () => { look.after = pick("look-after").checked; arrange(); };
+  pick("look-ways").onchange = event => { look.way = event.target.value; arrange(); };
+  pick("look-more").onclick = ({currentTarget: more}) => more.setAttribute("aria-expanded", more.ariaExpanded !== "true");
+  pick("look-through").oninput = ({target}) => { look.nv.scene.crosshairPos[2 - pick("look-plane").lastElementChild.value] = (target.value - 0.5) / target.max; compose(); };
+  const rail = pick("look-rail"), images = pick("look-images");
+  rail.onpointerdown = event => rail.setPointerCapture(event.pointerId);
+  rail.onpointermove = event => { if (!rail.hasPointerCapture(event.pointerId)) return; const {left, width} = images.getBoundingClientRect(); pick("look-blend").value = (event.clientX - left) / width; compose(); };
   pick("look-save").onclick = saveView;
+  pick("look-run").onclick = () => runOn(look.dataset, SETS[look.dataset].cases[look.index], chosen(pick("look-method").value).method);
   pick("look-correct").onclick = event => {  // drawn on here, or its page's form for what is not drawn (landmarks)
     const [kind] = drawable(look.dataset);
     event.preventDefault();
     kind ? retouch(kind) : leaveTo(pick("look-correct").hash);
   };
-  pick("look-blend").oninput = event => look.nv?.volumes.length > 1 && look.nv.setOpacity(1, Number(event.target.value));
+  pick("look-blend").oninput = event => look.panes.length ? compose() : look.nv?.volumes.length > 1 && look.nv.setOpacity(1, Number(event.target.value));  // drawn on, over the source image
   pick("look-prev").onclick = () => step(-1);
   pick("look-next").onclick = () => step(1);
   pick("look-dataset").onchange = event => openViewer(event.target.value, SETS[event.target.value].cases[0]);
-  pick("look-canvas").onkeydown = event => { const by = {ArrowUp: 1, ArrowDown: -1}[event.key]; if (by && look.nv) { event.preventDefault(); look.nv.moveCrosshairInVox(...[[0, 0, by], [0, by, 0], [by, 0, 0]][pick("look-plane").lastElementChild.value % 3]); } };
+  images.onkeydown = event => { const by = {ArrowUp: 1, ArrowDown: -1}[event.key]; if (by && look.nv) { event.preventDefault(); look.nv.moveCrosshairInVox(...[[0, 0, by], [0, by, 0], [by, 0, 0]][pick("look-plane").lastElementChild.value % 3]); } };
   pick("look").onclose = () => {
     if (look.pushed && location.hash.includes("/view/")) return history.back();
     history.replaceState(null, "", look.origin || "#/");  // the router does not hear of an address given back

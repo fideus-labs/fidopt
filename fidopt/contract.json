@@ -13,8 +13,9 @@
    "type": "object",
    "description": "What a preset says beside the keys of its app.",
    "properties": {
+    "display_name": {"type": "string", "minLength": 1, "description": "The name of its app under this preset, where it differs."},
     "description": {"type": "string", "minLength": 1, "description": "One sentence on it."},
-    "masks": {"const": "required", "description": "It runs only on the pairs that have masks."},
+    "masks": {"enum": ["required", "optional"], "description": "`required`: it runs only on the pairs that have masks. `optional`: it is given those a case has."},
     "structures": {"type": "array", "description": "The structures it writes.", "items": {"type": "string", "minLength": 1}},
     "tiles": {"const": false, "description": "Its stages cannot run tile by tile."}
    },
@@ -49,7 +50,7 @@
      "description": "How landmark files are written: `{\"unit\": \"mm\"}` for LPS world coordinates, or `{\"unit\": \"voxel\", \"first_index\": 0}`; `\"skip_columns\": 1` drops a leading column that is no coordinate. Row n of the two files is one pair."
     },
     "hu_offset": {"type": "number", "description": "Added to every image but a target: for CTs stored without their Hounsfield offset."},
-    "other_labels": {"type": "object", "description": "The label sets shown and never ranked: `{\"<set>\": [\"<fixed file>\", \"<moving file>\"]}`."}
+    "other_labels": {"type": "object", "description": "The label sets shown next to the labels, never ranked but for `organs`: `{\"<set>\": [\"<fixed file>\", \"<moving file>\"]}`."}
    },
    "additionalProperties": false,
    "dependentRequired": {"fixed_landmarks": ["landmarks"], "moving_landmarks": ["landmarks"]}
@@ -94,9 +95,42 @@
      "description": "The datasets on whose test cases it cannot be judged, its weights having seen them: it is never run there. `[]` when they saw none. Without the key, `fidopt run` takes development cases only. Required of a method.",
      "items": {"type": "string", "minLength": 1}
     },
+    "learning": {
+     "enum": ["training-free", "pretrained features", "unsupervised", "supervised", "synthetic training"],
+     "description": "How it learned, written under its name on the leaderboards, the first of these that fits: `training-free`, it learned nothing; `pretrained features`, a network trained before gives the features an optimization compares; `synthetic training`, from images made out of label maps; `unsupervised`, from images alone; `supervised`, from references too: segmentations, points, transformations, target images. Without the key: not declared."
+    },
+    "cost": {
+     "type": "object",
+     "description": "What the method takes beside its authors' own program, on one computer, the mean of the runs, a table on its page. A side or a number not measured is left out.",
+     "required": ["machine", "case", "runs"],
+     "properties": {
+      "machine": {"type": "string", "minLength": 1, "description": "the computer: `RTX 5090 Laptop, 24 cores`"},
+      "case": {"type": "string", "minLength": 1, "description": "the image: `A chest CT, 512 × 512 × 300`"},
+      "runs": {
+       "type": "object",
+       "description": "one entry a program: `authors`, theirs; `konfai`; `edge`, KonfAI Edge in a terminal; `page`, KonfAI Edge in the browser",
+       "required": ["authors"],
+       "propertyNames": {"enum": ["authors", "konfai", "edge", "page"]},
+       "additionalProperties": {
+        "type": "object",
+        "description": "",
+        "required": ["device", "seconds"],
+        "properties": {
+         "device": {"enum": ["cpu", "gpu"], "description": "what it ran on"},
+         "seconds": {"type": "number", "exclusiveMinimum": 0, "description": "one image, from the program's start to its result"},
+         "seconds_next": {"type": "number", "exclusiveMinimum": 0, "description": "each next image of a series"},
+         "ram_gb": {"type": "number", "exclusiveMinimum": 0, "description": "the peak RAM of its processes"},
+         "vram_gb": {"type": "number", "exclusiveMinimum": 0, "description": "their peak GPU memory"}
+        },
+        "additionalProperties": false
+       }
+      }
+     },
+     "additionalProperties": false
+    },
     "original": {
      "type": "object",
-     "description": "What `konfai-apps compare` found beside the authors' own tool, on the same cases and the same machine, a sentence each: `\"time\": \"44 s a case, 61 s with the authors' code, on the CPU.\"`. One not measured is left out.",
+     "description": "What `konfai-apps compare` found beside the authors' own tool, a sentence each: the trace of a port, kept with its files and not shown on the site. Its `REPORT.md` is the place for it.",
      "properties": {
       "result": {"type": "string", "minLength": 1, "description": "result"},
       "time": {"type": "string", "minLength": 1, "description": "time"},
@@ -121,7 +155,6 @@
      "items": {"type": "string", "minLength": 1}
     },
     "datasets": {"type": "array", "description": "The only datasets it is run on, where it was configured for them.", "items": {"type": "string", "minLength": 1}},
-    "max_side": {"type": "integer", "description": "The longest axis its tool takes: a large image is given at a level within it."},
     "monomodal": {"const": true, "description": "It compares intensities directly: never run on two modalities or two contrasts."},
     "rigid": {
      "const": true,
@@ -143,7 +176,8 @@
      "enum": ["volume", "slice"],
      "description": "Which box of the protocol's it takes: `volume` (the default, the middle slice's box over the lesion's slices) or `slice` (on the middle slice alone)."
     },
-    "corrections": {"const": false, "description": "It takes no corrective click."}
+    "corrections": {"const": false, "description": "It takes no corrective click."},
+    "strokes": {"const": true, "description": "It takes strokes too, which the site lets a reader draw on the image: the benchmark gives none."}
    }
   },
   "app": {
@@ -293,10 +327,15 @@
       "labels_about": {"type": "string", "minLength": 1, "description": "In one sentence, where they come from."},
       "landmarks": {"type": "string", "minLength": 1, "description": "What the points are."},
       "target": {"type": "string", "minLength": 1, "description": "What the target image is."},
-      "other_labels": {"$ref": "#/$defs/names", "description": "The label sets shown and never ranked, each in a sentence."},
+      "other_labels": {"$ref": "#/$defs/names", "description": "The label sets shown next to the labels, each in a sentence: never ranked, but for `organs`, which a segmentation network outlines."},
       "tolerance_mm": {
        "type": ["number", "object"],
        "description": "How far a contour may be and still count in the surface Dice, one number or one a structure (1 by default): what two people who outline the structure differ by. In pixels where the unit is `px`."
+      },
+      "not_annotated": {
+       "type": "object",
+       "description": "The structures a case shows and its label map leaves out, under any name, by case: `{\"case_7\": [\"vertebrae_T12\"]}`. A method that writes one there is not counted wrong. PROTOCOL.md, Segmentation, says how the list is made.",
+       "additionalProperties": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "description": ""}
       },
       "dynamic_range": {"type": "number", "description": "The range PSNR and SSIM take (CT's 4095 by default). A CT that gives one is not in Hounsfield units: only a method whose `datasets` names the dataset runs there."},
       "geometry": {"const": true, "description": "The organs a segmentation app finds on the synthetic and the real CT are compared too, shown and never ranked."},

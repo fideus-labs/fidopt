@@ -61,7 +61,7 @@
   <nav aria-label="Leaderboards"><h2>Leaderboards</h2><a href="#/registration">Registration</a><a href="#/segmentation">Segmentation</a><a href="#/synthesis">Synthesis</a></nav>
   <nav aria-label="Corpus"><h2>Corpus</h2><a href="#/datasets">Datasets</a><a href="https://huggingface.co/datasets/fideus-labs/fidopt" rel="noopener">Hugging Face</a></nav>
   <nav aria-label="Methods"><h2>Methods</h2><a href="#/methods">All methods</a><a href="#/contribute">Contribute</a><a href="https://docs.fidopt.io/" rel="noopener">Docs</a><a href="https://fideus-labs.github.io/KonfAI/" rel="noopener">KonfAI, which runs them</a></nav>
-  <nav aria-label="About"><h2>About</h2><a href="#/about">About</a><a href="https://docs.fidopt.io/protocol.html" rel="noopener">Protocol</a><a href="#/contact">Contact</a><a href="#/privacy">Privacy</a><a href="https://fideus.io/terms" rel="noopener">Terms of Use</a><a href="sitemap.xml">Sitemap</a></nav>
+  <nav aria-label="About"><h2>About</h2><a href="#/about">About</a><a href="https://docs.fidopt.io/protocol.html" rel="noopener">Protocol</a><a href="#/contact">Contact</a><a href="#/privacy">Privacy</a><a href="sitemap.xml">Sitemap</a></nav>
   <nav aria-label="Code"><h2>Code</h2><a href="https://github.com/fideus-labs" rel="noopener">Fideus Labs on GitHub</a><a href="https://github.com/fideus-labs/fidopt" rel="noopener">GitHub</a><a href="https://docs.fidopt.io/api" rel="noopener">API</a><a href="openapi.json">OpenAPI</a><a href="llms.txt">llms.txt</a></nav>
 </div></footer>
 <dialog id="over"><button class="shut" type="button" aria-label="Close">×</button></dialog>
@@ -72,18 +72,27 @@
     <button id="look-close" type="button" data-looking>Close</button>
     <span id="draw-ends"><button id="draw-leave" type="button">Cancel</button> <button id="draw-keep" class="btn primary" type="button">Use this correction</button></span>
   </header>
+  <div class="controls" data-looking>
+    <label>Dataset <select id="look-dataset"></select></label>
+    <button id="look-prev" type="button">Previous</button>
+    <button id="look-next" type="button">Next</button>
+    <label>Method <select id="look-method"></select></label>
+    <button id="look-run" type="button" hidden>Run it on this case</button>
+  </div>
+  <p id="look-row" data-looking></p>
   <div class="controls">
-    <label data-looking>Dataset <select id="look-dataset"></select></label>
-    <button id="look-prev" type="button" data-looking>Previous</button>
-    <button id="look-next" type="button" data-looking>Next</button>
-    <label data-looking>Method <select id="look-method"></select></label>
-    <label id="look-blending"><span id="look-base">fixed image</span> <input id="look-blend" type="range" min="0" max="1" step="0.02" value="0.5"> <span id="look-shown"></span></label>
-    <label data-looking><input id="look-truth" type="checkbox" checked> annotations</label>
+    <fieldset class="either" id="look-times" aria-label="The image compared" data-looking><label><input type="radio" name="look-time" id="look-before"><span></span></label><label><input type="radio" name="look-time" id="look-after"><span></span></label></fieldset>
+    <fieldset class="either" id="look-ways" aria-label="How the images are compared" data-looking><label><input type="radio" name="look-way" id="look-overlay" value="overlay"><span>Overlay</span></label><label><input type="radio" name="look-way" id="look-checkerboard" value="checkerboard"><span>Checkerboard</span></label><label><input type="radio" name="look-way" id="look-curtain" value="curtain"><span>Curtain</span></label><label><input type="radio" name="look-way" id="look-side-by-side" value="side-by-side"><span>Side by side</span></label></fieldset>
+    <label id="look-blending"><span id="look-base"></span> <input id="look-blend" type="range" min="0" max="1" step="0.01" value="0.5"> <span id="look-shown"></span></label>
+    <span class="zooms"><button type="button" data-zoom-by="0" title="The whole slice">Fit</button> <button type="button" data-zoom-by="0.67" aria-label="Zoom out">−</button> <button type="button" data-zoom-by="1.5" aria-label="Zoom in">+</button></span>
+    <button id="look-more" type="button" aria-expanded="false" aria-controls="look-options" data-looking>More options</button>
+    <div class="controls" id="look-options">
+    <label data-looking><input id="look-truth" type="checkbox" checked> outlines of the annotations</label>
     <label id="look-windowing" hidden>Contrast <select id="look-window"><option value="-175,275">soft tissue</option><option value="-1000,250">lung</option><option value="-400,1600">bone</option><option value="">automatic</option><option value="whole">whole range</option></select></label>
     <label id="look-pick" data-looking hidden>structure <select id="look-structure"><option value="all">all</option></select></label>
     <label id="look-plane">View <select><option value="3">three planes</option><option value="0">axial</option><option value="1">coronal</option><option value="2">sagittal</option></select></label>
-    <span class="zooms"><button type="button" data-zoom-by="0.67" aria-label="Zoom out">−</button> <button type="button" data-zoom-by="1.5" aria-label="Zoom in">+</button></span>
     <button id="look-save" type="button" data-looking>Save the view</button>
+    </div>
   </div>
   <aside id="look-side" aria-label="The correction">
     <section id="draw-task" aria-live="polite"></section>
@@ -97,10 +106,9 @@
     </div>
   </aside>
   <p id="look-note" role="status" hidden></p>
-  <div class="viewer"><canvas id="look-canvas" tabindex="0" aria-label="The images: scroll, or press the up and down arrows, to move through the slices"></canvas></div>
+  <div class="viewer" id="look-images"><i id="draw-pen" hidden></i><div><canvas id="look-canvas" tabindex="0" aria-label="The images: scroll, or press the up and down arrows, to move through the slices"></canvas></div><div hidden><canvas></canvas></div><div hidden><canvas></canvas></div><canvas id="look-view"></canvas><i id="look-rail" hidden></i></div>
   <div class="key" id="look-key"></div>
-  <p id="look-row" data-looking></p>
-  <p class="small" data-looking><span id="look-slice" role="status"></span> <span id="look-how">Scroll, or press ↑ ↓, to move through the slices.</span> <a id="look-correct">Is the ground truth wrong here? Correct it</a></p>
+  <p class="small" data-looking><label id="look-through" hidden><span></span> <input type="range" min="1"></label> <span id="look-slice"></span> <span id="look-how"></span> <a id="look-correct">Is the ground truth wrong here? Correct it</a></p>
 </dialog>
 <script>
 fetch("__DATAFILE__", {priority: document.documentElement.classList.contains("routing") ? "high" : "low"}).then(reply => reply.ok ? reply.text() : Promise.reject(reply.status)).then(text => {

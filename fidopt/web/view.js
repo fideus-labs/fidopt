@@ -27,8 +27,8 @@ const linked = text => text.split(/(https?:\/\/[^\s),"'<>]+)/).map((part, i) => 
 const tag = (text, tone = "", tip) => `<span class="tag ${tone}"${attrs({title: tip})}>${esc(text)}</span>`;
 // What is marked beside a method: its license, or that of the data it learned from, when it is not an open one.
 const unopen = why => why ? tag(restricted(why), "warn", `Not open: ${why}.`) : "";
-// Two words of it, for a table: its page says the rest.
-const restricted = why => why.startsWith("trained on") ? "restricted data" : why.length > 22 ? "restricted" : why;
+// A few words of it, for a table: its page says the rest.
+const restricted = why => why.startsWith("trained on") ? "trained on restricted data" : why.length > 22 ? "restricted" : why;
 // A place, in its color.
 const pos = p => p == null ? "" : `<span class="pos p${Math.min(p, 4)}">${p}</span>`;
 // A license in words, each part linked to its text, and what its holders say where that does not tell it.
@@ -39,6 +39,18 @@ const apart = dataset => SETS[dataset].admitted ? "" : isOpen(dataset) ? tag("un
   : tag(restricted(SETS[dataset].restriction), "warn", `Not an open license (${SETS[dataset].restriction}): ranked on the research board only.`);
 const copyable = (text, shown = esc(text)) => `<div class="copyable"><pre>${shown}</pre><button class="chip copy" type="button" data-script>Copy</button></div>`;
 const scroll = (table, cls = "") => `<div class="scroll"><table${attrs({class: cls || null})}>${table}</table></div>`;
+// A table wider than its box shows each line as a block, every value under its column's name: nothing is read sideways.
+const fitted = globalThis.ResizeObserver && new ResizeObserver(boxes => { for (const {target: box} of boxes) {
+  if (box.dataset.width === String(box.offsetWidth)) continue;  // its height alone changed
+  box.dataset.width = box.offsetWidth;
+  box.classList.remove("stacked");
+  if (box.scrollWidth <= box.clientWidth) continue;
+  const names = [...box.querySelectorAll("thead tr:last-child th")].map(th => th.innerText.replace(/\s+/g, " ").trim());
+  for (const cell of box.querySelectorAll("tbody td")) cell.dataset.label = names[cell.cellIndex] ?? "";
+  box.classList.add("stacked");
+} });
+const fit = () => document.querySelectorAll("#page .scroll").forEach(box => { delete box.dataset.width; fitted.unobserve(box); fitted.observe(box); });
+globalThis.document?.fonts?.addEventListener("loadingdone", fit);  // a table is as wide as its font
 // Names in a sentence: "A", "A and B", "A, B and C".
 const series = items => new Intl.ListFormat("en-GB").format(items);
 const list = items => `<ul class="plain">${items.map(item => `<li>${item}</li>`).join("")}</ul>`;
@@ -57,10 +69,12 @@ const GRADE = {expert: "by people", "semi-automatic": "by a program, verified by
 const KIND = {labels: "contours", landmarks: "landmarks", target: "target image"};
 const grades = dataset => Object.entries(SETS[dataset].truth.quality || {}).map(([kind, grade]) =>
   `<span class="gt ${esc(grade)}" title="${esc(SETS[dataset].truth[kind + "_about"] ?? (what => typeof what === "object" ? Object.values(what).join(", ") : what)(SETS[dataset].truth[kind]))}">${KIND[kind] ?? esc(kind)} ${GRADE[grade] ?? esc(grade)}</span>`).join(" ");
+const surfaceWithin = d => { const {truth: {tolerance_mm: given = 1}, unit = "mm"} = SETS[d];
+  return `surface Dice within ${typeof given === "number" ? `${given} ${unit}` : series(Object.entries(given).map(([name, within]) => `${within} ${unit} for ${name.replaceAll("_", " ")}`))}`; };
 // What a dataset's results are checked against, in its provider's words.
-const checkedAgainst = d => { const {truth, unit = "mm"} = SETS[d];
+const checkedAgainst = d => { const {truth} = SETS[d];
   return `<p class="small"><b>Checked against</b> ${grades(d)} ${esc([truth.labels_about ?? (typeof truth.labels === "string" ? truth.labels : ""), truth.landmarks, truth.target,
-    truth.tolerance_mm != null && `surface Dice within ${typeof truth.tolerance_mm === "number" ? `${truth.tolerance_mm} ${unit}` : series(Object.entries(truth.tolerance_mm).map(([name, within]) => `${within} ${unit} for ${name.replaceAll("_", " ")}`))}`].filter(Boolean).join(" · "))}</p>`; };
+    truth.tolerance_mm != null && surfaceWithin(d)].filter(Boolean).join(" · "))}</p>`; };
 
 // The task a reader is in: chosen with the same tabs on the leaderboards, the datasets and the methods, and kept from
 // one of these sections to the next, and from one visit to the next. None: every task.
@@ -127,39 +141,33 @@ const scene = (name, lazy = "") => { const ref = D.known[name].app;
 // KonfAI's page of the app.
 const APPS = "https://fideus-labs.github.io/KonfAI/apps.html?app=";
 // The marks a prompted app takes on the image: one that takes no correction reads its first prompt alone.
-const marksOf = ({protocols, corrections}) => !protocols?.length ? "" : ` prompts="${protocols.map(p => p !== "click" ? p : corrections === false ? "positive" : "positive negative").join(" ")}"`;
-const RUNS = "Suspending" in WebAssembly;  // JSPI, by which the engine waits on the graphics card
+const marksOf = ({protocols, corrections, strokes}) => !protocols?.length ? "" : ` prompts="${[...protocols.map(p => p !== "click" ? p : corrections === false ? "positive" : "positive negative"), ...strokes ? ["stroke"] : []].join(" ")}"`;
+// JSPI, by which the engine waits on the graphics card: a page drawn ahead has no browser to ask, and links to the one that has.
+const RUNS = typeof document === "undefined" || "Suspending" in WebAssembly;
+const runHere = name => `<a class="btn primary" href="#/method/${esc(name)}/run" data-here>Run it in your browser</a>`;
 const REFUSAL = `<p class="needs" data-script><b>KonfAI Edge cannot run here</b> It needs a computer, with a recent Chrome, Edge or Firefox. Elsewhere, use 3D Slicer, a terminal or Python, below.</p>`;
-const inBrowser = (name, method) => !RUNS ? `<div class="edge">${REFUSAL}${scene(name)}</div>`
-  : `<div class="edge"><konfai-app ref="${esc(method)}" data-title="${esc(named(appAt(name))[0])}" chain="inference"${marksOf(factsOf(method))}></konfai-app>${scene(name)}`
-    + `<p class="small" data-edge-line role="status"></p></div>`;
+const inBrowser = (name, method) => { const cases = caseChoice(method); return `<div class="edge">${cases}<konfai-app${cases && " no-example"} ref="${esc(method)}" data-title="${esc(named(appAt(name))[0])}" chain="inference"${marksOf(factsOf(method))}></konfai-app>${scene(name)}`
+    + `<p class="small" data-edge-line role="status"></p></div>`; };
 // An environment of its own: a system's Python refuses pip.
 const venv = pip => `python3 -m venv env && . env/bin/activate\npip install ${pip}`;
-// A method's run box: on its page, its picture, what runs it here and what runs it elsewhere; in the window `over` the page,
-// the app at work in this browser, the rest folded under it.
+// A method's run box: on its page, its picture and what runs it; in the window `over` the page, the app at work alone.
 const runBox = (name, config, over = false) => {
   const configs = configurations(name), [, method] = configs.find(([, m]) => m === config) ?? configs[0];
-  const info = about(name), app = appOf(method), said = factsOf(method), asked = said.protocols ?? [], [repo, folder] = app.ref.split(":"), n = rankedSets()[name];
-  const here = D.edge.includes(app.ref), edge = over && here, [called, how] = named(appAt(name));
+  const info = about(name), app = appOf(method), said = factsOf(method), asked = said.protocols ?? [], [repo, folder] = app.ref.split(":");
+  const here = D.edge.includes(app.ref), box = body => `<section class="run"${over ? "" : ` id="run"`} data-method="${esc(name)}" data-config="${esc(method)}">${body}</section>`;
+  if (over) return box(`<header class="who"><h2 tabindex="-1" autofocus>${esc(named(appAt(name))[0])}</h2></header>${inBrowser(name, method)}`);
   // the presets its app.json offers: ways to run the app, each a list of settings it applies
   const presets = configs.length > 1 ? `<select class="which" aria-label="Preset" data-script>${configs.map(([text, m]) => `<option value="${esc(m)}"${m === method ? " selected" : ""}>${esc(text)}</option>`).join("")}</select>` : "";
-  const summary = `<p>${esc(method.includes("#") ? presetOf(method).summary : info.summary)}</p>${over ? credit(info) + longer(info) : ""}`;
   const processor = text => app.command.includes("--gpu") ? `<p class="small">Without an NVIDIA GPU, leave out <code>${text}</code>.</p>` : "";
   const ways = {
+    ...(here && RUNS && {Browser: `<div class="to"><p><b>KonfAI Edge</b> runs it in your browser${info.device === "gpu" ? ", on your graphics card" : ""}: nothing to install, and your images stay on your computer.</p>${runHere(name)}</div>`}),
     Terminal: copyable(`${venv(app.pip)}\n${app.command}`, esc(venv(app.pip)) + "\n" + esc(app.command).replace(/ (-[^ ]+ ?[^ -][^ ]*|-[^ ]+)/g, " <span>$1</span>")) + processor("--gpu 0"),
-    Python: copyable(`# pip install konfai-apps\n${app.python}`) + processor("gpu=[0],"),
+    Python: copyable(`# pip install konfai-apps\n${app.python}`) + processor("gpu=[0]"),
     "3D Slicer": `<div class="to"><p>The KonfAI extension runs it in 3D Slicer, beside your images: install <b>PyTorch</b> and <b>KonfAI</b> from Slicer's Extensions Manager; in its panel, <b>+</b>, then <b>Add from Hugging Face…</b>, <code>${esc(repo)}</code> and <code>${esc(folder)}</code>.${info.task === "registration" ? " It gives back the alignment: in Transforms, put the moving image under it." : ""}</p>`
       + `<a class="btn" href="https://github.com/vboussot/SlicerKonfAI#-quick-start" rel="noopener">How to install it</a></div>`};
-  const elsewhere = `<div class="ways">${Object.entries(ways).map(([text, body], i) => `<details name="${over ? "over" : "way"}"${i ? "" : " open"}><summary>${text}</summary>${body}</details>`).join("")}</div>`
-    + `<p class="small">${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. The two must already overlap when opened together: the benchmark gives each pair such a start. " : ""}${asked.length ? `<b>points.fcsv</b> says where the structure is: points of 3D Slicer, each named ${[asked.includes("click") && "<code>positive</code> (on it) or <code>negative</code> (off it)", asked.includes("box") && "<code>box</code> (two opposite corners around it)"].filter(Boolean).join(", or ")}. ` : ""}${said.set?.some(x => x.includes("{modality}")) ? "The command reads a CT: for another image, write its modality in place of <code>CT</code>, <code>MR</code> say. " : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p>`;
-  const more = `<p class="ends"><a class="btn" href="#/method/${esc(name)}">${n ? `Where it is ranked: ${n} dataset${n > 1 ? "s" : ""}` : "Its page"}</a><a href="${APPS}${esc(app.ref)}" rel="noopener">This app on KonfAI Apps</a><a href="${esc(app.url)}" rel="noopener">Its files on Hugging Face</a>${info.paper ? `<span class="small">To cite: ${reference(info)}</span>` : ""}<span class="small">License: ${licenseOf(said)}${said.restriction?.startsWith("trained on") ? ` ${unopen(said.restriction)}` : ""}</span></p>`;
-  const box = body => `<section class="run"${over ? "" : ` id="run"`} data-method="${esc(name)}" data-config="${esc(method)}"${edge ? " data-edge" : ""}>${body}</section>`;
-  if (!over) return box(`${scene(name)}<div class="how"><div class="who"><h2>Run it</h2>${presets}</div>${method.includes("#") ? summary : ""}`
-    + `${here && !RUNS ? REFUSAL : ""}${elsewhere}</div>`);
-  const head = `<h2 tabindex="-1" autofocus>${esc(called)}${how ? ` <small>${esc(how)}</small>` : ""}</h2>${edge ? "" : presets}`;  // the app at work has its own list
-  if (!edge) return box(`${scene(name)}<div class="how"><div class="who">${head}</div>${summary}${elsewhere}${more}</div>`);
-  const uses = asked.length ? "" : `<div class="uses" role="group" aria-label="Task">${[["inference", "Inference"], ["evaluation", "Evaluation"]].map(([use, text], i) => `<button type="button" data-use="${use}" aria-pressed="${!i}">${text}</button>`).join("")}</div>`;
-  return box(`<header class="who">${head}${uses}${summary}<button class="link" type="button" data-elsewhere>Terminal, Python, 3D Slicer ↓</button></header>${inBrowser(name, method)}<footer class="foot"><details><summary>Run it elsewhere</summary>${elsewhere}</details>${more}</footer>`);
+  return box(`${scene(name)}<div class="how"><div class="who"><h2>Run it</h2>${presets}</div>${method.includes("#") ? `<p>${esc(presetOf(method).summary)} License: ${licenseOf(said)}${said.restriction?.startsWith("trained on") ? ` ${unopen(said.restriction)}` : ""}</p>` : ""}${here && !RUNS ? REFUSAL : ""}`
+    + `<div class="ways">${Object.entries(ways).map(([text, body], i) => `<details name="way"${i ? "" : " open"}><summary>${text}</summary>${body}</details>`).join("")}</div>`
+    + `<p class="small">${rich(told(info, true))}</p><p class="small">${info.task === "registration" ? "<b>Fixed</b> is the image that stays, <b>moving</b> the one brought onto it. " : ""}${asked.length ? `<b>points.fcsv</b> says where the structure is: points of 3D Slicer, each named ${[asked.includes("click") && "<code>positive</code> (on it) or <code>negative</code> (off it)", asked.includes("box") && "<code>box</code> (two opposite corners around it)"].filter(Boolean).join(", or ")}. ` : ""}${said.set?.some(x => x.includes("{modality}")) ? "The command reads a CT: for another image, write its modality in place of <code>CT</code>, <code>MR</code> say. " : ""}<a href="${DOCS("read", "using-a-method")}" rel="noopener">What it needs, and what to do with its result</a>.</p></div>`);
 };
 // What a dataset is, in a line: its cases, its modalities, its region.
 const kind = d => `${noun(d, SETS[d].cases.length)} · ${esc(SETS[d].modalities.map(m => MODALITY[m] ?? m).join(" – "))} · ${esc(SETS[d].anatomy.join(", "))}`;
@@ -176,12 +184,14 @@ const banner = (eyebrow, heading, lede, extra = "", beside = "") => `<div class=
 // https links are kept, any other markup shows as it is written.
 const rich = html => esc(html).replace(/&lt;(\/?(?:b|i|cite|code)|br) ?\/?&gt;/g, "<$1>")
   .replace(/&lt;a href=(&quot;|')(https:\/\/[^\s'<>]+?)\1&gt;(.*?)&lt;\/a&gt;/gis, `<a href="$2" rel="noopener">$3</a>`).replace(/&amp;(#?\w+;)/g, "&$1");
+// What a method asks before it runs, a paragraph of its text, said where it is run; the rest is told under About.
+const NEEDS = "<b>Before you run it.</b>";
+const told = (m, needs) => (m.about ?? "").split("<br><br>").filter(part => part.startsWith(NEEDS) === needs).join("<br><br>");
 // Whose method it is and what to cite, as its app.json says; an arXiv number or a DOI in it is a link.
 const reference = m => m.paper.split(/(arXiv[:\s]+(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z]{2})?\/\d{7})(?:v\d+)?|(?:doi[:\s]+|https:\/\/doi\.org\/)?10\.\d{4,}\/\S*[^\s.,;)])/i).map((text, i) => { if (!(i % 2)) return esc(text);
   const id = encodeURIComponent(text.replace(/^(?:arXiv|doi)[:\s]+/i, "")).replaceAll("%2F", "/"), at = /^arXiv/i.test(text) ? "arxiv.org/abs" : "doi.org";
   return `<a href="${/^https:/i.test(text) ? esc(text) : `https://${at}/${id}`}" rel="noopener">${esc(text)}</a>`; }).join("");
-const credit = m => `<p class="by">${[m.paper && `By ${reference(m)}`, web(m.source) && `<a href="${esc(m.source)}" rel="noopener">Their code ↗</a>`].filter(Boolean).join(" · ")}</p>`;
-const longer = ({about, summary}) => about && about !== summary ? `<details class="longer"><summary>Read more</summary><div>${rich(about)}</div></details>` : "";
+const credit = m => `<p class="by">${[m.paper && `By ${reference(m)}`, web(m.source) && `<a href="${esc(m.source)}" rel="noopener">${/github|gitlab/.test(m.source) ? "Their code" : "Its source"} ↗</a>`].filter(Boolean).join(" · ")}</p>`;
 
 // A page's sections, one under the other.
 const sections = content => `<div class="wrap"><div class="rows">${content}</div></div>`;
@@ -189,6 +199,10 @@ const sections = content => `<div class="wrap"><div class="rows">${content}</div
 // What a page says only when asked: a quiet line that opens. The first sight of a page is what answers its question;
 // how to read it, what its measures are, its finer choices wait here.
 const fold = (summary, body, open = false) => `<details class="more"${open ? " open" : ""}><summary>${summary}</summary><div class="read">${body}</div></details>`;
-// A note box, folded: unfolded, it would push the results down.
-const notesBox = notes => !notes.length ? ""
-  : `<details class="notes"><summary><span>Read before comparing (${notes.length}) <small>${esc(notes.map(n => n.split(".")[0]).filter(topic => topic.length < 30).join(" · "))}</small></span></summary><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>`;
+// A note box, folded: unfolded, it would push the results down. What the truth says, and does not, is read before any
+// number: it alone stays in sight.
+const notesBox = notes => {
+  const {truth = [], rest = []} = Object.groupBy(notes, n => n.startsWith("Truth. ") ? "truth" : "rest");
+  return truth.map(n => `<p class="truth"><b>What is measured.</b> ${esc(n.slice("Truth. ".length))}</p>`).join("") + (!rest.length ? ""
+    : `<details class="notes"><summary><span>Read before comparing (${rest.length}) <small>${esc(rest.map(n => n.split(".")[0]).filter(topic => topic.length < 30).join(" · "))}</small></span></summary><ul>${rest.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>`);
+};

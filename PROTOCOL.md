@@ -128,7 +128,9 @@ A dataset that misses one of these is ranked apart, never dropped, on a ground t
 - **Labels from a public segmentation network** (`automatic`). The development cases' maps come from the network's
   KonfAI port. They are checked by the pixel count of each label, within 2%, since a port does not give the same bytes
   on every machine. The test cases' maps were made earlier by the authors' own tools. They stay as recorded until they
-  are made again with the port, and the rows on them scored again.
+  are made again with the port, and the rows on them scored again. In registration, [whole organs](#whole-organs) alone
+  are kept where that leaves every test case at least five. Elsewhere all of them count, and the dataset's page says how
+  many are cut. The five are counted on the images, never on a method's scores.
 - **A known deformation** (`"warp"`, graded `synthetic`), for two images aligned by construction, such as two contrasts
   of one session. The moving side goes through a smooth, one-to-one deformation drawn from the case's seed. Its labels
   follow, and landmark pairs are drawn inside the body. A development case's seed is public. A test case's deformation
@@ -137,8 +139,23 @@ A dataset that misses one of these is ranked apart, never dropped, on a ground t
 
 The datasets examined and left out are listed with their reasons, in `screening*.json` at the root of the corpus.
 
-A case may carry a second label map (`"other_labels"`: tumors under treatment, a network's organs beside expert
-landmarks). It is scored under the set's name (`dice_<set>`) and never ranked.
+A case may carry a second label map (`"other_labels"`: tumors under treatment, a network's organs beside what people
+outlined). It is scored under the set's name (`dice_<set>`) and never ranked, but for one:
+
+- **`organs`**, what a public segmentation network outlines on both images, counts next to the labels people made or
+  checked. One organ outlined by hand says little of the rest of the image. The two Dice are
+  [one measure between them](#rank), half each.
+  [Whole organs](#whole-organs) alone count, without the structures people outlined: both are taken out when the maps
+  are made.
+- A method that registers on that network's own features is scored by its own network: its line is to be read with that
+  in mind.
+
+### Whole organs
+
+An organ a scan cuts is left out of both images: its overlap would tell where the scan stops. It is cut when it comes
+within 1.5 mm, a pixel of the network, of a face of either image, or of the blank a scanner leaves inside the image, such
+as the corners around a CBCT's cylinder. That blank is the value most pixels of a face hold, as far as it goes on from that
+face.
 
 ### The ground truth's versions
 
@@ -199,7 +216,7 @@ for pixel, its geometry included. Landmarks are CSV files. [The details](docs/da
 ## 2. The field and its convention
 
 A registration method returns a displacement field: the `DisplacementField` of its app, which the runner writes as
-`OUTDIR/DVF.nii.gz`. It is a float32 image on the fixed grid with one component per dimension, 3, or 2 on a 2D dataset.
+`OUTDIR/DVF.mha`. It is a float32 image on the fixed grid with one component per dimension, 3, or 2 on a 2D dataset.
 It holds the displacement `u` in the dataset's unit (millimeters unless it says otherwise) along the world (ITK, LPS)
 axes, such that the fixed point `x` matches `x + u(x)` in the moving image.
 
@@ -255,12 +272,18 @@ dataset's tolerance (`truth.tolerance_mm`, one for all or one a structure, 1 mm 
 | is in the ground truth, and the method, which writes it on this dataset, misses it here | 0 | none, left out of the mean |
 | is in the ground truth, and the method never writes it | left out of the mean; the line says how many structures the method writes, out of those the cases hold | left out |
 | is written by the method, and the ground truth does not hold it | 0, a false positive, as Metrics Reloaded has it | none, left out |
+| is written by the method, and the dataset lists it as shown by the image but not annotated | left out | left out |
 | is in neither | left out | left out |
 
 - **What a method writes** is what its `app.json` names (`terminology`). For maps computed elsewhere (`fidopt score`),
   it is every structure that at least one of its maps holds.
 - **The line's score** is the mean over the structures so scored. The line also says how many of the ground truth's
   structures the method produced.
+- **Not annotated.** A ground truth may leave out a structure its image shows, such as a vertebra the edge of the field
+  cuts. The dataset names it, case by case (`truth.not_annotated`), and a method that writes it there is not charged for
+  it. The candidates are the structures at least two published methods wrote where the ground truth has none, and one is
+  kept once seen on the image. So the list is not complete: a structure only one method finds, or none, still counts
+  as a false positive. Only test cases were looked at.
 - **HD95 is shown, never ranked**: a structure missed has no distance, and would otherwise help the line.
 - **A failed case** is an empty map.
 
@@ -303,6 +326,10 @@ missing submission:
 
 A run with no result on any case it was asked for records nothing: it says what failed, and the rows it had stay.
 
+A case the machine cannot hold, in GPU memory or in RAM, or that is not done in an hour (3,600 s, model loading
+included) is a limit of the method, not an accident of the run. It is recorded, published and shown as failed, even when
+every case is one.
+
 ### Time and memory
 
 | Measure | What it is |
@@ -315,7 +342,8 @@ A run with no result on any case it was asked for records nothing: it says what 
 - A method has its GPU to itself. It waits until no other process computes on it, and a run another process interrupts
   is run again. A program that draws on the GPU (a desktop, a browser) is not waited for.
 - A CPU method runs on a stated number of threads, on the card of its machine (`<machine>/machine.json` of the scores).
-- A method that runs out of GPU memory fails the case. It never falls back to the CPU.
+- A method that runs out of GPU memory or of RAM fails the case. It never falls back to the CPU, nor to a coarser copy of
+  the image.
 - What starts the app's Python in its place (`FIDOPT_APP_PYTHON`: a sandbox, say) is left out: the time before the app
   starts, and its own RAM. The peak GPU memory is that of all the processes.
 - A development run or a check, whose times are never published, shares the GPU.
@@ -327,7 +355,8 @@ rows are published on Hugging Face, in the results repository of the dataset's l
 revision.
 
 - **A run's rows stay on its machine**, in `results/<machine>/<method>/<dataset>.json`, read over the published ones. A
-  maintainer's `fidopt publish` sends each whole line, no case missing or failed.
+  maintainer's `fidopt publish` sends each whole line: no case missing, and none failed but at a
+  [limit of the method](#a-failed-case).
 - **A row is stale** when its case was rebuilt since: it is on no board, `fidopt publish` refuses it, and the next
   `fidopt run` runs the case again.
 - **A row of an earlier version of its app** stays on the board until its case runs again.
@@ -337,10 +366,10 @@ revision.
 A large dataset (`"large": true`: whole slides, light-sheet volumes) is built, aligned and warped block by block, its
 axes the world axes.
 
-- **What a method gets.** Each image and mask as NIfTI, at its finest level within 2^24 pixels, and within `"max_side"`
-  along any axis when its `app.json` names the longest axis its tool takes.
-- **What it returns.** A field on that level's grid. Any coarser grid is read too, along the fixed image's axes, when it
-  covers the fixed image: every fixed pixel center has a nearest pixel in the field. The zero field is on the coarsest
+- **What a method gets.** Each image and mask at full resolution, as on any other dataset, the same for every method. One
+  that cannot hold them [fails the case](#a-failed-case).
+- **What it returns.** A field on the fixed image's grid. A coarser grid is read too, along the fixed image's axes, when
+  it covers the fixed image: every fixed pixel center has a nearest pixel in the field. The zero field is on the coarsest
   level.
 - **Landmarks** are scored at full resolution: the field is read at each fixed landmark from its world coordinates,
   keeping its edge values out to the edges of its pixels, as ITK reads it.
@@ -396,8 +425,26 @@ From then on the app is the method, and the benchmark runs nothing else. A proto
 modality or anatomy is a method of its own.
 
 **Why a port.** Every method gets the same inputs and returns the same kind of result, one engine measures its time and
-memory, large images fit since KonfAI reads them by patches, and the app you run is the one that was ranked: from the
-command line, in 3D Slicer or in a browser.
+memory, a segmentation or a synthesis of a large image fits since KonfAI reads it by patches, and the app you run is the
+one that was ranked: from the command line, in 3D Slicer or in a browser.
+
+### The command that runs it
+
+`fidopt run` starts an app with the command its page gives you, on one fixed route:
+
+| What it runs on | Command |
+|---|---|
+| a pair of volumes, and a pair of 2D images for IMPACT-Reg's own presets | `konfai-reg register` |
+| any other pair of 2D images, an image to segment or to synthesize | `konfai-apps infer` |
+
+**A registration method holds its pair whole** (`--out-of-core whole`, and `--no-downsample` in 2D). Nothing cuts the
+pair, coarsens it or reads it piece by piece to make it fit. A pair the machine cannot hold is a
+[failed case](#a-failed-case): the limit is the method's, and its line shows it.
+
+**IMPACT-Reg's own presets run out of core** (`--out-of-core sampled`), since that is part of the method: each pair on
+the grids it is given, read from files box by box. They run so on every pair, 2D or 3D, the small ones included.
+
+A line is one method on every case, so its route never depends on the size of a pair nor on the memory left on the GPU.
 
 ### Defaults are ranked, tuned settings are shown
 
@@ -449,7 +496,8 @@ counted, with the number of failures, the mean time and the peak GPU memory.
    SDlogJ, MAE, PSNR and SSIM. Higher is better for the overlaps, the PSNR and the SSIM, lower for the rest. Left out:
    what the dataset lists as `unranked`, and a segmentation's HD95.
 2. **Mean.** A line's rank is the mean of those ranks. Equal values share their mean rank, and a missing value ranks
-   last.
+   last. Where a dataset has both, the Dice of people's labels and the one of a network's `organs` weigh half a measure
+   each.
 3. **Place.** Lines are ordered by that mean. Lines of equal rank share a place, the better on the main measure shown
    first.
 
@@ -461,7 +509,7 @@ Shown and not ranked:
 | Line | Why |
 |---|---|
 | that misses cases, or has a failed case with nothing to stand in for it | it is not whole |
-| that failed on every case | it has no result, and the site leaves it out |
+| that failed on every case | it has no result, and the site leaves it out, unless each is past a [limit of the method](#a-failed-case) |
 | the zero field | it is the reference: its perfect smoothness would put it above methods that register |
 | whose main measure is the zero field's on every case | it is the zero field under another name |
 | whose mean main measure does not beat the zero field's (its Dice, or its TRE on a dataset without labels) | it would rank on the smoothness of a field that barely moves |
@@ -481,11 +529,16 @@ Shown and not ranked:
 Many datasets have ten test cases, so many ranks are noise, and the boards say so.
 
 - **The interval** beside each mean is its 95% t interval over the cases.
-- **Two lines are tied** when a paired Wilcoxon signed-rank test on their cases (two-sided, 5%) does not find the upper
-  one better on the dataset's main measure: the first of Dice, TRE, HD95, MAE, PSNR and SSIM that it ranks. The two need
+- **Two lines are tied** when a paired Wilcoxon signed-rank test on their ranks case by case (two-sided, 5%) does not
+  find the upper one better. A line's rank on a case is its mean rank there, on the same measures. The two need
   not be neighbors.
-- **The places a line could hold**, such as `1–4`, are its own and those of every line it is tied with.
+- **The places a line could hold**, such as `1–4`, go from the first to the last of its own and those of the lines it is
+  tied with. A line between them can be told from it.
+- **The order and the test read two things**: the ranks of the means, and the ranks case by case. Where the cases favor
+  the lower line, the two are shown as tied.
 - **Under six cases** the test cannot reach 5%: every line is tied with all the others.
+- **What the test does not correct.** Each pair of lines is tested at 5%, whatever their number, and two pairs of images
+  of one patient count as two cases.
 
 A leaderboard of several datasets shows, beside each mean place, the mean of those places, low and high. It is in the
 spirit of challengeR's rank ranges (Wiesenfarth et al., 2021), without its bootstrap.

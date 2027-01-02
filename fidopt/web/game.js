@@ -11,8 +11,8 @@ const practiced = () => { if (!played) { try { played = JSON.parse(localStorage.
 // too much); from the fifth, nor is where.
 const level = points => Math.floor(Math.sqrt(points / 100)) + 1;
 
-// The places left to repair, on every dataset: [dataset, index, remark], the gravest first.
-const places = () => ORDER.filter(d => drawable(d).length).flatMap(d => gathered(Object.entries(SETS[d].scout ?? []).filter(([, r]) => r.truth)).filter(([, r]) => !setAside(r)).map(([i, r]) => [d, i, r]))
+// The places left to repair, on every dataset, or those the reader found right: [dataset, index, remark, results], the gravest first.
+const places = (aside = false) => ORDER.filter(d => drawable(d).length).flatMap(d => gathered(Object.entries(SETS[d].scout ?? []).filter(([, r]) => r.truth)).filter(([, r]) => setAside(r) === aside).map(line => [d, ...line]))
   .sort(([,, a], [,, b]) => worth(b.severity) - worth(a.severity));
 // Who repaired what, from the corrections proposed: {name: {points, accepted, waiting}}, the most points first.
 const repairers = list => Object.entries(Object.groupBy(list.filter(c => c.by), c => c.by)).map(([by, mine]) => { const of = state => mine.filter(c => (c.status === "draft" ? "open" : c.status) === state);
@@ -21,16 +21,16 @@ const repairers = list => Object.entries(Object.groupBy(list.filter(c => c.by), 
 
 // On the Contribute page: to practice, to repair for real, and who did.
 function gameSection() {
-  const left = places();
+  const left = places(), aside = places(true);
   return `<section id="game"><h2>Repair a ground truth <span class="dim">In your browser, with a pen or a model that draws where you click.</span></h2><div class="steps">
       <div><b>Practice</b><h3>Something was damaged: put it back</h3><p>A piece is missing, or there is one too many. Your repair is scored out of 100 at once, and nothing is sent.</p>
         <svg class="bitten" viewBox="0 0 240 96" aria-hidden="true"><path d="M58 20c22-14 52-6 60 14 5 13 1 20-9 24-14 5-10 18-26 24-22 8-46-4-50-26-2-14 10-27 25-36z"/><path class="lost" d="M112 26c14 2 26 14 24 28s-20 22-36 20c4-8 2-12 9-16 10-4 14-11 9-24-1-3-3-6-6-8z"/><path class="pen" d="m186 24-34 30-6 14 14-5 34-31zM178 31l8 8"/></svg>
         <span id="practiced">${progress()}</span><p class="actions" data-script><button class="btn" type="button" data-play="practice">Practice</button></p></div>
-      ${left.length ? `<div><b>For real</b><h3>${left.length} places may be wrong</h3><p>KonfAI Scout, a vision model, doubts them. A repair earns ${WORTH.minor} to ${WORTH.critical} points, by how grave the error is, once the maintainers accept it.</p>
+      ${left.length || aside.length ? `<div><b>For real</b><h3>${left.length} places may be wrong</h3><p>KonfAI Scout, a vision model, doubts them. A repair earns ${WORTH.minor} to ${WORTH.critical} points, by how grave the error is, once the maintainers accept it.</p>
         <ul class="next">${left.slice(0, 3).map(([d, i, r]) => `<li><img src="${esc(shotAt(r, shots(d)[0][0]))}" alt="" loading="lazy"><span><b>${esc(structureOf(r) || "image")}</b> ${esc(SETS[d].title)}</span><button class="chip" type="button" data-remark="${esc(`${d}|${i}`)}" data-correct aria-label="Repair ${esc(r.case)}">+${worth(r.severity)}</button></li>`).join("")}</ul>
-        <p class="actions" data-script><button class="btn primary" type="button" data-play="real">Take one</button></p>${fold("Or choose a dataset", `<p class="small">${ORDER.filter(d => left.some(([of]) => of === d)).map(d => `<a href="#/dataset/${esc(d)}/truth">${esc(SETS[d].title)}</a>&nbsp;${left.filter(([of]) => of === d).length}`).join(" · ")}</p>`)}</div>` : ""}
+        ${left.length ? `<p class="actions" data-script><button class="btn primary" type="button" data-play="real">Take one</button></p>` : ""}${fold("Or choose a dataset among those it doubts", `<p class="chips" data-script>${ORDER.filter(d => [...left, ...aside].some(([of]) => of === d)).map(d => `<button class="chip" type="button" data-play="${esc(d)}">${esc(SETS[d].title)}<small>${left.filter(([of]) => of === d).length}</small></button>`).join("")}</p>`)}</div>` : ""}
       <div><b>Accepted</b><h3>Who repaired the most</h3><ol id="repairers"><li class="small">Read from Hugging Face.</li></ol></div></div>
-      ${unanswered().length ? `<div class="judge" data-script><div><h3>Is KonfAI Scout right?</h3><p>A picture, a question, one tap: your answers are what it is improved with.</p></div><button class="btn" type="button" data-play="judge">Judge its remarks</button></div>` : ""}</section>`;
+      ${unanswered().length ? `<div class="judge" data-script><div><h3>Is KonfAI Scout right?</h3><p>A picture, a question, one tap: your answers are what it is improved with.</p></div><button class="btn" type="button" data-play="judge">Judge its remarks</button></div>` : ""}${answersLine()}</section>`;
 }
 // The way to the next level, as a bar.
 const progress = () => { const {points} = practiced(), at = level(points), from = 100 * (at - 1) ** 2;
@@ -49,6 +49,7 @@ async function drawRepairers() {
 // light case, damaged.
 async function play(what) {
   if (what === "judge") return judge();
+  if (SETS[what]) return doubts(what);
   if (what === "real") {
     const sent = await corrections(), says = pick("look").open ? pick("look-note") : pick("repairers") ?? pick("correction-state");  // beside the button that was pressed
     const left = sent ? places().filter(([d,, r]) => !sent.unread.includes(corpusOf(d)) && !sent.some(c => c.status !== "closed" && c.dataset === d && c.slug === slug(r.case))) : [];

@@ -107,6 +107,14 @@ def write(image: sitk.Image, path: Path) -> None:
                 labels=any(word in Path(path).name for word in LABELS), direction=image.GetDirection())
 
 
+def link(source: Path, target: Path) -> None:
+    """A link to an image, or its copy: Windows allows a link to an administrator, or in its developer mode."""
+    try:
+        target.symlink_to(source.resolve())
+    except OSError:
+        (shutil.copytree if source.is_dir() else shutil.copyfile)(source, target)
+
+
 def same(a: sitk.Image, b: sitk.Image) -> bool:
     """Whether two images are one: type, channels, voxels, geometry, exactly."""
     x, y = sitk.GetArrayViewFromImage(a), sitk.GetArrayViewFromImage(b)
